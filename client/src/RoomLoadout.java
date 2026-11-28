@@ -700,7 +700,7 @@ final class RoomLoadout {
         if (actor < 0 || actor >= c.game.unitCount)
             return;
         Battle.Unit u = c.game.units[actor];
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; c.battleControlsVisible() && k < 3; k++) {
             int x = 184 + k * 29, y = 170, id = u.kit[k];
             c.img(c.hudPropSlot, x, y);
             if ((u.itemUsed & (1 << k)) == 0) {

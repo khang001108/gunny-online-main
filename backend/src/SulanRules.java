@@ -37,7 +37,7 @@ final class SulanRules {
   int victim=b.units[b.active].npc==0&&b.units[b.active].hp>0&&b.units[b.active].team==0?b.active:TribalRules.target(b,1);if(victim!=1&&b.units[victim].x!=boss.x)boss.face=b.units[victim].x<boss.x?-1:1;
  }
  static void callHealTotem(Battle b){
-  Battle.Unit u=b.units[1];if(b.units[12].hp<=0)TribalRules.spawn(b,12,TribalRules.HEAL,Battle.clamp(u.x-u.face*35,18,462));
+  Battle.Unit u=b.units[1];if(b.units[12].hp<=0)TribalRules.spawn(b,12,TribalRules.HEAL,Battle.clamp(u.x-u.face*35,18,Battle.W-18));
   // One call per red boss turn; only the fifth call heals, then repeat.
   if(u.power%5==0&&b.units[12].npc==TribalRules.HEAL&&b.units[12].hp>0){TribalRules.heal(b,u,u.maxHp*15/100);say(b,21,1,80);}
  }
@@ -112,11 +112,11 @@ final class SulanRules {
   return amount;
  }
  static void hurt(Battle b,int actor,int amount){hurt(b,actor,amount,false);}
- static void hurt(Battle b,int actor,int amount,boolean shield){Battle.Unit u=b.units[actor];if(u.hp<=0||u.god)return;boolean special=CombatBalance.special(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);int actual=CombatBalance.damage(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);if(shield)actual/=2;int received=Math.min(u.hp,actual);u.hp-=received;u.flashTicks=20;u.lastBuff=0;b.showDamage(u,actual,special);b.hitSerial++;}
+ static void hurt(Battle b,int actor,int amount,boolean shield){Battle.Unit u=b.units[actor];if(u.hp<=0||u.god)return;boolean special=CombatBalance.special(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);int actual=CombatBalance.damage(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);if(shield)actual/=2;int hpBefore=u.hp;int received=Math.min(u.hp,actual);u.hp-=received;u.flashTicks=20;u.lastBuff=0;b.showDamage(u,actual,special);if(b.combatObserver!=null)b.combatObserver.strike(1,actor,received,special,hpBefore);b.hitSerial++;}
  static void ignite(Battle b,int x){
   int at=-1;for(int i=0;i<b.sulanFireCount;i++)if(Math.abs(b.sulanFireX[i]-x)<24){at=i;break;}
   if(at<0){if(b.sulanFireCount==b.sulanFireX.length)return;at=b.sulanFireCount++;}
-  b.sulanFireX[at]=Battle.clamp(x,12,468);b.sulanFireLife[at]=180;
+  b.sulanFireX[at]=Battle.clamp(x,12,Battle.W-12);b.sulanFireLife[at]=180;
  }
  static void ambient(Battle b){
   if(!active(b)||b.over||b.ending()||b.tribalFx>0||b.pendingNext)return;

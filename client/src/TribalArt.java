@@ -109,7 +109,7 @@ final class TribalArt {
   if(missiles==null)return false;
   c.part(missiles,((dir+2)/4%8)*32,(TribalRules.SPIRIT_SHOT-TribalRules.SPEAR_SHOT)*32,32,32,x-16,y-16,false);return true;
  }
- boolean playerSpear(Battle.Ball ball){return drawPlayerSpear(SpearVisual.direction(ball.vx,ball.vy),ball.x/256-c.cameraX,ball.y/256-c.cameraY);}
+ boolean playerSpear(Battle.Ball ball){if(ball.powered)return c.combatWeapons.projectile(ball,ball.x/256-c.cameraX,ball.y/256-c.cameraY);return drawPlayerSpear(SpearVisual.direction(ball.vx,ball.vy),ball.x/256-c.cameraX,ball.y/256-c.cameraY);}
  boolean heldPlayerSpear(int face,int pose,int aim,int x,int y){int dir=SpearVisual.heldDirection(face,pose,aim);return drawPlayerSpear(dir,x+SpearVisual.gripX(dir),y+SpearVisual.gripY(dir));}
  void projectile(Battle.Ball ball){
   if(missiles==null)missiles=safeLoad("tribal797-projectiles");

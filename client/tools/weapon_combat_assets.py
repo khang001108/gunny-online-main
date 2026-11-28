@@ -17,7 +17,9 @@ from swf_bitmap import library, bitmap_refs, bitmap
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = {0: (101, 111), 1: (161, 171), 2: (341, 351), 3: (381, 391),
-         4: (321, 331), 5: (121, 131), 7: (401, 411), 9: (141, 151)}
+         4: (321, 331), 5: (121, 131), 7: (401, 411), 8: (482, 492), 9: (141, 151)}
+# Appearance variants reuse the base impact movie in BallList.xml.
+IMPACT_PAIRS = {8: (481, 491)}
 
 
 def native_projectiles(resource, number):
@@ -172,30 +174,41 @@ def main():
     parser.add_argument('--resource', type=Path, required=True)
     parser.add_argument('--ffdec', type=Path, required=True)
     parser.add_argument('--java', default='java')
+    parser.add_argument('--weapons', help='Comma-separated weapon IDs; regenerate only these packs and merge their provenance')
     args = parser.parse_args()
-    numbers = sorted({n for pair in PAIRS.values() for n in pair})
+    selected = PAIRS if args.weapons is None else {w: PAIRS[w] for w in map(int, args.weapons.split(','))}
+    numbers = sorted({n for w, pair in selected.items() for n in IMPACT_PAIRS.get(w, pair)})
     with ThreadPoolExecutor(max_workers=3) as pool:
         hits = dict(zip(numbers, pool.map(lambda n: render_impact(args.resource, args.ffdec, args.java, n), numbers)))
     report = {'format': 'GWC1', 'directions': 16, 'impact_ticks': 25,
         'sections': ['normal projectile', 'POW projectile', 'normal trail', 'POW trail',
                      'normal held', 'POW held', 'normal impact', 'POW impact'], 'weapons': []}
-    for weapon, (normal, powered) in PAIRS.items():
+    for weapon, (normal, powered) in selected.items():
+        normal_hit, pow_hit = IMPACT_PAIRS.get(weapon, (normal, powered))
         normal_shots, normal_meta = native_projectiles(args.resource, normal)
         pow_shots, pow_meta = native_projectiles(args.resource, powered)
         entry = {'weapon': weapon, 'normal': normal_meta, 'bpow': pow_meta,
-            'normal_impact': hits[normal][1], 'bpow_impact': hits[powered][1], 'scales': {}}
+            'normal_impact': hits[normal_hit][1], 'bpow_impact': hits[pow_hit][1], 'scales': {}}
+        if weapon == 8:
+            entry['normal_renderer'] = 'Existing hf20-player-spear32, 32 directions and grip preserved'
+            entry['bpow_spin'] = 'Same 16-direction cadence as powered weapon 4 (fridge)'
         for scale in (1, 2):
             out = ROOT / f'assets{scale}'
             n = projectiles(normal_shots, weapon, False, scale)
             p = projectiles(pow_shots, weapon, True, scale)
             sections = [n, p, trails(n), trails(p), held(normal_shots, weapon, False, scale),
-                        held(pow_shots, weapon, True, scale)] + impact_sections(hits[normal][0], hits[powered][0], scale)
+                        held(pow_shots, weapon, True, scale)] + impact_sections(hits[normal_hit][0], hits[pow_hit][0], scale)
             entry['scales'][str(scale)] = pack(sections, scale, out / f'weapon-combat-{weapon}.dat')
         report['weapons'].append(entry)
     target = ROOT / 'source-assets/weapon-combat'
     target.mkdir(exist_ok=True)
+    if args.weapons is not None and (target / 'manifest.json').is_file():
+        old = json.loads((target / 'manifest.json').read_text(encoding='utf-8'))
+        merged = {entry['weapon']: entry for entry in old['weapons']}
+        merged.update({entry['weapon']: entry for entry in report['weapons']})
+        report['weapons'] = [merged[w] for w in sorted(merged)]
     (target / 'manifest.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
-    print(json.dumps({'weapons': len(PAIRS), 'decoded_bytes_by_scale': {
+    print(json.dumps({'generated_weapons': list(selected), 'decoded_bytes_by_scale': {
         str(s): sum(w['scales'][str(s)]['decoded_rgba_bytes'] for w in report['weapons']) for s in (1, 2)}}))
 
 

@@ -30,6 +30,7 @@ public class HF43GateCheck {
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF43_MAGIC,1,"",login));check(prior.closed(),"HF43 socket rejected with update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF44_MAGIC,1,"",login));check(prior.closed(),"HF44 socket rejected with update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF45_MAGIC,1,"",login));check(prior.closed(),"HF45 socket rejected with update notice");}
+   try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF46_MAGIC,1,"",login));check(prior.closed(),"HF46 map geometry rejected with update notice");}
    try(var old=new Peer(port)){rejected(old.frame(GameRelease.LEGACY_MAGIC,1,"",register));check(!store.accounts.containsKey("old@test.local"),"Legacy registration cannot write account data");}
    try(var current=new Peer(port)){
     var reply=current.frame(GameRelease.WIRE_MAGIC,1,"",login);var data=reply.read();check(reply.status==200&&data.readUnsignedByte()==0,"Current build can log in");token=data.readUTF();check(token.length()==43&&server.sessions.containsKey(token),"Server-generated session is valid");

@@ -145,6 +145,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         return game.teams ? game.humanTurn() : game.active == 0;
     }
 
+    // Presentation only: show firing controls while the local actor can aim.
+    boolean battleControlsVisible() {
+        if((mode!=1&&mode!=3)||!isLocalTurn()||!game.input()||powShotPending||powCutinTicks>0)return false;
+        return !onlineBattle()||net.phase==1&&!net.sequenceResync&&!net.repairGround&&!net.groundAwaiting
+                &&!net.departure.paused&&!net.chunks.recovering&&net.chunks.frames==null
+                &&!net.chunks.ownPending&&!net.chunks.waitingForNext&&(!net.replay.playing||net.replay.own);
+    }
+
     int playerActor() {
         if (onlineBattle())
             return net.localTurn() ? game.active : net.myActor;
@@ -212,8 +220,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 releaseLoadingArt();
                 if (game.dungeonStage > 0) {
                     Battle.Unit player=game.units[0];
-                    cameraX=Battle.clamp(player.x-160,0,160);
-                    cameraY=Battle.clamp(player.y-135,0,40);
+                    cameraX=Battle.clamp(player.x-160,0,Battle.W-320);
+                    cameraY=Battle.clamp(player.y-135,0,Battle.H-240);
                 }
                 lastTurn=-1;
                 syncTurnNotice();
@@ -620,7 +628,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     byte[] hardTerrain;
 
     boolean diggable(int x, int y) {
-        int i = y * 480 + x;
+        int i = y * Battle.W + x;
         return hardTerrain == null || (hardTerrain[i >> 3] & (1 << (i & 7))) == 0;
     }
 
@@ -646,8 +654,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     int toastTicks, wins, buffFlash;
     Image background, font, title, fireImage, powImage, stickImage;
     final Image[] hero = new Image[2], portrait = new Image[2], thumbs = new Image[12], weapons = new Image[10];
-    final Image[] tiles = new Image[8];
-    final boolean[] dirty = new boolean[8];
+    final Image[] tiles = new Image[Battle.W/60];
+    final boolean[] dirty = new boolean[Battle.W/60];
     int coins = 800, owned = 1, equipped, shopSelection;
     final BagLayout bagLayout = new BagLayout(this);
     final NativeUi ui = new NativeUi(this);
@@ -676,6 +684,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             shopArt = new Image[10], propArt = new Image[6];
     final Image[] impactArt = new Image[10];
     final WeaponCombatArt combatWeapons=new WeaponCombatArt(this);
+    final CombatTitles combatTitles=new CombatTitles(this);
     static final int[] ACTIVE_WEAPONS = { 0, 3, 5, 9, 2, 4, 7, 1 };
     static final String[] WEAPON_NAMES = { "Lựu đạn", "Pháo", "Tủ thuốc", "Lu gạch", "Tủ lạnh", "Phi tiêu", "Cung",
             "Giỏ đồ", "VIP Thương Cổ", "Sấm sét" };
@@ -1375,7 +1384,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                             // consume another frame in the same render after that.
                             if(projectilePacing()||SulanRules.cinematic(game)||net.chunks.scenePlayback()||AntCaveRules.dying(game)||queenDeathPending()){pacer.reset();break;}
                         }
-                        if(game.over&&(!net.socialCap||net.settled&&net.cardsOpen)&&!queenDeathPending()){mode=5;held=fireKey=0;}
+                        if(net.resultReady()){mode=5;held=fireKey=0;}
                         followCamera();
                         if (game.shotSerial != shootSound) {
                             shootSound = game.shotSerial;
@@ -1479,6 +1488,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void prepareBattleAssets(){
         if(vip.battleReady)return;
         System.gc();
+        try{combatTitles.prepare();}catch(IOException e){throw new RuntimeException(e.getMessage());}
         // Current weapons, common item effects, HUD and projectiles already in base cache.
         int mask=0;
         for(int i=0;i<game.unitCount;i++){
@@ -1533,7 +1543,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     // Only call when leaving the encounter, never when opening a pause/menu overlay.
     void releaseBattleArt(){
         hudParticipantMask=0;defeatedPortraitShade=null;
-        releaseNpcArt();releaseLoadingArt();vip.release();combatWeapons.release();
+        releaseNpcArt();releaseLoadingArt();vip.release();combatWeapons.release();combatTitles.release();
         background=miniTerrain=opponentStanding=powCutin=aimSector=dialFace=fadeBuffer=null;
         pixels=scratch=slopePixels=slopeRotated=slopeLayer=fadePixels=dialPixels=dialRotated=miniSample=null;
         onlineGround=hardTerrain=null;
@@ -1588,7 +1598,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             backCarry[i] = null;
         }
         portrait[0] = portrait[1] = null;
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < tiles.length; i++)
             tiles[i] = null;
         pixels = scratch = null;
         background = null;
@@ -1598,26 +1608,29 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         map = battleMap;
         background = load("bg" + map);
         Image terrain = load("land" + map);
-        hardTerrain = new byte[15840];
+        hardTerrain = new byte[(Battle.W*Battle.H+7)/8];
         DataInputStream hardIn = new DataInputStream(getClass().getResourceAsStream("/hard" + map + ".dat"));
         hardIn.readFully(hardTerrain);
         hardIn.close();
-        terrainWidth = 480 * s;
-        terrainHeight = 264 * s;
+        onlineGround=new byte[(Battle.W*Battle.H+7)/8];
+        DataInputStream groundIn=new DataInputStream(getClass().getResourceAsStream("/collision"+map+".dat"));
+        groundIn.readFully(onlineGround);groundIn.close();
+        terrainWidth = Battle.W * s;
+        terrainHeight = Battle.H * s;
         pixels = new int[terrainWidth * terrainHeight];
         terrain.getRGB(pixels, 0, terrainWidth, 0, 0, terrainWidth, terrainHeight);
         terrain = null;
         System.gc();
         scratch = new int[60 * s * terrainHeight];
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < tiles.length; i++)
             dirty[i] = true;
         rebuildTiles();
         game.windLimit = Progression.windLimit(experience);
         game.start(twoPlayers);
         game.viewX = -25;
         game.viewY = -10000;
-        game.viewWidth = 530;
-        game.viewHeight = 10255;
+        game.viewWidth = Battle.W+50;
+        game.viewHeight = 10000+Battle.H-9;
         game.units[0].weapon = equipped;
         game.units[1].weapon = nextWeapon(equipped, 1);
         if (training) {
@@ -1723,7 +1736,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         miniDirty = true;
         training = false;
         pixels = scratch = null;
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < tiles.length; i++)
             tiles[i] = null;
         System.gc();
         held = 0;
@@ -1757,13 +1770,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 cameraY -= 4;
             if ((cameraHeld & 8) != 0)
                 cameraY += 4;
-            cameraX = Battle.clamp(cameraX, 0, 160);
-            cameraY = Battle.clamp(cameraY, -80, 80);
+            cameraX = Battle.clamp(cameraX, 0, Battle.W-320);
+            cameraY = Battle.clamp(cameraY, -80, Battle.H-240);
             return;
         }
         if (cameraReturning) {
             Battle.Unit target = game.units[playerActor()];
-            int x = Battle.clamp(target.x - 160, 0, 160), y = Battle.clamp(target.y - 100, 0, 40);
+            int x = Battle.clamp(target.x - 160, 0, Battle.W-320), y = Battle.clamp(target.y - 100, 0, Battle.H-240);
             cameraX = cameraApproach(cameraX, x);
             cameraY = cameraApproach(cameraY, y);
             if (cameraX == x && cameraY == y)
@@ -1815,8 +1828,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             tx = u.x - 160;
             ty = u.y - 100;
         }
-        tx = Math.max(0, Math.min(160, tx));
-        ty = Battle.clamp(ty, queenDialogue && !queenProjectile ? -100 : 0, 40);
+        tx = Math.max(0, Math.min(Battle.W-320, tx));
+        ty = Battle.clamp(ty, queenDialogue && !queenProjectile ? -100 : 0, Battle.H-240);
         cameraX = cameraApproach(cameraX, tx);
         cameraY = cameraApproach(cameraY, ty);
         if (Math.abs(cameraX - tx) < 4)
@@ -1829,15 +1842,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         net.revision=0;
         Image terrain = load("land" + map);
         terrain.getRGB(pixels, 0, terrainWidth, 0, 0, terrainWidth, terrainHeight);
-        if (s > 1) {
+        {
             if (onlineGround == null)
-                onlineGround = new byte[15840];
+                onlineGround = new byte[(Battle.W*Battle.H+7)/8];
             DataInputStream in = new DataInputStream(getClass().getResourceAsStream("/collision" + map + ".dat"));
             in.readFully(onlineGround);
             in.close();
-        } else
-            onlineGround = null;
-        for (int i = 0; i < 8; i++)
+        }
+        for (int i = 0; i < tiles.length; i++)
             dirty[i] = true;
         miniDirty = true;
     }
@@ -1845,35 +1857,35 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     byte[] onlineGround;
 
     public boolean solid(int x, int y) {
-        if (x < 0 || x >= 480 || y < 0 || y >= 264)
+        if (x < 0 || x >= Battle.W || y < 0 || y >= Battle.H)
             return false;
         if (onlineGround != null) {
-            int i = y * 480 + x;
+            int i = y * Battle.W + x;
             return (onlineGround[i >> 3] & (1 << (i & 7))) != 0;
         }
         if((map==6||map==7)&&hardTerrain!=null){
-            int bit=y*480+x;
+            int bit=y*Battle.W+x;
             return (hardTerrain[bit>>3] & 1<<(bit&7))!=0;
         }
         return pixels != null && (pixels[(y * s) * terrainWidth + x * s] >>> 24) > 96;
     }
 
     public int surface(int x, int from) {
-        if (x < 3 || x >= 477)
-            return 294;
-        for (int y = Math.max(0, from); y < 264; y++)
+        if (x < 3 || x >= Battle.W-3)
+            return Battle.H+30;
+        for (int y = Math.max(0, from); y < Battle.H; y++)
             if (solid(x - 2, y) || solid(x + 2, y))
                 return y;
-        return 294;
+        return Battle.H+30;
     }
 
     public void crater(int x, int y, int r) {
         if(map>=8&&map<=11)return;
         if (onlineGround != null)
-            for (int py = Math.max(0, y - r); py <= Math.min(263, y + r); py++)
-                for (int px = Math.max(0, x - r); px <= Math.min(479, x + r); px++)
+            for (int py = Math.max(0, y - r); py <= Math.min(Battle.H-1, y + r); py++)
+                for (int px = Math.max(0, x - r); px <= Math.min(Battle.W-1, x + r); px++)
                     if ((px - x) * (px - x) + (py - y) * (py - y) <= r * r && diggable(px, py)) {
-                        int i = py * 480 + px;
+                        int i = py * Battle.W + px;
                         onlineGround[i >> 3] &= ~(1 << (i & 7));
                     }
         miniDirty = true;
@@ -1891,7 +1903,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     pixels[idx] = (p & 0xff000000) | ((p & 0x00fefefe) >>> 1);
                 }
             }
-        for (int i = start / (60 * s); i <= end / (60 * s) && i < 8; i++)
+        for (int i = start / (60 * s); i <= end / (60 * s) && i < tiles.length; i++)
             dirty[i] = true;
     }
 
@@ -1899,7 +1911,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if (pixels == null)
             return;
         int tw = 60 * s;
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < tiles.length; i++)
             if (dirty[i]) {
                 for (int y = 0; y < terrainHeight; y++)
                     System.arraycopy(pixels, y * terrainWidth + i * tw, scratch, y * tw, tw);
@@ -1988,8 +2000,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         else if (mode == 0) {
             drawLobby();
         }
-        else if (mode == 5)
-            drawResult();
+        else if (mode == 5) {
+            // Finish the last combat banners over the battlefield before painting results.
+            if(combatTitles.size>0&&pixels!=null)drawBattle();else drawResult();
+        }
         else if (mode == 6)
             drawShop();
         else {
@@ -2001,6 +2015,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             else if (mode == 5)
                 drawResult();
         }
+        if(mode==1||mode==5)combatTitles.draw(System.currentTimeMillis());
         if(mode==0&&ranking.opened)ranking.draw();
         if (mode == 0 && net.social.opened) net.social.draw();
         if(!net.soloSearching()){
@@ -2010,7 +2025,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             popup.draw();
             typing.draw();
         }
-        if(!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened)drawBattleNotice();
+        if(!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened&&!((mode==1||mode==5)&&combatTitles.size>0))drawBattleNotice();
         // HF32: forge result above the toast; interactive modal dialogs stay unobscured.
         if(mode==18&&presentation.boot==2&&!net.soloSearching()&&!popup.opened&&!presentation.settings&&!typing.active())forge.drawResultOverlay();
         if (presentation.showFps) {
@@ -2461,7 +2476,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             rebuildTiles();
             clip(0, 0, 320, 240);
             img(background, 0, 0);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < tiles.length; i++) {
                 int x = i * 60 - cameraX;
                 if (x > -61 && x < 320)
                     img(tiles[i], x, -cameraY);
@@ -2473,7 +2488,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             drawAimRay();
             loadout.preview();
             for (int i = 0; presentation.effects && i < game.trailCount; i++) {
-                if(game.trailWeapon[i]==8){
+                if(game.trailWeapon[i]==8&&!game.trailPowered[i]){
                     int x=game.trailX[i]/256-cameraX,y=game.trailY[i]/256-cameraY;
                     int radius=Math.max(1,3-game.trailAge[i]/5);
                     if(worldVisible(x-radius,y-radius,radius*2,radius*2))oval(x-radius,y-radius,radius*2,radius*2,game.trailAge[i]<5?0xb8e778:0x688449);
@@ -2508,7 +2523,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 } else if (b.fly) {
                     drawFlight(b.vx, b.vy, b.age / 8 % 2, x, y);
                 } else if(b.weapon==8&&tribalArt.playerSpear(b)){
-                    // Bulan spear sprite, already cached during Loading.
+                    // Preserve the normal 32-direction spear; powered shots use the cached pike2 totem.
                 } else if(combatWeapons.ready(b.weapon)){
                     if(worldVisible(x-24,y-24,48,48))combatWeapons.projectile(b,x,y);
                 } else if(worldVisible(x-size/2,y-size/2,size,size))
@@ -2539,7 +2554,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         drawHud();
         if(!TribalRules.active(game))drawDungeonSpeech();else tribalArt.overlay();
         drawPowCutin();conditions.draw();
-        if (training && !game.busy()) {
+        if (training && battleControlsVisible()) {
             panel(52, 149, 208, 42);
             center(game.turn <= 1 ? "Giữ " + keyBindings.name(32) + " để lấy lực" : "Chỉnh góc để bắn trúng bia", 156, 152);
             center("Thả phím khi lực đạt 50-60", 156, 169);
@@ -2548,7 +2563,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void drawAimFan() {
-        if (!game.input() || !isLocalTurn())
+        if (!battleControlsVisible())
             return;
         Battle.Unit u = game.units[game.active];
         game.refreshAim(u);
@@ -2577,7 +2592,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void drawAimRay() {
-        if (!game.input() || !isLocalTurn())
+        if (!battleControlsVisible())
             return;
         Battle.Unit u = game.units[game.active];
         int distance = game.guideDistance(u);
@@ -3236,7 +3251,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         Battle.Unit u = game.units[index];
-        if(u.weapon==8&&tribalArt.heldPlayerSpear(u.face,unitAnimation(index),Battle.aimAngle(u),x+u.face*handOffsetX(index),y+handOffsetY(index)))return;
+        if(u.weapon==8&&!(index==game.active&&game.pow)&&tribalArt.heldPlayerSpear(u.face,unitAnimation(index),Battle.aimAngle(u),x+u.face*handOffsetX(index),y+handOffsetY(index)))return;
         if(Battle.isThrown(u.weapon)&&combatWeapons.draw(u.weapon,index==game.active&&game.pow,WeaponCombatArt.HELD,heldFrame(index),x+u.face*handOffsetX(index),y+handOffsetY(index),heldTransform(index)))return;
         int size = handSize(u.weapon);
         Image art = heldArt(u.weapon);
@@ -3316,7 +3331,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     int battleTimerX() { return TribalRules.twins(game)?150:160; }
-    boolean passHit(int x,int y) { int left=battleTimerX()-16;return x>=left&&x<left+32&&y>=62&&y<76; }
+    boolean passHit(int x,int y) { int left=battleTimerX()-16;return battleControlsVisible()&&x>=left&&x<left+32&&y>=62&&y<76; }
 
     void drawTop() {
         boolean twinBossHud=TribalRules.twins(game);
@@ -3371,7 +3386,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             drawBossStatus();
             if(game.active==1)drawTeamName();
         }
-        if (game.units[game.active].frozen != 2 && !game.over && !game.busy() && !game.pendingNext && isLocalTurn()) {
+        if (battleControlsVisible()) {
             int seconds = (game.countdown + 29) / 30;
             String digits = "" + seconds;
             int timerX = battleTimerX();
@@ -3426,7 +3441,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         line(x, y, x + 23, y, color);
         line(x, y, x, y + 23, color);
         line(x + 23, y, x + 23, y + 23, color);
-        nativeFill(hudPortraitHP, x + 1, y + 24, 22, 2, game.units[index].hp, game.units[index].maxHp);
+        // Always paint the empty track first; a zero-HP portrait must not show the map behind it.
+        rect(x + 1, y + 24, 22, 2, 0x293040);
+        if (!defeated) nativeFill(hudPortraitHP, x + 1, y + 24, 22, 2, game.units[index].hp, game.units[index].maxHp);
         if (!defeated && index == game.active && !game.over)
             drawSelectionGlow(x - 2, y - 2, 28, 28);
     }
@@ -3452,8 +3469,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         img(hudMapSettings, 302, 1);
         img(hudMapClose, 311, 1);
         text("Dừng", 270, 0);
-        int left = 249 + Battle.clamp(cameraX, 0, 160) * 70 / 480, top = 9 + Battle.clamp(cameraY, 0, 40) * 34 / 264;
-        int width = 320 * 70 / 480, height = Math.min(240, 264 - Math.max(0, cameraY)) * 34 / 264;
+        int left = 249 + Battle.clamp(cameraX, 0, Battle.W-320) * 70 / Battle.W, top = 9 + Battle.clamp(cameraY, 0, Battle.H-240) * 34 / Battle.H;
+        int width = 320 * 70 / Battle.W, height = Math.min(240, Battle.H - Math.max(0, cameraY)) * 34 / Battle.H;
         line(left, top, left + width, top, 0xf3f0dc);
         line(left, top, left, top + height, 0xf3f0dc);
         line(left + width, top, left + width, top + height, 0xf3f0dc);
@@ -3462,7 +3479,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             Battle.Unit u = game.units[i];
             if (loadout.hidden(i) || game.dungeonStage>0&&u.hp<=0)
                 continue;
-            oval(248 + u.x * 70 / 480, 8 + Math.min(264, u.y) * 34 / 264, 3, 3,
+            oval(248 + u.x * 70 / Battle.W, 8 + Math.min(Battle.H, u.y) * 34 / Battle.H, 3, 3,
                     u.hp <= 0 ? 0x9b9b9b : (game.teams ? u.team == 0 : i == 0) ? 0x48aeff : 0xff3734);
         }
     }
@@ -3483,58 +3500,64 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void drawHud() {
         Battle.Unit u = game.units[playerActor()];
-        img(hudAngleJoin, 0, 198);
-        // Buff history belongs to the active actor, not the local player.
-        // Show the same ordered list for humans and bots on both teams.
-        for (int i = 0; i < game.usedPropCount; i++) {
-            int x = 46 + i % 6 * 25, y = 189 - i / 6 * 25, id = game.usedPropHistory[i];
-            img(hudPropSlot, x, y);
-            img(buffArt(id), x - 1, y + 1);
+        boolean controls=battleControlsVisible();
+        if(controls){
+            img(hudAngleJoin, 0, 198);
+            // Buff history belongs to the active actor, not the local player.
+            // Show the same ordered list for humans and bots on both teams.
+            for (int i = 0; i < game.usedPropCount; i++) {
+                int x = 46 + i % 6 * 25, y = 189 - i / 6 * 25, id = game.usedPropHistory[i];
+                img(hudPropSlot, x, y);
+                img(buffArt(id), x - 1, y + 1);
+            }
+            // Paint power numbers and pointer over the buff icons.
+            drawPowerRuler(u);
+            drawAngleDial(u);
         }
-        // Paint power numbers and pointer over the buff icons.
-        drawPowerRuler(u);
-        drawAngleDial(u);
-        img(hudHealthFrame, 208, 212);
+        if(controls)img(hudHealthFrame,208,212);
+        else if(hudHealthFrame!=null)part(hudHealthFrame,0,0,Math.min(68,hudHealthFrame.getWidth()/s),hudHealthFrame.getHeight()/s,208,212,false);
         nativeFill(hudEnergyFill, 210, 214, 54, 6, u.energy, u.maxEnergy);
         nativeFill(hudHealthFill, 210, 223, 63, 11, u.hp, u.maxHp);
         center("" + u.energy, 237, 212);
         center("" + u.hp, 241, 222);
-        int rage = Battle.clamp(u.rage, 0, 100);
-        part(hudPowRing, rage / 10 * 44, 0, 44, 44, 270, 188, false);
-        if (rage >= 100) {
-            if (frame / 5 % 2 == 0) {
-                img(hudPowReady, 278, 195);
-            } else
+        if(controls){
+            int rage = Battle.clamp(u.rage, 0, 100);
+            part(hudPowRing, rage / 10 * 44, 0, 44, 44, 270, 188, false);
+            if (rage >= 100) {
+                if (frame / 5 % 2 == 0) {
+                    img(hudPowReady, 278, 195);
+                } else
+                    img(hudPowLabel, 282, 202);
+            } else {
                 img(hudPowLabel, 282, 202);
-        } else {
-            img(hudPowLabel, 282, 202);
-            center(isLocalTurn() && game.pow ? "Đã bật" : "" + rage, 292, 220);
-        }
-        if (isLocalTurn() && game.pow) {
-            line(272, 188, 311, 188, 0xffe37e);
-            line(272, 232, 311, 232, 0xffe37e);
-        }
-        for (int i = 0; i < 5; i++) {
-            img(hudPropSlot, 296, 50 + i * 27);
-            img(propDisabled(i, u) ? grayProp(i) : propArt[i], 295, 51 + i * 27);
-            String boundKey = keyBindings.name(PROP_KEYS[i].charAt(0) + 32);
-            int keyRight = i == 3 || i == 4 && u.flyCooldown > 0 ? 304 : 319;
-            int keyX = Math.min(297, keyRight - textWidth(boundKey));
-            rect(keyX - 1, 50 + i * 27, textWidth(boundKey) + 2, 9, 0x263444);
-            text(boundKey, keyX, 48 + i * 27);
-            if (i == 4 && u.flyCooldown > 0) {
-                text("" + Math.min(2, u.flyCooldown), 306, 48 + i * 27);
+                center(isLocalTurn() && game.pow ? "Đã bật" : "" + rage, 292, 220);
             }
-            if (i == 3) {
-                rect(305, 50 + i * 27, 15, 10, 0x172235);
-                text("" + u.heals, 306, 48 + i * 27);
+            if (isLocalTurn() && game.pow) {
+                line(272, 188, 311, 188, 0xffe37e);
+                line(272, 232, 311, 232, 0xffe37e);
             }
+            for (int i = 0; i < 5; i++) {
+                img(hudPropSlot, 296, 50 + i * 27);
+                img(propDisabled(i, u) ? grayProp(i) : propArt[i], 295, 51 + i * 27);
+                String boundKey = keyBindings.name(PROP_KEYS[i].charAt(0) + 32);
+                int keyRight = i == 3 || i == 4 && u.flyCooldown > 0 ? 304 : 319;
+                int keyX = Math.min(297, keyRight - textWidth(boundKey));
+                rect(keyX - 1, 50 + i * 27, textWidth(boundKey) + 2, 9, 0x263444);
+                text(boundKey, keyX, 48 + i * 27);
+                if (i == 4 && u.flyCooldown > 0) {
+                    text("" + Math.min(2, u.flyCooldown), 306, 48 + i * 27);
+                }
+                if (i == 3) {
+                    rect(305, 50 + i * 27, 15, 10, 0x172235);
+                    text("" + u.heals, 306, 48 + i * 27);
+                }
+            }
+            String powKey = keyBindings.name('b');
+            text(powKey, Math.min(306, 319 - textWidth(powKey)), 188);
+            if (buffFlash > 0 && mode != 3)
+                drawTools();
         }
         loadout.hud();
-        String powKey = keyBindings.name('b');
-        text(powKey, Math.min(306, 319 - textWidth(powKey)), 188);
-        if (buffFlash > 0 && mode != 3)
-            drawTools();
         text(freeCamera ? "Về NV" : "Camera", 2, 187);
     }
 
@@ -3600,12 +3623,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void nativeFill(Image art, int x, int y, int w, int h, int value, int maximum) {
+        if (art == null || maximum <= 0 || value <= 0) return;
         int width = w * Battle.clamp(value, 0, maximum) / maximum;
         if (width > 0)
             part(art, 0, 0, width, h, x, y, false);
     }
 
     void drawTools() {
+        if(!battleControlsVisible())return;
         drawSelectionGlow(292, 48 + propSelection * 27, 28, 28);
     }
 
@@ -4351,6 +4376,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             net.open();
             return;
         }
+        if((mode==1||mode==3)&&!battleControlsVisible()&&!(x>=248&&y<9))return;
         if (onlineBattle() && (mode == 1 || mode == 3 || mode == 5)) {
             if (mode == 5) {
                 net.results.pointer(x, y);

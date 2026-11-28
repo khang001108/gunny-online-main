@@ -907,6 +907,135 @@
       }
     },
     {
+      "weapon": 8,
+      "normal": {
+        "source": "image\\bomb\\blastout\\blastout482.swf",
+        "sha256": "cecce232a46e96b88783ab89fc4e3ddde33595389d29e8c7fd28cdf4b60aa78a",
+        "symbol": "bullet482",
+        "bitmap_ids": [
+          26
+        ]
+      },
+      "bpow": {
+        "source": "image\\bomb\\blastout\\blastout492.swf",
+        "sha256": "4f7615810ba5ed1341c6e9a8587e5f76c397b0521b5adde424f1473260cdde07",
+        "symbol": "bullet492",
+        "bitmap_ids": [
+          27
+        ]
+      },
+      "normal_impact": {
+        "source": "image\\bomb\\bullet\\bullet481.swf",
+        "sha256": "f06ac6991c637150e8ece1f2162a6affeab2bbb83760adeb928a6ddab8b6f5fe",
+        "symbol": "blastOutMovie481",
+        "source_frames": 51,
+        "sampled_source_frames": [
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6,
+          6,
+          7,
+          8,
+          8,
+          9,
+          10,
+          10,
+          11,
+          12,
+          12,
+          13,
+          14,
+          14,
+          15,
+          16,
+          16,
+          17
+        ]
+      },
+      "bpow_impact": {
+        "source": "image\\bomb\\bullet\\bullet491.swf",
+        "sha256": "14f52486b48160b741fe0933dd2a715a8e7e38a0a0f73b2b7e74977354ee8e92",
+        "symbol": "blastOutMovie491",
+        "source_frames": 51,
+        "sampled_source_frames": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          9,
+          10,
+          11,
+          12,
+          13,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          19,
+          20,
+          21
+        ]
+      },
+      "scales": {
+        "1": {
+          "atlas_size": [
+            512,
+            443
+          ],
+          "decoded_rgba_bytes": 907264,
+          "unique_regions": 179,
+          "section_frames": [
+            16,
+            16,
+            48,
+            48,
+            8,
+            8,
+            25,
+            25
+          ],
+          "packed_bytes": 426299,
+          "sha256": "c20dbaadd3584059b6615ead48f41bba407e6ed7311ca56f5e4cb8b94c63bd32"
+        },
+        "2": {
+          "atlas_size": [
+            1024,
+            892
+          ],
+          "decoded_rgba_bytes": 3653632,
+          "unique_regions": 179,
+          "section_frames": [
+            16,
+            16,
+            48,
+            48,
+            8,
+            8,
+            25,
+            25
+          ],
+          "packed_bytes": 1427005,
+          "sha256": "4318362ac9cada4b82b18a13ef29cc41bbc8051eb32bf5fd691c267ce6965ded"
+        }
+      },
+      "normal_renderer": "Existing hf20-player-spear32, 32 directions and grip preserved",
+      "bpow_spin": "Same 16-direction cadence as powered weapon 4 (fridge)"
+    },
+    {
       "weapon": 9,
       "normal": {
         "source": "image\\bomb\\blastout\\blastout141.swf",

@@ -23,8 +23,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '46':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF46. Extract the combined HF46 ZIP into the repository root.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '47':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF47 (Map 125%). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -160,16 +160,30 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
-            required_classes = ('GameRelease.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
+            required_classes = ('GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
             for required in required_classes:
                 if required not in candidate.namelist():
                     raise SystemExit('Missing wing/release class: '+required)
             if APP_VERSION.encode('ascii') not in candidate.read('GameRelease.class'):
                 raise SystemExit('Wrong GameRelease.class version')
-            for weapon in (0,1,2,3,4,5,7,9):
+            for weapon in (0,1,2,3,4,5,7,8,9):
                 required = 'weapon-combat-'+str(weapon)+'.dat'
                 if required not in overlays or not overlays[required].startswith(b'GWC1') or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale normal/POW weapon art: '+required)
+            for title in range(1,7):
+                required = f'combat-title-{title}.png'
+                if required not in overlays or candidate.read(required) != overlays[required]:
+                    raise SystemExit('Missing or stale combat title: '+required)
+            scale = 2 if 'E6' in name else 1
+            for map_id in range(12):
+                terrain_name = f'land{map_id}.png'
+                data = overlays.get(terrain_name, b'')
+                if len(data)<24 or int.from_bytes(data[16:20],'big')!=600*scale or int.from_bytes(data[20:24],'big')!=330*scale:
+                    raise SystemExit('Missing or wrong 125% terrain: '+terrain_name)
+                for kind in ('hard','collision'):
+                    asset = f'{kind}{map_id}.dat'
+                    if len(overlays.get(asset,b''))!=24750 or candidate.read(asset)!=overlays[asset]:
+                        raise SystemExit('Missing or stale 125% map mask: '+asset)
             required_wings = [f'wingv4-{w}-{a}.dat' for w,n in enumerate((13,14,14,15,12,5)) for a in range(n)]
             for required in required_wings:
                 if required not in overlays or candidate.read(required) != overlays[required]:
@@ -192,6 +206,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 time.sleep(0.3)
 
         if str(jar) in release_errors:
+            temp.unlink(missing_ok=True)
             continue
         with zipfile.ZipFile(jar) as installed:
             for entry in code.infolist():
@@ -226,11 +241,13 @@ for prefix in release_prefixes:
             props.get('MIDlet-Version') != APP_VERSION):
         raise SystemExit('Invalid current JAD: ' + str(current_jad))
 
-old_release = re.compile(r'(?:Gunny-E6-Online-|Gunny-E72-2009-Online-)([0-9]+)\.(?:jar|jad)')
+old_release = re.compile(r'(?:Gunny-E6-Online-|Gunny-E72-2009-Online-)[0-9]+(?:-[A-Za-z0-9]+)*\.(?:jar|jad)')
+old_hashes = re.compile(r'Gunny-(?:[0-9]+(?:-[A-Za-z0-9]+)*|mapfill)-SHA256\.txt')
+current_files = {prefix + release_suffix + ext for prefix in release_prefixes for ext in ('.jar','.jad')}
+current_files.add(release_hashes.name)
 cleanup_errors = []
 for path in sorted(downloads.iterdir()):
-    match = old_release.fullmatch(path.name)
-    if not match or match.group(1) == release_suffix or not path.is_file():
+    if path.name in current_files or not path.is_file() or not (old_release.fullmatch(path.name) or old_hashes.fullmatch(path.name)):
         continue
     try:
         path.unlink()
@@ -239,7 +256,7 @@ for path in sorted(downloads.iterdir()):
         cleanup_errors.append(path.name)
 if cleanup_errors:
     raise SystemExit('Build OK, nhung chua xoa duoc file cu. Dong chuong trinh dang mo file va build lai: ' + ', '.join(cleanup_errors))
-print('Rebuilt and verified current E72/E6 ' + APP_VERSION + ' JAR and JAD. Old installers removed.')
+print('Rebuilt and verified E72/E6 '+APP_VERSION+' JAR and JAD with canonical filenames.')
 
 # Release marker checked in Docker. Written only after both builds pass.
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]

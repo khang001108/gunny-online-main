@@ -17,7 +17,7 @@ final class OnlineReplay {
         if(net.processingSince==0)net.processingSince=System.currentTimeMillis();
         if(stage==1)return; // No projectile or crater packets while the server resolves.
         byte[] start=block(in),end=block(in);
-        if(serverTurn==finished){net.resolutionSeen=resolved;return;}
+        if(serverTurn==finished){net.resolutionSeen=resolved||net.resultConfirmed;return;}
         if(playing&&turn==serverTurn)return;
         turn=serverTurn;done=resolved;result=end;playing=true;
         own=net.predicting&&net.predictedTurn==serverTurn&&net.localTurn();
@@ -40,7 +40,7 @@ final class OnlineReplay {
         try{
             net.c.resetOnlineTerrain();net.readSnapshot(new DataInputStream(new ByteArrayInputStream(result)));
             net.c.game.deferNext=true;net.c.game.pendingNext=done;
-            net.predicting=false;net.resolutionSeen=done;finished=turn;playing=false;result=null;net.lastPoll=0;
+            net.predicting=false;net.resolutionSeen=done||net.c.game.over;finished=turn;playing=false;result=null;net.lastPoll=0;
         }catch(IOException e){net.disconnect("Không đọc được kết quả phát bắn.");}
     }
 }

@@ -22,7 +22,7 @@ final class AntCaveRules {
  static boolean summoning(Battle b){return b.botPhase>=REINFORCEMENTS&&b.botPhase<ANT_INTRO;}
  static boolean antOpening(Battle b){return b.botPhase>=ANT_INTRO&&b.botPhase<ANT_INTRO_END;}
  static void placeAlly(Battle b,int slot){
-  Battle.Unit u=b.units[slot];u.x=(b.dungeonStage==1?240:90)+allyOffset(slot);u.y=b.ground.surface(u.x,20);u.face=1;b.refreshAim(u);
+  Battle.Unit u=b.units[slot];u.x=Battle.mapCoordinate(b.dungeonStage==1?240:90)+allyOffset(slot);u.y=b.ground.surface(u.x,20);u.face=1;b.refreshAim(u);
  }
  static int allyOffset(int slot){return slot==0?0:slot==2?-35:35;}
 
@@ -161,7 +161,7 @@ final class AntCaveRules {
   if(elapsed>=35)advanceGuards(b,GUARDS.length);
   if(elapsed>=95){b.botPhase=0;b.next();}
  }
- static void spawn(Battle b,int slot,int type,int difficulty){Battle.Unit u=b.units[slot];u.npc=type;u.human=false;u.team=1;u.x=type==3?405:310+slot/2*55;u.y=b.ground.surface(u.x,20);u.vy=u.walk=0;u.dead=false;u.weapon=type==3?9:0;u.face=-1;u.angle=45;u.power=60;u.heals=u.rage=u.freezeTurns=u.frozen=u.invisible=u.attackTicks=u.flashTicks=u.landingTicks=0;DungeonBalance.spawn(b,u);b.refreshAim(u);}
+ static void spawn(Battle b,int slot,int type,int difficulty){Battle.Unit u=b.units[slot];u.npc=type;u.human=false;u.team=1;u.x=Battle.clamp(Battle.mapCoordinate(type==3?405:310+slot/2*55),18,Battle.W-18);u.y=b.ground.surface(u.x,20);u.vy=u.walk=0;u.dead=false;u.weapon=type==3?9:0;u.face=-1;u.angle=45;u.power=60;u.heals=u.rage=u.freezeTurns=u.frozen=u.invisible=u.attackTicks=u.flashTicks=u.landingTicks=0;DungeonBalance.spawn(b,u);b.refreshAim(u);}
  static String name(int type,boolean queenStage){return type==3?"Nữ Vương Kiến":queenStage?"Kiến vệ sĩ":type==1?"Kiến trinh sát":"Kiến tiên phong";}
  static void place(Battle battle, int slot, int stage, int spawned) {
   Battle.Unit unit = battle.units[slot];
@@ -171,7 +171,7 @@ final class AntCaveRules {
    unit.x = left ? 56 + spacing : Battle.W - 56 - spacing;
    unit.face = left ? 1 : -1;
   } else {
-   unit.x = unit.npc == 3 ? 356 : 310;
+   unit.x = Battle.mapCoordinate(unit.npc == 3 ? 356 : 310);
    unit.face = -1;
   }
   unit.y = battle.ground.surface(unit.x, stage == 2 ? 95 : 20);

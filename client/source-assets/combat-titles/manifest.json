@@ -1,0 +1,181 @@
+{
+  "source": "Source Flash/FlashSV1/ui/vietnam/swf/game.swf",
+  "source_sha256": "c4507669501f174e7d63b9b4651c14ce80947bc9fd16ae71135cc358d714dcd2",
+  "note": "Original achiev7 artwork spells Đòn trí mạng; preserved unchanged.",
+  "titles": [
+    {
+      "id": 1,
+      "name": "Đòn chí mạng",
+      "symbol": "asset.game.achiev7",
+      "bitmap": 65,
+      "original_size": [
+        295,
+        57
+      ],
+      "export_sha256": "b86c77687c8e70d93b84311e052a84696be08038ae07b100dd963727d8d18293",
+      "assets": [
+        {
+          "path": "assets1/combat-title-1.png",
+          "size": [
+            176,
+            34
+          ],
+          "sha256": "cc33ae471d4edd5d5d0d48609437cc7506d12a8670187a777f2179b0968cf389"
+        },
+        {
+          "path": "assets2/combat-title-1.png",
+          "size": [
+            352,
+            68
+          ],
+          "sha256": "6e3e098243f395ad3b581fb9440dbeaf173c8abc6ac6fd755035ea915cd139bc"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Siêu chuẩn",
+      "symbol": "asset.game.achiev3",
+      "bitmap": 157,
+      "original_size": [
+        295,
+        57
+      ],
+      "export_sha256": "0b810cc973f1aed2bad2a22414b7678534d2ff91ab7d5350ba9bfc5078df7e89",
+      "assets": [
+        {
+          "path": "assets1/combat-title-2.png",
+          "size": [
+            176,
+            34
+          ],
+          "sha256": "1c9d8c3531a28ea03015c2f418458e2150c35963d7ef895ddf92944e2247b3d1"
+        },
+        {
+          "path": "assets2/combat-title-2.png",
+          "size": [
+            352,
+            68
+          ],
+          "sha256": "f041d36ec0faeccacc3136ed68d250d7ff7bccc12e878e82934835e99dd4150e"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Vua bắn ngược",
+      "symbol": "asset.game.achiev1",
+      "bitmap": 200,
+      "original_size": [
+        350,
+        92
+      ],
+      "export_sha256": "166c1f045edfdc95cec3a2542765afecfff625c0cbfb390011c16568df27b770",
+      "assets": [
+        {
+          "path": "assets1/combat-title-3.png",
+          "size": [
+            176,
+            46
+          ],
+          "sha256": "30bd526731a611360ee108dffe759c213de8adcadcacb4cd81f266c24343816e"
+        },
+        {
+          "path": "assets2/combat-title-3.png",
+          "size": [
+            352,
+            93
+          ],
+          "sha256": "25533434549b1b13cfc03c063dcd05cb380d6c8303f839eb27171c82720a2f62"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Hạt nhân thần chưởng",
+      "symbol": "asset.game.achiev2",
+      "bitmap": 282,
+      "original_size": [
+        326,
+        60
+      ],
+      "export_sha256": "3ed5aded148254448a79fc245a1d9d7a8289c9fa2ecf4f26b4aaf09713a0f1c4",
+      "assets": [
+        {
+          "path": "assets1/combat-title-4.png",
+          "size": [
+            176,
+            32
+          ],
+          "sha256": "b87ce4fbc5d8d00f402937704b19418f4ad98ff35a013037dd72cb831748fb00"
+        },
+        {
+          "path": "assets2/combat-title-4.png",
+          "size": [
+            352,
+            65
+          ],
+          "sha256": "9dae903de45a9d2c376ca5ca184da6e21694e279a4f15cee7bc04942c1a9b5ba"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Tức nước vỡ bờ",
+      "symbol": "asset.game.achiev4",
+      "bitmap": 38,
+      "original_size": [
+        295,
+        57
+      ],
+      "export_sha256": "dcb751edf472e7b4427486e53302b7950e1edfbc573d7602927bd12fb75ac4a1",
+      "assets": [
+        {
+          "path": "assets1/combat-title-5.png",
+          "size": [
+            176,
+            34
+          ],
+          "sha256": "3fbd11691f8f232f6482dfb88e84f5a712ef142ad96884622a91fd9f6e85e2c0"
+        },
+        {
+          "path": "assets2/combat-title-5.png",
+          "size": [
+            352,
+            68
+          ],
+          "sha256": "673616089034ecfcb9328ed8fbb02ef9ed3e6406fbfdf75a167f6605c05533d7"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Kỹ thuật siêu phàm",
+      "symbol": "asset.game.achiev5",
+      "bitmap": 185,
+      "original_size": [
+        350,
+        92
+      ],
+      "export_sha256": "824032c5fe7727b5a208fb83ac4210c0758baed7f5d43652c76ae2e12415b142",
+      "assets": [
+        {
+          "path": "assets1/combat-title-6.png",
+          "size": [
+            176,
+            46
+          ],
+          "sha256": "ead1df0421840e27f52c1a0ced628107548d17b1ea2a7ad63b923037246de681"
+        },
+        {
+          "path": "assets2/combat-title-6.png",
+          "size": [
+            352,
+            93
+          ],
+          "sha256": "fd0e838819ed3c9ef560fbc9fdb1396497b856d77f38937350d7eb154717088a"
+        }
+      ]
+    }
+  ]
+}

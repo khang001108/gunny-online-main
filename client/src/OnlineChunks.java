@@ -212,7 +212,7 @@ final class OnlineChunks {
         // Never replace a predicted projectile with the terminal snapshot mid-flight.
         // A 30s failsafe retains recovery for a genuinely stuck simulation.
         // HF28: pendingNext stops physics. A resolved terminal snapshot must win over stale balls.
-        boolean authoritativeEnd=SulanRules.active(net.c.game)&&terminal&&resolved&&finalFrame!=null;
+        boolean authoritativeEnd=terminal&&finalFrame!=null&&(SulanRules.active(net.c.game)&&resolved||net.phase==2&&(net.c.game.over||!net.predicting));
         if(!authoritativeEnd&&elapsed<30000&&(net.c.game.ballCount>0||net.c.game.bursts>0||net.c.powShotPending))return;
         boolean timedOut=authoritativeEnd||elapsed>=5000;
         if(!timedOut&&((!net.c.game.pendingNext&&!net.c.game.over&&!(SulanRules.active(net.c.game)&&resolved))||net.c.powShotPending))return;

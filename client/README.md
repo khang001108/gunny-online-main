@@ -2,7 +2,7 @@
 
 ## Đạn và hiệu ứng nổ thường / Bpow trên E72
 
-Tám vũ khí đang mở dùng đúng cặp Common/Special trong tài nguyên gốc: Lựu đạn 101/111, Pháo 161/171, Tủ thuốc 341/351, Lu gạch 381/391, Tủ lạnh 321/331, Phi tiêu 121/131, Giỏ đồ 401/411, Sấm sét 141/151. Tủ lạnh bắn thường dùng TV; khi Bpow dùng tủ lạnh. VIP Thương Cổ giữ tài nguyên riêng hiện có.
+Tám vũ khí đang mở dùng đúng cặp Common/Special trong tài nguyên gốc: Lựu đạn 101/111, Pháo 161/171, Tủ thuốc 341/351, Lu gạch 381/391, Tủ lạnh 321/331, Phi tiêu 121/131, Giỏ đồ 401/411, Sấm sét 141/151. Tủ lạnh bắn thường dùng TV; khi Bpow dùng tủ lạnh. VIP Thương Cổ dùng Bpow pike2 `492`, nổ thường/Bpow `481`/`491`; giữ nguyên giáo thường 32 hướng và điểm cầm hiện tại. Bpow Thương Cổ dùng cùng nhịp quay với Bpow Tủ lạnh (16 hướng, 10 bước tuổi đạn mỗi hướng).
 
 `WeaponCombatArt` dùng 16 hướng đạn, giữ các frame động của điện/kéo, vệt bay theo chế độ bắn và 25 mốc hiệu ứng nổ. Ảnh được xoay, cắt và đóng gói sẵn trong `assets1/weapon-combat-*.dat` (E72) / `assets2` (E6); chỉ giải mã vũ khí có mặt lúc Loading và trước khi đổi vũ khí. Trong lúc vẽ đạn/nổ không đọc file, xoay ảnh hoặc tạo ảnh mới. Các atlas được giải phóng khi rời trận.
 
@@ -14,7 +14,9 @@ Nguồn và SHA256 nằm trong `source-assets/weapon-combat/manifest.json`. Sinh
 python client/tools/weapon_combat_assets.py --resource D:/gunny/Resource --ffdec D:/gunny/GunnyNokia/tools/ffdec/ffdec.jar
 ```
 
-Kiểm tra: `backend/tests/WeaponCombatCheck.java` và `client/tests/UiWeaponCombatCheck.java` (MicroEmulator 320×240 / 640×480), gồm bắn thường/Bpow, toàn bộ frame, đổi vũ khí, nhiều đạn/nổ, cache và snapshot online.
+Sinh riêng Thương Cổ bằng cách thêm `--weapons 8`; các pack khác được giữ nguyên.
+
+Kiểm tra: `backend/tests/WeaponCombatCheck.java`, `backend/tests/ProjectileSpinHF46Check.java` và `client/tests/UiWeaponCombatCheck.java` (MicroEmulator 320×240 / 640×480), gồm bắn thường/Bpow, toàn bộ frame, đổi vũ khí, nhiều đạn/nổ, cache và snapshot online.
 
 Mã nguồn client được lấy từ `D:/gunny/GunnyNokia/src` để có thể sửa và build ngay trong repo này. Không đưa thư viện build hoặc tài nguyên trùng lặp vào Git; tài nguyên được giữ từ các JAR phát hành hiện có.
 
@@ -67,3 +69,13 @@ Asset còn thiếu và nguồn ảnh: `client/VIP-ASSETS.json`. Source chỉ có
 ## Tà Thần
 
 Ba ải theo video người dùng: 20 lính bộ lạc (tối đa 6 lính cùng lúc, không bắt buộc hạ chiến sĩ), anh em Bulan, Sulan vàng → đỏ. Sau mỗi 2 lượt boss gọi bù lính vàng 3+1, đỏ 3+2; lính có lượt đánh, chọn cả cây đậu và nhân vật. Cần cập nhật cả server và JAR/JAD. Xem `../docs/TA-THAN-VIDEO.md`.
+
+## Danh hiệu chiến đấu
+
+Sáu danh hiệu dùng ảnh gốc SRC, server xét điều kiện cho PvP/phó bản/Bot và client hiện lần lượt mỗi ảnh 1,5 giây. Danh hiệu trượt từ phải sang trái và dừng ở giữa bên phải. Ẩn buff, đạo cụ, nút BPOW và khung góc/lực khi bắn hoặc lượt địch; đến lượt mình ngắm thì hiện lại, vẫn giữ HP/thể lực. Nạp sẵn cả bộ ảnh trước trận cho E72/E6; chí mạng luôn dùng số đỏ kể cả BPOW. Hạt nhân thần chưởng chỉ cần một đợt đủ 3 tia trúng cùng mục tiêu sau combo đã quy định. Cần dùng server và JAR mới cùng nhau. Chi tiết điều kiện, nguồn ảnh và kiểm tra: `../docs/COMBAT-TITLES.md`.
+
+## Map phóng to 125% · HF47
+
+Cả 12 map PvP/phó bản được phóng thật từ 480×264 lên 600×330. Nền và địa hình lớn hơn; giữ cỡ nhân vật, đạn, HUD và các hệ số sát thương/đường đạn. Va chạm, độ cứng, vị trí đứng, camera và bản đồ nhỏ cùng dùng kích thước mới. Không có phần nối thêm đất dưới đáy.
+
+Dùng đồng bộ server HF47 và hai bộ cài tên chuẩn E72/E6. Client cũ HF46 bị chặn để tránh hiển thị và va chạm lệch nhau. `client/build.py` luôn ghi đè hai cặp JAR/JAD tên chuẩn và giữ một file SHA256; không tạo biến thể theo từng lần sửa. Nếu giả lập khóa file, build báo cần đóng file đó rồi chạy lại, không xuất thêm tên khác. Chi tiết nguồn ảnh, kiểm tra và build: `../docs/MAP-SCALE.md`.

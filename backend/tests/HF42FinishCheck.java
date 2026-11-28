@@ -12,7 +12,7 @@ public final class HF42FinishCheck {
   b.units[1].hp=1;b.units[1].dead=false;b.units[1].x=320;b.units[1].y=180;if(stage==3){b.units[1].npc=TribalRules.SPEAR;b.tribalGoal=1;}
   return b;
  }
- static void aimAt(Battle b,int target){for(int i=0;i<b.ballCount;i++){Battle.Ball p=b.balls[i];p.homing=p.guided=false;p.x=b.units[target].x*256;p.y=181*256;p.vx=p.vy=0;}}
+ static void aimAt(Battle b,int target){for(int i=0;i<b.ballCount;i++){Battle.Ball p=b.balls[i];p.homing=p.guided=false;p.x=b.units[target].x*256;p.y=(b.units[target].y+1)*256;p.vx=p.vy=0;}}
  static void delay(Battle b,int result){ok(b.ending()&&!b.over&&!b.input(),"latched result blocks input");int turn=b.turn;ok(b.settle==Battle.RESULT_DELAY_TICKS,"full hold starts after action");for(int i=1;i<Battle.RESULT_DELAY_TICKS;i++){b.tick();ok(!b.over&&b.turn==turn&&!b.input(),"no summary or new turn during hold");}b.tick();ok(b.over&&b.winner==result&&b.winSerial==1,"summary only after full delay");b.tick();ok(b.winSerial==1,"no duplicate win");}
  static void volley(int stage,int diff,int shots,boolean triple){Battle b=base(stage,diff);b.extra=shots-1;b.triple=triple;b.fire();int start=b.turn;int firstKill=-1;
   for(int i=0;i<1800&&!b.ending();i++){if(b.ballCount>0)aimAt(b,1);b.tick();if(b.units[1].hp==0&&firstKill<0)firstKill=b.shotSerial;if(b.shotSerial<shots){ok(!b.over&&!b.ending()&&b.turn==start,"first lethal hit cannot end committed volley");ok(b.tribalFx==0,"no cutscene interrupts remaining rounds");}}

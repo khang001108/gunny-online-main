@@ -1,6 +1,6 @@
 # Đạn và nổ thường / Bpow — E72
 
-Đã áp dụng trực tiếp vào repo, gồm source client/backend, 8 atlas E72, 8 atlas E6, bộ cài JAR/JAD và SHA256. Không triển khai lên máy chủ từ xa.
+Đã áp dụng trực tiếp vào repo, gồm source client/backend, 9 atlas E72, 9 atlas E6, bộ cài JAR/JAD và SHA256. Không triển khai lên máy chủ từ xa.
 
 | Vũ khí | Đạn/nổ thường | Đạn/nổ Bpow |
 |---|---:|---:|
@@ -12,8 +12,9 @@
 | Phi tiêu | 121 | 131 |
 | Giỏ đồ | 401 | 411 |
 | Sấm sét | 141 | 151 |
+| VIP Thương Cổ (pike2) | Giữ giáo 32 hướng hiện tại; nổ 481 | Đạn 492; nổ 491 |
 
-VIP Thương Cổ giữ bộ riêng vì chưa xác minh được cặp Common/Special gốc của vũ khí tùy chỉnh này.
+Thương Cổ dùng đúng hàng pike2 đã chọn: ảnh thường hiện tại được giữ nguyên; Bpow dùng `bullet492` (tượng đá có cánh), quay cùng tốc độ và cùng pha với Bpow Tủ lạnh. Cấu hình gốc của biến thể `482`/`492` dùng hai phim nổ nền `481`/`491`; đã xác minh qua `BallList.xml`. Giáo thường tiếp tục dùng 32 hướng và điểm cầm cũ. Chỉ sinh thêm pack 8 để giữ nguyên các tài nguyên vũ khí khác.
 
 ## Cách chạy trên E72
 
@@ -26,9 +27,10 @@ Cần dùng cả backend đã sửa và JAR mới để nhận nổ Bpow khi xem
 ## Kiểm tra
 
 - Client biên dịch CLDC 1.1 / MIDP 2.0 và preverify bằng ProGuard 6.2.2; build cả E72/E6.
-- `WeaponCombatCheck`: 407 kiểm tra cờ thường/Bpow, sát thương/bán kính, 16 hướng, vệt bay và giới hạn số vụ nổ.
-- `UiWeaponCombatCheck`: 3.541 kiểm tra trên mỗi cấu hình 320×240 và 640×480. E72 chạy với `-Xmx32m`; E6 với `-Xmx128m`.
-- Vẽ đủ mọi hướng, frame động, các kiểu lật hình cầm, fade vệt bay và frame nổ cho cả 8 vũ khí. Xác nhận đạn và nổ thường/Bpow khác nhau, không giải mã thêm ảnh khi vẽ, cache được giải phóng.
+- `WeaponCombatCheck`: 457 kiểm tra cờ thường/Bpow, sát thương/bán kính, 16 hướng, vệt bay và giới hạn số vụ nổ.
+- `UiWeaponCombatCheck`: 3.934 kiểm tra trên mỗi cấu hình 320×240 và 640×480. E72 chạy với `-Xmx32m`; E6 với `-Xmx128m`.
+- Vẽ đủ mọi hướng, frame động, các kiểu lật hình cầm, fade vệt bay và frame nổ cho cả 9 vũ khí. Xác nhận đạn và nổ thường/Bpow khác nhau, không giải mã thêm ảnh khi vẽ, cache được giải phóng.
+- `ProjectileSpinHF46Check`: 469.130 kiểm tra, gồm đối chiếu trực tiếp 4.001 giá trị tuổi đạn của Bpow Thương Cổ với Bpow Tủ lạnh; `SpearVisualHF20Check`: 578 kiểm tra hướng và điểm cầm giáo thường.
 - Stress render 400 frame với 15 viên đạn và 16 vụ nổ đồng thời; E72 khoảng 0,5 ms/frame trên máy chạy MicroEmulator. Đây là phép đo trên máy tính, không phải FPS của E72 thật.
 - Round trip giữa backend và MIDP client: hai vụ nổ thường/Bpow đồng thời, đảo cờ khi tái sử dụng snapshot, đọc hết gói và giữ bán kính chính xác.
 - Các kiểm tra `Arsenal717ServerCheck`, `HF42FinishCheck`, `Battle754Check`, `HF45BalanceAdminCheck`, `ShotPacket650Check`, `ChunkPrefetchCheck`, `HF37NetworkCheck`, `TcpGameplayCheck`, `BattlePlaybackPacerCheck`, `BattleNetworkPolicyCheck`, `DeltaReusableCheck` đã qua. `TcpGameplayCheck` có một lần lỗi thời điểm lệnh lặp, lần chạy lại đã qua.

@@ -4,7 +4,7 @@ public final class WeaponCombatCheck {
     static void ok(boolean value,String message){if(!value)throw new AssertionError(message);checks++;}
     public static void main(String[] args){
         Battle.Ground ground=new Battle.Ground(){public boolean solid(int x,int y){return y>=200;}public int surface(int x,int from){return 200;}public void crater(int x,int y,int radius){}};
-        for(int weapon:new int[]{0,1,2,3,4,5,7,9}){
+        for(int weapon:new int[]{0,1,2,3,4,5,7,8,9}){
             Battle b=new Battle(ground);b.start(true);b.units[0].weapon=weapon;
             for(boolean powered:new boolean[]{false,true}){
                 b.pow=powered;Battle.Ball shot=b.make(45,60);int damage=shot.damage,radius=shot.radius;

@@ -55,7 +55,7 @@ final class WeaponCombatArt {
     }
     boolean projectile(Battle.Ball b,int x,int y){
         int rows=ready(b.weapon)?weapons[b.weapon].frames[b.powered?1:0].length/16:1;
-        int frame=Battle.visualFrame(b)+(b.age/2%rows)*16;
+        int frame=Battle.projectileAtlasFrame(b,rows);
         return draw(b.weapon,b.powered,PROJECTILE,frame,x,y,Sprite.TRANS_NONE);
     }
     boolean trail(int weapon,boolean powered,int frame,int age,int life,int x,int y){

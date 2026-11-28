@@ -45,8 +45,9 @@ public final class UiWeaponCombatCheck {
         c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();
         c.training=true;c.owned=1023;c.wornMask=3;c.equipped=0;c.beginMatch(0);c.prepareBattleAssets();c.mode=1;
         ok(c.combatWeapons.loads<8,"Loading only decodes participant weapons");
-        for(int weapon:new int[]{0,3,5,9,2,4,7,1}){
+        for(int weapon:new int[]{0,3,5,9,2,4,7,1,8}){
             c.combatWeapons.prepare(1<<weapon);var pack=c.combatWeapons.weapons[weapon];
+            if(weapon==8)c.tribalArt.preloadPlayerSpear();
             for(short[] frames:pack.frames)for(short frame:frames){
                 int offset=(frame&65535)*6;ok(offset+5<pack.regions.length,"Packed frame references a region");
                 ok((pack.regions[offset]+pack.regions[offset+2])*scale<=pack.atlas.getWidth()
@@ -76,13 +77,19 @@ public final class UiWeaponCombatCheck {
                 screenshot(c,"weapon-"+weapon+(powered?"-pow":"-normal"));
             }
         }
-        int loads=c.combatWeapons.loads;ok(loads==8,"All eight weapons have one cached pack each");
+        int loads=c.combatWeapons.loads;ok(loads==9,"All nine weapons have one cached pack each");
+        // The special spear renderer must route powered shots to the selected pike2 totem.
+        var spear=new Battle.Ball();spear.weapon=8;spear.powered=true;spear.age=30;spear.x=spear.y=55*256;
+        int expected=isolated(c,spear,null);
+        var spearImage=javax.microedition.lcdui.Image.createImage(110*scale,110*scale);c.g=spearImage.getGraphics();c.ox=c.oy=c.cameraX=c.cameraY=0;
+        c.g.setColor(0x1c283b);c.g.fillRect(0,0,110*scale,110*scale);
+        ok(c.tribalArt.playerSpear(spear)&&hash(spearImage)==expected,"Powered spear bypasses the ordinary staff sprite");
         var output=javax.microedition.lcdui.Image.createImage(320*scale,240*scale);var graphics=output.getGraphics();
         // Worst-case visible volley: fifteen projectiles, sixteen overlapping impacts, bounded trails.
         c.game.ballCount=15;c.game.blastCount=16;c.game.trailCount=0;
-        for(int i=0;i<15;i++){var ball=new Battle.Ball();ball.weapon=new int[]{0,1,2,3,4,5,7,9}[i%8];ball.powered=i%2==0;
+        for(int i=0;i<15;i++){var ball=new Battle.Ball();ball.weapon=new int[]{0,1,2,3,4,5,7,8,9}[i%9];ball.powered=i%2==0;
             ball.x=(130+i*9)*256;ball.y=(80+i%4*15)*256;ball.vx=900;ball.vy=-200;c.game.balls[i]=ball;c.game.stampTrail(ball);}
-        for(int i=0;i<16;i++){var blast=new Battle.Blast();blast.weapon=new int[]{0,1,2,3,4,5,7,9}[i%8];blast.powered=i%2==0;blast.x=150+i%4*35;blast.y=120+i/4*12;c.game.blasts[i]=blast;}
+        for(int i=0;i<16;i++){var blast=new Battle.Blast();blast.weapon=new int[]{0,1,2,3,4,5,7,8,9}[i%9];blast.powered=i%2==0;blast.x=150+i%4*35;blast.y=120+i/4*12;c.game.blasts[i]=blast;}
         for(int i=0;i<50;i++){c.frame++;c.paint(graphics);}
         long start=System.nanoTime();
         for(int frame=0;frame<400;frame++){
@@ -105,6 +112,8 @@ public final class UiWeaponCombatCheck {
         c.net.stop();c.stop();System.out.println("PASS UiWeaponCombatCheck "+checks+" checks at "+(320*scale)+"x"+(240*scale));System.exit(0);
     }
     static void wireRoundTrip(PhoneCanvas c)throws Exception{
+        // End the all-nine-weapon stress fixture before co-hosting the desktop server.
+        c.releaseBattleArt();System.gc();
         var store=new CloudStore.Memory();var host=Expansion780Check.session(store,"WeaponCombat",40);
         host.sulan7912=host.tribal797=host.clock793=host.vip=host.delta=host.tribal=host.playerUi=host.prefetch=host.expansion=host.campaign=host.flock=host.actors=host.itemFx=host.items=host.equipment=host.arsenal=host.modern=host.async=host.events=host.progress=host.bagLayout=host.social=host.matchmaking=host.roomFix=host.waitBot=host.emptyKit=true;host.itemVersion=2;host.live=false;
         try(var server=new GunnyServer(new java.net.InetSocketAddress("127.0.0.1",0),Path.of("backend/assets"),store)){
@@ -113,7 +122,7 @@ public final class UiWeaponCombatCheck {
             var lobby=new ByteArrayOutputStream();server.lobby(new DataOutputStream(lobby),room,host);
             n.inBattle=false;n.readLobby(new DataInputStream(new ByteArrayInputStream(lobby.toByteArray())));n.prepareBattle();
             for(int i=0;i<2;i++){
-                room.battle.pow=i==1;room.battle.units[0].weapon=4;
+                room.battle.pow=i==1;room.battle.units[0].weapon=8;
                 var ball=room.battle.make(45,60);ball.x=(180+i*35)*256;ball.y=160*256;room.battle.impact(ball);
             }
             for(int pass=0;pass<2;pass++){

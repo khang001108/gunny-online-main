@@ -13,7 +13,15 @@ public final class ShotBatchHF10Check {
   for(int i=0;i<2;i++){var u=r.battle.units[i];u.x=i==0?100:380;u.y=r.ground.surface(u.x,0);u.hp=u.maxHp=10000;u.human=true;}
   r.battle.active=0;r.battle.units[0].face=1;r.battle.units[0].angle=45;r.battle.units[0].power=70;r.battle.extra=extra;r.battle.fire();return r;
  }
- static byte[] finalState(GunnyServer server,GunnyServer.Room room)throws Exception{var bytes=new ByteArrayOutputStream();server.snapshot(new DataOutputStream(bytes),room,0,room.host,true);return bytes.toByteArray();}
+ static byte[] finalState(GunnyServer server,GunnyServer.Room room)throws Exception{
+  var bytes=new ByteArrayOutputStream();server.snapshot(new DataOutputStream(bytes),room,0,room.host,true);byte[] state=bytes.toByteArray();
+  int tail=state.length-17-(room.fightTitles==null?0:room.fightTitles.count*10);
+  var header=new DataInputStream(new ByteArrayInputStream(state,tail,state.length-tail));
+  if(header.readInt()!=FightTitles.MAGIC)throw new AssertionError("Missing title extension");
+  // Distinct matches intentionally have distinct title namespaces. Keep comparing
+  // every combat field, event, event timestamp and simulation clock unchanged.
+  Arrays.fill(state,tail+4,tail+8,(byte)0);return state;
+ }
  static void finish(GunnyServer.Room r,boolean ahead){for(int i=0;i<3000&&!r.battle.pendingNext&&!r.battle.over;i++){if(ahead)r.tickAhead();else r.tick();}if(!r.battle.pendingNext&&!r.battle.over)throw new AssertionError("unfinished");}
  static void checkFlight(GunnyServer server,int dungeon,int extra)throws Exception{
   var fast=room(server,true,dungeon,extra);var slow=room(server,false,dungeon,extra);

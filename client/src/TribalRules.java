@@ -57,7 +57,7 @@ final class TribalRules {
   u.face=-1;u.angle=45;u.power=0;u.flashTicks=30;u.attackTicks=u.walk=u.frozen=u.freezeTurns=0;u.lastBuff=14;place(b,slot,x);
   if(floats(u))platform(b,u,3);
  }
- static int allyX(int actor,boolean middle){return middle?240+(actor==0?0:actor==2?-36:36):52+actor*14;}
+ static int allyX(int actor,boolean middle){return Battle.mapCoordinate(middle?240+(actor==0?0:actor==2?-36:36):52+actor*14);}
  static void wave(Battle b){
   int live=0;for(int i=0;i<b.unitCount;i++)if(b.units[i].hp>0&&b.units[i].npc==SPEAR)live++;
   int amount=Math.max(0,Math.min(6-live,GOAL-b.tribalDead3));
@@ -74,9 +74,9 @@ final class TribalRules {
   b.tribalRound=1;b.tribalPhase=1;b.tribalWave=b.tribalClock=b.tribalDead1=b.tribalDead3=0;
   b.tribalFx=twins(b)?BULAN_INTRO_END:120;b.tribalState=OPENING;b.tribalBeanSaved=false;b.ballCount=b.bursts=b.settle=0;
   for(int i=0;i<b.unitCount;i++){Battle.Unit u=b.units[i];if(i<6&&i%2==0){u.npc=0;u.team=0;if(u.hp>0)place(b,i,allyX(i,twins(b)));}else{u.npc=0;u.hp=0;u.dead=true;u.maxHp=0;}}
-  if(encounter==1){spawn(b,1,ELITE,310);wave(b);b.botPhase=INTRO_SPEAR;}
+  if(encounter==1){spawn(b,1,ELITE,Battle.mapCoordinate(310));wave(b);b.botPhase=INTRO_SPEAR;}
   else if(twins(b)){spawn(b,1,BROTHER,88);spawn(b,3,SISTER,408);b.botPhase=BULAN_INTRO;}
-  else{spawn(b,1,SULAN,300);b.botPhase=SULAN_INTRO;}
+  else{spawn(b,1,SULAN,Battle.mapCoordinate(300));b.botPhase=SULAN_INTRO;}
   if(SulanRules.active(b))SulanRules.reset(b);
   b.active=twins(b)?3:1;b.botWait=0;b.countdown=b.turnLimit;b.over=false;b.winner=-1;b.charging=false;
  }
@@ -115,7 +115,7 @@ final class TribalRules {
  static void heal(Battle b,Battle.Unit u,int amount){if(u.hp<=0)return;u.hp=Math.min(u.maxHp,u.hp+amount);u.flashTicks=36;u.lastBuff=13;}
  static void round(Battle b){
   b.tribalRound++;
-  if(stage(b)==1){if(b.tribalGoal>0&&b.units[1].hp<=0)spawn(b,1,ELITE,310);wave(b);}
+  if(stage(b)==1){if(b.tribalGoal>0&&b.units[1].hp<=0)spawn(b,1,ELITE,Battle.mapCoordinate(310));wave(b);}
   if(twins(b)){
    if(b.units[1].hp<=0&&b.units[3].hp>0&&b.tribalRound-b.tribalDead1>=reviveRounds){spawn(b,1,BROTHER,88);b.units[1].hp=b.units[1].maxHp/2;}
    if(b.units[3].hp<=0&&b.units[1].hp>0&&b.tribalRound-b.tribalDead3>=reviveRounds){spawn(b,3,SISTER,408);b.units[3].hp=b.units[3].maxHp/2;}
@@ -173,7 +173,7 @@ final class TribalRules {
   if(u.npc==ELITE){int vx=p.vx,vy=p.vy,cs=Battle.cos(offset),sn=Battle.sin(offset);p.vx=(vx*cs-vy*sn)/1024;p.vy=(vx*sn+vy*cs)/1024;}
   p.radius=weapon==FIRE_SHOT?11:4;p.damage=DungeonBalance.attackOf(b,actor)*(u.npc==RAGE?130:100)/100;
   // Each elite spear has full base damage; the three-hit volley is no longer divided.
-  b.balls[b.ballCount++]=p;
+  b.trackProjectile(p);b.balls[b.ballCount++]=p;
  }
  static boolean meleeRange(Battle.Unit u,Battle.Unit v){return Math.abs(u.x-v.x)<=32&&Math.abs(u.y-v.y)<=28;}
  static void strike(Battle b,int victim,int damage){Battle.Unit v=b.units[victim];Battle.Ball p=new Battle.Ball();p.owner=b.active;p.x=v.x*256;p.y=Battle.targetY(v)*256;p.weapon=SPEAR_SHOT;p.damage=damage;p.radius=1;b.impact(p);}
@@ -189,10 +189,10 @@ final class TribalRules {
  }
  static int fatigue(Battle b){return 60+b.dungeonDifficulty*40;}
  static int introActor(Battle b){int age=BULAN_INTRO_END-b.tribalFx;return age<BULAN_LEFT_AT?0:age<BULAN_RIGHT_AT?1:3;}
- static int platformX(int kind){return kind==BROTHER?67:413;}
- static int platformY(Battle b,int kind,int level){int from=level==1?190:level==2?145:level==3?105:70;return b.ground.surface(platformX(kind),from);}
+ static int platformX(int kind){return Battle.mapCoordinate(kind==BROTHER?67:413);}
+ static int platformY(Battle b,int kind,int level){int from=level==1?190:level==2?145:level==3?105:70;return b.ground.surface(platformX(kind),Battle.mapCoordinate(from));}
  static void platform(Battle b,Battle.Unit u,int level){u.x=platformX(u.npc);u.y=platformY(b,u.npc,level);u.vy=0;u.face=u.npc==BROTHER?1:-1;}
- static boolean perched(Battle b,Battle.Unit u){return floats(u)||twins(b)&&u.npc==ELITE&&(u.x<90||u.x>390);}
+ static boolean perched(Battle b,Battle.Unit u){return floats(u)||twins(b)&&u.npc==ELITE&&(u.x<Battle.mapCoordinate(90)||u.x>Battle.mapCoordinate(390));}
  static int bulanAction(Battle.Unit u){int cycle=(Math.max(1,u.power)-1)%4;if(u.npc==SISTER)return cycle==0?1:cycle==1?10:cycle==2?3:4;return cycle==0?2:cycle==1?4:cycle==2?1:10;}
  static boolean swordShaking(Battle b){return twins(b)&&floats(b.units[b.active])&&bulanAction(b.units[b.active])==10&&b.units[b.active].walk>=69&&b.units[b.active].walk<111;}
  static boolean swordVisible(Battle b){return twins(b)&&floats(b.units[b.active])&&bulanAction(b.units[b.active])==10&&b.units[b.active].walk>=75&&b.units[b.active].walk<111;}
@@ -239,8 +239,8 @@ final class TribalRules {
     else if(action==2||action==3){summon(b,action==2?FATIGUE:CHAIN,action==2?184:296);b.settle=30;}
     else if(action==4){for(int n=0;n<2;n++){int slot=summon(b,ELITE,twins(b)?(u.x<240?106:390):u.x-38-n*25);if(slot>=0&&twins(b))b.units[slot].y=86;}b.settle=30;}
     else if(action==5){summon(b,HEAL,u.x-40);summon(b,HEAL,u.x+40);b.settle=30;}
-    else if(action==6){summon(b,BOMB,Battle.clamp(v.x-28,20,460));summon(b,BOMB,Battle.clamp(v.x+28,20,460));b.settle=30;}
-    else if(action==7){strike(b,victim,enemyDamage(b)*4/3);summon(b,BEAN,Battle.clamp(v.x-54,24,450));b.tribalBeanSaved=false;b.settle=30;}
+    else if(action==6){summon(b,BOMB,Battle.clamp(v.x-28,20,Battle.W-20));summon(b,BOMB,Battle.clamp(v.x+28,20,Battle.W-20));b.settle=30;}
+    else if(action==7){strike(b,victim,enemyDamage(b)*4/3);summon(b,BEAN,Battle.clamp(v.x-54,24,Battle.W-30));b.tribalBeanSaved=false;b.settle=30;}
     else{
      if(b.shotObserver!=null)b.shotObserver.beforeShot();
      if(action==8){for(int n=-1;n<=1;n++)projectile(b,b.active,victim,FIRE_SHOT,n*8);b.botPhase=FIRE_LINE;}
