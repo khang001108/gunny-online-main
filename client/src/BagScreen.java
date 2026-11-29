@@ -3,10 +3,10 @@ import javax.microedition.lcdui.Image;
 final class BagScreen {
     void releaseArt(){frame=cell=slot=equipOn=equipOff=fashionOn=fashionOff=arrow=input=close=preview=propsOn=propsOff=stoneIcon=statsPanel=female=male=moving=null;previewKey="";for(int i=0;i<icons.length;i++)icons[i]=null;for(int i=0;i<worn.length;i++)worn[i]=null;}
 
-    static final int STONE_KIND = -2,GIFT_KIND=-3,VIP_KIND=-4,WING_KIND=-5;
+    static final int STONE_KIND = -2,GIFT_KIND=-3,VIP_KIND=-4,WING_KIND=-5,QUEST_GIFT_KIND=-6;
     final PhoneCanvas c;
     int tab, filter, page, focus, selected, count;
-    final int[] kinds = new int[90], items = new int[90];
+    final int[] kinds = new int[256], items = new int[256];
     final Image[] icons = new Image[60], worn = new Image[7];
     Image frame, cell, slot, equipOn, equipOff, fashionOn, fashionOff, arrow, input, close, preview;
     String previewKey = "";
@@ -35,12 +35,13 @@ final class BagScreen {
         page = selected = focus = 0;
         info = false;
         heldSource = wingHeld = -1;
-        list();
+        c.quests.gifts.refresh();list();
     }
 
     void list() {
         count = c.bagLayout.fill(tab, filter, kinds, items);
         if(tab==0)for(int type=0;type<3;type++)if(c.gifts.visible(type)&&count<kinds.length){kinds[count]=GIFT_KIND;items[count++]=type;}
+        if(tab==0){QuestParcel[] parcels=c.quests.gifts.items();for(int i=0;i<parcels.length&&count<kinds.length;i++)if(parcels[i]!=null){kinds[count]=QUEST_GIFT_KIND;items[count++]=parcels[i].id;}}
         if (tab == 0)for(int type=0;type<7;type++)if(c.economy.material(type)>0&&count<kinds.length){kinds[count]=STONE_KIND;items[count++]=type;}
         if(tab==0)for(int type=0;type<13&&count<kinds.length;type++)if(c.vip.cardCount(type)>0){kinds[count]=VIP_KIND;items[count++]=type;}
         if(tab==1&&c.onlineAccount())for(int type=0;type<6&&count<kinds.length;type++)if(type==5?c.economy.wings>0:(c.vip.owned&(1<<type))!=0){kinds[count]=WING_KIND;items[count++]=type;}
@@ -87,11 +88,11 @@ final class BagScreen {
     }
 
     String itemName(int kind, int item) {
-        if(kind==STONE_KIND)return StoneShop.NAMES[item];if(kind==GIFT_KIND)return c.gifts.name(item);
+        if(kind==QUEST_GIFT_KIND)return c.quests.gifts.name(item);if(kind==STONE_KIND)return StoneShop.NAMES[item];if(kind==GIFT_KIND)return c.gifts.name(item);
         return kind == 0 ? PhoneCanvas.WEAPON_NAMES[item] : PhoneCanvas.BAG_TABS[kind] + " " + (item + 1);
     }
 
-    String entryName(int id){if(kinds[id]==VIP_KIND)return VipRules.cardName(items[id]);if(kinds[id]==WING_KIND)return c.vip.wingName(items[id]);return kinds[id]==STONE_KIND?StoneShop.NAMES[items[id]]:kinds[id]==GIFT_KIND?c.gifts.name(items[id]):kinds[id]>=0?itemName(kinds[id],items[id]):"Vật phẩm";}
+    String entryName(int id){if(kinds[id]==QUEST_GIFT_KIND)return c.quests.gifts.name(items[id]);if(kinds[id]==VIP_KIND)return VipRules.cardName(items[id]);if(kinds[id]==WING_KIND)return c.vip.wingName(items[id]);return kinds[id]==STONE_KIND?StoneShop.NAMES[items[id]]:kinds[id]==GIFT_KIND?c.gifts.name(items[id]):kinds[id]>=0?itemName(kinds[id],items[id]):"Vật phẩm";}
     String itemName(int id) {
         return itemName(kinds[id], items[id]);
     }
@@ -154,7 +155,8 @@ final class BagScreen {
             int x = 154 + i % 5 * 26, y = 64 + i / 5 * 26;
             c.img(cell, x, y);
             int id = page * PAGE + i;
-            if(id<count&&kinds[id]==VIP_KIND){c.img(c.vip.cardIcon(items[id]),x+1,y+1);c.pcText(items[id]==12?"MAX":items[id]>=9?"EXP":"V"+(items[id]+1),x+1,y);c.pcText(GiftBag.quantity(c.vip.cardCount(items[id])),x+1,y+16);}
+            if(id<count&&kinds[id]==QUEST_GIFT_KIND)c.quests.gifts.draw(items[id],x+1,y+1);
+            else if(id<count&&kinds[id]==VIP_KIND){c.img(c.vip.cardIcon(items[id]),x+1,y+1);c.pcText(items[id]==12?"MAX":items[id]>=9?"EXP":"V"+(items[id]+1),x+1,y);c.pcText(GiftBag.quantity(c.vip.cardCount(items[id])),x+1,y+16);}
             else if(id<count&&kinds[id]==WING_KIND){c.img(c.vip.wingIcon(items[id]),x+1,y+1);if(c.vip.wing()==items[id])c.pcText("Đeo",x+1,y+16);}
             else if(id<count&&kinds[id]==GIFT_KIND){c.img(c.gifts.icon(items[id]),x+1,y+1);c.pcText(items[id]==0?"Lv"+c.gifts.value(0):GiftBag.quantity(c.gifts.value(items[id])),x+1,y+16);
             }else if (id < count && kinds[id] == STONE_KIND) {
@@ -250,6 +252,7 @@ final class BagScreen {
     }
 
     void drawInfo() {
+        if(infoKind==QUEST_GIFT_KIND){c.tooltip.goods(c.quests.gifts.name(infoItem),"Quà nhiệm vụ",c.quests.gifts.description(infoItem),box(focus));return;}
         if(infoKind==VIP_KIND){c.tooltip.goods(VipRules.cardName(infoItem),"Thẻ VIP",infoItem==12?"Dùng: đạt ngay VIP 9. Vật phẩm chỉ do quản trị cấp.":"Dùng: +"+((infoItem+1)*100)+" EXP VIP. Khi MAX, 100 EXP đổi 100 xu mua sắm; EXP dư cũng đổi xu.",box(focus));return;}
         if(infoKind==WING_KIND){if(infoItem<0)return;c.tooltip.goods(c.vip.wingName(infoItem),"Cánh",infoItem==5?"Cánh thưởng phó bản. Trang bị vĩnh viễn.":"+"+VipRules.WING_HP[infoItem]+" HP khi đeo. Cần VIP "+VipRules.WING_VIP[infoItem]+" để mua. Vĩnh viễn.",box(focus));return;}
 
@@ -485,7 +488,8 @@ final class BagScreen {
         if(focus==41){if(c.vip.wing()>=0)c.vip.submit("vipequip",-1);return;}
         if(focus<PAGE&&page*PAGE+focus<count){int id=page*PAGE+focus;if(kinds[id]==VIP_KIND){c.vip.submit("vipuse",items[id]);return;}if(kinds[id]==WING_KIND){if(wingHeld!=id){wingHeld=id;selected=id;c.message("OK: mặc/tháo cánh • Mềm trái: thông tin");return;}wingHeld=-1;c.vip.submit("vipequip",c.vip.wing()==items[id]?-1:items[id]);return;}}
 
-        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==GIFT_KIND){heldSource=-1;info=false;c.gifts.use(items[page*PAGE+focus]);return;}
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==QUEST_GIFT_KIND){heldSource=-1;info=false;c.quests.gifts.use(items[page*PAGE+focus]);return;}
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==GIFT_KIND){heldSource=-1;info=false;int type=items[page*PAGE+focus];if(type>0&&c.gifts.value(type)>1)c.quests.gifts.useLegacy(type);else c.gifts.use(type);return;}
         if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==STONE_KIND){int m=items[page*PAGE+focus];if(m<5&&c.onlineAccount()){c.stoneShop.convert(m);return;}heldSource=-1;infoKind=STONE_KIND;infoItem=m;info=!info;return;}
 
         if (heldSource >= 0 && focus < PAGE) {

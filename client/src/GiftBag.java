@@ -1,7 +1,7 @@
 import java.io.*;import javax.microedition.lcdui.Image;import javax.microedition.rms.RecordStore;
 /** Item use and reward cards, with strictly separate offline counters. */
 final class GiftBag {
- final PhoneCanvas c;final Image[] art=new Image[3];Image gold;boolean loaded,showing;int level=1,bags,tickets,requestType;long until;String requestKey="";int[] rewards=new int[0];
+ final PhoneCanvas c;final Image[] art=new Image[3];Image gold;boolean loaded,showing;int level=1,bags,tickets,requestType,requestQuantity=1,rewardPage;long until;String requestKey="";int[] rewards=new int[0];
  GiftBag(PhoneCanvas canvas){c=canvas;}
  void releaseArt(){for(int i=0;i<art.length;i++)art[i]=null;gold=null;showing=false;}
  Image icon(int type){if(art[type]==null)art[type]=c.combatRoomArt("gift786-"+type);return art[type];}
@@ -20,15 +20,18 @@ final class GiftBag {
   else{return;}
   c.economy.save();c.saveSettings();save();show(type);
  }
- void read(DataInputStream in,boolean exp)throws IOException{int count=in.readUnsignedByte();if(count<1||count>4)throw new IOException("Sai quà");int[] next=new int[count*2];for(int i=0;i<next.length;i+=2){next[i]=in.readUnsignedByte();next[i+1]=in.readInt();if((next[i]>5&&(next[i]<10||next[i]>18))||next[i+1]<1)throw new IOException("Sai phần thưởng");}if(exp)c.vip.read(in);rewards=next;requestKey="";show(requestType);c.bag.list();}
- void show(int type){c.popup.notice(type==0?"Hòm quà theo cấp":type==1?"Túi quà phó bản":"Sử dụng thẻ VIP","Bạn nhận được vật phẩm sau:");showing=true;}
+ void openMany(int type,int quantity){if(!c.net.giftBatchCap){c.popup.notice("Mở nhiều quà","Cập nhật máy chủ để mở nhiều quà.");return;}if(c.net.busy||c.net.pending.length()>0){c.message("Đang xử lý. Thử lại sau một chút.");return;}if(requestKey.length()==0||requestType!=type||requestQuantity!=quantity)requestKey=c.nextEconomyKey();requestType=type;requestQuantity=quantity;c.net.request("giftmany");}
+ void nextRewards(){int pages=(rewards.length/2+3)/4;if(pages>1)rewardPage=(rewardPage+1)%pages;}
+ void read(DataInputStream in,boolean exp)throws IOException{int count=in.readUnsignedByte();if(count<1||count>12)throw new IOException("Sai quà");int[] next=new int[count*2];for(int i=0;i<next.length;i+=2){next[i]=in.readUnsignedByte();next[i+1]=in.readInt();if((next[i]>5&&(next[i]<10||next[i]>18))||next[i+1]<1)throw new IOException("Sai phần thưởng");}if(exp)c.vip.read(in);rewards=next;requestKey="";show(requestType);c.bag.list();}
+ void show(int type){rewardPage=0;c.popup.notice(type==0?"Hòm quà theo cấp":type==1?"Túi quà phó bản":"Sử dụng thẻ VIP","Bạn nhận được vật phẩm sau:");showing=true;}
  String rewardName(int type,int n){return type>=10&&type<=18?VipRules.cardName(type-10):type==0?"Hòm quà Lv "+n:type==1?"Xu":type==2?"Đá cường hóa Lv1":type==3?"Đá cường hóa Lv2":type==4?"Thẻ VIP cũ":"VIP cũ (lịch sử)";}
  Image rewardIcon(int type){return type>=10&&type<=18?c.vip.cardIcon(type-10):type==0?icon(0):type==2?c.stoneShop.icon(0):type==3?c.stoneShop.icon(1):type>=4?icon(2):gold();}
  Image gold(){if(gold==null)gold=c.combatRoomArt("result-gold");return gold;}
  String dungeonDescription(){return c.onlineAccount()?"Thưởng: đá Lv2 x20-70. 10% nhận 1 thẻ VIP 1-9 (+100-900 EXP).":"Thưởng: đá Lv2 x20-70 (offline không nhận VIP).";}
  void draw(){NativePopup p=c.popup;if(p.frame==null){p.frame=c.combatRoomArt("settings743-popup");p.button=c.combatRoomArt("popup751-button");p.close=c.combatRoomArt("bag715-close");}p.width=292;p.height=204;p.left=14;p.top=18;p.choiceCount=1;p.rows=p.visibleRows=0;
   c.all();c.img(p.fitFrame(),14,18);c.pcCenter(p.title,160,27);c.pcCenter("Bạn nhận được vật phẩm sau:",160,53);
-  for(int i=0;i<rewards.length/2;i++){int type=rewards[i*2],amount=rewards[i*2+1],x=25+i%2*136,y=76+i/2*50;c.rect(x,y,133,45,0x8c693a);c.img(rewardIcon(type),x+4,y+9);c.pcText(c.pcShort(rewardName(type,amount),96),x+31,y+7);c.pcText(type==0?"Nhận trong Túi":type>=10&&type<=18?"x"+amount+" / +"+((type-9)*100)+" EXP":"x"+amount,x+31,y+23);}
+  for(int i=0;i<4&&rewardPage*4+i<rewards.length/2;i++){int at=(rewardPage*4+i)*2,type=rewards[at],amount=rewards[at+1],x=25+i%2*136,y=76+i/2*50;c.rect(x,y,133,45,0x8c693a);c.img(rewardIcon(type),x+4,y+9);c.pcText(c.pcShort(rewardName(type,amount),96),x+31,y+7);c.pcText(type==0?"Nhận trong Túi":type>=10&&type<=18?"x"+amount+" / +"+((type-9)*100)+" EXP":"x"+amount,x+31,y+23);}
+  if(rewards.length>8)c.pcCenter("9: "+(rewardPage+1)+"/"+((rewards.length/2+3)/4),160,178);
   int w=p.buttonWidth("Đồng ý"),x=(320-w)/2;c.img(p.fittedButton(0,w),x,191);c.pcCenter("Đồng ý",160,196);c.drawSelectionGlow(x-1,190,w+2,24);
  }
 }

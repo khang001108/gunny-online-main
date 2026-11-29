@@ -26,10 +26,22 @@ Nút chuyển chế độ ở sảnh dùng đúng ảnh `asset.toolbar.turntoBtn
 | 45–59 | Lv4 | 5.500–8.500 | Lv4: 3–8 |
 | 60–70 | Lv5 | 7.000–10.000 | Lv5: 1–4 |
 
-EXP theo nhóm Cố định/Ngày/Tuần/Tuần hoàn/Thành tựu là 100/200/600/300/1.000 nhân cấp quà 1–5. Hằng tuần có thêm 20–50 tiền mua sắm nhân cấp quà. Hòm và lì xì mở ngay khi nhận nhiệm vụ: nhận trực tiếp vật phẩm/xu/EXP/tiền bên trong; không thêm một lượt mở hòm trả phí. Ảnh và khoảng thưởng chốt lúc nhiệm vụ mở, không đổi khi tăng cấp hoặc sửa cấu hình giữa kỳ. Giao dịch nhận lặp trả đúng kết quả cũ, không gieo lại quà. Ví/túi đầy thì từ chối toàn bộ, giữ nhiệm vụ để nhận lại.
+EXP theo nhóm Cố định/Ngày/Tuần/Tuần hoàn/Thành tựu là 100/200/600/300/1.000 nhân cấp quà 1–5. Hằng tuần có thêm 20–50 tiền mua sắm nhân cấp quà. Hòm, lọ EXP và lì xì nhận thành vật phẩm trong Túi. Chỉ khi mở mới nhận xu/EXP/tiền/đá bên trong; không mất phí mở. Ảnh và khoảng thưởng chốt lúc nhiệm vụ mở, không đổi khi tăng cấp hoặc sửa cấu hình giữa kỳ. Giao dịch nhận lặp trả đúng kết quả cũ, không gieo lại quà. Ví/túi đầy thì từ chối toàn bộ, giữ nhiệm vụ để nhận lại.
 
 Admin → Nhiệm vụ chiến binh → **Tạo nhiệm vụ Online** thêm tối đa 32 nhiệm vụ riêng ngoài 45 mẫu ban đầu. Chọn điều kiện do server ghi nhận, nhóm, cấp mở/tối đa, bật/tắt; chọn thưởng tự động theo cấp hoặc nhập từng khoảng thưởng và chọn ảnh bằng bộ chọn hòm/quà. Chỉ Online có các nhiệm vụ riêng. Không tái sử dụng mã nhiệm vụ cũ; tắt nhiệm vụ thay vì xóa để giữ biên nhận. Tên/mô tả nhập vào chỉ hiển thị bằng văn bản, không thực thi HTML.
 
-Dữ liệu nhiệm vụ v2 đọc được sổ v1, giữ ví, tiến độ, cốt truyện và trạng thái đã nhận. Client mới dùng `quests2`/`questclaim2`/`queststory2` khi server quảng bá `questRewards:2`; vẫn đọc giao thức v1 khi server cũ chưa cập nhật. Server mới giữ trả lời v1 cho client cũ và không gửi mã nhiệm vụ riêng mà client cũ chưa biết.
+Dữ liệu nhiệm vụ v3 đọc được sổ v1/v2, giữ ví, tiến độ, cốt truyện và trạng thái đã nhận. Client mới dùng `quests3`/`questclaim3`/`queststory3` và `questparcels`/`questparcelopen` khi server quảng bá `questParcels:1`. Client vẫn đọc giao thức v1/v2; nhận quà cần server mới để tránh tự mở quà theo cơ chế cũ. Server mới giữ trả lời v1 cho client cũ và không gửi mã nhiệm vụ riêng mà client cũ chưa biết.
 
 Cần chạy lại `supabase/migrations/202611290001_quests.sql` hoặc `supabase/UPDATE-CURRENT.sql` rồi cập nhật server. Đã cập nhật cả `GUNNY-ALL.sql`; không tạo một file SQL phiên bản trùng. Chưa chạy trên Supabase thật trong phiên này. `QuestGiftsCheck`, `QuestSystemCheck`, `QuestSqlCheck` và `UiQuestStyleCheck` kiểm tra khoảng quà, chuyển sổ cũ, tách chế độ, tạo nhiệm vụ, nhận đồng thời và dữ liệu truyền cho hai cỡ máy.
+
+## Hướng dẫn có mũi tên và quà trong Túi
+
+Chào mừng kết thúc mới tới đoạn Sảnh chiến đấu, trước các hướng dẫn khác. Mọi đoạn hướng dẫn có mũi tên xanh 19 khung từ SRC, nhắm vào Sảnh/Túi/Shop/Rèn/NPC/Viễn chinh tương ứng. Hộp thoại đổi lên trên nếu mục tiêu nằm dưới màn hình. OK hoàn tất trang và mở nơi được chỉ; lời đã đọc vẫn được lưu, không phát lại vô hạn. Chế độ test NPC vẫn có mũi tên và không ghi tiến độ.
+
+Quà nhiệm vụ được xếp chồng theo ảnh và nội dung đã chốt, giữ nguyên qua ngày mới và khởi động lại; tồn kho tối đa 96 loại chồng, mỗi loại 999.999. Túi phân trang đầy đủ, không bị giới hạn 90 vị trí cũ che mất quà. Quà có một hộp thì Mở/Hủy; nhiều hộp thì Mở 1/Mở nhiều/Hủy. Mở nhiều có nhập số nguyên, 50% (làm tròn xuống, tối thiểu một) hoặc 100%. Hòm cấp tuần tự vẫn mở từng cấp; túi quà phó bản và thẻ VIP cũ dạng chồng cũng dùng cách chọn số lượng mới. Kết quả nhiều loại có phân trang bằng 9.
+
+Server mở quà trong cùng giao dịch với việc trừ tồn kho, chống nhận lặp theo phiếu; ví/túi đầy thì không mất quà và có thể nhận lại sau khi giải phóng chỗ. Tổng thưởng nhiều hộp không cần lặp từng hộp trên E72. Quà Offline chỉ nằm trong RMS của máy; sau khi mở, xu/EXP/tiền/đá/thẻ vào đúng nhân vật và túi Offline hiện tại. Phiếu lưu tiếp nối có dấu đã áp dụng trên từng ví RMS để khôi phục sau gián đoạn, không cộng hai lần. Nạp lại phiếu trước khi các bộ nạp thông thường ghi vào ví.
+
+Quà đã nhận ở v1/v2 vẫn giữ kết quả cũ, không tạo thêm quà từ giao dịch đã được trả thưởng. Cần chạy lại SQL nhiệm vụ hiện tại rồi cập nhật server và JAR để Online có vật phẩm chưa mở và mở nhiều; không cần reset tài khoản, nhiệm vụ hoặc cốt truyện.
+
+Kiểm tra thêm: `QuestParcelCheck` (tổng mở nhiều, xếp chồng, đồng thời, ví đầy, phiếu mở cũ, quà phó bản), `QuestSqlCheck` (PostgreSQL thật trong PGlite), `UiQuestParcelCheck` trên 320×240 / 640×480 (Túi, nhập số lượng, 50%/100%, EXP Offline, khôi phục gián đoạn, truyền dữ liệu Online, các trang thưởng và mũi tên). Ảnh kiểm tra ở `client/build/quest-bag-review`.

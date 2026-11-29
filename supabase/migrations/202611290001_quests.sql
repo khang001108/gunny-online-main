@@ -47,7 +47,9 @@ begin
   if jsonb_typeof(p_data->'reward')<>'array' or jsonb_array_length(p_data->'reward') not in (11,12) then raise exception 'Invalid quest reward';end if;
   r:=array(select value::bigint from jsonb_array_elements_text(p_data->'reward'));
   if array_length(r,1)=11 then r:=array_append(r,0::bigint);end if;
-  if not (0<=all(r) and 999999>=all(r)) then raise exception 'Invalid quest reward';end if;
+  for i in 1..12 loop
+   if r[i]<0 or r[i]>(case when i=2 then 2147483647 else 999999 end) then raise exception 'Invalid quest reward';end if;
+  end loop;
   select * into strict p from public.profiles where id=p_user for update;
   old:=array[p.coins::bigint,p.experience::bigint,p.stones::bigint,p.craft_stones[1]::bigint,p.craft_stones[2]::bigint,p.craft_stones[3]::bigint,p.craft_stones[4]::bigint,p.lucky_charms::bigint,p.protection_charms::bigint,p.vip_cards[1]::bigint,p.gift_bags::bigint,p.shopping_money::bigint];
   for i in 1..12 loop
@@ -66,5 +68,37 @@ end $$;
 revoke all on function public.gunny_quests(uuid,text,jsonb) from public,anon,authenticated;
 grant execute on function public.gunny_quests(uuid,text,jsonb) to service_role;
 grant select on public.gunny_craft_receipts to service_role;
+
+-- Bulk use of existing dungeon bags / residual VIP tickets. All rewards commit together.
+create or replace function public.gunny_gift_open_many(p_user uuid,p_type integer,p_quantity integer,p_key text,p_config jsonb)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare p public.profiles%rowtype;prior public.gunny_gift_receipts%rowtype;result jsonb;rewards jsonb:='[]'::jsonb;
+ k text:='many:'||p_key;lo integer;hi integer;chance integer;stone bigint:=0;cards bigint[]:=array_fill(0::bigint,array[9]);i integer;
+begin
+ if p_key is null or length(p_key) not between 1 and 110 or p_type is null or p_type not in(1,2) or p_quantity is null or p_quantity not between 1 and 999999 then raise exception 'Invalid gift quantity';end if;
+ select * into strict p from public.profiles where id=p_user for update;
+ select * into prior from public.gunny_gift_receipts where user_id=p_user and request_key=k;
+ if found then if prior.item_type<>p_type or coalesce((prior.result->>'quantity')::integer,0)<>p_quantity then raise exception 'Gift payload mismatch';end if;return prior.result;end if;
+ if p_type=1 then
+  if p.gift_bags<p_quantity then raise exception 'Not enough dungeon gifts';end if;
+  lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;chance:=(p_config->>'vipChance')::integer;
+  if lo is null or hi is null or chance is null or lo<1 or hi<lo or hi>300 or chance not between 0 and 100 then raise exception 'Invalid gift config';end if;
+  if p.craft_stones[1]::bigint+lo::bigint*p_quantity>999999 then raise exception 'Gift inventory full';end if;
+  with rolls as materialized(select lo+floor(random()*(hi-lo+1))::integer s,case when random()*100<chance then 1+floor(random()*9)::integer else 0 end c from generate_series(1,p_quantity))
+  select sum(s),array[count(*) filter(where c=1),count(*) filter(where c=2),count(*) filter(where c=3),count(*) filter(where c=4),count(*) filter(where c=5),count(*) filter(where c=6),count(*) filter(where c=7),count(*) filter(where c=8),count(*) filter(where c=9)] into stone,cards from rolls;
+  if p.craft_stones[1]::bigint+stone>999999 then raise exception 'Gift inventory full';end if;
+  rewards:=jsonb_build_array(jsonb_build_array(3,stone));
+ else
+  if p.vip_tickets<p_quantity then raise exception 'Not enough VIP tickets';end if;cards[1]:=p_quantity;
+ end if;
+ for i in 1..9 loop
+  if p.vip_cards[i]::bigint+cards[i]>999999 then raise exception 'VIP inventory full';end if;
+  p.vip_cards[i]:=p.vip_cards[i]+cards[i];if cards[i]>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(9+i,cards[i]));end if;
+ end loop;
+ update public.profiles set gift_bags=gift_bags-case when p_type=1 then p_quantity else 0 end,vip_tickets=vip_tickets-case when p_type=2 then p_quantity else 0 end,craft_stones[1]=craft_stones[1]+stone,vip_cards=p.vip_cards where id=p_user;
+ result:=jsonb_build_object('quantity',p_quantity,'rewards',rewards);insert into public.gunny_gift_receipts(user_id,request_key,item_type,result)values(p_user,k,p_type,result);return result;
+end $$;
+revoke all on function public.gunny_gift_open_many(uuid,integer,integer,text,jsonb) from public,anon,authenticated;
+grant execute on function public.gunny_gift_open_many(uuid,integer,integer,text,jsonb) to service_role;
 commit;
 notify pgrst,'reload schema';

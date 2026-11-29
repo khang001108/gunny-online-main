@@ -6,8 +6,9 @@ const db=new PGlite();let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};
 const user='11111111-1111-4111-8111-111111111111';
 try {
  await db.exec(`create role anon;create role authenticated;create role service_role;
- create table public.profiles(id uuid primary key,coins integer not null default 0,experience integer not null default 0,shopping_money integer not null default 0,stones integer not null default 0,craft_stones integer[] not null default '{0,0,0,0}',lucky_charms integer not null default 0,protection_charms integer not null default 0,vip_cards integer[] not null default array_fill(0,array[13]),gift_bags integer not null default 0);
+ create table public.profiles(id uuid primary key,coins integer not null default 0,experience integer not null default 0,shopping_money integer not null default 0,stones integer not null default 0,craft_stones integer[] not null default '{0,0,0,0}',lucky_charms integer not null default 0,protection_charms integer not null default 0,vip_cards integer[] not null default array_fill(0,array[13]),gift_bags integer not null default 0,vip_tickets integer not null default 0);
  create table public.gunny_craft_receipts(request_key text);
+ create table public.gunny_gift_receipts(user_id uuid,request_key text,item_type integer,result jsonb,primary key(user_id,request_key));
  insert into public.profiles(id)values('${user}');`);
  const sql=readFileSync(new URL('../../supabase/migrations/202611290001_quests.sql',import.meta.url),'utf8');
  // Reproduce the reported parser error, then validate the corrected function on PostgreSQL.
@@ -34,6 +35,16 @@ try {
  await assert.rejects(rpc('commit',{key:'money:full',revision:3,state:'bad',reward:twelve}),/Quest inventory full/);checks++;
  ok((await rpc('load')).state==='gifts'&&(await profile()).coins===2001,'Full money wallet rolls back all rewards and state');
  await db.exec(sql);ok((await rpc('load')).state==='gifts','Migration rerun retains progress');
+ await db.query('update public.profiles set gift_bags=100,craft_stones[1]=0 where id=$1',[user]);
+ const many=async(type,n,key)=>(await db.query('select public.gunny_gift_open_many($1::uuid,$2,$3,$4,$5::jsonb) value',[user,type,n,key,JSON.stringify({stoneMin:20,stoneMax:20,vipChance:0})])).rows[0].value;
+ let batch=await many(1,50,'half');ok((await profile()).gift_bags===50&&(await profile()).craft_stones[0]===1000,'50 percent batch consumes exactly 50 and grants full contents');
+ await many(1,50,'half');ok((await profile()).gift_bags===50,'Bulk receipt prevents duplicate consumption');
+ await assert.rejects(many(1,51,'half'),/Gift payload mismatch/);checks++;
+ await assert.rejects(many(1,51,'overdraw'),/Not enough dungeon gifts/);checks++;ok((await profile()).gift_bags===50,'Overdraw leaves bags untouched');
+ await db.query('update public.profiles set craft_stones[1]=999999 where id=$1',[user]);await assert.rejects(many(1,50,'full-batch'),/Gift inventory full/);checks++;ok((await profile()).gift_bags===50,'Full material wallet consumes no bulk gifts');
+ await db.query('update public.profiles set craft_stones[1]=0 where id=$1',[user]);await many(1,50,'full-batch');ok((await profile()).gift_bags===0&&(await profile()).craft_stones[0]===1000,'100 percent opens remaining stack after wallet has room');
+ await db.query('update public.profiles set vip_tickets=4 where id=$1',[user]);let vipBefore=(await profile()).vip_cards[0];await many(2,4,'legacy-vip');ok((await profile()).vip_tickets===0&&(await profile()).vip_cards[0]===vipBefore+4,'Bulk residual tickets convert into usable VIP cards');
+ await rpc('commit',{key:'bulk-exp',revision:3,state:'exp-large',reward:[0,1000000,0,0,0,0,0,0,0,0,0,0]});ok((await profile()).experience>=1000000,'Bulk EXP supports totals above one million without truncation');
  await db.exec('set role authenticated');await assert.rejects(rpc('load'),e=>e.code==='42501');checks++;await db.exec('reset role');
  await db.exec('set role anon');await assert.rejects(rpc('load'),e=>e.code==='42501');checks++;await db.exec('reset role');
  console.log(`PASS QuestSqlCheck: ${checks} PostgreSQL checks`);

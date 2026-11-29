@@ -16,7 +16,7 @@ final class NativePopup {
   open("Thoát game","Bạn có muốn thoát game không?",new String[]{"Hủy","Thoát"},CONFIRM_QUIT);
  }
  void resumeOffline(){pausedOffline=false;}
- void dismiss(){if(action==GameEntry.CHOOSE){c.entry.choose(0);return;}if(action==INVITE_TEAM&&!c.net.social.respond(false))return;opened=false;resumeOffline();}
+ void dismiss(){if(action==QuestInventory.RETRY)return;if(action==GameEntry.CHOOSE){c.entry.choose(0);return;}if(action==INVITE_TEAM&&!c.net.social.respond(false))return;opened=false;resumeOffline();}
  void pause(){if(c.quests.practice.active){pausedOffline=true;c.game.charging=false;c.fireKey=0;open("Sân luyện tập","Trận tập đã tạm dừng",new String[]{"Tiếp tục","Chơi lại","Về NPC"},70);return;}pausedOffline=!c.onlineBattle();if(pausedOffline){c.game.charging=false;c.fireKey=0;}open("Tạm dừng",c.onlineBattle()?"Trận online vẫn tiếp tục":"Trận đấu đã tạm dừng",new String[]{"Tiếp tục","Thiết lập","Thoát trận"},1);}
  Image searchInput,searchInputFit;
  void renderInput(String heading,String value,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}width=256;height=136;left=32;top=52;choiceCount=2;c.all();c.img(fitFrame(),left,top);c.pcCenter(heading,160,61);c.img(close,263,57);c.pcText("Tên hoặc ID",50,85);if(searchInput==null)searchInput=c.combatRoomArt("auth714-input");if(searchInputFit==null)searchInputFit=NativeUi.fit(searchInput,220*c.s,24*c.s,5*c.s);c.img(searchInputFit,50,99);c.pcText(c.pcShort(value.length()==0?"Nhập tên hoặc ID...":value,206),57,106);for(int i=0;i<2;i++){int w=buttonWidth(i==0?"Nhập":"Tìm"),x=i==0?58:262-w;c.img(fittedButton(i,w),x,153);c.pcCenter(i==0?"Nhập":"Tìm",x+w/2,158);if(focus==i)c.drawSelectionGlow(x-1,152,w+2,24);}}
@@ -50,6 +50,7 @@ final class NativePopup {
   }
  }
  void choose(){
+  if(action==QuestInventory.USE||action==QuestInventory.QUANTITY||action==QuestInventory.RETRY){int callback=action,index=selected;opened=false;c.quests.gifts.choose(callback,index);return;}
   if(action==GameEntry.CHOOSE){c.entry.choose(selected);return;}
   if(action==INVITE_TEAM){if(c.net.social.respond(selected==0))opened=false;return;}
   if((action==2||action==3&&selected==1)&&c.net.pending.length()>0)return;
@@ -67,7 +68,7 @@ final class NativePopup {
   int callback=action,index=selected;opened=false;if(callback==70){resumeOffline();if(index==1){QuestPractice p=c.quests.practice;p.start(p.lesson,p.survival,p.weapon,p.map);}else if(index==2)c.quests.practice.leave();}else if(callback==34){if(index==1)c.dungeon.beginPicker(true);}else if(callback==32){if(index==1&&c.net.request("logout"))c.presentation.settings=false;}else if(callback==31){if(index==1)c.stoneShop.confirmConversion();}else if(callback==DungeonScreen.CONFIRM_LEAVE_CAMPAIGN){if(index==1)c.dungeon.confirmLeaveWaiting();}else if(callback==DungeonScreen.CONFIRM_SOLO){if(index==0)c.dungeon.confirmSolo(skipHint);}else if(callback==StoneShop.CONFIRM_PURCHASE){if(index==1)c.stoneShop.confirmPurchase();}else if(callback==1){if(index==0)resumeOffline();else if(index==1)c.presentation.settings=true;else if(index==2)open("Thoát trận","Bạn muốn rời trận đang chơi?",new String[]{"Ở lại","Thoát trận"},3);}else if(callback==3){resumeOffline();if(index==1){if(c.onlineBattle())c.net.request(c.net.roomKind==3?"dungeonretreat":c.net.roomKind==1?"leave":"pvpretreat");else c.openLobby();}}else if(callback==4){c.notices.confirm();}else if(callback==2){c.net.departureVersion=c.net.departure.alertVersion;c.net.departureFinish=index==1;c.net.request("departure");}
  }
  void key(int key,int dir,boolean ok){
-  if(c.gifts.showing){if(ok||key==-6||key==-7){c.gifts.showing=false;dismiss();}return;}
+  if(c.gifts.showing){if(key=='9'){c.gifts.nextRewards();return;}if(ok||key==-6||key==-7){c.gifts.showing=false;dismiss();}return;}
   if(action==GameEntry.CHOOSE&&key=='0'){dismiss();return;}
   layout(title,text,options);
   if(rows>visibleRows&&(dir==4||dir==8)){scroll=Battle.clamp(scroll+(dir==4?-1:1),0,rows-visibleRows);return;}
@@ -82,7 +83,7 @@ final class NativePopup {
   if(dir!=0)selected=(selected+options.length+(dir==4||dir==1?-1:1))%options.length;else if(ok||key==-6)choose();
  }
  void pointer(int x,int y){
-  if(c.gifts.showing){if(y>=188&&y<=220){c.gifts.showing=false;dismiss();}return;}
+  if(c.gifts.showing){if(y>=172&&y<188){c.gifts.nextRewards();return;}if(y>=188&&y<=220){c.gifts.showing=false;dismiss();}return;}
   layout(title,text,options);
   if(action==4&&c.notices.hasAppeal()&&x>=48&&x<272&&y>=135&&y<150){c.notices.appeal();return;}
   if(x>=left+width-25&&x<left+width-4&&y>=top+5&&y<top+25){if(action!=2&&action!=4)dismiss();return;}

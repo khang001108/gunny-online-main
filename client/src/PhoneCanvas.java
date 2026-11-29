@@ -805,6 +805,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         net = new OnlineClient(this);
         dungeon = new DungeonScreen(this);
+        if(!quests.gifts.payout.recover())throw new IOException("Chưa khôi phục được phần thưởng Offline. Hãy mở lại game.");
         inventory.load();
         economy.load();
         offlineVip.load();
