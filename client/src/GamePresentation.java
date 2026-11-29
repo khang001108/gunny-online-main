@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.Image;import javax.microedition.media.*;import javax.microedition.rms.RecordStore;
 /** Shared settings, startup reveal, soundtrack and queue presentation. */
 final class GamePresentation {
- final PhoneCanvas c;boolean music=true,effects=true,showFps,settings;int option;int boot;long intro,offlineSearch;Image settingsPanel,checkOn,checkOff,settingsClose;Image soloFrame,soloText,soloDigits;Image searchDigits,searchFrame,searchText;Image logo,gear,cancel;Player player;java.io.InputStream soundSource;String playing="";
+ final PhoneCanvas c;boolean music=true,effects=true,showFps,settings;int option;int boot=2;long intro,offlineSearch;Image settingsPanel,checkOn,checkOff,settingsClose;Image soloFrame,soloText,soloDigits;Image searchDigits,searchFrame,searchText;Image logo,gear,cancel;Player player;java.io.InputStream soundSource;String playing="";
  boolean skipSoloDungeonHint;
  GamePresentation(PhoneCanvas canvas){c=canvas;try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);if(r.getNumRecords()>0){byte[] b=r.getRecord(1);music=b[0]!=0;effects=b[1]!=0;skipSoloDungeonHint=b.length>2&&b[2]!=0;showFps=b.length>3&&b[3]!=0;}r.closeRecordStore();}catch(Exception ignored){}}
  int gearX(){return c.mode==10||c.mode==16&&c.net.roomId>0&&c.net.roomKind!=1?147:253;}

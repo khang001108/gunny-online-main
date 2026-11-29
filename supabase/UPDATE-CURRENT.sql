@@ -990,7 +990,11 @@ begin
   if not (0<=all(r) and 999999>=all(r)) then raise exception 'Invalid quest reward';end if;
   select * into strict p from public.profiles where id=p_user for update;
   old:=array[p.coins::bigint,p.experience::bigint,p.stones::bigint,p.craft_stones[1]::bigint,p.craft_stones[2]::bigint,p.craft_stones[3]::bigint,p.craft_stones[4]::bigint,p.lucky_charms::bigint,p.protection_charms::bigint,p.vip_cards[1]::bigint,p.gift_bags::bigint];
-  for i in 1..11 loop if old[i]+r[i]>case when i=2 then 2147483647 else 999999 end then raise exception 'Quest inventory full';end if;end loop;
+  for i in 1..11 loop
+   if old[i]+r[i] > (case when i=2 then 2147483647 else 999999 end) then
+    raise exception 'Quest inventory full';
+   end if;
+  end loop;
   update public.profiles set coins=coins+r[1],experience=experience+r[2],stones=stones+r[3],
    craft_stones[1]=craft_stones[1]+r[4],craft_stones[2]=craft_stones[2]+r[5],craft_stones[3]=craft_stones[3]+r[6],craft_stones[4]=craft_stones[4]+r[7],
    lucky_charms=lucky_charms+r[8],protection_charms=protection_charms+r[9],vip_cards[1]=vip_cards[1]+r[10],gift_bags=gift_bags+r[11] where id=p_user;

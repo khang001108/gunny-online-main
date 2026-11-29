@@ -12,6 +12,8 @@ import java.io.IOException;
  */
 final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     final GunnyMIDlet app;
+    final GameEntry entry=new GameEntry(this);
+    CombatTracker offlineCombat;
     final GiftBag gifts=new GiftBag(this);
     final EconomyInventory economy=new EconomyInventory(this);
     final OfflineDungeon offlineDungeon=new OfflineDungeon(this);
@@ -1254,13 +1256,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         loadLook();
         creation = null;
         chooseArt[0] = chooseArt[1] = null;
-        training = !tutorialDone;
-        if (training) {
-            selectedMap = 1;
-            twoPlayers = false;
-            resetPending = true;
-        } else
-            openLobby();
+        training = false;
+        openLobby();
     }
 
     void drawCreation() {
@@ -1433,6 +1430,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                                     saveProfile();
                                 }
                             } else {
+                                if(offlineCombat!=null)quests.local.finish(game,offlineCombat,map,false);
                                 if (game.winner == 0)
                                     wins++;
                                 coins = Math.min(999999, coins + (game.winner == 0 ? (game.teams ? 1000 : 500)
@@ -1560,7 +1558,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if(net!=null){for(int i=0;i<net.layers.length;i++)for(int j=0;j<5;j++)net.layers[i][j]=null;}
     }
     void beginMatch(int battleMap) throws IOException {
-        game.combatObserver=null;quests.beforeBattle();
+        game.combatObserver=null;offlineCombat=null;quests.beforeBattle();
         releaseBattleArt();loadout.releaseMenuArt();gifts.releaseArt();home.releaseArt();ranking.releaseArt();bag.releaseArt();shop.releaseArt();forge.releaseArt();tooltip.releaseArt();popup.releaseArt();ui.releaseArt();typing.releaseArt();
         if(dungeon!=null)dungeon.releaseArt();if(net!=null){net.waiting.releaseArt();net.rooms.releaseArt();for(int i=0;i<net.standing.length;i++)net.standing[i]=null;}
         for(int i=0;i<stoneShop.icons.length;i++)stoneShop.icons[i]=null;
@@ -1708,6 +1706,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     game.units[i].hp = 650;
             }
         if(quests.practice.active)quests.practice.prepare();
+        else if(!onlineAccount()&&entry.offline&&!offlineTest&&!training)observeOffline();
         lastTurn = game.turn;
         cameraActor = game.active;
         cameraX = training ? 85 : 65;
@@ -1718,6 +1717,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         toast = "Đến lượt bạn!";
         toastTicks = 55;
     }
+
+    void observeOffline(){offlineCombat=new CombatTracker(game){protected void onTitle(int actor,int title,int turn){super.onTitle(actor,title,turn);combatTitles.local(actor,title);}};game.combatObserver=offlineCombat;}
 
     void openLobby() {
         quests.preload();
@@ -3923,7 +3924,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(mode==0&&ranking.opened){ranking.key(key,dir,ok);return;}
-        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&mode!=16){net.loginForm(false);return;}
+        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&!entry.offline&&mode!=16){net.loginForm(false);return;}
         if (net.chat.roomSpeech.key(net.chat.rawBinding(rawKey,key),dir,ok)) return;
         if (net.chat.key(net.chat.rawBinding(rawKey,key), dir, ok)) return;
         if (mode == 10 && (key == -6 || key == -7)) {
@@ -4388,7 +4389,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(mode==0&&ranking.opened){ranking.pointer(x,y);return;}
-        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&mode!=16){net.loginForm(false);return;}
+        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&!entry.offline&&mode!=16){net.loginForm(false);return;}
         if (net.chat.roomSpeech.pointer(x,y)) return;
         if (net.chat.pointer(x, y)) return;
         if (mode == 10 && x < 210 && y >= 48 && y < 154)

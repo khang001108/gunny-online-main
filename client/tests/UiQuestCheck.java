@@ -9,7 +9,7 @@ public final class UiQuestCheck {
         common.initParams(new ArrayList<>(List.of("--rms","memory","--appclassloader","system","GunnyMIDlet")),new DeviceEntry("Nokia",null,DeviceImpl.RESIZABLE_LOCATION,true,false),J2SEDevice.class);
         var display=(J2SEDeviceDisplay)DeviceFactory.getDevice().getDeviceDisplay();display.setDisplayRectangle(new Rectangle(0,0,320*scale,240*scale));display.setDisplayPaintable(new Rectangle(0,0,320*scale,240*scale));
         common.initMIDlet(true);Thread.sleep(250);var app=(GunnyMIDlet)MIDletBridge.getCurrentMIDlet();if(app.game==null)app.game=new PhoneCanvas(app);var c=app.game;c.running=false;Thread.sleep(100);
-        c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();c.owned=1023;c.wornMask=3;c.equipped=0;c.training=false;
+        c.popup.opened=false;c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();c.owned=1023;c.wornMask=3;c.equipped=0;c.training=false;
 
   c.net.startupTried=true;c.net.pending="";c.net.busy=false;c.net.operation="";c.quests.local.book=new QuestBook(0);c.quests.local.book.storyAvailable=0xffL|(7L<<9);c.quests.local.refresh();c.quests.guide.close();c.quests.awaiting=true;
   QuestScreen q=c.quests;for(int npc=0;npc<3;npc++){q.openNpc(npc);ok(q.portraits[npc]!=null&&q.heads[npc]!=null,"All selected source NPCs load");screenshot(c,"npc-"+npc);}ok(q.guide.arrow!=null,"Arrow preloaded outside combat paint");

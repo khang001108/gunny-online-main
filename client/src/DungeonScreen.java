@@ -459,6 +459,7 @@ final class DungeonScreen {
  void drawPicker(){c.maps.drawDungeon(draftDifficulty,pickerStep==2);}
 
  private void confirmPicker(boolean online) {
+  if(!online&&draftDungeon!=0){c.maps.notice("Bộ Lạc Tà Thần: chọn chế độ Online");return;}
   if(!levelAllowed(draftDungeon))return;
   if (draftDungeon==0&&draftDifficulty >= 2 && !c.economy.clear()) {
    c.maps.notice("Vượt Thường để mở Khó");

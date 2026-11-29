@@ -28,7 +28,7 @@ final class HomeScreen {
         }
         c.all();
         c.img(background, 0, 0);
-        if(!c.onlineAccount()){Image exit=c.lobbyMenu[8+(c.lobbySelection==4?1:0)];c.img(exit,300-exit.getWidth()/c.s/2,c.lobbyIconY(4,exit.getHeight()/c.s));return;}
+        if(c.entry.offline&&!c.onlineAccount()){c.pcText("OFFLINE",7,5);c.pcText("O: Online",7,17);}
         for (int i = 0; i < 5; i++) {
             Image image = c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)];
             c.img(image, x(i) - image.getWidth() / c.s / 2, c.lobbyIconY(i, image.getHeight() / c.s));
@@ -97,7 +97,6 @@ final class HomeScreen {
     }
 
     int hit(int x, int y) {
-        if(!c.onlineAccount())return x>=278&&y>=194?4:-1;
         if (x >= 48 && x < 118 && y >= 48 && y < 113)
             return 7;
         if (x >= 67 && x < 122 && y >= 110 && y < 180)
@@ -116,7 +115,6 @@ final class HomeScreen {
     }
 
     void move(int dir) {
-        if(!c.onlineAccount()){c.lobbySelection=4;return;}
         if (c.lobbySelection < 0 || c.lobbySelection == FRIENDS && !c.onlineAccount()) {
             c.lobbySelection = 2;
             return;
@@ -161,8 +159,7 @@ final class HomeScreen {
             c.message("Đang đăng xuất.");
             return;
         }
-        if(!c.onlineAccount()){c.net.loginForm(false);return;}
-        if(choice==6){c.ranking.open();return;}
+        if(choice==6){if(c.onlineAccount())c.ranking.open();else c.popup.notice("Xếp hạng Online","Nhấn O ở sảnh để đăng nhập và xem xếp hạng.");return;}
         if (choice == 5 && c.onlineAccount()) {
             c.net.openDungeon();
             return;
@@ -179,9 +176,7 @@ final class HomeScreen {
             c.net.social.open(false);
             return;
         }
-        if (choice == 6) {
-            c.net.open();
-        } else if (choice == 7)
+        if (choice == 7)
             c.forge.open();
         else if (choice == 5)
             c.offlineDungeon.open();

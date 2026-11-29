@@ -160,7 +160,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
-            required_classes = ('QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
+            required_classes = ('GameEntry.class','QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
             for required in required_classes:
                 if required not in candidate.namelist():
                     raise SystemExit('Missing wing/release class: '+required)

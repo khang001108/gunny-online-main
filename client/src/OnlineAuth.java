@@ -135,7 +135,7 @@ final class OnlineAuth {
                 + "s" : net.registration ? "Đăng ký" : "Đăng nhập", 160, submitY() + 7);
         c.pcText("Máy chủ", 112, linksY());
         c.pcText(net.registration ? "Đã có TK? Đăng nhập" : "Chưa có TK? Đăng ký", 171, linksY());
-        c.button("Test BOT", 5, 216, 90, 19, selected == fields() + 6);
+        c.button("Offline", 5, 216, 90, 19, selected == fields() + 6);
         if (selected < 100 && selected != fields() + 6) {
             int[] b = box(selected);
             c.drawSelectionGlow(b[0], b[1], b[2], b[3]);
@@ -228,7 +228,7 @@ final class OnlineAuth {
         if (blocked())
             return;
         if (selected == n + 6) {
-            c.startOfflineTest();
+            c.entry.enterOffline();
             return;
         }
         if (selected >= 100) {
@@ -254,7 +254,7 @@ final class OnlineAuth {
 
     void leave() {
         if (!blocked())
-            c.popup.confirmQuit();
+            c.entry.showChoice();
     }
 
     void move(int dir) {

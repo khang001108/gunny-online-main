@@ -42,7 +42,7 @@ public final class UiWeaponCombatCheck {
         display.setDisplayRectangle(new Rectangle(0,0,320*scale,240*scale));display.setDisplayPaintable(new Rectangle(0,0,320*scale,240*scale));
         common.initMIDlet(true);Thread.sleep(250);var app=(GunnyMIDlet)MIDletBridge.getCurrentMIDlet();
         if(app.game==null)app.game=new PhoneCanvas(app);var c=app.game;c.running=false;Thread.sleep(100);
-        c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();
+        c.popup.opened=false;c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();
         c.training=true;c.owned=1023;c.wornMask=3;c.equipped=0;c.beginMatch(0);c.prepareBattleAssets();c.mode=1;
         ok(c.combatWeapons.loads<8,"Loading only decodes participant weapons");
         for(int weapon:new int[]{0,3,5,9,2,4,7,1,8}){

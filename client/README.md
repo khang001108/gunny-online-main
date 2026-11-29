@@ -79,3 +79,12 @@ Sáu danh hiệu dùng ảnh gốc SRC, server xét điều kiện cho PvP/phó 
 Cả 12 map PvP/phó bản được phóng thật từ 480×264 lên 600×330. Nền và địa hình lớn hơn; giữ cỡ nhân vật, đạn, HUD và các hệ số sát thương/đường đạn. Va chạm, độ cứng, vị trí đứng, camera và bản đồ nhỏ cùng dùng kích thước mới. Không có phần nối thêm đất dưới đáy.
 
 Dùng đồng bộ server HF47 và hai bộ cài tên chuẩn E72/E6. Client cũ HF46 bị chặn để tránh hiển thị và va chạm lệch nhau. `client/build.py` luôn ghi đè hai cặp JAR/JAD tên chuẩn và giữ một file SHA256; không tạo biến thể theo từng lần sửa. Nếu giả lập khóa file, build báo cần đóng file đó rồi chạy lại, không xuất thêm tên khác. Chi tiết nguồn ảnh, kiểm tra và build: `../docs/MAP-SCALE.md`.
+
+
+### Chọn Offline / Online khi mở game
+
+Game dùng nền sảnh hiện tại, hiện popup **Offline / Online**, mặc định chọn Offline. Lựa chọn này xuất hiện mỗi lần mở game; nếu đã bật **Tự đăng nhập**, có lưu mật khẩu và thông tin đăng nhập hợp lệ, game bỏ qua popup chọn chế độ và đăng nhập Online ngay. Đăng nhập lỗi vẫn cho sửa thông tin hoặc trở lại chọn Offline, không lặp lại yêu cầu tự động trong cùng lần mở game. Thiết lập âm thanh đã lưu vẫn được giữ trong menu Thiết lập.
+
+Offline khôi phục túi, shop, rèn, sảnh đánh Bot, tổ đội local và hai ải Hang Kiến. Cần Lv15 để vào Hang Kiến; Bộ Lạc Tà Thần dùng chế độ Online. Tiền/EXP/trang bị Offline lưu trên máy và không được chuyển vào tài khoản Online. Từ sảnh Offline nhấn **O** để mở popup đăng nhập cũ. Đóng popup đăng nhập sẽ trở lại chọn chế độ; nút Offline trên popup cũng vào được chế độ local đầy đủ.
+
+Kiểm tra luồng khởi động và Offline bằng `UiEntryCheck` ở hai cỡ E72/E6. SQL nhiệm vụ dùng `backend/tests/QuestSqlCheck.mjs` với PGlite; có thể chỉ định thư mục gói qua biến `PGLITE_MODULE`. File migration `supabase/migrations/202611290001_quests.sql` đã sửa điều kiện CASE có ngoặc và có thể chạy lại mà không mất tiến độ.

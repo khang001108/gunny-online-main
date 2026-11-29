@@ -134,7 +134,7 @@ public final class UiCombatTitlesCheck {
         common.initParams(new ArrayList<>(List.of("--rms","memory","--appclassloader","system","GunnyMIDlet")),new DeviceEntry("Nokia",null,DeviceImpl.RESIZABLE_LOCATION,true,false),J2SEDevice.class);
         var display=(J2SEDeviceDisplay)DeviceFactory.getDevice().getDeviceDisplay();display.setDisplayRectangle(new Rectangle(0,0,320*scale,240*scale));display.setDisplayPaintable(new Rectangle(0,0,320*scale,240*scale));
         common.initMIDlet(true);Thread.sleep(250);var app=(GunnyMIDlet)MIDletBridge.getCurrentMIDlet();if(app.game==null)app.game=new PhoneCanvas(app);var c=app.game;c.running=false;Thread.sleep(100);
-        c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();c.training=true;c.owned=1023;c.wornMask=3;c.equipped=0;c.beginMatch(0);c.prepareBattleAssets();c.mode=1;
+        c.popup.opened=false;c.presentation.boot=2;c.presentation.music=false;c.presentation.effects=true;c.tutorialDone=true;c.openLobby();c.training=true;c.owned=1023;c.wornMask=3;c.equipped=0;c.beginMatch(0);c.prepareBattleAssets();c.mode=1;
         ok(c.combatTitles.loads==6,"All six images preloaded before battle");presentation(c);queue(c);wire(c);c.net.stop();c.stop();
         System.out.println("PASS UiCombatTitlesCheck: "+checks+" checks at "+(320*scale)+"x"+(240*scale));System.exit(0);
     }

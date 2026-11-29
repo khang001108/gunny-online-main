@@ -40,6 +40,7 @@ final class CombatTitles {
         }
         seen=latest;
     }
+    void local(int actor,int title){if(c.onlineBattle()||title<1||title>6)return;if(size==CAPACITY){names[head]=null;head=(head+1)%CAPACITY;size--;started=0;}int slot=(head+size)%CAPACITY;queue[slot]=(byte)title;names[slot]=c.actorName(actor);size++;}
     void advance(long now){
         if(size==0){started=0;return;}
         if(started==0||now<started)started=now;
