@@ -32,6 +32,7 @@ final class Crafting {
         }
         String key=in.readUTF();
         session.profile=server.store.crafting(session.id,action,payload,key,server.random.nextInt(10000));
+        if(action.equals("forge")&&!session.profile.testCheats)server.quests.forge(session.id,key,server.store.craftingSuccess(session.id,key,payload),Json.num(payload,"rank",0));
         GunnyServer.profile(out,session.profile);
         out.writeInt(session.profile.shoppingMoney);
         Expansion780.write(out,session.profile);

@@ -15,6 +15,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     final GiftBag gifts=new GiftBag(this);
     final EconomyInventory economy=new EconomyInventory(this);
     final OfflineDungeon offlineDungeon=new OfflineDungeon(this);
+    final QuestScreen quests=new QuestScreen(this);
     final HomeScreen home=new HomeScreen(this);final Ranking793 ranking=new Ranking793(this);final ForgeScreen forge=new ForgeScreen(this);final StoneShop stoneShop=new StoneShop(this);DungeonScreen dungeon;
     int economySequence;String nextEconomyKey(){return "g780-"+System.currentTimeMillis()+"-"+(++economySequence)+"-"+Math.abs(game.rand(1000000));}
     OnlineClient net;
@@ -1351,8 +1352,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     previousLoop=began;loopClockReady=true;
                     frame++;
                     presentation.tick();
+                    quests.tick();
                     forge.tick();
-                    if(mode==5&&!offlineTest&&net!=null)net.results.tick();
+                    if(mode==5&&!offlineTest&&!quests.practice.active&&net!=null)net.results.tick();
                     tickLoading();
                     if (muzzleTicks > 0)
                         muzzleTicks--;
@@ -1423,7 +1425,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                         if (game.over&&mode==1) {
                             mode = 5;
                             held = 0;
-                            if(offlineTest){ /* diagnostic match: no rewards or profile writes */ }
+                            if(quests.practice.active){quests.practice.finish();}
+                             else if(offlineTest){ /* diagnostic match: no rewards or profile writes */ }
                             else if(offlineDungeon.active){offlineDungeon.finish();}else if (training) {
                                 if (game.winner == 0) {
                                     tutorialDone = true;
@@ -1557,13 +1560,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if(net!=null){for(int i=0;i<net.layers.length;i++)for(int j=0;j<5;j++)net.layers[i][j]=null;}
     }
     void beginMatch(int battleMap) throws IOException {
+        game.combatObserver=null;quests.beforeBattle();
         releaseBattleArt();loadout.releaseMenuArt();gifts.releaseArt();home.releaseArt();ranking.releaseArt();bag.releaseArt();shop.releaseArt();forge.releaseArt();tooltip.releaseArt();popup.releaseArt();ui.releaseArt();typing.releaseArt();
         if(dungeon!=null)dungeon.releaseArt();if(net!=null){net.waiting.releaseArt();net.rooms.releaseArt();for(int i=0;i<net.standing.length;i++)net.standing[i]=null;}
         for(int i=0;i<stoneShop.icons.length;i++)stoneShop.icons[i]=null;
 
         presentation.offlineSearch = 0;
         emotions.reset();
-        if (!onlineAccount() && requireWeapon()) {
+        if (!onlineAccount() && !quests.practice.active && requireWeapon()) {
             mode = 10;
             loadingRequested = false;
             return;
@@ -1703,6 +1707,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 if (training && i > 0)
                     game.units[i].hp = 650;
             }
+        if(quests.practice.active)quests.practice.prepare();
         lastTurn = game.turn;
         cameraActor = game.active;
         cameraX = training ? 85 : 65;
@@ -1715,6 +1720,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void openLobby() {
+        quests.preload();
         releaseBattleArt();
         if(net!=null&&!net.inBattle)for(int i=0;i<net.layers.length;i++)for(int j=0;j<5;j++)net.layers[i][j]=null;
         offlineDungeon.active=false;forge.running=false;
@@ -2003,7 +2009,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         else if (mode == 5) {
             // Finish the last combat banners over the battlefield before painting results.
-            if(combatTitles.size>0&&pixels!=null)drawBattle();else drawResult();
+            if(quests.practice.active)quests.practice.result();else if(combatTitles.size>0&&pixels!=null)drawBattle();else drawResult();
         }
         else if (mode == 6)
             drawShop();
@@ -2017,16 +2023,21 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 drawResult();
         }
         if(mode==1||mode==5)combatTitles.draw(System.currentTimeMillis());
+        if(mode==0&&!net.social.opened&&!ranking.opened)quests.drawDock();
+        quests.guide.drawCoach();
         if(mode==0&&ranking.opened)ranking.draw();
         if (mode == 0 && net.social.opened) net.social.draw();
         if(!net.soloSearching()){
             if (net.chat.lobby()) net.chat.draw();
             net.chat.roomSpeech.draw();
             presentation.draw();
+            if(mode==16&&!net.logged&&!quests.opened)pcText("Q: NPC / Luyện tập",7,228);
+            if(quests.opened)quests.draw();
+            quests.guide.draw();
             popup.draw();
             typing.draw();
         }
-        if(!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened&&!((mode==1||mode==5)&&combatTitles.size>0))drawBattleNotice();
+        if(!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened&&!quests.opened&&!quests.guide.opened&&!((mode==1||mode==5)&&combatTitles.size>0))drawBattleNotice();
         // HF32: forge result above the toast; interactive modal dialogs stay unobscured.
         if(mode==18&&presentation.boot==2&&!net.soloSearching()&&!popup.opened&&!presentation.settings&&!typing.active())forge.drawResultOverlay();
         if (presentation.showFps) {
@@ -3897,8 +3908,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             popup.key(key, dir, ok);
             return;
         }
+        if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.key(key,dir,ok);return;}
+        if((key=='q'||key=='Q')&&(mode==0||mode==16&&!net.logged)){typing.cancel();quests.openNpc(0);return;}
+        if(quests.practice.active&&mode==1){if((key=='f'||key=='F')&&game.active==0&&game.input()){int w=nextWeapon(game.units[game.active].weapon,1);ItemRules.weapon(game.units[game.active],w);message(WEAPON_NAMES[w]);return;}if(key=='0'){quests.practice.leave();return;}if(key=='*'&&quests.practice.lesson){quests.key(key,dir,ok);return;}}
         if(mode==16&&net.roomKind==3&&net.roomId>0&&dungeon.rewardsOpen&&!net.social.opened){dungeon.keyRewards(key,dir,ok);return;}
-        if((key=='g'||key=='G')&&onlineAccount()&&economy.testCheats&&mode!=9){openCheats();return;}
+        if((key=='g'||key=='G')&&!quests.practice.active&&onlineAccount()&&economy.testCheats&&mode!=9){openCheats();return;}
         if (net.chat.opened && !presentation.settings && net.chat.key(net.chat.rawBinding(rawKey,key), dir, ok))
             return;
         if(roomKitContext()&&loadout.groupKey(key,dir,ok,mode!=10))return;
@@ -3909,7 +3923,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(mode==0&&ranking.opened){ranking.key(key,dir,ok);return;}
-        if(!onlineAccount()&&!offlineTest&&mode!=16){net.loginForm(false);return;}
+        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&mode!=16){net.loginForm(false);return;}
         if (net.chat.roomSpeech.key(net.chat.rawBinding(rawKey,key),dir,ok)) return;
         if (net.chat.key(net.chat.rawBinding(rawKey,key), dir, ok)) return;
         if (mode == 10 && (key == -6 || key == -7)) {
@@ -4361,6 +4375,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             popup.pointer(x, y);
             return;
         }
+        if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.pointer(x,y);return;}
+        if(mode==0&&quests.dockPointer(x,y))return;
+        if(mode==16&&!net.logged&&y>=220&&x<170){typing.cancel();quests.openNpc(1);return;}
+        if(quests.practice.active&&quests.practice.lesson&&mode==1&&game.active==0&&game.input()&&quests.guide.coachHit(x,y)){quests.pointer(x,y);return;}
         if(mode==16&&net.roomKind==3&&net.roomId>0&&dungeon.rewardsOpen&&!net.social.opened){dungeon.pointerRewards(x,y);return;}
         if(roomKitContext()&&loadout.groupPointer(x,y,mode!=10))return;
         if (presentation.pointer(x, y))
@@ -4370,7 +4388,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(mode==0&&ranking.opened){ranking.pointer(x,y);return;}
-        if(!onlineAccount()&&!offlineTest&&mode!=16){net.loginForm(false);return;}
+        if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&mode!=16){net.loginForm(false);return;}
         if (net.chat.roomSpeech.pointer(x,y)) return;
         if (net.chat.pointer(x, y)) return;
         if (mode == 10 && x < 210 && y >= 48 && y < 154)
@@ -4600,6 +4618,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void pointerDragged(int x, int y) {
+        if(quests.opened||quests.guide.opened){pressTouch=-1;held=cameraHeld=fireKey=0;return;}
         int mappedX=pointerX(x,y),mappedY=pointerY(x,y);x=mappedX;y=mappedY;
         if (mode == 16 && !net.logged && net.auth.footerTouch) {
             net.auth.footerDrag((x - ox) / s, (y - oy) / s);
@@ -4624,6 +4643,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void pointerReleased(int x, int y) {
+        if(quests.opened||quests.guide.opened){pressTouch=-1;held=cameraHeld=fireKey=0;return;}
         int mappedX=pointerX(x,y),mappedY=pointerY(x,y);x=mappedX;y=mappedY;
         if (mode == 16 && !net.logged && net.auth.footerTouch) {
             net.auth.footerRelease((x - ox) / s, (y - oy) / s);

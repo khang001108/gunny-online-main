@@ -1,0 +1,21 @@
+import java.util.*;
+/** CAS ledger and reward transaction; the production path is service-role-only SQL. */
+final class QuestStore {
+ final CloudStore store;static final Map<CloudStore,Mem> MEM=Collections.synchronizedMap(new WeakHashMap<>());
+ static final class Mem {final Map<String,Map<String,Object>> books=new HashMap<>();final Set<String> receipts=new HashSet<>();Map<String,Object> config;int configRevision;}
+ QuestStore(CloudStore s){store=s;}
+ Map<String,Object> call(String id,String op,Map<String,Object> data)throws Exception{
+  if(!(store instanceof CloudStore.Memory))return Json.obj(store.request("/rest/v1/rpc/gunny_quests","POST",Json.write(Map.of("p_user",id==null?"00000000-0000-0000-0000-000000000000":id,"p_op",op,"p_data",data)),true));
+  Mem m; synchronized(MEM){m=MEM.computeIfAbsent(store,k->new Mem());}synchronized(m){
+   if(op.equals("config-get"))return Map.of("revision",m.configRevision,"config",m.config==null?Map.of():m.config);
+   if(op.equals("config-save")){if(Json.num(data,"revision",-1)!=m.configRevision)return Map.of("conflict",true);m.config=Json.obj(Json.parse(Json.write(data.get("config"))));return Map.of("revision",++m.configRevision,"config",m.config);}
+   store.profile(id);Map<String,Object> book=m.books.computeIfAbsent(id,k->new HashMap<>(Map.of("revision",0,"state","")));String key=Json.str(data,"key"),receipt=id+":"+key;
+   if(op.equals("load")){var loaded=new HashMap<>(book);loaded.put("duplicate",!key.isEmpty()&&m.receipts.contains(receipt));return loaded;}
+   if(!op.equals("commit")||key.isEmpty()||key.length()>180)throw new IllegalArgumentException("Sai giao dịch nhiệm vụ");
+   if(m.receipts.contains(receipt))return Map.of("duplicate",true,"revision",book.get("revision"),"state",book.get("state"));
+   if(Json.num(data,"revision",-1)!=Json.num(book,"revision",0))return Map.of("conflict",true);
+   if(data.containsKey("reward")){List<?> r=(List<?>)data.get("reward");if(r.size()!=11)throw new IllegalArgumentException("Sai thưởng");int[] reward=new int[11];for(int i=0;i<11;i++){reward[i]=((Number)r.get(i)).intValue();if(reward[i]<0||reward[i]>999999)throw new IllegalArgumentException("Sai thưởng");}CloudStore.Profile p=store.profile(id);int[] old={p.coins,p.experience,p.stones,p.craftStones[0],p.craftStones[1],p.craftStones[2],p.craftStones[3],p.luckyCharms,p.protectionCharms,p.vipCards[0],p.giftBags};for(int i=0;i<11;i++)if((long)old[i]+reward[i]>(i==1?Integer.MAX_VALUE:999999))throw new IllegalArgumentException("Túi đồ hoặc ví đã đầy. Dùng bớt trước khi nhận thưởng.");p.coins+=reward[0];p.experience+=reward[1];p.stones+=reward[2];for(int i=0;i<4;i++)p.craftStones[i]+=reward[i+3];p.luckyCharms+=reward[7];p.protectionCharms+=reward[8];p.vipCards[0]+=reward[9];p.giftBags+=reward[10];}
+   book.put("state",Json.str(data,"state"));book.put("revision",Json.num(book,"revision",0)+1);if(!key.startsWith("view:"))m.receipts.add(receipt);return new HashMap<>(book);
+  }
+ }
+}

@@ -1,109 +1,14 @@
 import java.io.*;
 import java.util.concurrent.atomic.AtomicInteger;
-
-/** Server-only observations. Never writes HP, combat RNG, physics, buffs or turn timing. */
-final class FightTitles implements Battle.CombatObserver {
-    static final int CRITICAL=1,PRECISION=2,BACKWARD=3,NUCLEAR=4,COMEBACK=5,TECHNIQUE=6;
+/** Online titles are emitted only by the authoritative server. */
+final class FightTitles extends CombatTracker {
     static final int MAGIC=0x46544331,HISTORY=16;
     private static final AtomicInteger NEXT_STREAM=new AtomicInteger();
-    final Battle b;
-    final Action[] actions=new Action[Battle.MAX_UNITS];
-    final int[] streak=new int[Battle.MAX_UNITS],awardTurn=new int[Battle.MAX_UNITS],awarded=new int[Battle.MAX_UNITS];
     final int[] serials=new int[HISTORY],ticks=new int[HISTORY],actors=new int[HISTORY],titles=new int[HISTORY];
-    int stream,clock,serial,count,turnActor,turnToken;
-    boolean turnClosed,turnShot,turnHit,turnMiss;
-    final Battle.Ball melee=new Battle.Ball();
-    static final class Action {
-        int version,turn,owner,x,face,hp,maxHp,pending,rays,resolved;
-        final int[] enemyHp=new int[Battle.MAX_UNITS],enemyX=new int[Battle.MAX_UNITS],rayHits=new int[3];
-        int hits,kills;boolean open,normalTriple,nuclear,excluded;
-    }
-    FightTitles(Battle battle){b=battle;for(int i=0;i<actions.length;i++)actions[i]=new Action();reset();}
-    public void reset(){
-        stream=NEXT_STREAM.incrementAndGet();clock=serial=count=0;turnActor=b.active;turnToken=b.turn;
-        turnClosed=turnShot=turnHit=turnMiss=false;
-        for(int i=0;i<actions.length;i++){actions[i].open=false;actions[i].pending=0;streak[i]=awarded[i]=0;awardTurn[i]=-1;}
-    }
-    public void turn(int actor){endTurn();turnActor=actor;turnToken=b.turn;turnClosed=turnShot=turnHit=turnMiss=false;}
-    public void endTurn(){
-        if(turnClosed)return;
-        turnClosed=true;
-        Action a=actions[turnActor];checkComeback(a);
-        if(turnShot&&turnHit&&!turnMiss&&a.pending==0){
-            if(streak[turnActor]<3&&++streak[turnActor]==3)award(turnActor,TECHNIQUE,turnToken);
-        }else streak[turnActor]=0;
-        for(int i=0;i<actions.length;i++)if(actions[i].turn==turnToken)actions[i].open=false;
-    }
-    private Action begin(int owner,boolean fired){
-        Action a=actions[owner];Battle.Unit u=b.units[owner];
-        a.version++;a.turn=b.turn;a.owner=owner;a.x=u.x;a.face=u.face;a.hp=u.hp;a.maxHp=u.maxHp;
-        a.pending=a.rays=a.resolved=a.hits=a.kills=0;a.open=true;
-        a.excluded=fired&&(b.fly||b.freezeShot);
-        a.normalTriple=fired&&b.triple&&!b.pow&&!a.excluded;
-        int extraUses=0,boostUses=0;
-        for(int i=0;i<b.usedPropCount;i++){if(b.usedPropHistory[i]==0)extraUses++;if(b.usedPropHistory[i]==2)boostUses++;}
-        a.nuclear=fired&&!a.excluded&&b.pow&&b.triple&&b.extra==4&&b.boost==100&&extraUses==2&&boostUses==2;
-        for(int i=0;i<b.unitCount;i++){a.enemyHp[i]=b.ally(owner,i)?0:b.units[i].hp;a.enemyX[i]=b.units[i].x;}
-        if(owner==turnActor){turnShot=true;if(a.excluded)turnMiss=true;}
-        return a;
-    }
-    public void fire(){begin(b.active,true);}
-    public void strike(int owner,int target,int received,boolean critical,int hpBefore){
-        if(received<=0)return;
-        melee.owner=owner;melee.titleAction=0;melee.vx=0;
-        direct(melee);hit(melee,target,received,critical,hpBefore);resolved(melee);
-    }
-    public void volley(int first,int size){
-        Action a=actions[b.active];if(!a.open||a.turn!=b.turn)a=begin(b.active,true);
-        a.rays=size;a.resolved=0;for(int i=0;i<3;i++)a.rayHits[i]=0;
-        for(int i=0;i<size;i++){Battle.Ball ball=b.balls[first+i];stamp(a,ball);ball.titleRay=size==3?i:-1;}
-    }
-    private void stamp(Action a,Battle.Ball ball){
-        ball.titleAction=a.version;ball.titleRay=-1;ball.titleHits=0;ball.titleResolved=false;
-        ball.titleLaunchVx=ball.vx;a.pending++;
-    }
-    public void direct(Battle.Ball ball){
-        if(ball.owner<0||ball.owner>=b.unitCount||ball.titleAction!=0)return;
-        Action a=actions[ball.owner];if(!a.open||a.turn!=b.turn)a=begin(ball.owner,false);
-        stamp(a,ball);
-    }
-    public void hit(Battle.Ball ball,int target,int received,boolean critical,int hpBefore){
-        if(received<=0||ball.owner<0||ball.owner>=b.unitCount||b.ally(ball.owner,target))return;
-        direct(ball);Action a=actions[ball.owner];if(ball.titleAction!=a.version)return;
-        int bit=1<<target;ball.titleHits|=bit;a.hits|=bit;
-        if(ball.owner==turnActor)turnHit=true;
-        if(hpBefore>0&&b.units[target].hp<=0)a.kills|=bit;
-        if(critical)award(ball.owner,CRITICAL,a.turn);
-        if(ball.titleLaunchVx*a.face<0&&(a.enemyX[target]-a.x)*a.face<0)award(ball.owner,BACKWARD,a.turn);
-    }
-    public void resolved(Battle.Ball ball){
-        if(ball.titleResolved||ball.owner<0||ball.owner>=b.unitCount)return;
-        direct(ball);Action a=actions[ball.owner];ball.titleResolved=true;
-        if(ball.titleAction!=a.version)return;
-        if(a.pending>0)a.pending--;
-        if(ball.titleHits==0&&ball.owner==turnActor)turnMiss=true;
-        if(ball.titleRay>=0&&ball.titleRay<3){
-            a.rayHits[ball.titleRay]=ball.titleHits;a.resolved|=1<<ball.titleRay;
-            if(a.rays==3&&a.resolved==7&&(a.rayHits[0]&a.rayHits[1]&a.rayHits[2])!=0){
-                if(a.normalTriple)award(ball.owner,PRECISION,a.turn);
-                if(a.nuclear)award(ball.owner,NUCLEAR,a.turn);
-            }
-        }
-        // Check comeback on the next tick/end of turn, after NPC self-destruct aftermath.
-    }
-    private void checkComeback(Action a){
-        if(!a.open||a.hp<=0||a.maxHp<=0||(long)a.hp*100>=(long)a.maxHp*15||b.units[a.owner].hp<=0)return;
-        for(int i=0;i<b.unitCount;i++)if((a.kills&(1<<i))!=0&&a.enemyHp[i]>a.hp&&b.units[i].hp<=0){
-            award(a.owner,COMEBACK,a.turn);return;
-        }
-    }
-    public void tick(){clock++;for(int i=0;i<actions.length;i++)checkComeback(actions[i]);}
-    private void award(int actor,int title,int turn){
-        if(awardTurn[actor]!=turn){awardTurn[actor]=turn;awarded[actor]=0;}
-        int flag=1<<title;if((awarded[actor]&flag)!=0)return;awarded[actor]|=flag;
-        int slot=serial%HISTORY;serials[slot]=++serial;ticks[slot]=clock;actors[slot]=actor;titles[slot]=title;
-        if(count<HISTORY)count++;
-    }
+    int stream,serial,count;
+    FightTitles(Battle battle){super(battle);reset();}
+    public void reset(){super.reset();stream=NEXT_STREAM.incrementAndGet();serial=count=0;}
+    protected void onTitle(int actor,int title,int turn){super.onTitle(actor,title,turn);int slot=serial%HISTORY;serials[slot]=++serial;ticks[slot]=clock;actors[slot]=actor;titles[slot]=title;if(count<HISTORY)count++;}
     static void write(DataOutputStream out,FightTitles source)throws IOException {
         out.writeInt(MAGIC);out.writeInt(source==null?0:source.stream);out.writeInt(source==null?0:source.clock);
         out.writeInt(source==null?0:source.serial);out.writeByte(source==null?0:source.count);

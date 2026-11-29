@@ -37,10 +37,13 @@ public final class UiCombatTitlesCheck {
         ok(!c.battleControlsVisible(),state+" hides controls");var image=hud(c);
         ok(empty(c,image,296,50,24,135),state+" hides buff column");
         ok(empty(c,image,184,170,87,24),state+" hides three items");
-        ok(empty(c,image,0,205,208,35),state+" hides angle/power frames");
+        // The committed merged HUD leaves Camera below the dial and hides local HP with controls.
+        int cameraRight=Math.max(40,c.textWidth("Camera")+12);
+        ok(empty(c,image,0,205,208,21)&&empty(c,image,cameraRight,226,208-cameraRight,14),state+" hides angle/power frames");
+        ok(!empty(c,image,0,226,40,14),state+" retains Camera access");
         ok(empty(c,image,280,188,34,44),state+" hides BPOW button");
         ok(empty(c,image,46,189,138,25),state+" hides used buff history");
-        ok(!empty(c,image,208,212,62,25),state+" retains HP/energy");
+        ok(empty(c,image,208,212,62,25),state+" hides local HP/energy with controls");
     }
     static void presentation(PhoneCanvas c)throws Exception {
         var b=c.game;b.usedPropCount=2;b.usedPropHistory[0]=0;b.usedPropHistory[1]=2;

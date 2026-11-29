@@ -160,7 +160,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
-            required_classes = ('GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
+            required_classes = ('QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
             for required in required_classes:
                 if required not in candidate.namelist():
                     raise SystemExit('Missing wing/release class: '+required)
@@ -175,6 +175,13 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 if required not in overlays or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale combat title: '+required)
             scale = 2 if 'E6' in name else 1
+            quest_assets = ['quest-frame.png','quest-dialog.png','quest-arrow.png','quest-scroll.png','quest-book.png']+[f'quest-{kind}{npc}.png' for kind in ('npc','head') for npc in range(3)]
+            for required in quest_assets:
+                if required not in overlays or candidate.read(required) != overlays[required]:
+                    raise SystemExit('Missing or stale NPC/quest artwork: '+required)
+            arrow = overlays['quest-arrow.png']
+            if int.from_bytes(arrow[16:20],'big')!=28*19*scale or int.from_bytes(arrow[20:24],'big')!=42*scale:
+                raise SystemExit('Wrong trainer arrow atlas size')
             for map_id in range(12):
                 terrain_name = f'land{map_id}.png'
                 data = overlays.get(terrain_name, b'')

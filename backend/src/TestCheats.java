@@ -4,7 +4,7 @@ final class TestCheats {
  static void handle(GunnyServer server,GunnyServer.Session s,DataInputStream in,DataOutputStream out)throws Exception{
   int action=in.readUnsignedByte();boolean enabled=in.readBoolean();if(action>9)throw new IllegalArgumentException("Sai cheat");
   s.profile=server.store.profile(s.id);if(!s.profile.testCheats)throw new IllegalArgumentException("Admin chưa bật cheat cho tài khoản này");
-  var room=server.rooms.get(s.room);
+  var room=server.rooms.get(s.room);if(room!=null)synchronized(room){room.questEligible=false;}
   int powRoom=0,powTurn=0,powActor=0;
   if(action==6||action==7){String key=in.readUTF();if(!key.matches("[A-Za-z0-9_-]{1,58}"))throw new IllegalArgumentException("Sai mã cheat VIP");if(room!=null&&room.phase!=0)throw new IllegalArgumentException("Về sảnh để nhận thẻ VIP");if(action==7){server.store.testCheat(s.id,0,true);server.store.testCheat(s.id,3,true);s.profile=server.store.profile(s.id);}for(int i=0;i<13;i++)if(s.profile.vipCards[i]<=999000)s.profile=server.store.vip(s.id,"grant",i,999,key+"-"+i);}
   else if(action==9){

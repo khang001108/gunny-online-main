@@ -2,7 +2,7 @@ import java.io.*;
 import javax.microedition.lcdui.Image;
 import javax.microedition.lcdui.Graphics;
 
-/** Presentation only: title IDs arrive exclusively in authoritative snapshots. */
+/** Bounded presentation: Online titles come from server snapshots; isolated practice uses its own observer. */
 final class CombatTitles {
     static final int MAGIC=0x46544331,DURATION=1500,CAPACITY=128;
     final PhoneCanvas c;
