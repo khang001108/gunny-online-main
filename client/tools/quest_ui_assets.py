@@ -55,7 +55,7 @@ def pack(native,portraits,icon,client,reference=None):
         atlas('quest-ui-cats',[skin(cat,112,19),skin(activecat,112,19)])
         atlas('quest-ui-scopes',[skin(cat,151,19),skin(activecat,151,19)])
         atlas('quest-ui-rows',[skin(row,111,23),skin(gold,111,23)])
-        atlas('quest-ui-claim',[sized(gray,179,27),sized(tint,179,27)])
+        atlas('quest-ui-claim',[sized(gray,90,27),sized(tint,90,27)])
         save('quest-ui-reward',skin(reward,88,23))
         fresh=Image.new('RGBA',(27*scale,20*scale));fresh.alpha_composite(sized(new,20,20),(3*scale,0))
         atlas('quest-ui-marks',[sized(ok,27,20),fresh])

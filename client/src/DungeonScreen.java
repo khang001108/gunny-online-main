@@ -51,11 +51,11 @@ final class DungeonScreen {
  String roomCode="";
 
  private int lastListPage(){
-  return Math.max(0,(n.roomCount-1)/PAGE_SIZE);
+  return Math.max(0,(n.rooms.roomCount()-1)/PAGE_SIZE);
  }
  private int cardsOnPage(){
   page=Math.min(page,lastListPage());
-  return Math.max(0,Math.min(PAGE_SIZE,n.roomCount-page*PAGE_SIZE));
+  return Math.max(0,Math.min(PAGE_SIZE,n.rooms.roomCount()-page*PAGE_SIZE));
  }
  private int roomX(int slot){return 13+slot%2*150;}
  private int roomY(int slot){return FIRST_ROW+slot/2*ROW_STEP;}
@@ -99,7 +99,7 @@ final class DungeonScreen {
   }
   int count=cardsOnPage();
   for(int slot=0;slot<count;slot++)drawRoomCard(page*PAGE_SIZE+slot,roomX(slot),roomY(slot));
-  if(n.dungeonListLoading&&count==0)c.pcCenter("Đang tải phòng viễn chinh...",160,106);
+  if(!n.rooms.local()&&n.dungeonListLoading&&count==0)c.pcCenter("Đang tải phòng viễn chinh...",160,106);
   else if(count==0)c.pcCenter("Chưa có phòng • Tạo phòng để bắt đầu",160,106);
   drawSearch();
   for(int i=0;i<menuArt.length;i++){
@@ -118,7 +118,7 @@ final class DungeonScreen {
   c.img(refreshArt,SEARCH_X[2],SEARCH_Y);
   c.img(onlineArt,200,SEARCH_Y);
   c.rect(204,SEARCH_Y+2,99,10,0x68431f);
-  c.pcCenter("Online: "+(n.presenceCap?""+n.onlineCount:"—"),253,SEARCH_Y+2);
+  c.pcCenter(n.rooms.presence(),253,SEARCH_Y+2);
   if(focus>=CODE&&focus<=REFRESH){
    int i=focus-CODE;
    c.drawSelectionGlow(SEARCH_X[i]-1,SEARCH_Y-1,SEARCH_W[i]+2,16);
@@ -126,8 +126,8 @@ final class DungeonScreen {
  }
 
  private void drawRoomCard(int i,int x,int y){
-  boolean playing=n.roomPhases[i]!=0;
-  boolean tribal=n.roomTribal[i];
+  boolean playing=n.rooms.phase(i)!=0;
+  boolean tribal=n.rooms.tribal(i);
   Image card=playing?playingCard:waitingCard;
   if(tribal){
    if(playing){
@@ -140,14 +140,14 @@ final class DungeonScreen {
   }
   c.img(card,x,y);
   c.pcText(tribal?"Bộ Lạc Tà Thần":"Huyệt Ma Kiến",x+5,y+2);
-  if(n.roomLocked[i])c.img(lockArt,x+87,y+2);
-  c.pcText("Số phòng "+n.roomIds[i],x+5,y+14);
-  c.pcCenter(n.roomCounts[i]+"/3",x+128,y+14);
+  if(n.rooms.locked(i))c.img(lockArt,x+87,y+2);
+  c.pcText("Số phòng "+n.rooms.roomId(i),x+5,y+14);
+  c.pcCenter((n.rooms.local()?n.rooms.players(i):n.roomCounts[i])+"/3",x+128,y+14);
   if(focus==i+2)c.drawSelectionGlow(x-1,y-1,CARD_WIDTH+2,CARD_HEIGHT+2);
  }
 
  void keyList(int key,int dir,boolean ok){
-  if(key==-7){n.returnHome();return;}
+  if(key==-7){if(n.rooms.local())c.offlineLobby.close();else n.returnHome();return;}
   if(dir!=0)moveList(dir);
   else if(key=='r'||key=='R')refresh();
   else if(ok||key==-6)activateList();
@@ -179,16 +179,18 @@ final class DungeonScreen {
   return roomY((id-2)%PAGE_SIZE)+CARD_HEIGHT/2;
  }
  private void refresh(){
+  if(n.rooms.local()){c.offlineLobby.refresh();return;}
   if(!n.operation.equals("dungeonrooms")&&!n.pending.equals("dungeonrooms")&&n.request("dungeonrooms"))
    n.dungeonListLoading=true;
  }
 
  private void joinByCode(){
+  if(n.rooms.local()){if(roomCode.length()==0)c.offlineLobby.code();else c.offlineLobby.joinText(roomCode);return;}
   if(roomCode.length()==0){n.rooms.code();return;}
   try{
    int id=Integer.parseInt(roomCode);
    if(id<=0)throw new NumberFormatException();
-   for(int i=0;i<n.roomCount;i++)if(n.roomIds[i]==id){
+   for(int i=0;i<n.rooms.roomCount();i++)if(n.rooms.roomId(i)==id){
     joinRoom(i);
     return;
    }
@@ -199,6 +201,7 @@ final class DungeonScreen {
  }
 
  void activateList(){
+  if(n.rooms.local()){c.offlineLobby.activateDungeon(focus);return;}
   if(focus>=41){n.rooms.activateTool(focus);return;}
   if(focus==CODE){n.rooms.code();return;}
   if(focus==REFRESH){refresh();return;}
@@ -216,17 +219,17 @@ final class DungeonScreen {
    page=Battle.clamp(page+(focus==PREV?-1:1),0,lastListPage());return;
   }
   int i=focus-2;
-  if(i<0||i>=n.roomCount)return;
+  if(i<0||i>=n.rooms.roomCount())return;
   joinRoom(i);
  }
 
  private void joinRoom(int i){
-  if(n.roomPhases[i]!=0||n.roomPlayers[i]>=n.roomSeats[i]){
-   c.popup.notice(DungeonScreen.TITLE,n.roomPhases[i]!=0?"Phòng đang chơi.":"Phòng đã đủ người.");
+  if(n.rooms.phase(i)!=0||n.roomPlayers[i]>=n.roomSeats[i]){
+   c.popup.notice(DungeonScreen.TITLE,n.rooms.phase(i)!=0?"Phòng đang chơi.":"Phòng đã đủ người.");
    return;
   }
-  n.joinId=n.roomIds[i];n.joinTeam=0;n.joinSecret="";
-  if(n.roomLocked[i])n.rooms.join(n.roomIds[i]);
+  n.joinId=n.rooms.roomId(i);n.joinTeam=0;n.joinSecret="";
+  if(n.rooms.locked(i))n.rooms.join(n.rooms.roomId(i));
   else if(!n.operation.equals("join"))n.request("join");
  }
 
@@ -336,11 +339,11 @@ final class DungeonScreen {
  void keyRewards(int key,int dir,boolean ok){if(key==-7){if(rewardInfo)rewardInfo=false;else closeRewards();return;}if(key==-6||ok){rewardInfo=!rewardInfo;return;}if(dir!=0){rewardInfo=false;rewardFocus=DungeonRewardPreview.move(rewardFocus,rewardCount(),dir);}}
  void pointerRewards(int x,int y){if(DungeonRewardPreview.closeHit(x,y)){closeRewards();return;}int hit=DungeonRewardPreview.hit(rewardCount(),x,y);if(hit>=0){if(hit==rewardFocus)rewardInfo=!rewardInfo;else{rewardFocus=hit;rewardInfo=false;}}}
  private void drawSeat(int seat, boolean online) {
-  int actor = seat * 2;
+  int actor = online?seat*2:c.offlineDungeon.roomActor(seat);
   int x = 18 + (seat % 2) * 102;
   int y = 28 + (seat / 2) * 83;
   int bot = c.offlineDungeon.allyAt(actor);
-  boolean occupied = online ? n.present[actor] : seat == 0 || bot >= 0;
+  boolean occupied = online ? n.present[actor] : actor == 0 || bot >= 0;
   boolean closed = ((online ? n.closedSlots : c.offlineDungeon.closedSlots) & (1 << actor)) != 0;
 
   // The same waiting/closed/card assets as the regular online room, fitted to
@@ -359,22 +362,21 @@ final class DungeonScreen {
   final int portraitClipX = x + 2, portraitClipY = y + 13;
   final int portraitClipW = 78, portraitClipH = 57;
 
-  if (!online && seat != 0) {
-   if (allyPortraitId != bot) {
-    allyPortraitId = bot;
-    try {
-     allyPortrait = c.standingPreview(c.botSex(bot),c.botSkin(bot),false,29,39);
-    } catch (java.io.IOException ignored) {
-     allyPortrait = null;
-    }
+  if (!online && actor != 0) {
+   String botKey="offline:"+bot;
+   if (!botKey.equals(seatKeys[seat])) {
+    seatKeys[seat]=botKey;
+    try {seatPortraits[seat]=c.equipmentPreview(c.botSex(bot),c.botSkin(bot),true,BotRoster.look(bot),BotRoster.MASK,29,39);}
+    catch (java.io.IOException ignored) {seatPortraits[seat]=null;}
    }
    c.pcText(c.pcShort(PhoneCanvas.BOT_NAMES[bot], 72), x + 5, y + 4);
    c.clip(portraitClipX,portraitClipY,portraitClipW,portraitClipH);
-   c.img(allyPortrait,avatarX,avatarY);
+   c.img(seatPortraits[seat],avatarX,avatarY);
    c.all();
    c.img(c.weapons[c.botWeapon(bot)],weaponX,weaponY);
    c.drawLevel(Progression.botExperience(bot),levelX,levelY);
-   //c.pcCenter("Đồng minh",x+41,labelY);
+   n.chat.roomSpeech.head(actor,x+42,y+26);
+   if(c.offlineDungeon.localGuest&&seat==0)c.img(c.roomHost,x+4,labelY);else c.img(c.roomReady,x+12,y+27);
    return;
   }
 
@@ -420,12 +422,12 @@ final class DungeonScreen {
 
   if (online && n.rewardWaitingMask != 0) {
    c.pcCenter((n.rewardWaitingMask & (1 << actor)) != 0 ? "Nhận thưởng" : "Đã xong",x+41,labelY);
-  } else if (!online || actor == n.hostActor) {
+  } else if (!online&&!c.offlineDungeon.localGuest || online&&actor == n.hostActor) {
    c.img(c.roomHost,x+4,labelY);
   } else {
    // Match the regular online room: ready is a diagonal stamp, not a text
    // overlay on the character; keep the ally label on the bottom row.
-   if ((n.readyMask & (1 << actor)) != 0)
+   if (online&&(n.readyMask & (1 << actor)) != 0||!online&&c.offlineDungeon.localGuest&&c.offlineDungeon.guestReady)
     c.img(c.roomReady,x+12,y+27);
    //c.pcCenter("Đồng minh",x+41,labelY);
   }
@@ -441,7 +443,8 @@ final class DungeonScreen {
   beginPicker(online);
  }
  void beginPicker(boolean online){
-  draftDungeon=online&&n.dungeonStage>=3?1:0;
+  if(!online&&c.offlineDungeon.localGuest){c.message("Chỉ chủ phòng được chọn ải");return;}
+  draftDungeon=(online?n.dungeonStage:c.offlineDungeon.stage)>=3?1:0;
   draftDifficulty = online ? n.dungeonDifficulty : c.offlineDungeon.difficulty;
   pickerStep=0;confirmFocused = false;
   setPicker(online, true);
@@ -459,7 +462,6 @@ final class DungeonScreen {
  void drawPicker(){c.maps.drawDungeon(draftDifficulty,pickerStep==2);}
 
  private void confirmPicker(boolean online) {
-  if(!online&&draftDungeon!=0){c.maps.notice("Bộ Lạc Tà Thần: chọn chế độ Online");return;}
   if(!levelAllowed(draftDungeon))return;
   if (draftDungeon==0&&draftDifficulty >= 2 && !c.economy.clear()) {
    c.maps.notice("Vượt Thường để mở Khó");
@@ -475,7 +477,7 @@ final class DungeonScreen {
    n.dungeonDifficulty = draftDifficulty;
    n.request("dungeonsettings");
   } else {
-   c.offlineDungeon.difficulty = draftDifficulty;
+   c.offlineDungeon.difficulty = draftDifficulty;c.offlineDungeon.stage=draftDungeon==1?3:1;
   }
   setPicker(online, false);
  }
@@ -512,7 +514,7 @@ final class DungeonScreen {
   c.roomSelection = action;
   if(action==DungeonRewardPreview.FOCUS){openRewards(online);}
   else if(action==60||action==62||action==64){
-   if(action!=60)toggleSeat(online,action-60);
+   if(online){if(action!=60)toggleSeat(true,action-60);}else{int a=c.offlineDungeon.roomActor((action-60)/2);if(a!=0&&!(c.offlineDungeon.localGuest&&a==2))toggleSeat(false,a);}
   } else if (action == 4 || action == 29) {
    openPicker(online);
   } else if (action == 2) {
@@ -552,9 +554,9 @@ final class DungeonScreen {
   if (online != c.onlineAccount()) return;
   if (online && (n.roomId <= 0 || n.roomKind != 3 || !n.host || n.phase != 0)) return;
   if(online&&n.rewardWaitingMask!=0){c.message("Chờ đồng đội nhận thưởng và về phòng");return;}
-  if(!levelAllowed(online&&n.dungeonStage>=3?1:0))return;
+  if(!levelAllowed((online?n.dungeonStage:c.offlineDungeon.stage)>=3?1:0))return;
   int difficulty = online ? n.dungeonDifficulty : c.offlineDungeon.difficulty;
-  if ((!online||n.dungeonStage<3)&&difficulty >= 2 && !c.economy.clear()) {
+  if ((online?n.dungeonStage:c.offlineDungeon.stage)<3&&difficulty >= 2 && !c.economy.clear()) {
    c.popup.notice(DungeonScreen.TITLE, "Vượt Thường để mở Khó");
    return;
   }
@@ -568,6 +570,7 @@ final class DungeonScreen {
    return;
   }
   if (online) n.request("start");
+  else if(c.offlineDungeon.localGuest)c.offlineDungeon.readyGuest();
   else c.offlineDungeon.begin();
  }
 

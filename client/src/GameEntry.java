@@ -20,7 +20,7 @@ final class GameEntry {
   // Save only the local profile, before starting the online session.
   if(c.hasProfile&&offline){c.saveProfile();c.saveSettings();c.saveExperience();c.inventory.save();c.economy.save();}
   c.popup.opened=false;c.popup.resumeOffline();n.startupTried=true;
-  offline=false;c.game.combatObserver=null;c.offlineCombat=null;
+  c.offlineLobby.close();c.offlineLobby.match=false;offline=false;c.game.combatObserver=null;c.offlineCombat=null;
   n.dungeonAfterLogin=n.dungeonBrowser=false;
   n.loginForm(false);
   // Auto login is an opt-in on pressing O, never on game startup.

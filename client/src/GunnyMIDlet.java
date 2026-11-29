@@ -26,7 +26,7 @@ public final class GunnyMIDlet extends MIDlet {
     }
     protected void startApp(){
         try{
-            if(game==null)game=new PhoneCanvas(this);
+            if(game==null){OfflineReset.applyPending();game=new PhoneCanvas(this);}
             Display.getDisplay(this).setCurrent(game);game.start();game.net.startupLogin();
         }catch(Throwable ex){
             Alert alert=new Alert("Gunny Java","Không mở được game: "+ex.toString()+". Hãy dùng đúng bản cho màn hình máy.",null,AlertType.ERROR);

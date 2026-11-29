@@ -51,6 +51,7 @@ final class NativePopup {
  }
  void choose(){
   if(action==QuestInventory.USE||action==QuestInventory.QUANTITY||action==QuestInventory.RETRY){int callback=action,index=selected;opened=false;c.quests.gifts.choose(callback,index);return;}
+  if(action==OfflineReset.CONFIRM){boolean reset=selected==1;dismiss();if(reset&&c.presentation.canResetOffline()){try{OfflineReset.schedule();c.app.quit();}catch(Exception e){notice("Khôi phục","Không lưu được yêu cầu. Dữ liệu vẫn giữ nguyên.");}}return;}
   if(action==GameEntry.CHOOSE){c.entry.choose(selected);return;}
   if(action==INVITE_TEAM){if(c.net.social.respond(selected==0))opened=false;return;}
   if((action==2||action==3&&selected==1)&&c.net.pending.length()>0)return;

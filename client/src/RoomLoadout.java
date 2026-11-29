@@ -341,6 +341,7 @@ final class RoomLoadout {
     final Image[] tools = new Image[10];
     static final int[] TOOL_IDS = { 41, 42, 45, 46, 47 }, TOOL_X = { 26, 65, 104, 143, 182 };
 
+    boolean localPvpRoom(){return c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.available();}
     void drawToolbar(boolean online) {
         if (toolBar == null) {
             toolBar = art("toolbar");
@@ -350,13 +351,13 @@ final class RoomLoadout {
         int focus = toolbarTouch ? toolbarHover : c.roomSelection;
         c.img(toolBar, 0, 195);
         for (int i = 0; i < 5; i++) {
-            if (!online && i == 2)
+            if (!online && !localPvpRoom() && i == 2)
                 continue;
             int tx = toolX(i, online);
             Image image = tools[i * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
             c.img(image, tx - image.getWidth() / c.s / 2, 238 - image.getHeight() / c.s);
             if (focus == TOOL_IDS[i]) {
-                String title = new String[] { "Shop", "Túi", "Bạn bè", "Thiết lập",
+                String title = new String[] { "Shop", "Túi", localPvpRoom()?"Chat Bot":"Bạn bè", "Thiết lập",
                         online ? "Rời phòng" : "Về sảnh" }[i];
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
             }
@@ -364,14 +365,14 @@ final class RoomLoadout {
     }
 
     int toolX(int i, boolean online) {
-        return TOOL_X[i] - (!online && i > 2 ? 39 : 0);
+        return TOOL_X[i] - (!online && !localPvpRoom() && i > 2 ? 39 : 0);
     }
 
     int toolbarHit(int x, int y) {
         if (y < 195 || y >= 240 || x < 7 || x >= 205)
             return -1;
         for (int i = 0; i < 5; i++)
-            if ((c.onlineAccount() || i != 2) && Math.abs(x - toolX(i, c.onlineAccount())) < 19)
+            if ((c.onlineAccount() || localPvpRoom() || i != 2) && Math.abs(x - toolX(i, c.onlineAccount())) < 19)
                 return TOOL_IDS[i];
         return -1;
     }
@@ -421,9 +422,9 @@ final class RoomLoadout {
     void draw(boolean online, boolean dungeon) {
         load();
         int f = c.roomSelection;
-        String title = online ? c.net.roomTitle : dungeon ? "Phó bản vui vẻ" : "Thi đấu vui vẻ";
+        String title = online ? c.net.roomTitle : !dungeon&&c.offlineLobby.opened&&c.offlineLobby.waiting?c.offlineLobby.title:dungeon ? c.offlineDungeon.localTitle : "Thi đấu vui vẻ";
         c.img(panel, 214, 0);
-        c.pcText("Phòng " + (online ? "" + c.net.roomId : "Offline"), 221, 4);
+        c.pcText("Phòng " + (online ? "" + c.net.roomId : !dungeon&&c.offlineLobby.opened&&c.offlineLobby.waiting?""+c.offlineLobby.room:dungeon&&c.offlineDungeon.localRoomId>0?""+c.offlineDungeon.localRoomId:"Offline"), 221, 4);
         c.pcCenter(c.pcShort(title, 88), 267, 18);
         drawGroups(online);
         if (dungeon) {
@@ -442,7 +443,7 @@ final class RoomLoadout {
         }
         drawToolbar(online);
         c.img(squareInvite, 220, 197);
-        Image a = c.presentation.searching() ? squareCancel : online && !c.net.host ? squareReady : squareStart;
+        Image a = c.presentation.searching() ? squareCancel : (online && !c.net.host || localPvpRoom()&&!c.offlineLobby.own || !online&&dungeon&&c.offlineDungeon.localGuest) ? squareReady : squareStart;
         c.img(a, 272, 197);
         if (f == 2)
             c.drawSelectionGlow(219, 196, 46, 44);
@@ -584,14 +585,14 @@ final class RoomLoadout {
         int[] order = dungeon
                 ? new int[] { 60, 62, 64, DungeonRewardPreview.FOCUS, 2, 5, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46,
                         47 }
-                : online && c.net.count == 6
+                : (online && c.net.count == 6 || !online&&c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.kind==1)
                         ? new int[] { 60, 61, 62, 63, 64, 65, 8, 9, 2, 5, 7, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46,
                                 47 }
                         : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46, 47 };
         int from = c.roomSelection, best = from, score = 999999;
         for (int i = 0; i < order.length; i++) {
             int f = order[i];
-            if (!online && (f == 11 || f == 10 || f == 45))
+            if (!online && (f == 11 || f == 10 || f == 45&&!localPvpRoom()))
                 continue;
             if (online && (f == 0 || !c.net.host && (f == 10 || f == 1)))
                 continue;

@@ -22,7 +22,7 @@ final class OnlineCreate {
                 }
             });
     }
-    void activate(){if(focus==4){locked=!locked;return;}if(focus<2){edit(focus);return;}if(focus==3){opened=false;return;}if(name.length()==0){c.message("Nhập tên phòng.");return;}if(locked&&secret.length()==0){c.message("Nhập mật mã hoặc bỏ chọn khóa phòng.");focus=1;return;}if(!locked)secret="";if(net.createCustom())opened=false;}
+    void activate(){if(focus==4){locked=!locked;return;}if(focus<2){edit(focus);return;}if(focus==3){opened=false;return;}if(name.length()==0){c.message("Nhập tên phòng.");return;}if(locked&&secret.length()==0){c.message("Nhập mật mã hoặc bỏ chọn khóa phòng.");focus=1;return;}if(!locked)secret="";if(c.offlineLobby.browser()){opened=false;c.offlineLobby.tab=dungeon?2:team?1:0;c.offlineLobby.join(0,true);return;}if(net.createCustom())opened=false;}
     void key(int key,int dir,boolean ok){if(key==-7){opened=false;return;}if(dir!=0)move(dir);else if(ok||key==-6)activate();}
     void pointer(int x,int y){for(int i=0;i<BOXES.length;i++){int[] r=BOXES[i];if(x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3]){focus=i;activate();return;}}}
 }

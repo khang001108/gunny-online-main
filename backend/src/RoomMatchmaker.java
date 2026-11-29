@@ -53,9 +53,9 @@ final class RoomMatchmaker {
    if(r.host!=s||seat!=0)throw new IllegalArgumentException("Không phải lượt tìm trận của bạn.");
    if(r.timedOut||r.queueSince==0||System.currentTimeMillis()-r.queueSince>=60000){r.queued=false;r.queueSince=0;r.botVotes=0;r.timedOut=true;return;}
    if(!soloWaiting(r,System.currentTimeMillis()))throw new IllegalArgumentException("Chưa thể đấu bot.");
-   r.selectedBots[1]=server.random.nextInt(8);r.botMatch=true;r.requestedMap=-1;r.map=-1;r.queued=false;s.armed=true;r.start();return;
+   r.selectedBots[1]=server.random.nextInt(BotRoster.COUNT);r.botMatch=true;r.requestedMap=-1;r.map=-1;r.queued=false;s.armed=true;r.start();return;
   }if(r.phase!=0||seat<0||seat%2!=0||r.opponents()||r.queueSince==0||r.timedOut||System.currentTimeMillis()-r.queueSince>=60000)throw new IllegalArgumentException("Chỉ xác nhận bot khi đang tìm trận trong 60 giây.");r.botVotes|=1<<seat;for(int i=0;i<r.count;i+=2)if(r.members[i]!=null&&(r.botVotes&(1<<i))==0)return;
-   saveReturnRooms(r,r);int fighters=size(r);if(r.kind==0&&fighters==1)r.count=2;r.botMatch=true;r.enemyBot=fighters>1?server.random.nextInt(8):-1;for(int i=0;i<r.count;i+=2)if(r.members[i]!=null)r.members[i].armed=true;r.queued=false;r.start();
+   saveReturnRooms(r,r);int fighters=size(r);if(r.kind==0&&fighters==1)r.count=2;r.botMatch=true;r.enemyBot=fighters>1?server.random.nextInt(BotRoster.COUNT):-1;for(int i=0;i<r.count;i+=2)if(r.members[i]!=null)r.members[i].armed=true;r.queued=false;r.start();
   }}
  }
  void start(GunnyServer.Session s,int target,String password)throws Exception{

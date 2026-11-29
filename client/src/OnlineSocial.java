@@ -263,7 +263,7 @@ final class OnlineSocial implements CommandListener {
 
     void refresh() {
         if (tab == 2) {
-            count = 8;
+            count = BotRoster.COUNT;
             loading = false;
             return;
         }
@@ -469,7 +469,7 @@ final class OnlineSocial implements CommandListener {
             opened = false;
             if (offlineInvite) {
                 offlineInvite = false;
-                if (c.mode != 19) c.mode = 10;
+                if (c.mode != 19 && !c.offlineLobby.waiting) c.mode = 10;
             }
             return;
         }
@@ -521,7 +521,7 @@ final class OnlineSocial implements CommandListener {
             opened = false;
             if (offlineInvite) {
                 offlineInvite = false;
-                if (c.mode != 19) c.mode = 10;
+                if (c.mode != 19 && !c.offlineLobby.waiting) c.mode = 10;
             }
             return;
         }
@@ -589,6 +589,7 @@ final class OnlineSocial implements CommandListener {
             return;
         if (offlineInvite) {
             if (tab == 2) {
+                if(c.offlineLobby.waiting){c.offlineLobby.inviteBot(i);return;}
                 c.botChoice = i;
                 if (c.mode == 19) {
                     c.dungeon.inviteOfflineBot(i);

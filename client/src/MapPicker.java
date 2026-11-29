@@ -102,10 +102,10 @@ final class MapPicker {
             y+=lineHeight;
         }
     }
-    void cancel(){frame=blueButton=null;c.mode=online?16:10;}
+    void cancel(){frame=blueButton=null;c.mode=online?16:c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
     void confirm(){
         if(online){if(!c.net.host){notice("Chỉ chủ phòng được chọn bản đồ.");return;}if(!c.net.modernRooms){notice("Cập nhật máy chủ để chọn bản đồ online.");return;}if(c.net.pending.length()>0||c.net.operation.equals("roomsettings"))return;c.net.mapDraft=choice-1;c.net.timeDraft=seconds;c.net.request("roomsettings");frame=blueButton=null;c.mode=16;}
-        else{c.randomMap=choice==0;if(choice>0)c.selectedMap=choice-1;c.turnSeconds=seconds;frame=blueButton=null;c.mode=10;}
+        else{c.randomMap=choice==0;if(choice>0)c.selectedMap=choice-1;c.turnSeconds=seconds;frame=blueButton=null;c.mode=c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
     }
     void notice(String text){Alert a=new Alert("Bản đồ",text,null,AlertType.INFO);a.setTimeout(Alert.FOREVER);Display.getDisplay(c.app).setCurrent(a,c);}
     int timeFocus(){for(int i=0;i<TIMES.length;i++)if(seconds==TIMES[i])return 7+i;return 8;}

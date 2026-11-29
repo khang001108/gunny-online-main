@@ -21,7 +21,7 @@ final class TribalDungeon {
    if(i%2==1){a.name=r.battle==null?"Bộ Lạc Tà Thần":TribalRules.name(r.battle.units[i].npc);a.bot=true;a.owner=null;}
    else if(r.members[i]==null){
     int id=r.selectedBots[i];a.owner=null;
-    if(id>=0){a.bot=true;a.name=GunnyServer.BOT_NAMES[id];a.sex=id/4;a.skin=GunnyServer.BOT_SKINS[id];a.weapon=GunnyServer.WEAPONS[id%4];a.experience=Progression.botExperience(id);}
+    if(id>=0){a.bot=true;a.name=GunnyServer.BOT_NAMES[id];a.sex=BotRoster.SEX[id];a.skin=BotRoster.SKIN[id];a.weapon=BotRoster.WEAPON[id];a.custom=true;a.wornMask=BotRoster.MASK;a.look=BotRoster.look(id);a.experience=Progression.botExperience(id);}
     else{a.name="Đang chờ";a.bot=false;a.experience=0;}
    }
   }

@@ -238,6 +238,13 @@ final class RoomSpeech {
         if (quick.opened) quick.draw();
     }
 
+    boolean drawLocalSpeech(int actor,String text,boolean hud) {
+        if(actor<0||actor>=seen.length||!seen[actor]||text==null||text.length()==0)return false;
+        c.all();
+        bubble(actor,headX[actor],headY[actor],text,-1,hud);
+        return true;
+    }
+
     private void bubble(int actor,int x,int y,String text,int emoji,boolean hud) {
         String[] lines=bubbleLines[actor];
         if(lines==null||bubbleHud[actor]!=hud||!text.equals(bubbleTexts[actor])){

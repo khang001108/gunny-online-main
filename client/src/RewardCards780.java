@@ -16,7 +16,7 @@ final class RewardCards780 {
   for(int i=0;i<taken.length;i++){taken[i]=false;amount[i]=type[i]=0;}
  }
  int picks(){return result.online()?n.rewardPicks:offlinePicks;}
- int limit(){return result.online()?DungeonRewards.picks(n.roomKind,n.dungeonStage):result.antStage()?1:2;}
+ int limit(){return result.online()?DungeonRewards.picks(n.roomKind,n.dungeonStage):c.offlineDungeon.active?DungeonRewards.picks(3,c.offlineDungeon.stage):2;}
  int columns(){return result.smallDeck()?3:6;}
  void reveal(int card){revealing=card;revealAt=System.currentTimeMillis();}
  boolean flipping(){return System.currentTimeMillis()-revealAt<700;}
@@ -24,11 +24,11 @@ final class RewardCards780 {
  int left(){return result.smallDeck()?166:13;}
  boolean offlineDeck;
  void draw(){
-  if(!result.online()&&offlinePicks>=limit()&&!offlineDeck){offlineDeck=true;for(int i=0;i<columns()*3;i++)if(!taken[i]){type[i]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(c.offlineDungeon.difficulty,c.game.rand(100))):c.game.rand(2);amount[i]=type[i]==0?500+c.game.rand(1501):10+c.game.rand(91);}}
+  if(!result.online()&&offlinePicks>=limit()&&!offlineDeck){offlineDeck=true;for(int i=0;i<columns()*3;i++)if(!taken[i]){type[i]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(DungeonBalance.rewardTier(c.offlineDungeon.difficulty),c.game.rand(100))):c.game.rand(2);amount[i]=type[i]==0?500+c.game.rand(1501):10+c.game.rand(91);}}
 
   if(stone==null)stone=c.stoneShop.icon(0);
   c.all();c.img(result.background,0,0);
-  c.pcCenter((result.smallDeck()?"ẢI "+(n.dungeonStage>=3?DungeonRewards.tribalNumber(n.dungeonStage):1)+" • ":"")+"BẢNG THẺ • "+picks()+"/"+limit()+" đã chọn",160,13);
+  c.pcCenter((result.smallDeck()?"ẢI "+((result.online()?n.dungeonStage:c.offlineDungeon.stage)>=3?DungeonRewards.tribalNumber(result.online()?n.dungeonStage:c.offlineDungeon.stage):1)+" • ":"")+"BẢNG THẺ • "+picks()+"/"+limit()+" đã chọn",160,13);
   if(result.smallDeck()){
    c.img(result.light,5,39);
    c.vip.back(c.vip.actorExp(result.actor()),c.vip.actorWing(result.actor()),66,169,0,false,18);
@@ -54,7 +54,7 @@ final class RewardCards780 {
    }
    if(selected==i)c.drawSelectionGlow(x-2,y-2,42,59);
   }
-  c.pcCenter(picks()>=limit()?(result.online()?"OK: về phòng chờ":result.antStage()?"OK: tiếp tục ải sau":c.offlineDungeon.active?"OK: về phòng chờ":"OK: về sảnh"):n.receivingReward()?"Đang nhận thưởng...":"Chọn thẻ • OK: lật",160,228);
+  c.pcCenter(picks()>=limit()?(result.online()?"OK: về phòng chờ":result.smallDeck()?"OK: tiếp tục ải sau":c.offlineDungeon.active?"OK: về phòng chờ":"OK: về sảnh"):n.receivingReward()?"Đang nhận thưởng...":"Chọn thẻ • OK: lật",160,228);
  }
  void activate(){
   if(result.online()&&n.receivingReward())return;
@@ -64,7 +64,7 @@ final class RewardCards780 {
    n.rewardRequest("claim780",selected);
   }else{
    taken[selected]=true;
-   type[selected]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(c.offlineDungeon.difficulty,c.game.rand(100))):c.game.rand(2);
+   type[selected]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(DungeonBalance.rewardTier(c.offlineDungeon.difficulty),c.game.rand(100))):c.game.rand(2);
    amount[selected]=c.offlineDungeon.active?10+c.game.rand(91):type[selected]==1?1+c.game.rand(10):500+c.game.rand(1501);
    if(type[selected]==1||type[selected]>=4){
     if(type[selected]==1)c.economy.offlineStones=Math.min(999999,c.economy.offlineStones+amount[selected]);else{int index=type[selected]-4;c.economy.offlineMaterials[index]=Math.min(999999,c.economy.offlineMaterials[index]+amount[selected]);}c.economy.save();

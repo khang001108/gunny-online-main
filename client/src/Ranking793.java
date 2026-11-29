@@ -28,7 +28,9 @@ final class Ranking793 {
 
     void open() {
         if (!c.onlineAccount()) {
-            c.net.loginForm(false);
+            opened=true;selected=0;releaseArt();count=BotRoster.COUNT+1;
+            for(int i=0;i<count;i++){int b=i-1;id[i]=-i-1;names[i]=i==0?c.playerName:BotRoster.NAMES[b];xp[i]=i==0?c.experience:Progression.botExperience(b);sex[i]=i==0?c.gender:BotRoster.SEX[b];skin[i]=i==0?c.skin:BotRoster.SKIN[b];weapon[i]=i==0?c.equipped:BotRoster.WEAPON[b];wins[i]=i==0?c.wins:0;damage[i]=0;custom[i]=i==0?c.customLook:true;mask[i]=i==0?c.wornMask:BotRoster.MASK;int[] l=i==0?c.look:BotRoster.look(b);System.arraycopy(l,0,look[i],0,5);}
+            for(int i=0;i<count-1;i++)for(int j=i+1;j<count;j++)if(xp[j]>xp[i]){swap(id,i,j);swap(xp,i,j);swap(weapon,i,j);swap(damage,i,j);swap(wins,i,j);swap(sex,i,j);swap(skin,i,j);swap(mask,i,j);String nm=names[i];names[i]=names[j];names[j]=nm;boolean cu=custom[i];custom[i]=custom[j];custom[j]=cu;int[] l=look[i];look[i]=look[j];look[j]=l;}
             return;
         }
         opened = true;
@@ -36,6 +38,7 @@ final class Ranking793 {
         c.net.request("ranking");
     }
 
+    static void swap(int[] a,int i,int j){int v=a[i];a[i]=a[j];a[j]=v;}
     void read(DataInputStream in) throws IOException {
         int n = in.readUnsignedShort();
         if (n > 128) throw new IOException("Sai danh sách xếp hạng");
@@ -74,6 +77,7 @@ final class Ranking793 {
         c.img(frame, 6, 0);
         if (title != null) c.img(title, 160 - title.getWidth() / c.s / 2, 8);
         else c.pcCenter("Xếp hạng", 160, 9);
+        if(!c.onlineAccount())c.pcCenter("Offline • BOT (xếp theo cấp)",160,31);
         c.img(close, 285, 10);
 
         final int left = 16;
@@ -148,6 +152,7 @@ final class Ranking793 {
         if (dir != 0) {
             selected = Battle.clamp(selected + (dir == 4 || dir == 1 ? -1 : 1), 0, Math.max(0, count - 1));
         } else if (ok && count > 0) {
+            if(!c.onlineAccount())return;
             opened = false;
             c.net.social.returnToRanking = true;
             c.net.social.opened = c.net.social.viewing = c.net.social.profileLoading = true;

@@ -5,11 +5,11 @@ import javax.microedition.lcdui.*;
  * room browser.
  */
 final class HomeScreen {
-    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
+    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
 
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
-    Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch;
+    Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
     static final int FRIENDS = 8;
     final Image[] labels = new Image[10], friends = new Image[2];
     static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 108 },
@@ -71,7 +71,7 @@ final class HomeScreen {
             if (state == 1) drawLabel(9, x(FRIENDS), 222);
             c.net.chat.drawPreview();
         }
-        if(c.mode==0)drawModeSwitch();
+        if(c.mode==0){drawModeSwitch();if(c.offlineLobby.available()){if(offlineChatIcon==null)offlineChatIcon=c.combatRoomArt("chat-launch");c.img(offlineChatIcon,291,4);c.pcCenter("Chat (J)",300,25);}}
     }
 
     // Native toolbar switch and text share the existing touch target, with no panel.
@@ -169,7 +169,8 @@ final class HomeScreen {
             c.message("Đang đăng xuất.");
             return;
         }
-        if(choice==6){if(c.onlineAccount())c.ranking.open();else c.popup.notice("Xếp hạng Online","Nhấn O ở sảnh để đăng nhập và xem xếp hạng.");return;}
+        if(choice==6){if(c.onlineAccount())c.ranking.open();else c.ranking.open();return;}
+        if (!c.onlineAccount()&&(choice==2||choice==5)){c.offlineLobby.open(choice==5?2:0);return;}
         if (choice == 5 && c.onlineAccount()) {
             c.net.openDungeon();
             return;

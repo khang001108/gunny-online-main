@@ -1,6 +1,6 @@
 import javax.microedition.lcdui.*;
 
-/** Server room browser. No offline match setup or local match starts here. */
+/** Shared room browser. Online actions use TCP; local actions are delegated to OfflineLobby. */
 final class OnlineRooms implements CommandListener {
     final OnlineClient net;final PhoneCanvas c;
     boolean toolbarTouch;final Image[] toolIcons=new Image[10];
@@ -11,10 +11,20 @@ final class OnlineRooms implements CommandListener {
     // Existing selection 0=create, 1=join, 2..33=room; browser controls start at 34.
     static final int[] TOOL_IDS={41,42,45,46,47},TOOL_X={62,120,179,238,296};
     static final int FILTER=34,PREV=35,NEXT=36,TEAM=37,SOLO=38,REFRESH=39,CHANNEL=40;
-    int kind(int i){return net.roomKinds[i];}
-    boolean full(int i){return net.roomPlayers[i]>=net.roomSeats[i];}
-    Image map(int i){int index=net.roomMaps[i]+1;if(index<0||index>=cardMaps.length)index=0;if(cardMaps[index]==null)cardMaps[index]=c.combatRoomArt("roomlist-map"+index);return cardMaps[index];}
-    void list(){matches=0;for(int i=0;i<net.roomCount;i++)if(filter==0||filter==1&&kind(i)!=2||filter==2&&kind(i)==2)visible[matches++]=i;page=Math.max(0,Math.min(page,Math.max(0,(matches-1)/4)));}
+    // The browser consumes local room metadata without touching server state.
+    boolean local(){return c.offlineLobby.browser();}
+    int roomCount(){return local()?c.offlineLobby.listCount():net.roomCount;}
+    int roomId(int i){return local()?c.offlineLobby.listId(i):net.roomIds[i];}
+    int players(int i){return local()?c.offlineLobby.listPlayers(i):net.roomPlayers[i];}
+    int seats(int i){return local()?c.offlineLobby.listSeats(i):net.roomSeats[i];}
+    int phase(int i){return local()?0:net.roomPhases[i];}
+    boolean locked(int i){return !local()&&net.roomLocked[i];}
+    boolean tribal(int i){return local()?c.offlineLobby.listTribal(i):net.roomTribal[i];}
+    String presence(){return local()?"Offline: "+BotRoster.COUNT:"Online: "+(net.presenceCap?""+net.onlineCount:"—");}
+    int kind(int i){return local()?c.offlineLobby.listKind(i):net.roomKinds[i];}
+    boolean full(int i){return players(i)>=seats(i);}
+    Image map(int i){int index=(local()?c.offlineLobby.listMap(i):net.roomMaps[i])+1;if(index<0||index>=cardMaps.length)index=0;if(cardMaps[index]==null)cardMaps[index]=c.combatRoomArt("roomlist-map"+index);return cardMaps[index];}
+    void list(){matches=0;for(int i=0;i<roomCount();i++)if(filter==0||filter==1&&kind(i)!=2||filter==2&&kind(i)==2)visible[matches++]=i;page=Math.max(0,Math.min(page,Math.max(0,(matches-1)/4)));}
     OnlineRooms(OnlineClient owner){net=owner;c=owner.c;}
     void load(){if(background!=null)return;loadToolbar();background=c.combatRoomArt("roomlist-background");card=c.combatRoomArt("roomlist-card-free");challengeCard=c.combatRoomArt("roomlist-card-challenge");filterArt=c.combatRoomArt("roomlist-filter");searchArt=c.combatRoomArt("roomlist-search");lock=c.combatRoomArt("roomlist-lock");font=c.combatRoomArt("roomlist-font");}
     void releaseArt(){toolbarTouch=false;for(int i=0;i<10;i++)toolIcons[i]=null;toolbar=background=card=challengeCard=filterArt=searchArt=lock=font=null;for(int i=0;i<7;i++)cardMaps[i]=null;}
@@ -34,30 +44,31 @@ final class OnlineRooms implements CommandListener {
         for(int i=0;i<toolIcons.length;i++)toolIcons[i]=c.combatRoomArt("room-tool"+(i/2)+"-"+(i%2));
     }
     void drawToolTip(int selected){
-        for(int i=0;i<TOOL_IDS.length;i++)if(i!=2&&selected==TOOL_IDS[i])
-            c.drawTooltip(new String[]{"Shop ("+c.keyBindings.name('s')+")","Túi ("+c.keyBindings.name('i')+")","Bạn bè","Thiết lập","Về sảnh"}[i],TOOL_X[i],168);
+        for(int i=0;i<TOOL_IDS.length;i++)if((i!=2||local())&&selected==TOOL_IDS[i])
+            c.drawTooltip(new String[]{"Shop ("+c.keyBindings.name('s')+")","Túi ("+c.keyBindings.name('i')+")",local()?"Chat Bot (J)":"Bạn bè","Thiết lập","Về sảnh"}[i],TOOL_X[i],168);
     }
     void draw(){
         load();list();c.all();c.img(background,0,0);c.part(background,0,205,320,35,0,165,false);c.part(background,0,140,320,45,0,195,false);drawToolbar(net.selection);
-        c.img(filterArt,43,14);c.img(filterArt,94,14);c.rect(44,15,104,12,0x68431f);c.pcCenter("Online: "+(net.presenceCap?""+net.onlineCount:"—"),96,16);
+        c.img(filterArt,43,14);c.img(filterArt,94,14);c.rect(44,15,104,12,0x68431f);c.pcCenter(presence(),96,16);
         if(false){c.img(filterArt,94,14);c.pcCenter(filter==1?"Tự do":"Khiêu chiến",119,16);}
         if(roomCode.length()>0){c.img(searchArt,151,15);text(roomCode,163,17);}
         glow(1,151,15,78,14);glow(REFRESH,270,15,42,13);
         for(int slot=0;slot<4&&page*4+slot<matches;slot++){
             int i=visible[page*4+slot],x=12+slot%2*150,y=43+slot/2*40;
-            c.img(map(i),x+60,y+5);c.img(kind(i)==2?challengeCard:card,x,y);text(net.roomPlayers[i]+"/"+net.roomSeats[i],x+69,y+7);
-            text("Số phòng: "+net.roomIds[i],x+5,y+25);
-            if(net.roomLocked[i])c.img(lock,x+56,y+8);
+            c.img(map(i),x+60,y+5);c.img(kind(i)==2?challengeCard:card,x,y);text(players(i)+"/"+seats(i),x+69,y+7);
+            text("Số phòng: "+roomId(i),x+5,y+25);
+            if(locked(i))c.img(lock,x+56,y+8);
             glow(i+2,x,y,146,38);
         }
         if(matches==0){c.pcCenter(filter==0?"Chưa có phòng online":"Không có phòng phù hợp",160,84);c.pcCenter("Chọn Tạo phòng để mời bạn bè",160,102);}
-        if(!net.status.equals("Có "+net.roomCount+" phòng")&&!net.status.equals("Đã đăng nhập")&&!net.status.equals("Đăng ký thành công"))c.pcCenter(c.pcShort(net.status,286),160,146);
+        if(!local()&&!net.status.equals("Có "+net.roomCount+" phòng")&&!net.status.equals("Đã đăng nhập")&&!net.status.equals("Đăng ký thành công"))c.pcCenter(c.pcShort(net.status,286),160,146);
         if(page>0)c.pcCenter("Trang "+(page+1)+"/"+Math.max(1,(matches+3)/4),160,156);
         glow(PREV,6,177,46,12);glow(NEXT,56,177,47,12);glow(TEAM,105,169,61,27);glow(SOLO,175,169,61,27);glow(0,245,169,66,27);drawToolTip(net.selection);
     }
     void channels(){channelList=new List("Máy chủ",List.IMPLICIT);channelList.append("1",null);channelList.addCommand(chooseChannel);channelList.addCommand(back);channelList.setCommandListener(this);Display.getDisplay(c.app).setCurrent(channelList);}
-    void refresh(){if(net.busy||net.pending.length()>0)return;net.request("rooms");}
+    void refresh(){if(local()){c.offlineLobby.refresh();return;}if(net.busy||net.pending.length()>0)return;net.request("rooms");}
     void code(){
+        if(local()){c.offlineLobby.code();return;}
         if(net.pending.length()>0||net.operation.startsWith("create")||net.operation.equals("join"))return;
         final boolean expedition=expeditionList();
         int y=expedition?33:14;
@@ -73,8 +84,9 @@ final class OnlineRooms implements CommandListener {
         if(screen==channelList){Display.getDisplay(c.app).setCurrent(c);channelList=null;}
     }
     void joinCode(){try{int id=Integer.parseInt(roomCode);if(id<=0)throw new NumberFormatException();join(id);}catch(NumberFormatException e){c.message("Nhập mã phòng hợp lệ.");net.status="Nhập mã phòng hợp lệ.";}}
-    void join(int id){if(c.requireWeapon())return;if(net.pending.length()>0||net.operation.equals("join")||net.operation.startsWith("create"))return;net.joinId=id;net.joinTeam=net.modernRooms?2:1;for(int i=0;i<net.roomCount;i++)if(net.roomIds[i]==id&&(net.roomCapacities[i]>2||net.asyncTurns)){net.joinForm();return;}net.request("join");}
+    void join(int id){if(local()){c.offlineLobby.joinCode(id);return;}if(c.requireWeapon())return;if(net.pending.length()>0||net.operation.equals("join")||net.operation.startsWith("create"))return;net.joinId=id;net.joinTeam=net.modernRooms?2:1;for(int i=0;i<net.roomCount;i++)if(net.roomIds[i]==id&&(net.roomCapacities[i]>2||net.asyncTurns)){net.joinForm();return;}net.request("join");}
     void activateTool(int selected){
+        if(local()){c.offlineLobby.tool(selected);return;}
         if(selected==41)c.openShop();
         else if(selected==42)c.openBag();
         else if(selected==45)net.social.open(false);
@@ -82,7 +94,7 @@ final class OnlineRooms implements CommandListener {
         else if(selected==47)net.returnHome();
     }
     void activate(){
-        int selected=net.selection;if(selected>=41){activateTool(selected);return;}if(selected==0){net.create.team=false;net.create.open();return;}if(selected==1){code();return;}
+        int selected=net.selection;if(local()){c.offlineLobby.activateList(selected);return;}if(selected>=41){activateTool(selected);return;}if(selected==0){net.create.team=false;net.create.open();return;}if(selected==1){code();return;}
         if(selected>=2&&selected<34){int i=selected-2;if(i<net.roomCount){if(net.roomPhases[i]!=0||full(i)){net.status="Phòng đã bắt đầu hoặc đủ người.";return;}join(net.roomIds[i]);}return;}
         if(selected==CHANNEL){channels();return;}if(selected==FILTER){filter=(filter+1)%3;page=0;}else if(selected==PREV)page=Math.max(0,page-1);else if(selected==NEXT){list();page=Math.min(Math.max(0,(matches-1)/4),page+1);}else if(selected==TEAM){teamMode=1;net.quick(2);}else if(selected==SOLO){teamMode=0;net.quick(1);}else if(selected==REFRESH)refresh();
     }
@@ -95,7 +107,7 @@ final class OnlineRooms implements CommandListener {
         }else if(ok||key==-6)activate();
     }
     int toolHit(int x,int y){if(y<195||y>=240)return -1;for(int i=0;i<5;i++)if(Math.abs(x-TOOL_X[i])<23)return TOOL_IDS[i];return -1;}
-    private boolean expeditionList(){return net.dungeonBrowser&&net.roomId==0;}
+    private boolean expeditionList(){return local()?c.offlineLobby.tab==2:net.dungeonBrowser&&net.roomId==0;}
     boolean pressToolbar(int x,int y){
         int hit=toolHit(x,y);
         if(hit<0)return false;

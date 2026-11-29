@@ -521,27 +521,39 @@ final class Battle {
         if(y>=H||y-ant.y>8)return;
         ant.x=x;ant.y=y;ant.walk++;refreshAim(ant);
     }
+    static void botKit(Unit u,int id){u.kit[0]=id%2==0?0:3;u.kit[1]=id%3==0?1:4;u.kit[2]=id%2==0?2:5;}
     void botTurn(){if(units[active].npc>0){npcTurn();return;}
         if(botPowQueued)return;
         botActing=true;
         try{
             Unit u=units[active],enemy=units[enemyOf(active)];botWait++;
-            if(botWait==1){botBlocked=0;if(u.hp<=u.maxHp-DungeonBalance.heal10(u)&&u.heals>0)prop(3);}
-            if(botWait<=12&&u.energy>=92){
+            if(botWait==1){botBlocked=0;if(u.hp<=(dungeonStage==0?u.maxHp*2/5:u.maxHp-DungeonBalance.heal10(u))&&u.heals>0)prop(3);}
+            if(botWait==13&&dungeonStage==0){
+                // Prefer healing equipped team items when there is meaningful damage.
+                boolean hurt=false;for(int i=0;i<unitCount;i++)if(ally(active,i)&&units[i].hp>0&&units[i].hp<units[i].maxHp*3/4)hurt=true;
+                for(int k=0;k<3;k++)if(u.kit[k]==2&&hurt&&u.energy>=ITEM_COST[2]+90)item(k);
+                for(int k=0;k<3;k++)if(u.kit[k]==5&&u.rage>=50&&u.rage<100&&u.energy>=ITEM_COST[5]+90)item(k);
+                if(u.rage>=100)prop(5);
+                if(!pow&&u.botStyle==2&&enemy.hp>enemy.maxHp/2&&u.energy>=ITEM_COST[1]+90)for(int k=0;k<3;k++)if(u.kit[k]==1){item(k);break;}
+            }
+            if(botWait<=12&&u.energy>=(dungeonStage==0?112:92)){
                 int distance=Math.abs(u.x-enemy.x),toward=enemy.x<u.x?-1:1,near=u.botStyle==1?65:u.botStyle==0?145:95,far=u.botStyle==1?160:u.botStyle==0?260:220,direction=distance<near?-toward:distance>far?toward:0;
                 if(direction==0){int left=ground.surface(u.x-10,Math.max(0,u.y-18)),right=ground.surface(u.x+10,Math.max(0,u.y-18));if(left+4<right)direction=-1;else if(right+4<left)direction=1;}
                 if(direction!=0){int before=u.x,nx=u.x+direction,floor=ground.surface(nx,Math.max(0,u.y-18));if(nx>=12&&nx<W-12&&floor<H&&floor<=u.y+6)move(direction);if(u.x==before)botBlocked++;}
             }
             if(botWait==14){
                 int oldAngle=u.angle;aim();if(dungeonStage>0&&error(u.angle,u.power)>3600){next();return;}boolean badPosition=Math.abs(u.x-enemy.x)<85||u.y-enemy.y>35||botBlocked>=6||error(u.angle,u.power)>1600;
-                if(badPosition&&dungeonStage==0)botFlight();
+                if(badPosition&&dungeonStage==0&&!pow&&!freezeShot)botFlight();
                 botTargetAngle=u.angle;botTargetPower=u.power;u.angle=clamp(oldAngle,minLocalAngle(u),maxLocalAngle(u));u.power=0;
-                if(!fly&&dungeonStage==0){botTargetAngle=clamp(botTargetAngle+(u.botStyle==0?rand(7)-3:rand(11)-5),minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+(u.botStyle==0?rand(11)-5:rand(17)-8),18,100);if(rand(5)==0)botTargetPower=clamp(botTargetPower+rand(15)-7,18,100);}
+                if(!fly&&dungeonStage==0){botTargetAngle=clamp(botTargetAngle+(u.botStyle==0?rand(3)-1:rand(5)-2),minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+(u.botStyle==0?rand(3)-1:rand(5)-2),18,100);}
             }
             if(botWait==21&&!fly&&dungeonStage==0){
-                if(u.rage>=100)prop(5);
-                if(enemy.hp<450){prop(2);if(u.energy>=90)prop(2);}
-                else{prop(u.botStyle>=0?(u.botStyle==0||u.botStyle==3?2:u.botStyle==1?1:0):Math.abs(u.x-enemy.x)<150?1:0);if(u.energy>=90)prop(2);}
+                if(u.rage>=100&&!pow)prop(5);
+                // All actions use the same energy, item and combo limits as players.
+                if(enemy.hp<450)prop(2);else if(u.botStyle==1)prop(1);else prop(0);
+                prop(2);prop(0);prop(2);prop(1);
+                for(int k=0;k<3;k++)if(u.kit[k]==0||u.kit[k]==3||u.kit[k]==4||u.kit[k]==5)item(k);
+                if(u.rage>=100&&!pow)prop(5);
             }
             if(botWait>=22){
                 if(botPhase==0){botPhase=1;charging=true;}

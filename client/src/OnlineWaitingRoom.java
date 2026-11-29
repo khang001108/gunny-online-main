@@ -64,6 +64,7 @@ final class OnlineWaitingRoom {
     }
 
     void portrait(int actor, int x, int y) {
+        if(localRoom()){localPortrait(actor,x,y,true);return;}
         int offset = !versus() && net.count != 6 && net.roomKind != 3 ? 28 : 0;
         c.net.chat.roomSpeech.head(actor, x + (net.count == 6 ? 14 : 25), y - offset + 13);
         try {
@@ -84,11 +85,11 @@ final class OnlineWaitingRoom {
     }
 
     void hostBadge(int actor, int x, int y) {
-        if (net.rewardWaitingMask != 0) {
+        if (!localRoom()&&net.rewardWaitingMask != 0) {
             c.pcText(rewardLabel(actor), x, y);
             return;
         }
-        if (actor == net.hostActor) {
+        if (seatHost(actor)) {
             c.loadRoomArt();
             c.img(c.roomHost, x, y);
         }
@@ -163,11 +164,19 @@ final class OnlineWaitingRoom {
         c.img(c.versusLogo,124,15);
         c.img(c.versusMode,139,73);
         c.img(c.versusTime,137,110);
-        int seconds=Battle.clamp(net.queueSeconds(),0,60);
+        boolean dungeonSearch=c.offlineDungeon.searching&&c.mode==19&&!c.onlineAccount();
+        boolean localSearch=dungeonSearch||c.offlineLobby.searching&&c.offlineLobby.available();
+        int seconds=Battle.clamp(localSearch?(int)Math.max(0,((dungeonSearch?c.offlineDungeon.searchUntil:c.offlineLobby.searchUntil)-System.currentTimeMillis()+999)/1000):net.queueSeconds(),0,60);
         c.part(c.versusDigits,seconds/10*17,0,17,21,143,120,false);
         c.part(c.versusDigits,seconds%10*17,0,17,21,160,120,false);
         int actor=self();
-        if(net.present[actor]) {
+        if(localSearch){
+            try{if(soloHero==null)soloHero=c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,76,92);
+                c.vip.backStatic(c.vip.exp(),c.vip.wing(),75,145,0);c.img(soloHero,37,53);
+                if(c.equipped>=0&&c.equipped<c.weapons.length)c.img(c.weapons[c.equipped],92,127);
+                c.pcCenter(c.pcShort(c.playerName,84),75,165);
+            }catch(Exception ignored){}
+        }else if(net.present[actor]) {
             String key=net.standingKeys[actor];
             try {
                 if(soloHero==null||key==null||!key.equals(soloHeroKey)) {
@@ -182,9 +191,9 @@ final class OnlineWaitingRoom {
             }catch(java.io.IOException ignored){}
         }
         // Right-hand opponent slot is intentionally completely empty.
-        c.pcText("Đấu đơn 1v1",8,179);
-        c.pcText(net.operation.equals("cancelquick")?"Đang trở về...":net.operation.equals("botvote")?"Đang ghép bot...":"Đang chờ người chơi vào",8,190);
-        c.pcText("H: Đấu bot",8,201);
+        c.pcText(dungeonSearch?"Ải Viễn Chinh":localSearch&&!c.offlineLobby.quickMatch?(c.offlineLobby.kind==1?"Tổ đội 3v3":c.offlineLobby.partySize()==2?"Phòng riêng • 2 đấu 2":"Phòng riêng • 1 đấu 1"):"Đấu đơn 1v1",8,179);
+        c.pcText(net.operation.equals("cancelquick")?"Đang trở về...":net.operation.equals("botvote")?"Đang ghép bot...":localSearch&&!dungeonSearch&&!c.offlineLobby.quickMatch?"Đang tìm phòng đối thủ":"Đang chờ người chơi vào",8,190);
+        c.pcText(localSearch&&!c.offlineLobby.quickMatch||dungeonSearch?"Đang chuẩn bị đội hình":"H: Đấu bot",8,201);
         c.pcText("Mềm phải: Trở về",8,213);
         if(soloRandomMap==null) {
             Image source=c.combatRoomArt("map-room-random-preview");
@@ -206,6 +215,29 @@ final class OnlineWaitingRoom {
             drawClassic();
     }
 
+    boolean localRoom(){return c.offlineLobby.waiting&&c.offlineLobby.opened&&c.offlineLobby.available();}
+    int seatCount(){return localRoom()?c.offlineLobby.kind==1?6:2:net.count;}
+    boolean seatPresent(int actor){return localRoom()?actor==c.offlineLobby.localSeat()||c.offlineLobby.botAtSeat(actor)>=0:net.present[actor];}
+    String seatName(int actor){return localRoom()?actor==c.offlineLobby.localSeat()?c.playerName:BotRoster.NAMES[c.offlineLobby.botAtSeat(actor)]:net.names[actor];}
+    int seatWeapon(int actor){return localRoom()?actor==c.offlineLobby.localSeat()?c.equipped:BotRoster.WEAPON[c.offlineLobby.botAtSeat(actor)]:net.weapon[actor];}
+    boolean seatHost(int actor){return localRoom()?actor==0:actor==net.hostActor;}
+    void localPortrait(int actor,int x,int y,boolean team){
+        // Same anchors as the online seat portraits. Actor is the display seat here.
+        c.net.chat.roomSpeech.head(actor,team?x+14:x+25,team?y+13:y-19);
+        boolean player=actor==c.offlineLobby.localSeat();
+        int b=c.offlineLobby.botAtSeat(actor),w=team?29:52,h=team?43:64;
+        String key=player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b;
+        try{
+            if(portraits[actor]==null||!key.equals(portraitKeys[actor])){
+                portraits[actor]=player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,w,h):c.equipmentPreview(BotRoster.SEX[b],BotRoster.SKIN[b],true,BotRoster.look(b),BotRoster.MASK,w,h);
+                portraitKeys[actor]=key;
+            }
+            if(player)c.vip.back(c.vip.exp(),c.vip.wing(),x+(team?14:26),y+h,team?1:0,false);
+            c.img(portraits[actor],x,y);
+            c.drawLevel(player?c.experience:Progression.botExperience(b),x+(team?14:35),y-4);
+        }catch(Exception ignored){}
+    }
+    void drawLocal(){load();c.all();if(c.offlineLobby.kind==1)drawTeams();else drawClassic();}
     void drawTeams() {
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
@@ -217,33 +249,33 @@ final class OnlineWaitingRoom {
         for (int team = 0; team < 2; team++)
             for (int n = 0; n < 3; n++) {
                 int actor = team + n * 2, x = 46 + n * 54, y = 16 + team * 88;
-                c.img(net.present[actor] ? c.loadout.teamCard
+                c.img(seatPresent(actor) ? c.loadout.teamCard
                         : c.loadout.teamWaiting, x, y);
                 if (c.roomSelection == 60 + actor)
                     c.drawSelectionGlow(x - 1, y - 1, 52, 78);
-                if (net.present[actor]) {
-                    c.pcText(c.pcShort(net.names[actor], 43), x + 3, y + 3);
+                if (seatPresent(actor)) {
+                    c.pcText(c.pcShort(seatName(actor), 43), x + 3, y + 3);
                     portrait(actor, x + 10, y + 16);
-                    if (!(net.host && actor == self()) && (net.readyMask & (1 << actor)) != 0) {
+                    if (localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host && actor == self()) && (net.readyMask & (1 << actor)) != 0) {
                         c.loadRoomArt();
                         c.img(c.roomReady, x + 2, y + 28);
                     }
-                    if (net.rewardWaitingMask != 0 && !net.bots[actor])
+                    if (!localRoom() && net.rewardWaitingMask != 0 && !net.bots[actor])
                         c.pcCenter(rewardLabel(actor), x + 25, y + 63);
-                    else if (actor == net.hostActor)
+                    else if (seatHost(actor))
                         hostBadge(actor, x + 2, y + 63);
                     else
-                        c.pcCenter(net.controls[actor] ? "Bạn" : net.bots[actor] ? "AI" : "Chờ", x + 25, y + 63);
+                        c.pcCenter(localRoom()?(actor==c.offlineLobby.localSeat()?"Bạn":"AI"):net.controls[actor] ? "Bạn" : net.bots[actor] ? "AI" : "Chờ", x + 25, y + 63);
                 }
             }
         int seat = c.roomSelection - 60;
-        String hint = "Tổ đội 3 đấu 3 • Chờ sẵn sàng";
-        if (net.host && net.phase == 0 && seat >= 0 && seat < net.count && seat != self()) {
+        String hint = localRoom()?"Đội mình • Tìm đội đối thủ khi sẵn sàng":"Tổ đội 3 đấu 3 • Chờ sẵn sàng";
+        if (!localRoom() && net.host && net.phase == 0 && seat >= 0 && seat < net.count && seat != self()) {
             if (net.present[seat]) hint = net.bots[seat] ? "OK: Đuổi AI" : "OK: Đuổi người chơi";
             else hint = "Ô trống • Cần đủ 6 vị trí";
         }
         c.pcText(hint, 9, 188);
-        c.loadout.draw(true);
+        c.loadout.draw(!localRoom());
         focus();
     }
 
@@ -252,35 +284,35 @@ final class OnlineWaitingRoom {
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
         c.img(c.loadout.left, 0, 0);
-        c.pcText("Phòng Online", 12, 10);
+        c.pcText(localRoom()?"Phòng Offline":"Phòng Online", 12, 10);
         c.wallet(8, 24);
         c.g.translate(0, -28 * c.s);
         for (int i = 0; i < 2; i++) {
-            int actor = net.count > 2 ? i * 2 : i, x = i == 0 ? 5 : 108;
-            c.img(net.present[actor] ? c.loadout.card
+            int actor = seatCount() > 2 ? i * 2 : i, x = i == 0 ? 5 : 108;
+            c.img(seatPresent(actor) ? c.loadout.card
                     : (net.closedSlots & (1 << actor)) != 0 ? c.loadout.closed : c.loadout.waiting, x, 76);
-            if (net.present[actor]) {
-                c.pcText(c.pcShort(net.names[actor], 73), x + 5, 79);
+            if (seatPresent(actor)) {
+                c.pcText(c.pcShort(seatName(actor), 73), x + 5, 79);
                 drawClassicPortrait(actor, x);
-                if ((net.wornMasks[actor] & 1) != 0)
-                    c.img(c.weapons[net.weapon[actor]], x + 8, 143);
-                if (!(net.host && actor == self()) && (net.readyMask & (1 << actor)) != 0)
+                if (localRoom()?actor!=c.offlineLobby.localSeat()||(c.wornMask&1)!=0:(net.wornMasks[actor] & 1) != 0)
+                    c.img(c.weapons[seatWeapon(actor)], x + 8, 143);
+                if (localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host && actor == self()) && (net.readyMask & (1 << actor)) != 0)
                     c.img(c.roomReady, x + 12, 127);
-                if (net.rewardWaitingMask != 0 && !net.bots[actor])
+                if (!localRoom() && net.rewardWaitingMask != 0 && !net.bots[actor])
                     c.pcCenter(rewardLabel(actor), x + 50, 169);
-                else if (actor == net.hostActor)
+                else if (seatHost(actor))
                     hostBadge(actor, x + 4, 169);
                 // Như phó bản: không vẽ nhãn AI đồng minh / Đồng minh.
             }
-            if (i == 0) {
+            if (localRoom()?i==c.offlineLobby.localSeat():i==0) {
                 c.img(slotEmote, x + 82, 79);
-                if (net.emotes[actor] > 0)
+                if (!localRoom()&&net.emotes[actor] > 0)
                     c.img(slotEmote, x + 44, 92);
-            } else if (net.host && !versus())
+            } else if (!localRoom()&&net.host && !versus())
                 c.img(slotClose, x + 82, 79);
         }
         c.g.translate(0, 28 * c.s);
-        c.loadout.draw(true);
+        c.loadout.draw(!localRoom());
         focus();
     }
 
@@ -291,6 +323,7 @@ final class OnlineWaitingRoom {
         final int feetY = 166;
         final int levelX = slotX + 70;
         final int levelY = 90;
+        if(localRoom()){localPortrait(actor,portraitX,portraitY,false);return;}
 
         c.net.chat.roomSpeech.head(actor, slotX + 49, 82);
         try {
