@@ -99,16 +99,16 @@ final class VipSystem {
         wingWork=null;
     }
     int wingAvailable(boolean essential){
-        long free=Runtime.getRuntime().freeMemory()-(c.s==1?(essential?384:1024):(essential?1024:3072))*1024L;
+        long free=Runtime.getRuntime().freeMemory()-(c.s==1?(essential?128:512):(essential?1024:3072))*1024L;
         return (int)Math.max(0L,Math.min(free,(c.s==1?6:20)*1024L*1024L-battleBytes));
     }
     boolean loadPackedAngle(int w,int a,boolean essential){
         if(packedWings[w][a]!=null)return true;
         try{
-            WingPackedArt art=WingPackedArt.load(w,a,wingAvailable(essential));
+            WingPackedArt art=WingPackedArt.load(w,a,wingAvailable(essential),wingWork==null&&c.s==1);
             if(art==null)return false;
             packedWings[w][a]=art;battleBytes+=art.bytes();return true;
-        }catch(IOException bad){return false;}catch(OutOfMemoryError low){return false;}
+        }catch(IOException bad){return false;}catch(IllegalArgumentException bad){return false;}catch(OutOfMemoryError low){return false;}
     }
     void promotePackedAngle(int w,int a){
         WingPackedArt art=packedWings[w][a];
@@ -116,32 +116,84 @@ final class VipSystem {
         int old=art.bytes(),nativeBytes=art.nativeBytes();
         // During creation both the temporary ARGB array and native image coexist.
         if(battleBytes+nativeBytes+WingPackedArt.OVERHEAD-old>(c.s==1?6:20)*1024*1024||
-           Runtime.getRuntime().freeMemory()<=2L*nativeBytes+(c.s==1?1024:3072)*1024L)return;
-        try{art.promote(wingWork);battleBytes+=art.bytes()-old;}
-        catch(OutOfMemoryError low){wingWork.invalidate();}
-        catch(IllegalArgumentException unsupported){wingWork.invalidate();}
+           Runtime.getRuntime().freeMemory()<=(c.s==1?nativeBytes+128*1024L:2L*nativeBytes+3072*1024L))return;
+        try{
+            if(c.s==1)art.promotePng(w,a);else art.promote(wingWork);
+            battleBytes+=art.bytes()-old;
+        }catch(IOException bad){ /* Keep lossless compact frames. */ }
+        catch(OutOfMemoryError low){if(wingWork!=null)wingWork.invalidate();}
+        catch(IllegalArgumentException unsupported){if(wingWork!=null)wingWork.invalidate();}
     }
-    void preparePackedWings(int wingMask){
+    int equippedWingMask(){
+        int mask=0;for(int i=0;i<6;i++)if(battleWingIds[i]>=0&&battleWingIds[i]<6)mask|=1<<battleWingIds[i];return mask;
+    }
+    int flatAngle(int w,int pose){return WingBalancedArt.select(w,WingAttachment.tilt(w,pose,1,0));}
+    boolean missingFlatWings(int mask){
+        for(int w=0;w<6;w++)if((mask&(1<<w))!=0)for(int pose=0;pose<22;pose++)
+            if(packedWings[w][flatAngle(w,pose)]==null)return true;
+        return false;
+    }
+    void retryPackedWingsAfterLoading(){
+        if(c.s!=1||!battleReady)return;
+        int mask=equippedWingMask();
+        if(mask==0)return;
+        boolean retry=missingFlatWings(mask);
+        // Also promote a compact required angle when releasing loading art frees RAM.
+        if(!retry)for(int w=0;w<6;w++)if((mask&(1<<w))!=0)for(int pose=0;pose<22;pose++){
+            WingPackedArt art=packedWings[w][flatAngle(w,pose)];
+            if(art!=null&&art.nativeAtlas==null)retry=true;
+        }
+        if(!retry)return;
+        // Loading portraits/background have now been released. Retry before first
+        // battle paint; never read images in paint.
+        System.gc();preparePackedWings(mask,true);
+    }
+    void preparePackedWings(int wingMask){preparePackedWings(wingMask,false);}
+    void preparePackedWings(int wingMask,boolean retry){
         if(wingMask==0)return;
         int workBytes=WingPackedArt.workBytes(c.s);
-        if(wingAvailable(true)<workBytes)return;
-        try{wingWork=new WingPackedArt.Work(c.s);battleBytes+=workBytes;}catch(OutOfMemoryError low){return;}
+        if(wingWork==null&&wingAvailable(true)>=workBytes){
+            try{wingWork=new WingPackedArt.Work(c.s);battleBytes+=workBytes;}catch(OutOfMemoryError low){/* native-only E72 fallback */}
+        }
+        if(wingWork==null&&c.s!=1)return;
         int[] required=new int[6];
-        // First reserve every configured pose angle for every equipped wing.
-        for(int pose=0;pose<22;pose++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
-            int a=WingBalancedArt.select(w,WingAttachment.tilt(w,pose,1,0));
-            if((required[w]&(1<<a))==0){required[w]|=1<<a;loadPackedAngle(w,a,true);}
+        // Ensure one visible animated angle per equipped wing before filling others.
+        // Prefer the common crouch pose, then the configured throw pose.
+        for(int pass=0;pass<24;pass++){
+            int pose=pass==0?1:pass==1?18:pass-2;
+            for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
+                int a=flatAngle(w,pose);
+                if((required[w]&(1<<a))==0){required[w]|=1<<a;loadPackedAngle(w,a,true);}
+            }
         }
-        // Accelerate the configured angles before optional terrain variants.
-        for(int pose=0;pose<22;pose++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
-            int a=WingBalancedArt.select(w,WingAttachment.tilt(w,pose,1,0));
-            if((required[w]&(1<<a))!=0){required[w]&=~(1<<a);promotePackedAngle(w,a);}
+        // No optional angles until every required pose is secured.
+        if(!missingFlatWings(wingMask)){
+            for(int pass=0;pass<24;pass++){
+                int pose=pass==0?1:pass==1?18:pass-2;
+                for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
+                    int a=flatAngle(w,pose);
+                    if((required[w]&(1<<a))!=0){required[w]&=~(1<<a);promotePackedAngle(w,a);}
+                }
+            }
+            if(!retry){
+                for(int a=0;a<15;a++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0&&a<WingBalancedArt.count(w))
+                    loadPackedAngle(w,a,false);
+                // On E72 leave optional terrain variants compact to save native memory.
+                if(c.s!=1)for(int a=0;a<15;a++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0&&a<WingBalancedArt.count(w))
+                    promotePackedAngle(w,a);
+            }
         }
-        for(int a=0;a<15;a++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0&&a<WingBalancedArt.count(w))
-            loadPackedAngle(w,a,false);
-        for(int a=0;a<15;a++)for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0&&a<WingBalancedArt.count(w))
-            promotePackedAngle(w,a);
-        wingWork.invalidate();
+        if(wingWork!=null)wingWork.invalidate();
+    }
+    WingPackedArt closestPackedAngle(int wing,int wanted){
+        WingPackedArt best=null;int dist=361;
+        for(int a=0;a<WingBalancedArt.count(wing);a++){
+            WingPackedArt art=packedWings[wing][a];
+            if(art==null||(art.nativeAtlas==null&&wingWork==null))continue;
+            int d=WingOneArt.distance(WingBalancedArt.angle(wing,a),wanted);
+            if(d<dist){best=art;dist=d;}
+        }
+        return best;
     }
     Image preloadSmall(String name,int bytes,boolean essential){
         if(!essential&&!roomFor(bytes))return null;
@@ -356,13 +408,15 @@ final class VipSystem {
         int slope = shooting ? 0 : u.slope;
         boolean compact = c.s == 1 && (c.onlineBattle() ? c.net.custom[actor] : actor == 0 && c.customLook);
         int pose = WingAttachment.pose(c.unitAnimation(actor), compact);
-        if(wingWork==null)return;
         int wanted=WingAttachment.tilt(wing,pose,u.face,slope);
         int selected=WingBalancedArt.select(wing,wanted);
         WingPackedArt art=packedWings[wing][selected];
         // If a slope variant cannot be loaded, keep the calibrated flat pose.
         if(art==null)art=packedWings[wing][WingBalancedArt.select(wing,WingAttachment.tilt(wing,pose,u.face,0))];
-        if(art==null)return; // only if even the compact 19-frame angle cannot fit
+        // E72 must not vanish simply because one exact angle could not fit.
+        // Keep full animation and the current pose anchor; approximate angle only as last resort.
+        if(art==null||(art.nativeAtlas==null&&wingWork==null))art=closestPackedAngle(wing,wanted);
+        if(art==null)return; // no atlas for this wing could be allocated
         int ax=WingAttachment.jointX(wing,pose,u.face,slope),ay=WingAttachment.jointY(wing,pose,u.face,slope);
         int scale=c.s;
         art.draw(c.g,c.frame/2%WingPackedArt.FRAMES,outer?1:0,u.face<0,

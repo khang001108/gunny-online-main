@@ -188,6 +188,11 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
             for required in required_wings:
                 if required not in overlays or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale wing overlay: '+required)
+            if scale == 1:
+                for packed in required_wings:
+                    required = packed[:-4]+'.png'
+                    if required not in overlays or candidate.read(required) != overlays[required]:
+                        raise SystemExit('Missing or stale E72 native wing: '+required)
             if any(name.startswith('wingbal') for name in candidate.namelist()):
                 raise SystemExit('Legacy Balanced assets unexpectedly present')
             print('Wing V4: verified '+str(len(required_wings))+' lossless packed atlases for '+name)

@@ -5,7 +5,15 @@ cd -- "$(dirname -- "$0")/.."
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 cp src/{VipSystem,VipRules,WingBattleArt,WingAttachment,WingOneArt,WingGroupArt,WingBalancedArt,WingPackedArt}.java "$work/"
 mkdir -p "$work/javax/microedition/lcdui/game"
-printf 'package javax.microedition.lcdui; public class Image {public static boolean failNative; public int[] rgb; public int width,height; public static Image createRGBImage(int[] p,int w,int h,boolean a){if(failNative)throw new OutOfMemoryError();Image i=new Image();i.rgb=(int[])p.clone();i.width=w;i.height=h;return i;}}\n' > "$work/javax/microedition/lcdui/Image.java"
+cat > "$work/javax/microedition/lcdui/Image.java" <<'JAVA'
+package javax.microedition.lcdui;
+public class Image {
+ public static boolean failNative; public int[] rgb; public int width,height;
+ public static Image createRGBImage(int[] p,int w,int h,boolean a){if(failNative)throw new OutOfMemoryError();Image i=new Image();i.rgb=(int[])p.clone();i.width=w;i.height=h;return i;}
+ public static Image createImage(String name)throws java.io.IOException{if(failNative)throw new OutOfMemoryError();java.io.InputStream in=Image.class.getResourceAsStream(name);if(in==null)throw new java.io.IOException(name);try{java.awt.image.BufferedImage b=javax.imageio.ImageIO.read(in);Image i=new Image();i.width=b.getWidth();i.height=b.getHeight();i.rgb=b.getRGB(0,0,i.width,i.height,null,0,i.width);return i;}finally{in.close();}}
+ public int getWidth(){return width;}public int getHeight(){return height;}
+}
+JAVA
 cat > "$work/javax/microedition/lcdui/Graphics.java" <<'JAVA'
 package javax.microedition.lcdui;
 public class Graphics {
@@ -36,7 +44,7 @@ public class WingCacheCheck {
   int scale=Integer.parseInt(args[0]),checks=0;WingPackedArt.Work work=new WingPackedArt.Work(scale);
   for(int wing=0;wing<6;wing++)for(int a=0;a<WingBalancedArt.count(wing);a++){
    WingPackedArt compact=WingPackedArt.load(wing,a,Integer.MAX_VALUE),nativeArt=WingPackedArt.load(wing,a,Integer.MAX_VALUE);
-   ok(compact!=null&&nativeArt!=null,"asset present");nativeArt.promote(work);ok(nativeArt.nativeAtlas!=null&&nativeArt.data==null,"native promotion");
+   ok(compact!=null&&nativeArt!=null,"asset present");if(scale==1)nativeArt.promotePng(wing,a);else nativeArt.promote(work);ok(nativeArt.nativeAtlas!=null&&nativeArt.data==null,"native promotion");
    javax.microedition.lcdui.Graphics g1=new javax.microedition.lcdui.Graphics(),g2=new javax.microedition.lcdui.Graphics();
    for(int frame=0;frame<19;frame++)for(int layer=0;layer<2;layer++)for(int face=0;face<2;face++){
     compact.draw(g1,frame,layer,face!=0,200,200,work);nativeArt.draw(g2,frame,layer,face!=0,200,200,work);
@@ -51,7 +59,19 @@ public class WingCacheCheck {
     ok(WingBalancedArt.angle(wing,a)==wanted&&art!=null,"exact configured angle");ok((art.nativeAtlas==null)==(fallback!=0),"cache tier");int p=(layer*19+tick/2)*8,w=art.meta[p+2],rx=art.meta[p+4],ry=art.meta[p+5];int draws=c.g.draws;
     v.battleWing(0,layer==1);ok(c.g.draws==draws+1,"draw");ok(c.g.x==WingAttachment.jointX(wing,pose,face,0)*scale+(face<0?-rx-w:rx)&&c.g.y==WingAttachment.jointY(wing,pose,face,0)*scale+ry,"anchor");checks++;
    }
-   ok(c.reads==reads,"no asset requests in paint");v.release();ok(v.wingWork==null,"work released");for(int a=0;a<15;a++)ok(v.packedWings[wing][a]==null,"released");
+   ok(c.reads==reads,"no asset requests in paint");
+   // Simulate a heap-limited device: only one of the calibrated angles survives.
+   int keep=v.flatAngle(wing,1);WingPackedArt saved=v.packedWings[wing][keep];
+   for(int a=0;a<15;a++)if(a!=keep)v.packedWings[wing][a]=null;
+   c.anim=18;c.pose=true;c.game.units[0].face=1;
+   for(int frame=0;frame<19;frame++)for(int layer=0;layer<2;layer++){
+    c.frame=frame*2;int before=c.g.draws;v.battleWing(0,layer==1);ok(c.g.draws==before+1,"missing angle never hides wing");checks++;
+   }
+   if(scale==1){
+    if(saved.nativeAtlas!=null){WingPackedArt.Work old=v.wingWork;v.wingWork=null;int before=c.g.draws;v.battleWing(0,false);ok(c.g.draws==before+1,"native without work buffer");v.wingWork=old;checks++;}
+    v.retryPackedWingsAfterLoading();ok(!v.missingFlatWings(1<<wing),"retry fills missing angles");checks++;
+   }
+   v.release();ok(v.wingWork==null,"work released");for(int a=0;a<15;a++)ok(v.packedWings[wing][a]==null,"released");
   }
   System.out.println("PASS scale "+scale+": "+checks+" draws; all 19 frames, exact angles, native/compact identical, OOM fallback");
  }

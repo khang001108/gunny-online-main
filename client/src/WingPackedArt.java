@@ -16,6 +16,9 @@ final class WingPackedArt {
     Image nativeAtlas;
     private WingPackedArt(int w,int h,int max){width=w;height=h;maxPixels=max;}
     static WingPackedArt load(int wing,int angle,int available) throws IOException {
+        return load(wing,angle,available,false);
+    }
+    static WingPackedArt load(int wing,int angle,int available,boolean nativeOnly) throws IOException {
         InputStream raw=WingPackedArt.class.getResourceAsStream("/wingv4-"+wing+"-"+angle+".dat");
         if(raw==null)return null;
         DataInputStream in=new DataInputStream(raw);
@@ -23,7 +26,7 @@ final class WingPackedArt {
             if(in.readInt()!=0x574E4734)throw new IOException("Bad wing magic");
             int w=in.readUnsignedShort(),h=in.readUnsignedShort(),max=in.readInt(),len=in.readInt();
             if(w<1||w>512||h<1||h>1024||max<1||max>8000||len<1||len>2000000)throw new IOException("Bad wing dimensions");
-            if(len+OVERHEAD>available)return null;
+            if((nativeOnly?w*h*4:len)+OVERHEAD>available)return null;
             WingPackedArt a=new WingPackedArt(w,h,max);
             for(int i=0;i<RECORDS;i++){
                 int p=i*STRIDE;
@@ -33,7 +36,11 @@ final class WingPackedArt {
                 a.meta[p]=x;a.meta[p+1]=y;a.meta[p+2]=tw;a.meta[p+3]=th;
                 a.meta[p+4]=rx;a.meta[p+5]=ry;a.meta[p+6]=off;a.meta[p+7]=size;
             }
-            a.data=new byte[len];in.readFully(a.data);return a;
+            if(nativeOnly){
+                a.promotePng(wing,angle);
+                if(a.nativeAtlas==null)return null;
+            }else{a.data=new byte[len];in.readFully(a.data);}
+            return a;
         }finally{in.close();}
     }
     int bytes(){return OVERHEAD+(nativeAtlas!=null?width*height*4:data.length);}
@@ -75,6 +82,13 @@ final class WingPackedArt {
             for(int i=0;i<w;i++,x+=step){dst[x]=((raw[b]&255)<<24)|((raw[b+1]&255)<<16)|((raw[b+2]&255)<<8)|(raw[b+3]&255);b+=4;}
         }
         work.previous[layer]=this;work.record[layer]=meta[p+6];work.mirror[layer]=flip;
+    }
+    /** E72: decode a prebuilt PNG directly via MIDP, without a temporary full ARGB array. */
+    void promotePng(int wing,int angle) throws IOException {
+        if(nativeAtlas!=null)return;
+        Image image=Image.createImage("/wingv4-"+wing+"-"+angle+".png");
+        if(image==null||image.getWidth()!=width||image.getHeight()!=height)throw new IOException("Bad wing PNG");
+        nativeAtlas=image;data=null;
     }
     /** Optional acceleration, no loss of frame count if memory is insufficient. */
     void promote(Work work){

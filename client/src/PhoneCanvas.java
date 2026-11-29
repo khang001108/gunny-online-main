@@ -218,6 +218,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (canFinishLoading()) {
                 mode = 1;
                 releaseLoadingArt();
+                vip.retryPackedWingsAfterLoading();
                 if (game.dungeonStage > 0) {
                     Battle.Unit player=game.units[0];
                     cameraX=Battle.clamp(player.x-160,0,Battle.W-320);
@@ -3498,11 +3499,22 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 || i == 2 && game.boost >= 100 || game.freezeShot && (i == 0 || i == 1 || i == 2 || i == 4);
     }
 
+    // Logical 320x240 HUD coordinates; drawing and touch use the same layout.
+    static final int HUD_DIAL_Y = 184, HUD_CAMERA_Y = 226;
+
+    boolean cameraHudHit(int x,int y) {
+        return x>=0&&x<40&&y>=HUD_CAMERA_Y&&y<240;
+    }
+
+    boolean dialHudHit(int x,int y) {
+        return x>=0&&x<40&&y>=HUD_DIAL_Y&&y<HUD_CAMERA_Y;
+    }
+
     void drawHud() {
         Battle.Unit u = game.units[playerActor()];
         boolean controls=battleControlsVisible();
         if(controls){
-            img(hudAngleJoin, 0, 198);
+            img(hudAngleJoin, 0, HUD_DIAL_Y);
             // Buff history belongs to the active actor, not the local player.
             // Show the same ordered list for humans and bots on both teams.
             for (int i = 0; i < game.usedPropCount; i++) {
@@ -3513,14 +3525,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             // Paint power numbers and pointer over the buff icons.
             drawPowerRuler(u);
             drawAngleDial(u);
-        }
-        if(controls)img(hudHealthFrame,208,212);
-        else if(hudHealthFrame!=null)part(hudHealthFrame,0,0,Math.min(68,hudHealthFrame.getWidth()/s),hudHealthFrame.getHeight()/s,208,212,false);
-        nativeFill(hudEnergyFill, 210, 214, 54, 6, u.energy, u.maxEnergy);
-        nativeFill(hudHealthFill, 210, 223, 63, 11, u.hp, u.maxHp);
-        center("" + u.energy, 237, 212);
-        center("" + u.hp, 241, 222);
-        if(controls){
+            // Hide the whole local HP/energy panel with the firing controls.
+            img(hudHealthFrame,208,212);
+            nativeFill(hudEnergyFill, 210, 214, 54, 6, u.energy, u.maxEnergy);
+            nativeFill(hudHealthFill, 210, 223, 63, 11, u.hp, u.maxHp);
+            center("" + u.energy, 237, 212);
+            center("" + u.hp, 241, 222);
             int rage = Battle.clamp(u.rage, 0, 100);
             part(hudPowRing, rage / 10 * 44, 0, 44, 44, 270, 188, false);
             if (rage >= 100) {
@@ -3558,7 +3568,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 drawTools();
         }
         loadout.hud();
-        text(freeCamera ? "Về NV" : "Camera", 2, 187);
+        text(freeCamera ? "Về NV" : "Camera", 2, HUD_CAMERA_Y);
     }
 
     void drawAngleDial(Battle.Unit u) {
@@ -3581,18 +3591,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             dialFace = Image.createRGBImage(rotated, side, side, true);
             dialSlope = u.slope;
         }
-        img(dialFace, 0, 198);
+        img(dialFace, 0, HUD_DIAL_Y);
         dialNeedle(u, Battle.minAimAngle(u), 0x151515, 17);
         dialNeedle(u, Battle.maxAimAngle(u), 0x151515, 17);
         dialNeedle(u, Battle.aimAngle(u), 0xf23825, 16);
-        oval(18, 216, 4, 4, 0xb8bac1);
-        center("" + u.angle + "°", 20, 221);
+        oval(18, HUD_DIAL_Y + 18, 4, 4, 0xb8bac1);
+        center("" + u.angle + "°", 20, HUD_DIAL_Y + 23);
     }
 
     void dialNeedle(Battle.Unit u, int angle, int color, int radius) {
-        int x = 20 + u.face * Battle.cos(angle) * radius / 1024, y = 218 - Battle.sin(angle) * radius / 1024;
-        line(20, 218, x, y, color);
-        line(20, 217, x, y - 1, color);
+        int x = 20 + u.face * Battle.cos(angle) * radius / 1024, y = HUD_DIAL_Y + 20 - Battle.sin(angle) * radius / 1024;
+        line(20, HUD_DIAL_Y + 20, x, y, color);
+        line(20, HUD_DIAL_Y + 19, x, y - 1, color);
     }
 
     void drawPowerRuler(Battle.Unit u) {
@@ -4052,6 +4062,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (ok && canFinishLoading()) {
                 mode = 1;
                 releaseLoadingArt();
+                vip.retryPackedWingsAfterLoading();
                 toast = "Đến lượt bạn!";
                 toastTicks = 55;
             }
@@ -4348,12 +4359,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if (net.chat.pointer(x, y)) return;
         if (mode == 10 && x < 210 && y >= 48 && y < 154)
             y += 28;
-        if (mode == 1 && x < 45 && y >= 183 && y < 198) {
+        if (mode == 1 && cameraHudHit(x,y)) {
             toggleCamera();
             return;
         }
         if (mode == 1 && freeCamera && !(x >= 248 && y < 9)) {
-            if (x < 45 && y >= 198) {
+            if (dialHudHit(x,y)) {
                 pressTouch = 2;
                 touchDirection(x, y);
             }
@@ -4410,7 +4421,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (x >= 40 && x < 208 && y >= 211) {
                 pressTouch = 1;
                 net.command(1, 0);
-            } else if (x < 45 && y > 195) {
+            } else if (dialHudHit(x,y)) {
                 pressTouch = 2;
                 touchDirection(x, y);
             }
@@ -4461,7 +4472,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if (mode == 14) {
             if (canFinishLoading()){
-                mode = 1;releaseLoadingArt();
+                mode = 1;releaseLoadingArt();vip.retryPackedWingsAfterLoading();
             }
             return;
         }
@@ -4542,7 +4553,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             useProp(5);
             return;
         }
-        if (x < 45 && y >= 183 && y < 198) {
+        if (cameraHudHit(x,y)) {
             toggleCamera();
             return;
         }
@@ -4557,14 +4568,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if (x >= 40 && x < 208 && y >= 211) {
             pressTouch = 1;
             game.charge();
-        } else if (x < 40 && y > 195) {
+        } else if (dialHudHit(x,y)) {
             pressTouch = 2;
             touchDirection(x, y);
         }
     }
 
     void touchDirection(int x, int y) {
-        int dx = x - 20, dy = y - 217;
+        int dx = x - 20, dy = y - (HUD_DIAL_Y + 19);
         int direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 4 : 8);
         if (freeCamera)
             cameraHeld = direction;
