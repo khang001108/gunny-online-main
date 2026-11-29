@@ -3265,18 +3265,29 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     Image opponentStanding;
     int opponentStandingGender = -1;
     final Image[] teamNameBackground = new Image[2];
+    String teamNameCached, teamNameShown;
+    boolean teamNameSmall;
+    int teamNameWidth;
 
     void drawTeamName() {
         String name = activeStandingName();
-        int side = game.teams ? game.units[game.active].team : game.active;
-        int limit = game.dungeonStage==2&&game.active==1 ? 132 : 108;
-        int w = Math.min(limit, textWidth(name) + 9);
+        if(name==null)name="";
+        int side = (game.teams ? game.units[game.active].team : game.active)==0?0:1;
+        // Keep the label left of the central wind HUD. Fit long names with the small font.
+        final int limit = 132;
+        if(teamNameCached==null||!teamNameCached.equals(name)){
+            teamNameCached=name;
+            teamNameSmall=textWidth(name)>limit-9;
+            teamNameShown=teamNameSmall?pcShort(name,limit-9):name;
+            teamNameWidth=Math.max(9,Math.min(limit,(teamNameSmall?pcWidth(teamNameShown):textWidth(teamNameShown))+9));
+        }
+        int w=teamNameWidth;
         if (teamNameBackground[side] == null || teamNameBackground[side].getWidth() != w * s) {
-            int width = w * s, height = 11 * s;
+            int width = w * s, height = 14 * s;
             int[] pixels = new int[width * height];
             int color = side == 0 ? 0x164bff : 0xf02026;
             for (int x = 0; x < width; x++) {
-                int alpha = 235 * (width - x) / width;
+                int alpha = 245 - 70 * x / width;
                 for (int y = 0; y < height; y++)
                     pixels[y * width + x] = (alpha << 24) | color;
             }
@@ -3285,7 +3296,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         img(teamNameBackground[side], 0, 0);
         int cx = g.getClipX(), cy = g.getClipY(), cw = g.getClipWidth(), ch = g.getClipHeight();
         g.clipRect(ox, oy, limit * s, 14 * s);
-        text(name, 1, 0);
+        if(teamNameSmall)pcText(teamNameShown,2,2);
+        else text(teamNameShown,2,0);
         g.setClip(cx, cy, cw, ch);
     }
 
@@ -3337,11 +3349,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void drawTop() {
         boolean twinBossHud=TribalRules.twins(game);
         boolean bossHud=game.dungeonStage==2||twinBossHud||game.dungeonStage==6;
-        if(game.dungeonStage!=2||game.active!=1)drawTeamName();
         if(offlineDungeon.active||onlineBattle()&&net.roomKind==3){int stage=offlineDungeon.active?offlineDungeon.stage:net.dungeonStage,kills=offlineDungeon.active?offlineDungeon.kills:net.dungeonKills,diff=offlineDungeon.active?offlineDungeon.difficulty:net.dungeonDifficulty;if(stage<3)pcText(stage==1?"Ải 1: "+kills+"/20":"Ải 2: Nữ Vương",72,32);pcText(dungeon.difficultyName(diff),193,twinBossHud?61:32);}
         tribalArt.hud();
         int activeNpc = game.units[game.active].npc;
-        if(activeNpc==0)vip.back(vip.actorExp(game.active),vip.actorWing(game.active),14,58,1,false);
+        final int topLeftPreviewX = 4;
+        final int topLeftPreviewY = 9;
+        final int topLeftVipCenterX = 24;
+        if(activeNpc==0)vip.back(vip.actorExp(game.active),vip.actorWing(game.active),topLeftVipCenterX,58,1,false);
         if(activeNpc>=4)tribalArt.header(activeNpc);
         else if (activeNpc > 0 && activeNpc < npcHeader780.length) {
             if (npcHeader780[activeNpc] == null) {
@@ -3354,11 +3368,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             }
             img(npcHeader780[activeNpc],0,12);
         } else if (onlineBattle())
-            img(actorStand[game.active], -2, 9);
+            img(actorStand[game.active], topLeftPreviewX, topLeftPreviewY);
         else if (game.active == 0)
-            standingAppearance(-2, 9);
+            standingAppearance(topLeftPreviewX, topLeftPreviewY);
         else if (actorStand[game.active] != null)
-            img(actorStand[game.active], -2, 9);
+            img(actorStand[game.active], topLeftPreviewX, topLeftPreviewY);
         else {
             int opponentGender = 1 - gender;
             if (opponentStanding == null || opponentStandingGender != opponentGender) {
@@ -3369,7 +3383,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     opponentStanding = null;
                 }
             }
-            img(opponentStanding, -2, 9);
+            img(opponentStanding, topLeftPreviewX, topLeftPreviewY);
         }
         if (game.teams || onlineBattle()&&net.roomKind==3) {
             for (int i = 0; i < game.unitCount; i++)
@@ -3385,7 +3399,6 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         center(""+Math.abs(game.wind)/10+"."+Math.abs(game.wind)%10,windX,10);
         if(game.dungeonStage==2){
             drawBossStatus();
-            if(game.active==1)drawTeamName();
         }
         if (battleControlsVisible()) {
             int seconds = (game.countdown + 29) / 30;
@@ -3396,6 +3409,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 part(hudCountDown, (digits.charAt(i) - '0') * 20, 0, 20, 28, x + i * 20, 32, false);
             img(hudPass, timerX-16, 62);
         }
+        // Draw the active name last, above every player/NPC portrait, in every mode.
+        drawTeamName();
     }
 
     // HF36: keep actual battle participants registered for HUD speech even at HP=0.
@@ -3500,6 +3515,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     // Logical 320x240 HUD coordinates; drawing and touch use the same layout.
+    static final int HUD_MERGED_REVISION_3 = 3;
     static final int HUD_DIAL_Y = 184, HUD_CAMERA_Y = 226;
 
     boolean cameraHudHit(int x,int y) {
