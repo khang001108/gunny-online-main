@@ -5,11 +5,11 @@ import javax.microedition.lcdui.*;
  * room browser.
  */
 final class HomeScreen {
-    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
+    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
 
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
-    Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom;
+    Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch;
     static final int FRIENDS = 8;
     final Image[] labels = new Image[10], friends = new Image[2];
     static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 108 },
@@ -28,7 +28,6 @@ final class HomeScreen {
         }
         c.all();
         c.img(background, 0, 0);
-        if(c.entry.offline&&!c.onlineAccount()){c.pcText("OFFLINE",7,5);c.pcText("O: Online",7,17);}
         for (int i = 0; i < 5; i++) {
             Image image = c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)];
             c.img(image, x(i) - image.getWidth() / c.s / 2, c.lobbyIconY(i, image.getHeight() / c.s));
@@ -72,7 +71,18 @@ final class HomeScreen {
             if (state == 1) drawLabel(9, x(FRIENDS), 222);
             c.net.chat.drawPreview();
         }
+        if(c.mode==0)drawModeSwitch();
     }
+
+    // Native toolbar switch and text share the existing touch target, with no panel.
+    void drawModeSwitch(){
+        if(modeSwitch==null)modeSwitch=c.combatRoomArt("mode-switch");
+        c.img(modeSwitch,7,7);
+        boolean loading=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
+        c.pcText(loading?"Đang xử lý":"(O) "+(c.onlineAccount()?"Online":"Offline"),29,12);
+    }
+    boolean modeSwitchHit(int x,int y){return x>=4&&x<100&&y>=3&&y<43;}
+
 
     int x(int index) { return index == 3 && !c.onlineAccount() ? 108 : X[index]; }
 

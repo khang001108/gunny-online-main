@@ -807,6 +807,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         dungeon = new DungeonScreen(this);
         inventory.load();
         economy.load();
+        offlineVip.load();
         loadLook();
     }
 
@@ -1119,62 +1120,59 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         bag.draw();
     }
 
+    // Offline test switches never use the server's account flags.
+    boolean offlineGod;
+    final OfflineVip offlineVip = new OfflineVip();
+    static final int CHEAT_TOP=47, CHEAT_STEP=27, CHEAT_HEIGHT=24;
+    boolean cheatAllowed(){return !offlineTest&&!quests.practice.active&&(onlineAccount()?economy.testCheats:entry.offline&&hasProfile);}
     void openCheats() {
-        if(offlineTest){message("Test Offline: không dùng cheat");return;}
-        if (onlineAccount()) {
-            if(!economy.testCheats){message("Admin chưa bật cheat cho tài khoản này");return;}
-        }
-        returnMode = mode;
-        mode = 9;
-        held = 0;
-        fireKey = 0;
-        game.charging = false;
-        cheatSelection = 0;
+        if(!cheatAllowed()){message(onlineAccount()?"Admin chưa bật cheat hoặc đang luyện tập":"Vào nhân vật Offline trước khi dùng cheat");return;}
+        if(mode==7||mode==9||mode==14||mode==5)return;
+        if(mode==1&&!onlineBattle()&&!game.input()&&!offlineDungeon.active){message("Chờ đến lượt để dùng cheat");return;}
+        returnMode=mode; mode=9; held=cameraHeld=fireKey=0;
+        if(!onlineBattle())game.charging=false;
+        cheatSelection=0;
     }
-
-    void cheat() {
-        if (onlineAccount()){net.requestCheat(cheatSelection);return;}
-        if (cheatSelection == 4) {
-            if (cheatOptions() == 5) {
-                mode = returnMode;
-                offlineDungeon.skipStage();
+    void applyOfflineGod(){if(!onlineAccount()&&!offlineTest&&!quests.practice.active){Battle.Unit u=game.units[0];u.god=offlineGod;if(offlineGod&&u.hp>0)u.hp=u.maxHp;}}
+    void cheat(){
+        if(!cheatAllowed())return;
+        if(cheatSelection==5){
+            if(returnMode!=0||net.inBattle||net.roomId!=0||net.busy||net.pending.length()>0){message("Về sảnh để test hội thoại NPC");return;}
+            mode=0;quests.opened=false;quests.guide.startPreview();return;
+        }
+        if(onlineAccount()){net.requestCheat(cheatSelection);return;}
+        switch(cheatSelection){
+        case 0:
+            coins=shoppingMoney=999999; economy.offlineStones=999999;
+            for(int i=0;i<economy.offlineMaterials.length;i++)economy.offlineMaterials[i]=999999;
+            for(int i=0;i<offlineVip.cards.length;i++)offlineVip.cards[i]=Math.min(999999,offlineVip.cards[i]+999);
+            economy.save();inventory.save();saveSettings();
+            if(!offlineVip.save()){message("Chưa lưu được thẻ VIP Offline");return;}bag.list();break;
+        case 1:
+            experience=Progression.experienceForLevel(70);
+            for(int kind=0;kind<=6;kind++)if(ForgeRules.allowed(kind))for(int item=0;item<10;item++)if(inventory.owns(kind,item)){
+                int at=ForgeRules.index(gender,kind,item);economy.offlineRanks[at]=15;economy.offlineProgress[at]=0;
             }
-            return;
+            economy.save();saveExperience();
+            if(returnMode==1&&!game.over&&game.units[0].hp>0){Battle.Unit u=game.units[0];u.experience=experience;ForgeRules.apply(u,economy.bonuses(),economy.ranks());ItemRules.stats(u,wornMask);u.hp=Math.min(u.hp,u.maxHp);u.energy=Math.min(u.energy,u.maxEnergy);applyOfflineGod();}break;
+        case 2:
+            offlineGod=!offlineGod;if(returnMode==1)applyOfflineGod();break;
+        case 3:
+            if(returnMode!=1||!offlineDungeon.active||game.over||AntCaveRules.dying(game)){message("Chỉ dùng khi đang đánh phó bản Offline");return;}
+            mode=returnMode;offlineDungeon.skipStage();return;
+        case 4:
+            if(returnMode!=1||game.active!=0||!game.input()||game.pow){message("Chỉ nạp BPOW khi đến lượt của bạn");return;}
+            game.units[0].rage=100;break;
+        default:return;
         }
-        if (cheatSelection == 0)
-            coins = Math.min(999999, coins + 100000);
-        else if (cheatSelection == 1) {
-            owned |= 703;
-            shoppingMoney = 999999;
-            for (int i = 0; i < 12; i++)
-                inventory.offline[i] = 1023;
-            inventory.save();
-        } else if (cheatSelection == 3) {
-            experience = Math.max(experience, Progression.experienceForLevel(Progression.level(experience) + 1));
-            saveExperience();
-        } else
-            game.cheatAim = !game.cheatAim;
-        saveSettings();
-        message("Đã áp dụng cheat test");
+        message("Đã áp dụng cheat Offline");
     }
-
-    int cheatOptions() {
-        if(onlineAccount())return 5;
-        return returnMode == 1 && offlineDungeon.active && !game.over ? 5 : 4;
-    }
-
-    void drawCheats() {
-        if(onlineAccount()){panel(30,32,260,198);center("CHEAT TÀI KHOẢN TEST",160,42);String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+(economy.testGod?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW"};for(int i=0;i<names.length;i++)button(names[i],40,59+i*30,240,25,cheatSelection==i);return;}
-        boolean canSkip = cheatOptions() == 5;
-        panel(30, canSkip ? 22 : 42, 260, canSkip ? 214 : 189);
-        center("CHEAT • TEST OFFLINE", 160, 50);
-        button("+100.000 XU", 50, 78, 220, 25, cheatSelection == 0);
-        button("MỞ ĐỒ + TIỀN MUA SẮM", 50, 108, 220, 25, cheatSelection == 1);
-        button("ĐẠN TỰ DẪN: " + (game.cheatAim ? "BẬT" : "TẮT"), 50, 138, 220, 25, cheatSelection == 2);
-        button("+1 LEVEL", 50, 168, 220, 25, cheatSelection == 3);
-        if (canSkip)
-            button("QUA ẢI", 50, 198, 220, 25, cheatSelection == 4);
-        center("OK: áp dụng • Phím phải: đóng", 160, canSkip ? 225 : 209);
+    int cheatOptions(){return 6;}
+    void drawCheats(){
+        panel(30,24,260,208);center(onlineAccount()?"CHEAT ONLINE • ADMIN":"CHEAT OFFLINE",160,32);
+        String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+((onlineAccount()?economy.testGod:offlineGod)?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW","TEST NPC • BỎ QUA TIẾN TRÌNH"};
+        for(int i=0;i<names.length;i++)button(names[i],40,CHEAT_TOP+i*CHEAT_STEP,240,CHEAT_HEIGHT,cheatSelection==i);
+        pcCenter("OK: áp dụng • Phím phải: đóng",160,216);
     }
 
     void loadProfile() {
@@ -1220,7 +1218,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void loadCreation() {
         try {
-            creation = load("creation");
+            creation = load("bg3");
             chooseArt[0] = load("choose0");
             chooseArt[1] = load("choose1");
         } catch (IOException ignored) {
@@ -1229,7 +1227,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void editName() {
         if (onlineAccount() && net.choosingCharacter) return;
-        typing.field("Tên nhân vật", playerName, 13, false, false, 105, 158, 110, new InlineText.Done() {
+        typing.field("Tên nhân vật", playerName, 13, false, false, 67, 189, 185, new InlineText.Done() {
             public void accept(String text) {
                 String value = text.trim();
                 if (value.length() == 0) return;
@@ -1260,32 +1258,40 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         openLobby();
     }
 
+    // First-entry screen: existing Gunny artwork, native 320x240 layout.
+    // Both portraits are the same size and all controls share the touch bounds below.
+    void creationFrame(int x,int y,int w,int h,boolean selected) {
+        rect(x,y,w,h,0x35271d);
+        rect(x+1,y+1,w-2,h-2,selected?0xffd575:0x94714c);
+        rect(x+2,y+2,w-4,h-4,0x815539);
+        rect(x+3,y+3,w-6,h-6,0x203a49);
+        line(x+3,y+3,x+w-4,y+3,selected?0xffe9ab:0xb99b73);
+    }
+
     void drawCreation() {
         all();
-        img(creation, 0, 0);
-        panel(69, 8, 182, 24);
-        center("CHỌN NHÂN VẬT", 160, 13);
-        if (gender == 0) {
-            img(chooseArt[0], 0, 51);
-            img(portrait[1], 241, 86);
-        } else {
-            img(portrait[0], 0, 86);
-            img(chooseArt[1], 214, 51);
+        rect(0,0,320,240,0x203a49);
+        img(creation,0,0);
+        for(int i=0;i<2;i++) {
+            int x=15+i*160;
+            boolean selected=gender==i;
+            creationFrame(x,30,130,150,selected);
+            rect(x+5,35,120,125,selected?0x314c59:0x283e49);
+            oval(x+19,150,92,12,0x192c36);
+            Image art=chooseArt[i];
+            if(art!=null)img(art,x+(130-art.getWidth()/s)/2,25);
+            else if(portrait[i]!=null)img(portrait[i],x+(130-portrait[i].getWidth()/s)/2,55);
+            button(i==0?"NAM":"NỮ",x+23,168,84,13,selected&&createFocus==0);
         }
-        button("NAM", 113, 102, 44, 25, gender == 0);
-        button("NỮ", 165, 102, 44, 25, gender == 1);
-        text("Tên:", 111, 140);
-        if (onlineAccount())
-            center(playerName, 160, 155);
-        else {
-            button(playerName, 101, 155, 118, 23, createFocus == 1);
-            center("N: nhập tên • Tối đa 13 ký tự", 160, 181);
-        }
-        button("VÀO GAME", 102, 202, 116, 28, createFocus == 2);
-        if (createFocus == 0)
-            center("Trái/phải: chọn • Xuống: tiếp", 160, 36);
-        if (!onlineAccount())
-            button("Online (O)", 235, 211, 81, 22, false);
+        creationFrame(62,3,196,24,true);
+        center("CHỌN NHÂN VẬT",160,8);
+        creationFrame(4,182,312,26,false);
+        pcText("Tên:",12,190);
+        if(onlineAccount())pcCenter(pcShort(playerName,186),160,190);
+        else button(playerName,64,184,192,22,createFocus==1);
+        button("VÀO GAME",102,211,116,25,createFocus==2);
+        if(!onlineAccount())pcText("N: nhập tên",8,219);
+        else pcText("OK: chọn",8,219);
     }
 
     synchronized void start() {
@@ -1706,7 +1712,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     game.units[i].hp = 650;
             }
         if(quests.practice.active)quests.practice.prepare();
-        else if(!onlineAccount()&&entry.offline&&!offlineTest&&!training)observeOffline();
+        else if(!onlineAccount()&&entry.offline&&!offlineTest){applyOfflineGod();if(!training)observeOffline();}
         lastTurn = game.turn;
         cameraActor = game.active;
         cameraX = training ? 85 : 65;
@@ -2024,7 +2030,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 drawResult();
         }
         if(mode==1||mode==5)combatTitles.draw(System.currentTimeMillis());
-        if(mode==0&&!net.social.opened&&!ranking.opened)quests.drawDock();
+        if(mode==0&&!net.social.opened&&!ranking.opened&&!net.chat.opened&&!presentation.settings)quests.drawDock();
         quests.guide.drawCoach();
         if(mode==0&&ranking.opened)ranking.draw();
         if (mode == 0 && net.social.opened) net.social.draw();
@@ -3909,11 +3915,25 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             popup.key(key, dir, ok);
             return;
         }
+        if((key=='g'||key=='G')&&mode==0&&cheatAllowed()&&!quests.guide.preview&&quests.guide.opened&&!quests.opened&&!net.social.opened&&!ranking.opened){quests.guide.close();quests.awaiting=false;openCheats();return;}
+        if (mode == 9) {
+            if (key == -7) {
+                mode = returnMode;
+                return;
+            }
+            if (dir == 4)
+                cheatSelection = (cheatSelection + cheatOptions() - 1) % cheatOptions();
+            else if (dir == 8)
+                cheatSelection = (cheatSelection + 1) % cheatOptions();
+            else if (ok || key == -6)
+                cheat();
+            return;
+        }
         if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.key(key,dir,ok);return;}
-        if((key=='q'||key=='Q')&&(mode==0||mode==16&&!net.logged)){typing.cancel();quests.openNpc(0);return;}
+        if((key=='q'||key=='Q')&&(mode==0||mode==16&&!net.logged)&&!net.chat.opened&&!net.social.opened&&!ranking.opened&&!presentation.settings){typing.cancel();quests.openBoard();return;}
         if(quests.practice.active&&mode==1){if((key=='f'||key=='F')&&game.active==0&&game.input()){int w=nextWeapon(game.units[game.active].weapon,1);ItemRules.weapon(game.units[game.active],w);message(WEAPON_NAMES[w]);return;}if(key=='0'){quests.practice.leave();return;}if(key=='*'&&quests.practice.lesson){quests.key(key,dir,ok);return;}}
         if(mode==16&&net.roomKind==3&&net.roomId>0&&dungeon.rewardsOpen&&!net.social.opened){dungeon.keyRewards(key,dir,ok);return;}
-        if((key=='g'||key=='G')&&!quests.practice.active&&onlineAccount()&&economy.testCheats&&mode!=9){openCheats();return;}
+        if((key=='g'||key=='G')&&cheatAllowed()&&mode!=9&&mode!=7&&mode!=14&&mode!=5&&!presentation.settings&&!net.social.opened&&!ranking.opened&&!net.chat.opened){openCheats();return;}
         if (net.chat.opened && !presentation.settings && net.chat.key(net.chat.rawBinding(rawKey,key), dir, ok))
             return;
         if(roomKitContext()&&loadout.groupKey(key,dir,ok,mode!=10))return;
@@ -3990,8 +4010,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (freeCamera && key != -7 && key != '0')
                 return;
         }
-        if ((mode == 0 || mode == 7 && !onlineAccount()) && (key == 'o' || key == 'O')) {
-            net.open();
+        if (mode == 0 && (rawKey == 'o' || rawKey == 'O' || key == 'o' || key == 'O')) {
+            entry.toggle();
             return;
         }
         if(mode==19){offlineDungeon.key(key,dir,ok);return;}if(mode==18){forge.key(key,dir,ok);return;}
@@ -4048,19 +4068,6 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if ((key == 'g' || key == 'G') && mode != 7 && mode != 9) {
             openCheats();
-            return;
-        }
-        if (mode == 9) {
-            if (key == -7) {
-                mode = returnMode;
-                return;
-            }
-            if (dir == 4)
-                cheatSelection = (cheatSelection + cheatOptions() - 1) % cheatOptions();
-            else if (dir == 8)
-                cheatSelection = (cheatSelection + 1) % cheatOptions();
-            else if (ok || key == -6)
-                cheat();
             return;
         }
         if (mode == 8) {
@@ -4377,7 +4384,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.pointer(x,y);return;}
-        if(mode==0&&quests.dockPointer(x,y))return;
+        if(mode==0&&!net.chat.opened&&!net.social.opened&&!ranking.opened&&!presentation.settings&&quests.dockPointer(x,y))return;
         if(mode==16&&!net.logged&&y>=220&&x<170){typing.cancel();quests.openNpc(1);return;}
         if(quests.practice.active&&quests.practice.lesson&&mode==1&&game.active==0&&game.input()&&quests.guide.coachHit(x,y)){quests.pointer(x,y);return;}
         if(mode==16&&net.roomKind==3&&net.roomId>0&&dungeon.rewardsOpen&&!net.social.opened){dungeon.pointerRewards(x,y);return;}
@@ -4390,6 +4397,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if(mode==0&&ranking.opened){ranking.pointer(x,y);return;}
         if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&!entry.offline&&mode!=16){net.loginForm(false);return;}
+        if(mode==0&&!net.chat.opened&&home.modeSwitchHit(x,y)){entry.toggle();return;}
         if (net.chat.roomSpeech.pointer(x,y)) return;
         if (net.chat.pointer(x, y)) return;
         if (mode == 10 && x < 210 && y >= 48 && y < 154)
@@ -4416,10 +4424,6 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if (mode == 16) {
             net.pointer(x, y);
-            return;
-        }
-        if (mode == 7 && !onlineAccount() && x >= 235 && y >= 211) {
-            net.open();
             return;
         }
         if((mode==1||mode==3)&&!battleControlsVisible()&&!(x>=248&&y<9))return;
@@ -4463,13 +4467,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if (mode == 9) {
-            if(onlineAccount()){if(y>=59&&y<209&&x>=40&&x<280&&(y-59)%30<25){cheatSelection=(y-59)/30;cheat();}return;}
-            int options = cheatOptions();
-            if (x >= 50 && x < 270 && y >= 78 && y < 78 + options * 30 && (y - 78) % 30 < 25) {
-                cheatSelection = (y - 78) / 30;
-                cheat();
-            } else if (y >= (options == 5 ? 225 : 200))
-                mode = returnMode;
+            if(x>=40&&x<280&&y>=CHEAT_TOP&&y<CHEAT_TOP+cheatOptions()*CHEAT_STEP&&(y-CHEAT_TOP)%CHEAT_STEP<CHEAT_HEIGHT){cheatSelection=(y-CHEAT_TOP)/CHEAT_STEP;cheat();}
+            else if(y>=213)mode=returnMode;
             return;
         }
         if (mode == 8) {
@@ -4477,13 +4476,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if (mode == 7) {
-            if (y >= 102 && y < 132) {
+            if (y >= 30 && y < 182 && ((x >= 15 && x < 145) || (x >= 175 && x < 305))) {
                 gender = x < 160 ? 0 : 1;
                 createFocus = onlineAccount() ? 2 : 1;
-            } else if (y >= 150 && y < 180 && !onlineAccount())
+            } else if (x >= 64 && x < 256 && y >= 184 && y < 206 && !onlineAccount()) {
                 editName();
-            else if (y >= 201)
+            } else if (x >= 102 && x < 218 && y >= 211 && y < 236) {
                 enterCharacter();
+            }
             return;
         }
         if (mode == 6) {

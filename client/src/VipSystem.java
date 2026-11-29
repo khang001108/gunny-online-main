@@ -41,7 +41,7 @@ final class VipSystem {
     }
 
     int exp() {
-        return c.onlineAccount() ? experience : 0;
+        return c.onlineAccount() ? experience : c.offlineVip.exp;
     }
 
     int wing() {
@@ -291,7 +291,14 @@ final class VipSystem {
         c.bag.list();
     }
 
+    int cardCount(int n){return c.onlineAccount()?cards[n]:c.offlineVip.cards[n];}
     void submit(String op, int selected) {
+        if(!c.onlineAccount()&&op.equals("vipuse")){
+            if(selected<0||selected>=13)return;
+            int overflow=c.offlineVip.overflow(selected);
+            if(c.shoppingMoney>999999-overflow){c.message("Ví xu mua sắm đầy; chưa trừ thẻ VIP");return;}
+            if(c.offlineVip.use(selected)){c.shoppingMoney+=overflow;c.inventory.save();c.saveSettings();c.bag.list();c.message("Đã dùng thẻ VIP Offline");}else c.message("Không dùng được thẻ VIP Offline");return;
+        }
         if (!c.onlineAccount() || !c.net.vipCap) {
             c.message("Đăng nhập và cập nhật server VIP");
             return;

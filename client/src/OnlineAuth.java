@@ -254,7 +254,7 @@ final class OnlineAuth {
 
     void leave() {
         if (!blocked())
-            c.entry.showChoice();
+            c.entry.enterOffline();
     }
 
     void move(int dir) {

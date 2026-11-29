@@ -6,7 +6,7 @@ const db=new PGlite();let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};
 const user='11111111-1111-4111-8111-111111111111';
 try {
  await db.exec(`create role anon;create role authenticated;create role service_role;
- create table public.profiles(id uuid primary key,coins integer not null default 0,experience integer not null default 0,stones integer not null default 0,craft_stones integer[] not null default '{0,0,0,0}',lucky_charms integer not null default 0,protection_charms integer not null default 0,vip_cards integer[] not null default array_fill(0,array[13]),gift_bags integer not null default 0);
+ create table public.profiles(id uuid primary key,coins integer not null default 0,experience integer not null default 0,shopping_money integer not null default 0,stones integer not null default 0,craft_stones integer[] not null default '{0,0,0,0}',lucky_charms integer not null default 0,protection_charms integer not null default 0,vip_cards integer[] not null default array_fill(0,array[13]),gift_bags integer not null default 0);
  create table public.gunny_craft_receipts(request_key text);
  insert into public.profiles(id)values('${user}');`);
  const sql=readFileSync(new URL('../../supabase/migrations/202611290001_quests.sql',import.meta.url),'utf8');
@@ -26,7 +26,14 @@ try {
  ok((await rpc('load')).state==='one','Full-wallet failure rolls back state');ok((await db.query("select count(*)::integer n from public.gunny_quest_receipts where request_key='claim:full'")).rows[0].n===0,'Full-wallet failure writes no receipt');
  await db.query('update public.profiles set coins=0 where id=$1',[user]);await rpc('commit',{key:'claim:full',revision:1,state:'two',reward:[1,0,0,0,0,0,0,0,0,0,0]});ok((await profile()).coins===1,'Retry after making room succeeds');
  await db.query('update public.profiles set experience=2147483647 where id=$1',[user]);await assert.rejects(rpc('commit',{key:'exp:full',revision:2,state:'bad',reward:[0,1,0,0,0,0,0,0,0,0,0]}),/Quest inventory full/);checks++;ok((await profile()).experience===2147483647,'EXP integer boundary preserved');
- await db.exec(sql);ok((await rpc('load')).state==='two','Migration rerun retains progress');
+ await db.query('update public.profiles set experience=0 where id=$1',[user]);
+ const twelve=[2000,100,20,12,6,3,1,0,0,0,0,75];
+ await rpc('commit',{key:'claim:gift',revision:2,state:'gifts',reward:twelve});p=await profile();ok(p.shopping_money===75&&p.coins===2001,'Gift currencies credited atomically');
+ await rpc('commit',{key:'claim:gift',revision:2,state:'wrong',reward:twelve});ok((await profile()).shopping_money===75,'Gift retry cannot duplicate shopping money');
+ await db.query('update public.profiles set shopping_money=999999 where id=$1',[user]);
+ await assert.rejects(rpc('commit',{key:'money:full',revision:3,state:'bad',reward:twelve}),/Quest inventory full/);checks++;
+ ok((await rpc('load')).state==='gifts'&&(await profile()).coins===2001,'Full money wallet rolls back all rewards and state');
+ await db.exec(sql);ok((await rpc('load')).state==='gifts','Migration rerun retains progress');
  await db.exec('set role authenticated');await assert.rejects(rpc('load'),e=>e.code==='42501');checks++;await db.exec('reset role');
  await db.exec('set role anon');await assert.rejects(rpc('load'),e=>e.code==='42501');checks++;await db.exec('reset role');
  console.log(`PASS QuestSqlCheck: ${checks} PostgreSQL checks`);

@@ -42,7 +42,7 @@ final class BagScreen {
         count = c.bagLayout.fill(tab, filter, kinds, items);
         if(tab==0)for(int type=0;type<3;type++)if(c.gifts.visible(type)&&count<kinds.length){kinds[count]=GIFT_KIND;items[count++]=type;}
         if (tab == 0)for(int type=0;type<7;type++)if(c.economy.material(type)>0&&count<kinds.length){kinds[count]=STONE_KIND;items[count++]=type;}
-        if(tab==0&&c.onlineAccount())for(int type=0;type<13&&count<kinds.length;type++)if(c.vip.cards[type]>0){kinds[count]=VIP_KIND;items[count++]=type;}
+        if(tab==0)for(int type=0;type<13&&count<kinds.length;type++)if(c.vip.cardCount(type)>0){kinds[count]=VIP_KIND;items[count++]=type;}
         if(tab==1&&c.onlineAccount())for(int type=0;type<6&&count<kinds.length;type++)if(type==5?c.economy.wings>0:(c.vip.owned&(1<<type))!=0){kinds[count]=WING_KIND;items[count++]=type;}
         page = Math.min(page, lastPage());
         selected = Math.min(selected, Math.max(0, count - 1));
@@ -154,7 +154,7 @@ final class BagScreen {
             int x = 154 + i % 5 * 26, y = 64 + i / 5 * 26;
             c.img(cell, x, y);
             int id = page * PAGE + i;
-            if(id<count&&kinds[id]==VIP_KIND){c.img(c.vip.cardIcon(items[id]),x+1,y+1);c.pcText(items[id]==12?"MAX":items[id]>=9?"EXP":"V"+(items[id]+1),x+1,y);c.pcText(GiftBag.quantity(c.vip.cards[items[id]]),x+1,y+16);}
+            if(id<count&&kinds[id]==VIP_KIND){c.img(c.vip.cardIcon(items[id]),x+1,y+1);c.pcText(items[id]==12?"MAX":items[id]>=9?"EXP":"V"+(items[id]+1),x+1,y);c.pcText(GiftBag.quantity(c.vip.cardCount(items[id])),x+1,y+16);}
             else if(id<count&&kinds[id]==WING_KIND){c.img(c.vip.wingIcon(items[id]),x+1,y+1);if(c.vip.wing()==items[id])c.pcText("Đeo",x+1,y+16);}
             else if(id<count&&kinds[id]==GIFT_KIND){c.img(c.gifts.icon(items[id]),x+1,y+1);c.pcText(items[id]==0?"Lv"+c.gifts.value(0):GiftBag.quantity(c.gifts.value(items[id])),x+1,y+16);
             }else if (id < count && kinds[id] == STONE_KIND) {

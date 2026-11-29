@@ -45,7 +45,7 @@ final class OfflineDungeon {
    Battle.Unit u=b.units[0];
    AntCaveRules.placeAlly(b,0);u.weapon=c.equipped;u.experience=c.experience;
    ForgeRules.apply(u,c.economy.bonuses(),c.economy.ranks());ItemRules.apply(u,c.wornMask);
-   u.hp=u.maxHp;u.energy=u.maxEnergy;b.refreshAim(u);
+   u.hp=u.maxHp;u.energy=u.maxEnergy;b.refreshAim(u);c.applyOfflineGod();
    for(int slot=2;slot<=4;slot+=2)if(allyAt(slot)>=0)prepareAlly(b,slot);
    alive=0;b.active=1;
    if(stage==1){
