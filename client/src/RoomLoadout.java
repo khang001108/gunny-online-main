@@ -339,25 +339,28 @@ final class RoomLoadout {
     int toolbarHover = -1;
     Image toolBar;
     final Image[] tools = new Image[10];
-    static final int[] TOOL_IDS = { 41, 42, 45, 46, 47 }, TOOL_X = { 26, 65, 104, 143, 182 };
+    static final int[] TOOL_IDS = { 41, 42, 48, 45, 46, 47 }, TOOL_X = { 23, 55, 87, 119, 151, 183 };
 
     boolean localPvpRoom(){return c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.available();}
     void drawToolbar(boolean online) {
         if (toolBar == null) {
             toolBar = art("toolbar");
-            for (int i = 0; i < 10; i++)
-                tools[i] = art("tool" + (i / 2) + "-" + (i % 2));
+            for (int i = 0; i < 10; i++) {
+                Image source=art("tool" + (i / 2) + "-" + (i % 2));
+                tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?28:32)*c.s,(i%2==0?31:34)*c.s,0);
+            }
         }
         int focus = toolbarTouch ? toolbarHover : c.roomSelection;
         c.img(toolBar, 0, 195);
-        for (int i = 0; i < 5; i++) {
-            if (!online && !localPvpRoom() && i == 2)
+        for (int i = 0; i < TOOL_IDS.length; i++) {
+            if (!online && !localPvpRoom() && i == 3)
                 continue;
             int tx = toolX(i, online);
-            Image image = tools[i * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
+            if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (Q)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (Q)")+12)/2),168);continue;}
+            int art=i>2?i-1:i;Image image = tools[art * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
             c.img(image, tx - image.getWidth() / c.s / 2, 238 - image.getHeight() / c.s);
             if (focus == TOOL_IDS[i]) {
-                String title = new String[] { "Shop", "Túi", localPvpRoom()?"Chat Bot":"Bạn bè", "Thiết lập",
+                String title = new String[] { "Shop", "Túi", "Nhiệm vụ (Q)", localPvpRoom()?"Chat Bot":"Bạn bè", "Thiết lập",
                         online ? "Rời phòng" : "Về sảnh" }[i];
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
             }
@@ -365,14 +368,14 @@ final class RoomLoadout {
     }
 
     int toolX(int i, boolean online) {
-        return TOOL_X[i] - (!online && !localPvpRoom() && i > 2 ? 39 : 0);
+        return TOOL_X[i] - (!online && !localPvpRoom() && i > 3 ? 32 : 0);
     }
 
     int toolbarHit(int x, int y) {
         if (y < 195 || y >= 240 || x < 7 || x >= 205)
             return -1;
-        for (int i = 0; i < 5; i++)
-            if ((c.onlineAccount() || localPvpRoom() || i != 2) && Math.abs(x - toolX(i, c.onlineAccount())) < 19)
+        for (int i = 0; i < TOOL_IDS.length; i++)
+            if ((c.onlineAccount() || localPvpRoom() || i != 3) && Math.abs(x - toolX(i, c.onlineAccount())) <= 16)
                 return TOOL_IDS[i];
         return -1;
     }
@@ -490,6 +493,7 @@ final class RoomLoadout {
         if (f >= 60 && f < 66)
             return false;
         if (f >= 41) {
+            if(f==QuestScreen.TOOL){c.quests.openBoard();return true;}
             if (f == 46) {
                 c.presentation.settings = true;
                 return true;
@@ -535,7 +539,7 @@ final class RoomLoadout {
             return 267;
         if (f >= 60 && f < 66)
             return 71 + (f - 60) / 2 * 54;
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < TOOL_IDS.length; i++)
             if (f == TOOL_IDS[i])
                 return toolX(i, c.onlineAccount());
         if (f >= 20 && f <= 22)
@@ -583,12 +587,12 @@ final class RoomLoadout {
 
     void move(int dir, boolean online, boolean dungeon) {
         int[] order = dungeon
-                ? new int[] { 60, 62, 64, DungeonRewardPreview.FOCUS, 2, 5, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46,
+                ? new int[] { 60, 62, 64, DungeonRewardPreview.FOCUS, 2, 5, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46,
                         47 }
                 : (online && c.net.count == 6 || !online&&c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.kind==1)
-                        ? new int[] { 60, 61, 62, 63, 64, 65, 8, 9, 2, 5, 7, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46,
+                        ? new int[] { 60, 61, 62, 63, 64, 65, 8, 9, 2, 5, 7, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46,
                                 47 }
-                        : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, 45, 46, 47 };
+                        : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46, 47 };
         int from = c.roomSelection, best = from, score = 999999;
         for (int i = 0; i < order.length; i++) {
             int f = order[i];

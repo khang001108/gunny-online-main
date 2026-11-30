@@ -26,7 +26,7 @@ final class OnlineWaitingRoom {
         c.loadout.resetFocus();c.roomSelection = versus() ? RoomLoadout.AVAILABLE : 2;
         previewScaled = null;
         previewIndex = -1;
-        soloHero = soloRandomMap = null; soloHeroKey = null;
+        soloHero = soloRandomMap = null; soloHeroKey = null;clearSearchParty();
         for (int i = 0; i < 6; i++) {
             portraits[i] = null;
             portraitKeys[i] = null;
@@ -37,7 +37,7 @@ final class OnlineWaitingRoom {
         soloFrame = slot = closed = redLabel = blueLabel = redSwitch = blueSwitch = button = exit = exitSelected = inviteArt = startArt = readyArt = actionGround = randomPreview = classic = null;
         previewScaled = null;
         previewIndex = -1;
-        soloHero = soloRandomMap = null; soloHeroKey = null;
+        soloHero = soloRandomMap = null; soloHeroKey = null;clearSearchParty();
         for (int i = 0; i < 6; i++) {
             portraits[i] = null;
             portraitKeys[i] = null;
@@ -153,6 +153,28 @@ final class OnlineWaitingRoom {
     Image soloHero;
     String soloHeroKey;
     Image soloRandomMap;
+    final Image[] searchParty=new Image[3];
+    final boolean[] searchTried=new boolean[3];
+    void clearSearchParty(){for(int i=0;i<3;i++){searchParty[i]=null;searchTried[i]=false;}}
+    void drawLocalSearchParty(boolean dungeonSearch){
+        OfflineLobby l=c.offlineLobby;
+        int a=dungeonSearch?c.offlineDungeon.allies[0]:l.quickMatch?-1:l.bots[2];
+        int b=dungeonSearch?c.offlineDungeon.allies[1]:l.quickMatch||l.kind!=1?-1:l.bots[4];
+        int count=1+(a>=0?1:0)+(b>=0?1:0);
+        int rank=0;boolean hostFirst=!dungeonSearch&&!l.own&&a>=0;
+        for(int slot=0;slot<3;slot++){
+            int bot=slot==0?-1:slot==1?a:b;if(slot>0&&bot<0)continue;
+            int pos=hostFirst&&slot<2?1-slot:rank;
+            int width=count==1?76:count==2?51:35,height=count==1?92:count==2?70:54;
+            int center=(count==1?75:count==2?42+pos*65:26+pos*49)+(!dungeonSearch&&l.kind==1&&l.localSide==1?169:0);
+            if(!searchTried[slot]){searchTried[slot]=true;try{searchParty[slot]=bot<0?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,width,height):c.equipmentPreview(BotRoster.SEX[bot],BotRoster.SKIN[bot],true,BotRoster.look(bot),BotRoster.MASK,width,height);}catch(Exception ignored){}catch(OutOfMemoryError ignored){}}
+            if(bot<0)c.vip.backStatic(c.vip.exp(),c.vip.wing(),center,145,count==1?0:1);
+            if(searchParty[slot]!=null)c.img(searchParty[slot],center-width/2,145-height);
+            int weapon=bot<0?c.equipped:BotRoster.WEAPON[bot];if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],center+width/3-7,127);
+            c.pcCenter(c.pcShort(bot<0?c.playerName:BotRoster.NAMES[bot],count==1?84:count==2?62:46),center,165);
+            rank++;
+        }
+    }
     void drawSoloSearch() {
         c.all();
         if(c.versusBg==null)c.versusBg=c.combatRoomArt("room-loading-bg");
@@ -171,11 +193,7 @@ final class OnlineWaitingRoom {
         c.part(c.versusDigits,seconds%10*17,0,17,21,160,120,false);
         int actor=self();
         if(localSearch){
-            try{if(soloHero==null)soloHero=c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,76,92);
-                c.vip.backStatic(c.vip.exp(),c.vip.wing(),75,145,0);c.img(soloHero,37,53);
-                if(c.equipped>=0&&c.equipped<c.weapons.length)c.img(c.weapons[c.equipped],92,127);
-                c.pcCenter(c.pcShort(c.playerName,84),75,165);
-            }catch(Exception ignored){}
+            drawLocalSearchParty(dungeonSearch);
         }else if(net.present[actor]) {
             String key=net.standingKeys[actor];
             try {
@@ -190,7 +208,7 @@ final class OnlineWaitingRoom {
                 c.pcCenter(c.pcShort(net.names[actor],84),75,165);
             }catch(java.io.IOException ignored){}
         }
-        // Right-hand opponent slot is intentionally completely empty.
+        // The opposing side stays empty until matchmaking finishes.
         c.pcText(dungeonSearch?"Ải Viễn Chinh":localSearch&&!c.offlineLobby.quickMatch?(c.offlineLobby.kind==1?"Tổ đội 3v3":c.offlineLobby.partySize()==2?"Phòng riêng • 2 đấu 2":"Phòng riêng • 1 đấu 1"):"Đấu đơn 1v1",8,179);
         c.pcText(net.operation.equals("cancelquick")?"Đang trở về...":net.operation.equals("botvote")?"Đang ghép bot...":localSearch&&!dungeonSearch&&!c.offlineLobby.quickMatch?"Đang tìm phòng đối thủ":"Đang chờ người chơi vào",8,190);
         c.pcText(localSearch&&!c.offlineLobby.quickMatch||dungeonSearch?"Đang chuẩn bị đội hình":"H: Đấu bot",8,201);
@@ -220,7 +238,7 @@ final class OnlineWaitingRoom {
     boolean seatPresent(int actor){return localRoom()?actor==c.offlineLobby.localSeat()||c.offlineLobby.botAtSeat(actor)>=0:net.present[actor];}
     String seatName(int actor){return localRoom()?actor==c.offlineLobby.localSeat()?c.playerName:BotRoster.NAMES[c.offlineLobby.botAtSeat(actor)]:net.names[actor];}
     int seatWeapon(int actor){return localRoom()?actor==c.offlineLobby.localSeat()?c.equipped:BotRoster.WEAPON[c.offlineLobby.botAtSeat(actor)]:net.weapon[actor];}
-    boolean seatHost(int actor){return localRoom()?actor==0:actor==net.hostActor;}
+    boolean seatHost(int actor){return localRoom()?actor==c.offlineLobby.hostSeat():actor==net.hostActor;}
     void localPortrait(int actor,int x,int y,boolean team){
         // Same anchors as the online seat portraits. Actor is the display seat here.
         c.net.chat.roomSpeech.head(actor,team?x+14:x+25,team?y+13:y-19);
@@ -290,7 +308,7 @@ final class OnlineWaitingRoom {
         for (int i = 0; i < 2; i++) {
             int actor = seatCount() > 2 ? i * 2 : i, x = i == 0 ? 5 : 108;
             c.img(seatPresent(actor) ? c.loadout.card
-                    : (net.closedSlots & (1 << actor)) != 0 ? c.loadout.closed : c.loadout.waiting, x, 76);
+                    : (localRoom()?c.offlineLobby.localClosed&&actor==1:(net.closedSlots & (1 << actor)) != 0) ? c.loadout.closed : c.loadout.waiting, x, 76);
             if (seatPresent(actor)) {
                 c.pcText(c.pcShort(seatName(actor), 73), x + 5, 79);
                 drawClassicPortrait(actor, x);
@@ -308,7 +326,7 @@ final class OnlineWaitingRoom {
                 c.img(slotEmote, x + 82, 79);
                 if (!localRoom()&&net.emotes[actor] > 0)
                     c.img(slotEmote, x + 44, 92);
-            } else if (!localRoom()&&net.host && !versus())
+            } else if (localRoom()?c.offlineLobby.own:net.host && !versus())
                 c.img(slotClose, x + 82, 79);
         }
         c.g.translate(0, 28 * c.s);

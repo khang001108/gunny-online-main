@@ -9,10 +9,10 @@ final class RewardCards780 {
  long revealAt;
  final boolean[] taken=new boolean[18];
  final int[] amount=new int[18],type=new int[18];
- Image stone,wing;final Image[] gradeIcons=new Image[4];
+ Image stone,wing,expCard;final Image[] gradeIcons=new Image[4];
  RewardCards780(OnlineResult result){this.result=result;c=result.c;n=result.net;}
  void reset(){
-  offlineDeck=false;selected=offlinePicks=0;revealing=-1;revealAt=0;
+  expCard=null;offlineDeck=false;selected=offlinePicks=0;revealing=-1;revealAt=0;
   for(int i=0;i<taken.length;i++){taken[i]=false;amount[i]=type[i]=0;}
  }
  int picks(){return result.online()?n.rewardPicks:offlinePicks;}
@@ -24,7 +24,7 @@ final class RewardCards780 {
  int left(){return result.smallDeck()?166:13;}
  boolean offlineDeck;
  void draw(){
-  if(!result.online()&&offlinePicks>=limit()&&!offlineDeck){offlineDeck=true;for(int i=0;i<columns()*3;i++)if(!taken[i]){type[i]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(DungeonBalance.rewardTier(c.offlineDungeon.difficulty),c.game.rand(100))):c.game.rand(2);amount[i]=type[i]==0?500+c.game.rand(1501):10+c.game.rand(91);}}
+  if(!result.online()&&offlinePicks>=limit()&&!offlineDeck){offlineDeck=true;for(int i=0;i<columns()*3;i++)if(!taken[i]){if(c.offlineDungeon.active){rollExpedition(i);}else{rollPvp(i);}}}
 
   if(stone==null)stone=c.stoneShop.icon(0);
   c.all();c.img(result.background,0,0);
@@ -47,7 +47,7 @@ final class RewardCards780 {
     c.img(opened?result.front:result.back,x,y);
     if(opened){
      int reward=result.online()?n.cardCoins[i]:amount[i],kind=result.online()?n.cardTypes[i]:type[i];
-     if(kind>=4){int grade=kind-4;if(gradeIcons[grade]==null)gradeIcons[grade]=c.combatRoomArt("craft-material-"+(grade+1));c.img(gradeIcons[grade],x+8,y+7);c.pcCenter("Lv"+(grade+2),x+19,y+25);}else if(kind<2){c.img(kind==1?stone:result.gold,x+8,y+9);if(kind==1)c.pcCenter("Lv1",x+19,y+25);}else if(kind==2&&reward>=5){c.img(c.stoneShop.icon(5),x+8,y+7);}else if(kind==2){if(wing==null)wing=NativeUi.fit(c.combatRoomArt("tribal-wing"),22*c.s,20*c.s,0);c.img(wing,x+8,y+6);}else c.img(c.weapons[8],x+8,y+7);
+     if(kind==PvpCardRules.EXP_CARD){if(expCard==null)expCard=c.combatRoomArt("quest-gifts");c.part(expCard,0,0,22,22,x+8,y+7,false);c.pcCenter("EXP",x+19,y+25);}else if(kind==PvpCardRules.VIP1){c.img(c.vip.cardIcon(0),x+8,y+7);c.pcCenter("VIP1",x+19,y+25);}else if(kind>=4&&kind<=7){int grade=kind-4;if(gradeIcons[grade]==null)gradeIcons[grade]=c.combatRoomArt("craft-material-"+(grade+1));c.img(gradeIcons[grade],x+8,y+7);c.pcCenter("Lv"+(grade+2),x+19,y+25);}else if(kind<2){c.img(kind==1?stone:result.gold,x+8,y+9);if(kind==1)c.pcCenter("Lv1",x+19,y+25);}else if(kind==2){c.img(c.stoneShop.icon(5),x+8,y+7);}else if(kind==ExpeditionCards.PROTECT){c.img(c.stoneShop.icon(6),x+8,y+7);}else c.img(c.weapons[8],x+8,y+7);
      c.pcCenter("+"+reward,x+19,y+35);
      if(result.online())c.pcCenter(c.pcShort(n.cardNames[i]==null?"":n.cardNames[i],36),x+19,y+46);
     }
@@ -63,17 +63,18 @@ final class RewardCards780 {
   if(result.online()){
    n.rewardRequest("claim780",selected);
   }else{
+   if(!c.offlineDungeon.active){if(amount[selected]==0)rollPvp(selected);if(!grantPvp(selected))return;taken[selected]=true;offlinePicks++;reveal(selected);return;}
    taken[selected]=true;
-   type[selected]=c.offlineDungeon.active?StoneDrops.type(StoneDrops.grade(DungeonBalance.rewardTier(c.offlineDungeon.difficulty),c.game.rand(100))):c.game.rand(2);
-   amount[selected]=c.offlineDungeon.active?10+c.game.rand(91):type[selected]==1?1+c.game.rand(10):500+c.game.rand(1501);
-   if(type[selected]==1||type[selected]>=4){
-    if(type[selected]==1)c.economy.offlineStones=Math.min(999999,c.economy.offlineStones+amount[selected]);else{int index=type[selected]-4;c.economy.offlineMaterials[index]=Math.min(999999,c.economy.offlineMaterials[index]+amount[selected]);}c.economy.save();
-   }else{
-    c.coins=Math.min(999999,c.coins+amount[selected]);c.saveSettings();
-   }
+   rollExpedition(selected);int t=type[selected],a=amount[selected];
+   if(t==1)c.economy.offlineStones=Math.min(999999,c.economy.offlineStones+a);
+   else {int index=t==2?4:t==ExpeditionCards.PROTECT?5:t-4;c.economy.offlineMaterials[index]=Math.min(999999,c.economy.offlineMaterials[index]+a);}
+   c.economy.save();
    offlinePicks++;reveal(selected);
   }
  }
+ void rollExpedition(int i){int[] r=ExpeditionCards.roll(c.offlineDungeon.stage>=3,c.offlineDungeon.difficulty,c.game.rand(100),c.game.rand(100000));type[i]=r[0];amount[i]=r[1];}
+ void rollPvp(int i){type[i]=PvpCardRules.type(2,c.game.rand(100));amount[i]=PvpCardRules.amount(2,type[i],c.game.rand(100000));}
+ boolean grantPvp(int i){int t=type[i],a=amount[i];if(t==PvpCardRules.EXP_CARD){OfflineQuests q=c.quests.local;QuestBook old=q.book.copy();try{q.book.addParcel(1,1,a,a);}catch(IllegalArgumentException full){q.book=old;type[i]=0;amount[i]=PvpCardRules.amount(2,0,c.game.rand(401));return grantPvp(i);}try{if(!q.save())throw new IllegalStateException("Chưa lưu được thẻ EXP");}catch(RuntimeException e){q.book=old;c.message("Túi quà đầy hoặc chưa lưu được. Thử lại.");return false;}}else if(t==PvpCardRules.VIP1){int old=c.offlineVip.cards[0];c.offlineVip.cards[0]=Math.min(999999,old+1);if(!c.offlineVip.save()){c.offlineVip.cards[0]=old;c.message("Chưa lưu được thẻ VIP");return false;}}else if(t==0){c.coins=Math.min(999999,c.coins+a);c.saveSettings();}else{if(t==1)c.economy.offlineStones=Math.min(999999,c.economy.offlineStones+a);else c.economy.offlineMaterials[t-4]=Math.min(999999,c.economy.offlineMaterials[t-4]+a);c.economy.save();}return true;}
  void key(int key,int dir,boolean ok){
   if(key==-7){if(picks()>=limit())result.leave();else c.message("Bạn còn "+(limit()-picks())+" lượt chọn thẻ");return;}
   int cols=columns(),cards=cols*3;

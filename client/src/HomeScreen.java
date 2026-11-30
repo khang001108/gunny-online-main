@@ -5,15 +5,15 @@ import javax.microedition.lcdui.*;
  * room browser.
  */
 final class HomeScreen {
-    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
+    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=questLabel=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
 
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
-    static final int FRIENDS = 8;
+    static final int FRIENDS = 8, QUEST=9;
     final Image[] labels = new Image[10], friends = new Image[2];
-    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 108 },
-            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217 };
+    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108 },
+            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217 };
 
     HomeScreen(PhoneCanvas canvas) {
         c = canvas;
@@ -63,6 +63,7 @@ final class HomeScreen {
         int selected = c.lobbySelection;
         if (selected == 0 || selected == 1 || selected == 3 || selected == 4)
             drawLabel(selected, x(selected), 222);
+        if(c.mode==0){c.quests.drawTool(x(QUEST),237,selected==QUEST);if(selected==QUEST)drawQuestLabel(x(QUEST),222);}
         if (c.onlineAccount()) {
             int state = selected == FRIENDS ? 1 : 0;
             if (friends[state] == null) friends[state] = c.combatRoomArt("room-tool2-" + state);
@@ -84,8 +85,10 @@ final class HomeScreen {
     boolean modeSwitchHit(int x,int y){return x>=4&&x<100&&y>=3&&y<43;}
 
 
-    int x(int index) { return index == 3 && !c.onlineAccount() ? 108 : X[index]; }
+    int x(int index) { return index == 3 ? (c.onlineAccount()?194:c.mode==0?151:108) : X[index]; }
 
+    Image questLabel;
+    void drawQuestLabel(int center,int y){if(questLabel==null)questLabel=c.combatRoomArt("home-label-quest");if(questLabel!=null)c.img(questLabel,center-questLabel.getWidth()/(2*c.s),y);else c.center("Nhiệm vụ (Q)",center,y);}
     void drawLabel(int index, int center, int y) {
         if (labels[index] == null)
             labels[index] = c.combatRoomArt("home-label-" + index);
@@ -107,6 +110,7 @@ final class HomeScreen {
     }
 
     int hit(int x, int y) {
+        if(y>=204&&y<240){int[] order=c.onlineAccount()?new int[]{0,1,QUEST,FRIENDS,3,4}:new int[]{0,1,QUEST,3,4};for(int i=0;i<order.length;i++)if(Math.abs(x-x(order[i]))<20)return order[i];}
         if (x >= 48 && x < 118 && y >= 48 && y < 113)
             return 7;
         if (x >= 67 && x < 122 && y >= 110 && y < 180)
@@ -116,7 +120,7 @@ final class HomeScreen {
         if (x >= 119 && x < 208 && y >= 50 && y < 162)
             return 2;
         if (y >= 184 && y < 240) {
-            int[] order = c.onlineAccount() ? new int[] { 0, 1, FRIENDS, 3, 4 } : new int[] { 0, 1, 3, 4 };
+            int[] order = c.onlineAccount() ? new int[] { 0, 1, QUEST, FRIENDS, 3, 4 } : new int[] { 0, 1, QUEST, 3, 4 };
             for (int i = 0; i < order.length; i++)
                 if (Math.abs(x - x(order[i])) < (c.onlineAccount() ? 21 : 24))
                     return order[i];
@@ -164,6 +168,7 @@ final class HomeScreen {
 
     void activate() {
         int choice = c.lobbySelection;
+        if(choice==QUEST){c.quests.openBoard();return;}
         if(choice==4){c.popup.confirmQuit();return;}
         if (c.net.pending.equals("logout") || c.net.operation.equals("logout")) {
             c.message("Đang đăng xuất.");

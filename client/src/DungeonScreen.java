@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.*;
 /** Cooperative browser, a three-seat staging room, and its own map/difficulty picker. */
 final class DungeonScreen {
-    void releaseArt(){closeRewards();tribalWaitingCard=tribalPlayingCard=null;for(int i=0;i<8;i++)largeRewardIcons[i]=null;for(int i=0;i<3;i++){seatPortraits[i]=null;seatKeys[i]=null;}rewardFrame=pickerPanel=rewardCell=portraitFrame=rewardPopupFrame=rewardPopupClose=rewardPopupCell=null;for(int i=0;i<8;i++)rewardIcons[i]=null;for(int i=0;i<2;i++)pickerCards[i]=portraitCards[i]=null;previewCover=rewardWing=null;previewStage=-1;banner=background=smallCover=seatCard=emptyCard=localPortrait=allyPortrait=closedCard=null;portraitKey="";for(int i=0;i<stageCovers.length;i++)stageCovers[i]=null;}
+    void releaseArt(){closeRewards();tribalWaitingCard=tribalPlayingCard=null;for(int i=0;i<9;i++)largeRewardIcons[i]=null;for(int i=0;i<3;i++){seatPortraits[i]=null;seatKeys[i]=null;}rewardFrame=pickerPanel=rewardCell=portraitFrame=rewardPopupFrame=rewardPopupClose=rewardPopupCell=null;for(int i=0;i<9;i++)rewardIcons[i]=null;for(int i=0;i<2;i++)pickerCards[i]=portraitCards[i]=null;previewCover=rewardWing=null;previewStage=-1;banner=background=smallCover=seatCard=emptyCard=localPortrait=allyPortrait=closedCard=null;portraitKey="";for(int i=0;i<stageCovers.length;i++)stageCovers[i]=null;}
 
  static final int CONFIRM_SOLO = 6, CONFIRM_LEAVE_CAMPAIGN = 35;
  static final String TITLE = "Ải Viễn Chinh";
@@ -297,12 +297,12 @@ final class DungeonScreen {
  final Image[] seatPortraits=new Image[3];final String[] seatKeys=new String[3];Image rewardFrame;
  Image previewCover;int previewStage=-1;
  Image rewardWing;
- Image rewardCell;final Image[] rewardIcons=new Image[8];
+ Image rewardCell;final Image[] rewardIcons=new Image[9];
  void rewardItem(int index,Image icon,String percent){int x=125+index%3*24,y=116+index/3*23;c.clip(x,y,23,23);c.img(icon,x+4,y+1);c.maps.smallText(percent,x+11,y+15);c.all();}
  boolean rewardsOpen,rewardInfo;int rewardFocus,rewardStage,rewardDifficulty;
- final Image[] largeRewardIcons=new Image[8];
+ final Image[] largeRewardIcons=new Image[9];
  Image rewardPopupFrame,rewardPopupClose,rewardPopupCell;int rewardPopupCellW;
- Image rewardSource(int item){if(item<5)return c.stoneShop.icon(item);if(item==DungeonRewardPreview.WEAPON)return c.weapons[8];if(item==DungeonRewardPreview.WING)return c.stoneShop.icon(5);return c.gifts.icon(1);}
+ Image rewardSource(int item){if(item<5)return c.stoneShop.icon(item);if(item==DungeonRewardPreview.WEAPON)return c.weapons[8];if(item==DungeonRewardPreview.WING)return c.stoneShop.icon(5);if(item==DungeonRewardPreview.PROTECT)return c.stoneShop.icon(6);return c.gifts.icon(1);}
  void drawRewards(int stage,int diff){
   if(rewardFrame==null)rewardFrame=NativeUi.fit(c.combatRoomArt("item752-tooltip"),82*c.s,80*c.s,5*c.s);
   c.img(rewardFrame,120,111);
@@ -317,7 +317,7 @@ final class DungeonScreen {
   c.all();
   if(rewardPopupFrame==null){rewardPopupFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),DungeonRewardPreview.PANEL_W,DungeonRewardPreview.PANEL_H,c.s);rewardPopupClose=c.combatRoomArt("bag715-close");}
   c.img(rewardPopupFrame,DungeonRewardPreview.PANEL_X,DungeonRewardPreview.PANEL_Y);
-  c.center("Quà thưởng",160,DungeonRewardPreview.PANEL_Y+8);
+  c.center(c.onlineAccount()?"Quà mặc định (Admin có thể đổi)":"Quà thưởng",160,DungeonRewardPreview.PANEL_Y+8);
   int count=rewardCount(),w=DungeonRewardPreview.width(count);
   if(rewardPopupCell==null||rewardPopupCellW!=w){rewardPopupCellW=w;rewardPopupCell=NativeUi.fit(c.combatRoomArt("bag715-cell"),w*c.s,72*c.s,4*c.s);}
   for(int i=0;i<count;i++){
@@ -331,7 +331,7 @@ final class DungeonScreen {
    int item=DungeonRewardPreview.item(rewardStage,rewardDifficulty,rewardFocus);int[] anchor={DungeonRewardPreview.x(count,rewardFocus),DungeonRewardPreview.y(count,rewardFocus),w,72};
    if(item<5)c.stoneShop.drawInfo(item,anchor);
    else if(item==DungeonRewardPreview.WEAPON)c.tooltip.goods("VIP Thương Cổ","Vũ khí","Thắng Tà Thần ải 3 độ Khó: nhận trực tiếp nếu chưa có. Đã có: thêm 1 túi quà phó bản.",anchor);
-   else if(item==DungeonRewardPreview.WING)c.tooltip.goods("Bùa may 25%","Nguyên liệu","Nhận ngẫu nhiên 5-20 bùa may mắn khi lật thẻ thưởng hiếm.",anchor);
+   else if(item==DungeonRewardPreview.WING)c.stoneShop.drawInfo(5,anchor);else if(item==DungeonRewardPreview.PROTECT)c.stoneShop.drawInfo(6,anchor);
    else c.tooltip.goods(c.gifts.name(1),"Quà",c.gifts.dungeonDescription(),anchor);
   }
   c.all();c.img(rewardPopupClose,DungeonRewardPreview.CLOSE_X,DungeonRewardPreview.CLOSE_Y);

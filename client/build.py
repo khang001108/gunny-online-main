@@ -23,8 +23,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '47':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF47 (Map 125%). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '51':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF51 (expedition rewards). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -160,7 +160,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
-            required_classes = ('GameEntry.class','QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
+            required_classes = ('GameEntry.class','QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','PvpCardRules.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
             for required in required_classes:
                 if required not in candidate.namelist():
                     raise SystemExit('Missing wing/release class: '+required)

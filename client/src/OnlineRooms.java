@@ -9,7 +9,7 @@ final class OnlineRooms implements CommandListener {
     final int[] visible=new int[32];int matches;
     final Command enter=new Command("Vào phòng",Command.OK,1),back=new Command("Trở về",Command.BACK,2);
     // Existing selection 0=create, 1=join, 2..33=room; browser controls start at 34.
-    static final int[] TOOL_IDS={41,42,45,46,47},TOOL_X={62,120,179,238,296};
+    static final int[] TOOL_IDS={41,42,48,45,46,47},TOOL_X={32,83,134,185,236,287};
     static final int FILTER=34,PREV=35,NEXT=36,TEAM=37,SOLO=38,REFRESH=39,CHANNEL=40;
     // The browser consumes local room metadata without touching server state.
     boolean local(){return c.offlineLobby.browser();}
@@ -34,7 +34,8 @@ final class OnlineRooms implements CommandListener {
         loadToolbar();
         c.img(toolbar,0,195);
         for(int i=0;i<TOOL_IDS.length;i++){
-            Image icon=toolIcons[i*2+(selected==TOOL_IDS[i]?1:0)];
+            if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(TOOL_X[i],237,selected==TOOL_IDS[i]);continue;}
+            int art=i>2?i-1:i;Image icon=toolIcons[art*2+(selected==TOOL_IDS[i]?1:0)];
             c.img(icon,TOOL_X[i]-icon.getWidth()/c.s/2,237-icon.getHeight()/c.s);
         }
     }
@@ -44,8 +45,8 @@ final class OnlineRooms implements CommandListener {
         for(int i=0;i<toolIcons.length;i++)toolIcons[i]=c.combatRoomArt("room-tool"+(i/2)+"-"+(i%2));
     }
     void drawToolTip(int selected){
-        for(int i=0;i<TOOL_IDS.length;i++)if((i!=2||local())&&selected==TOOL_IDS[i])
-            c.drawTooltip(new String[]{"Shop ("+c.keyBindings.name('s')+")","Túi ("+c.keyBindings.name('i')+")",local()?"Chat Bot (J)":"Bạn bè","Thiết lập","Về sảnh"}[i],TOOL_X[i],168);
+        for(int i=0;i<TOOL_IDS.length;i++)if(selected==TOOL_IDS[i])
+            c.drawTooltip(new String[]{"Shop ("+c.keyBindings.name('s')+")","Túi ("+c.keyBindings.name('i')+")","Nhiệm vụ (Q)",local()?"Chat Bot (J)":"Bạn bè","Thiết lập","Về sảnh"}[i],TOOL_X[i],168);
     }
     void draw(){
         load();list();c.all();c.img(background,0,0);c.part(background,0,205,320,35,0,165,false);c.part(background,0,140,320,45,0,195,false);drawToolbar(net.selection);
@@ -86,7 +87,7 @@ final class OnlineRooms implements CommandListener {
     void joinCode(){try{int id=Integer.parseInt(roomCode);if(id<=0)throw new NumberFormatException();join(id);}catch(NumberFormatException e){c.message("Nhập mã phòng hợp lệ.");net.status="Nhập mã phòng hợp lệ.";}}
     void join(int id){if(local()){c.offlineLobby.joinCode(id);return;}if(c.requireWeapon())return;if(net.pending.length()>0||net.operation.equals("join")||net.operation.startsWith("create"))return;net.joinId=id;net.joinTeam=net.modernRooms?2:1;for(int i=0;i<net.roomCount;i++)if(net.roomIds[i]==id&&(net.roomCapacities[i]>2||net.asyncTurns)){net.joinForm();return;}net.request("join");}
     void activateTool(int selected){
-        if(local()){c.offlineLobby.tool(selected);return;}
+        if(selected==QuestScreen.TOOL){c.quests.openBoard();return;}if(local()){c.offlineLobby.tool(selected);return;}
         if(selected==41)c.openShop();
         else if(selected==42)c.openBag();
         else if(selected==45)net.social.open(false);
@@ -106,7 +107,7 @@ final class OnlineRooms implements CommandListener {
             int x=focusX(net.selection),y=focusY(net.selection),best=-1,score=99999;for(int i=0;i<n;i++){if(order[i]==net.selection)continue;int dx=focusX(order[i])-x,dy=focusY(order[i])-y,along=dir==1?-dx:dir==2?dx:dir==4?-dy:dy,cross=dir==1||dir==2?Math.abs(dy):Math.abs(dx);if(along<=0)continue;int cost=along+cross*3;if(cost<score){score=cost;best=order[i];}}if(best>=0)net.selection=best;
         }else if(ok||key==-6)activate();
     }
-    int toolHit(int x,int y){if(y<195||y>=240)return -1;for(int i=0;i<5;i++)if(Math.abs(x-TOOL_X[i])<23)return TOOL_IDS[i];return -1;}
+    int toolHit(int x,int y){if(y<195||y>=240)return -1;for(int i=0;i<TOOL_IDS.length;i++)if(Math.abs(x-TOOL_X[i])<25)return TOOL_IDS[i];return -1;}
     private boolean expeditionList(){return local()?c.offlineLobby.tab==2:net.dungeonBrowser&&net.roomId==0;}
     boolean pressToolbar(int x,int y){
         int hit=toolHit(x,y);

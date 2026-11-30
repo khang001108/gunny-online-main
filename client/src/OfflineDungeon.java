@@ -128,5 +128,5 @@ final class OfflineDungeon {
   b.check();
   progress();
  }
- void finish(){if(settled)return;settled=true;if(c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;c.economy.offlineMaterials[4]=Math.min(999999,c.economy.offlineMaterials[4]+1);if(stage==2)c.economy.offlineMaterials[5]=Math.min(999999,c.economy.offlineMaterials[5]+1);if(stage==2||stage==6){c.gifts.awardOffline();if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
+ void finish(){if(settled)return;settled=true;if(c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;if(stage==2||stage==6){c.gifts.awardOffline();if(stage==6&&difficulty>=2){if((c.owned&256)!=0)c.gifts.awardOffline();else c.owned|=256;}if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
 }

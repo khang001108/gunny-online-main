@@ -3,6 +3,7 @@ import java.util.*;
 final class DeckReveal {
  /** Unpicked cards are display only; use exactly the same configured distributions as claims. */
  static int[] dungeonCard(Map<String,Object> config,int rare,Random random){
+  if(RewardSettings.exclusive(config))return RewardSettings.card(config,random);
   if(rare==2)return new int[]{2,RewardSettings.roll(config,"lucky",random)};
   if(rare>0)return new int[]{rare,1};
   return new int[]{StoneDrops.type(RewardSettings.grade(config,random.nextInt(100))),RewardSettings.roll(config,"stone",random)};
@@ -22,7 +23,7 @@ final class DeckReveal {
      int type,amount;
      if(r.cardNames[i]!=null){type=r.cardTypes[i];amount=r.cardCoins[i];}
      else if(r.kind==3){int[] reward=dungeonCard(config,rare==null?0:rare[i],server.random);type=reward[0];amount=reward[1];}
-     else{type=r.kind==2&&server.random.nextBoolean()?1:0;amount=type==1?1+server.random.nextInt(10):r.kind==2?500+server.random.nextInt(1501):200+server.random.nextInt(801);}
+     else{int[] reward=PvpCardReward.roll(r.kind,server.random);type=reward[0];amount=reward[1];}
      r.revealedDeck[i*2]=type;r.revealedDeck[i*2+1]=amount;
     }
    }for(int i=0;i<count;i++)if(r.cardNames[i]!=null){r.revealedDeck[i*2]=r.cardTypes[i];r.revealedDeck[i*2+1]=r.cardCoins[i];}out.writeBoolean(true);out.writeByte(count);for(int i=0;i<count;i++){out.writeByte(r.revealedDeck[i*2]);out.writeShort(r.revealedDeck[i*2+1]);}

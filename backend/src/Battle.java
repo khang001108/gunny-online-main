@@ -7,13 +7,13 @@ final class Battle {
     static final int THROW_WINDUP=6;
     static final int FLIGHT_SUBSTEPS=5;
     // PvP uses the same collision-checked physics cadence as dungeons.
-    // Keep launch velocity, wind, gravity and damage unchanged.
+    // Preserve substep cadence, collision, damage and render timing.
     static final int PVP_FLIGHT_SUBSTEPS=FLIGHT_SUBSTEPS;
     int flightSubsteps(){return dungeonStage==0?PVP_FLIGHT_SUBSTEPS:FLIGHT_SUBSTEPS;}
     static boolean isThrown(int weapon){return weapon==1||weapon==2||weapon==3||weapon==4||weapon==5||weapon==7||weapon==8;}
     // Provisional Java ME tuning, not recovered original-client weapon data.
     static int weaponMinAngle(int weapon){return weapon==5?0:weapon==4?15:weapon==2?20:weapon==7?10:weapon==1?15:weapon==3?10:weapon==9?15:20;}
-    static int weaponMaxAngle(int weapon){return weapon==5?90:weapon==4?70:weapon==2?75:weapon==7?80:weapon==1?60:weapon==3?80:65;}
+    static int weaponMaxAngle(int weapon){return weapon==3||weapon==5||weapon==8||weapon==9?90:weapon==4?70:weapon==2?75:weapon==7?80:weapon==1?60:65;}
     static int projectileSize(int weapon){return weapon==4||weapon==5?32:16;}
     static boolean nativeWeapon(int weapon){return weapon>=0&&weapon<10&&weapon!=6;}
     // Visual-only: age counts physics substeps, not rendered frames.
@@ -64,6 +64,29 @@ final class Battle {
     static boolean hitsUnit(Unit u,int x,int y){int dx=x-u.x,dy=y-targetY(u);if(u.npc==0)return dx*dx+dy*dy<70;int rx=u.npc>=TribalRules.SULAN?22:u.npc==3?25:16,ry=u.npc>=TribalRules.SULAN?31:u.npc==3?43:15;if(Math.abs(dx)>rx||Math.abs(dy)>ry)return false;return dx*dx*ry*ry+dy*dy*rx*rx<=rx*rx*ry*ry;}
     static int gravity(Ball b){return (b.weapon==TribalRules.SPIRIT_SHOT||b.weapon==TribalRules.SPEAR_SHOT||b.weapon==TribalRules.CHIEF_SHOT||b.weapon==TribalRules.FIRE_SHOT)?20:TribalRules.payload(b.weapon)?6:b.fly||b.freeze?11:b.weapon==4?14:b.weapon==2?10:b.weapon==7?12:11;}
     static int windStep(int wind,Ball b){return b.weapon==AntCaveRules.QUEEN_ARROW||TribalRules.payload(b.weapon)?0:wind/(b.fly||b.freeze?7:b.weapon==4?11:b.weapon==2?5:b.weapon==7?8:b.weapon==1?9:7);}
+    // PC-inspired calibration. 1 distance unit = 32 logical pixels. 30-degree
+    // reference table (VNG 2011), plus the 95/80 and 100/81 super-high anchors.
+    // Integer-only lookup; no allocations, floating point or extra network data.
+    static final int[] PC_SPEED={120,120,120,138,184,230,276,323,369,415,461,507,553,599,645,697,745,790,833,874,912,960,1005,1048,1089,1131,1176,1220,1262,1304,1347,1390,1431,1472,1513,1553,1593,1635,1675,1715,1755,1794,1833,1871,1909,1947,1985,2022,2059,2096,2132,2169,2206,2242,2279,2315,2350,2384,2417,2453,2488,2523,2557,2589,2615,2642,2673,2716,2754,2786,2819,2850,2882,2900,2917,2933,2950,2966,2982,2999,3015,3031,3047,3062,3078,3094,3109,3125,3140,3156,3171,3186,3201,3216,3231,3246,3281,3315,3349,3382,3415};
+    static final int TRIPLE_SPREAD=2;
+    boolean pcProjectile(Ball b){return b.weapon>=0&&b.weapon<10&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
+    static int pcSpeed(int power,int g){
+        int v=PC_SPEED[clamp(power,0,100)];
+        // Preserve each weapon's gravity while matching its reference range.
+        return g==10?v*976/1024:g==12?v*1070/1024:g==14?v*1155/1024:v;
+    }
+    int windDelta(Ball b,int from,int to){
+        if(!pcProjectile(b))return windStep(wind,b)*(to-from);
+        // Wind is stored in tenths. Fractional acceleration, accumulated by
+        // projectile age, is symmetric and deterministic for both peers.
+        int rate=gravity(b)*wind*35;
+        return to*rate/10000-from*rate/10000;
+    }
+    void accelerateBall(Ball b){b.vx+=windDelta(b,b.age-1,b.age);b.vy+=gravity(b);}
+    void advanceBallistic(Ball b){b.age++;accelerateBall(b);b.x+=b.vx/4;b.y+=b.vy/4;}
+    // Four-substep coarse sample for Bot search; exact velocity and midpoint
+    // displacement, with only a small position-rounding approximation.
+    void advanceAimSample(Ball b){int delta=windDelta(b,b.age,b.age+4),g=gravity(b);b.x+=b.vx+delta*5/8;b.y+=b.vy+g*5/2;b.vx+=delta;b.vy+=g*4;b.age+=4;}
     static int baseDamage(int weapon){return weapon==0?290:weapon==1?390:weapon==2?300:weapon==4?370:weapon==8?410:weapon==7?315:330;}
     static int baseRadius(int weapon){return weapon==0?15:weapon==1?10:weapon==2?10:weapon==4?17:weapon==7?14:12;}
     void configureTeam(int ally){teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<10;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,4);u.y=ground.surface(u.x,35);u.face=u.team==0?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
@@ -273,7 +296,7 @@ final class Battle {
         boolean wasBusy=busy();
         if(bursts>0&&ballCount==0&&--burstDelay<=0){emit();bursts--;burstDelay=isThrown(units[active].weapon)?THROW_WINDUP:2;}
         for(int sub=0,steps=flightSubsteps();sub<steps;sub++)for(int i=ballCount-1;i>=0;i--){
-            Ball b=balls[i];if(sub==0&&!b.fly&&!b.freeze)stampTrail(b);b.age++;if(b.homing&& (units[enemyOf(b.owner)].hp<=0||ally(b.owner,enemyOf(b.owner))))b.homing=false;if(b.homing){Unit target=units[enemyOf(b.owner)];int dx=target.x*256-b.x,dy=targetY(target)*256-b.y;int len=Math.max(1,(int)Math.sqrt((double)dx*dx+(double)dy*dy));b.vx=dx*1800/len;b.vy=dy*1800/len;}else{b.vx+=windStep(wind,b);b.vy+=gravity(b);if(b.guided)guide(b);}b.x+=b.vx/4;b.y+=b.vy/4;
+            Ball b=balls[i];if(sub==0&&!b.fly&&!b.freeze)stampTrail(b);b.age++;if(b.homing&& (units[enemyOf(b.owner)].hp<=0||ally(b.owner,enemyOf(b.owner))))b.homing=false;if(b.homing){Unit target=units[enemyOf(b.owner)];int dx=target.x*256-b.x,dy=targetY(target)*256-b.y;int len=Math.max(1,(int)Math.sqrt((double)dx*dx+(double)dy*dy));b.vx=dx*1800/len;b.vy=dy*1800/len;}else{accelerateBall(b);if(b.guided)guide(b);}b.x+=b.vx/4;b.y+=b.vy/4;
             int x=b.x/256,y=b.y/256;boolean hit=!b.homing&&ground.solid(x,y);
             if(!b.fly)for(int n=0;n<unitCount;n++){Unit u=units[n];if(u.hp>0&&(n!=b.owner||b.age>24)&&!(TribalRules.active(this)&&TribalRules.payload(b.weapon)&&units[b.owner].npc>0&&u.team==units[b.owner].team)&&hitsUnit(u,x,y))hit=true;}
             if(hit){impact(b);removeBall(i);}
@@ -325,12 +348,15 @@ final class Battle {
         trailCount=count;
     }
     void removeBall(int i){if(combatObserver!=null)combatObserver.resolved(balls[i]);balls[i]=balls[--ballCount];balls[ballCount]=null;}
-    Ball make(int angle,int power){
-        Unit u=units[active];angle=aimAngle(u,angle);int cs=cos(angle)*u.face,sn=sin(angle);
+    Ball make(int angle,int power){return make(angle,power,0);}
+    Ball make(int angle,int power,int rayOffset){
+        Unit u=units[active];angle=aimAngle(u,angle)+rayOffset;int cs=cos(angle)*u.face,sn=sin(angle);
         Ball b=new Ball();b.x=u.x*256+cs*4;b.y=launchBaseY(u)*256-sn*4;
         if(freezeShot||isThrown(u.weapon)){b.x=u.x*256;b.y=launchBaseY(u)*256;}
-        int speed=(25+power*2)*256/24;b.vx=cs*speed/1024;b.vy=-sn*speed/1024;b.owner=active;b.fly=fly;b.homing=cheatAim&&active==0&&!fly&&!freezeShot;b.guided=u.assist&&!fly&&!freezeShot;
+        b.owner=active;b.fly=fly;b.homing=cheatAim&&active==0&&!fly&&!freezeShot;b.guided=u.assist&&!fly&&!freezeShot;
         b.freeze=freezeShot;b.powered=pow;b.weapon=u.npc==3?AntCaveRules.QUEEN_ARROW:u.weapon;b.radius=pow?Math.max(20,baseRadius(u.weapon)+5):baseRadius(u.weapon);
+        int speed=pcProjectile(b)?pcSpeed(power,gravity(b)):(25+power*2)*256/24;
+        b.vx=cs*speed/1024;b.vy=-sn*speed/1024;
         if(b.weapon==AntCaveRules.QUEEN_ARROW){
             Unit target=units[enemyOf(active)];
             int steps=420;
@@ -343,7 +369,7 @@ final class Battle {
         return b;
     }
     void emit(){
-        int first=ballCount;Unit u=units[active];refreshAim(u);u.attackTicks=8;for(int n=triple?-1:0;n<=(triple?1:0);n++)if(ballCount<balls.length)balls[ballCount++]=make(u.angle+n*7,u.power);
+        int first=ballCount;Unit u=units[active];refreshAim(u);u.attackTicks=8;for(int n=triple?-1:0;n<=(triple?1:0);n++)if(ballCount<balls.length)balls[ballCount++]=(u.npc==0&&!fly&&!freezeShot?make(u.angle,u.power,n*TRIPLE_SPREAD):make(u.angle+n*7,u.power));
         if(combatObserver!=null)combatObserver.volley(first,ballCount-first);
         shotSerial++;
     }
@@ -425,16 +451,18 @@ final class Battle {
     }
     int error(int angle,int power){
         Ball b=make(angle,power);Unit t=units[enemyOf(active)];int best=999999;
-        // One coarse sample per frame is enough for AI; gameplay uses four swept substeps.
+        // Four-substep coarse samples for the AI; gameplay checks every substep.
         for(int n=0;n<360;n++){
-            b.vx+=windStep(wind,b)*4;b.vy+=gravity(b)*4;b.x+=b.vx;b.y+=b.vy;int x=b.x/256,y=b.y/256,dx=x-t.x,dy=y-targetY(t);
+            advanceAimSample(b);int x=b.x/256,y=b.y/256,dx=x-t.x,dy=y-targetY(t);
             int distance=dx*dx+dy*dy;if(distance<best)best=distance;
             if(ground.solid(x,y)){if(unsafeBotLanding(b,x,y))return 999999;break;}if(x<0||x>=W||y>H+20)break;
         }return best;
     }
     void aim(){
         Unit u=units[active];u.face=units[enemyOf(active)].x<u.x?-1:1;refreshAim(u);int best=999999,ba=u.angle,bp=65;
-        for(int a=minLocalAngle(u);a<=maxLocalAngle(u);a+=4)for(int p=28;p<=100;p+=4){int score=error(a,p);if(score<best){best=score;ba=a;bp=p;}}
+        for(int a=minLocalAngle(u);a<=maxLocalAngle(u);a+=6)for(int p=10;p<=100;p+=5){int score=error(a,p);if(score<best){best=score;ba=a;bp=p;}}
+        int coarseA=ba,coarseP=bp;
+        for(int a=Math.max(minLocalAngle(u),coarseA-3);a<=Math.min(maxLocalAngle(u),coarseA+3);a++)for(int p=Math.max(1,coarseP-3);p<=Math.min(100,coarseP+3);p++){int score=error(a,p);if(score<best){best=score;ba=a;bp=p;}}
         u.angle=clamp(ba+(dungeonStage>0?0:rand(3)-1),minLocalAngle(u),maxLocalAngle(u));u.power=Math.max(1,Math.min(100,bp+(dungeonStage>0?0:rand(3)-1)));
     }
     int botPositionScore(int x,int y){Unit enemy=units[enemyOf(active)];int distance=Math.abs(x-enemy.x);return Math.abs(distance-(units[active].botStyle>=0?(units[active].botStyle==0?220:units[active].botStyle==1?125:units[active].botStyle==2?185:205):170))+Math.max(0,y-enemy.y)*2+(distance<65?400:0)+(x<30||x>W-30?120:0);}
@@ -443,7 +471,7 @@ final class Battle {
         for(int direction=-1;direction<=1;direction+=2){u.face=direction;
             for(int a=minLocalAngle(u);a<=maxLocalAngle(u);a+=6)for(int p=32;p<=96;p+=8){
                 Ball b=make(a,p);int landingX=-1,landingY=0;
-                for(int step=0;step<1200;step++){b.vx+=windStep(wind,b);b.vy+=gravity(b);b.x+=b.vx/4;b.y+=b.vy/4;int x=b.x/256,y=b.y/256;if(x<12||x>=W-12||y>H+20)break;if(ground.solid(x,y)){int floor=ground.surface(x,Math.max(0,y-18));if(floor<H&&!occupied(x,active,35)){landingX=x;landingY=floor;}break;}}
+                for(int step=0;step<1200;step++){advanceBallistic(b);int x=b.x/256,y=b.y/256;if(x<12||x>=W-12||y>H+20)break;if(ground.solid(x,y)){int floor=ground.surface(x,Math.max(0,y-18));if(floor<H&&!occupied(x,active,35)){landingX=x;landingY=floor;}break;}}
                 if(landingX>=0&&Math.abs(landingX-u.x)>35){int score=botPositionScore(landingX,landingY);if(score<best){best=score;angle=a;power=p;face=direction;found=true;}}
             }
         }
@@ -545,7 +573,7 @@ final class Battle {
                 int oldAngle=u.angle;aim();if(dungeonStage>0&&error(u.angle,u.power)>3600){next();return;}boolean badPosition=Math.abs(u.x-enemy.x)<85||u.y-enemy.y>35||botBlocked>=6||error(u.angle,u.power)>1600;
                 if(badPosition&&dungeonStage==0&&!pow&&!freezeShot)botFlight();
                 botTargetAngle=u.angle;botTargetPower=u.power;u.angle=clamp(oldAngle,minLocalAngle(u),maxLocalAngle(u));u.power=0;
-                if(!fly&&dungeonStage==0){botTargetAngle=clamp(botTargetAngle+(u.botStyle==0?rand(3)-1:rand(5)-2),minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+(u.botStyle==0?rand(3)-1:rand(5)-2),18,100);}
+                if(!fly&&dungeonStage==0){botTargetAngle=clamp(botTargetAngle+(u.botStyle==0?rand(3)-1:rand(5)-2),minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+(u.botStyle==0?rand(3)-1:rand(5)-2),1,100);}
             }
             if(botWait==21&&!fly&&dungeonStage==0){
                 if(u.rage>=100&&!pow)prop(5);

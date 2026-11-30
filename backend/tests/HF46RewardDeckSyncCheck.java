@@ -11,7 +11,7 @@ public final class HF46RewardDeckSyncCheck {
   var all=RewardSettings.defaults();
   for(String key:all.keySet())if(!key.equals("gift")){
    var row=Json.obj(all.get(key));
-   int n=amount+Integer.parseInt(key.substring(key.length()-1));
+   row.put("cardMode",0);int n=amount+Integer.parseInt(key.substring(key.length()-1));
    row.put("stoneMin",n);row.put("stoneMax",n);
    for(int g=1;g<=5;g++)row.put("grade"+g,g==grade?100:0);
    row.put("luckyCards",2);row.put("luckyMin",3);row.put("luckyMax",3);

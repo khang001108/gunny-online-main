@@ -13,6 +13,11 @@ final class LobbyChat {
     private static final int INPUT_Y = 207, ROW_Y = 70;
     private final OnlineClient net;
     private final PhoneCanvas c;
+    // Same renderer and controls; local instance never enters network scheduling.
+    private final boolean local;
+    private final Message[] localLog;
+    private int localCount;
+    private long localSequence;
 
     boolean available, opened, unread;
     private int channel = PUBLIC, first, selected, generation;
@@ -36,8 +41,11 @@ final class LobbyChat {
         long id;
         String author, body;
         String[] wrappedBody;
-        int emoji;
+        int emoji, localChannel, roomLink = -1;
+        boolean localMine;
         String portraitKey; int sex,skin,mask; boolean custom; int[] look;
+
+        Message() {}
 
         Message(DataInputStream in) throws IOException {
             id = in.readLong();
@@ -62,6 +70,8 @@ final class LobbyChat {
         String name;
         boolean unread;
 
+        Contact(int id,String name) { this.id=id;this.name=name; }
+
         Contact(DataInputStream in) throws IOException {
             id = in.readInt();
             name = in.readUTF();
@@ -69,7 +79,10 @@ final class LobbyChat {
         }
     }
 
-    LobbyChat(OnlineClient owner) {
+    LobbyChat(OnlineClient owner) { this(owner,false); }
+    LobbyChat(OnlineClient owner,boolean localOnly) {
+        local=localOnly;
+        localLog=local?new Message[32]:null;
         net = owner;
         c = owner.c;
         quick = new QuickChat(c, this);
@@ -77,7 +90,7 @@ final class LobbyChat {
     }
 
     boolean lobby() {
-        return net.logged && !net.homeAfterLogin && c.mode == 0;
+        return local ? c.offlineLobby.available() && c.mode==0 && c.offlineLobby.chat : net.logged && !net.homeAfterLogin && c.mode == 0;
     }
 
     boolean enter(int key) { return key == 13 || key == 10; }
@@ -95,7 +108,7 @@ final class LobbyChat {
 
     void toggle() {
         if (!lobby()) return;
-        if (!available) {
+        if (!local && !available) {
             c.popup.notice("Chat", "Cập nhật máy chủ để dùng chat.");
             return;
         }
@@ -116,6 +129,8 @@ final class LobbyChat {
         pollAt = 0;
         renderedChannel = CLOSED;
         generation++;
+        if(local){backdrop=quickIcon=smileIcon=sendIcon=faces=closeIcon=input=facePanel=null;
+            for(int i=0;i<portraitImages.length;i++){portraitImages[i]=null;portraitKeys[i]=null;}}
     }
 
     void reset() {
@@ -175,6 +190,42 @@ final class LobbyChat {
         note = "";
         loading = true;
         generation++;
+        if(local){loading=false;refreshLocal();}
+    }
+
+    void openLocal(){
+        opened=true; openedAt=System.currentTimeMillis();
+        draft="";draftEmoji=-1;completedMention="";
+        switchChannel(PUBLIC,"");
+    }
+
+    private void refreshLocal(){
+        long anchor=first>0&&first<historyCount?history[first].id:0;
+        historyCount=0;
+        if(channel>=PUBLIC)for(int i=0;i<localCount&&historyCount<history.length;i++)
+            if(localLog[i].localChannel==channel)history[historyCount++]=localLog[i];
+        for(int i=historyCount;i<history.length;i++)history[i]=null;
+        if(channel==CONTACTS){
+            if(contacts.length!=BotRoster.COUNT){contacts=new Contact[BotRoster.COUNT];for(int i=0;i<contacts.length;i++)contacts[i]=new Contact(i+1,BotRoster.NAMES[i]);}
+            return;
+        }
+        if(anchor!=0){for(int i=0;i<historyCount;i++)if(history[i].id==anchor){first=i;break;}}
+        first=Battle.clamp(first,0,Math.max(0,historyCount-MESSAGE_ROWS));
+        selected=Battle.clamp(selected,0,Math.max(0,Math.min(MESSAGE_ROWS,historyCount-first)-1));
+    }
+
+    void localMessage(int bot,String body,int link,int target,int emoji){
+        if(!local)return;
+        Message m=new Message();m.id=++localSequence;m.body=body;m.emoji=emoji;m.localChannel=target;m.roomLink=link;
+        m.localMine=bot<0;m.author=m.localMine?c.playerName:BotRoster.NAMES[bot];
+        m.sex=m.localMine?c.gender:BotRoster.SEX[bot];m.skin=m.localMine?c.skin:BotRoster.SKIN[bot];
+        m.custom=m.localMine?c.customLook:true;m.mask=m.localMine?c.wornMask:BotRoster.MASK;
+        m.look=new int[5];int[] look=m.localMine?c.look:BotRoster.look(bot);
+        m.portraitKey=m.sex+":"+m.skin+":"+m.mask+":"+m.custom;
+        for(int i=0;i<5;i++){m.look[i]=look[i];m.portraitKey+=":"+m.look[i];}
+        for(int i=Math.min(localCount,localLog.length-1);i>0;i--)localLog[i]=localLog[i-1];
+        localLog[0]=m;if(localCount<localLog.length)localCount++;
+        if(opened&&channel==target)refreshLocal();
     }
 
     String nextRequest(long now) {
@@ -182,6 +233,7 @@ final class LobbyChat {
     }
 
     private String nextRequestOnCanvas(long now) {
+        if(local)return "";
         String speech = roomSpeech.nextRequest(now);
         if (speech.length()>0) return speech;
         if (!available || !lobby()) return "";
@@ -216,6 +268,7 @@ final class LobbyChat {
     }
 
     void write(String op, DataOutputStream out) throws IOException {
+        if(local)throw new IOException("Offline chat has no transport");
         synchronized (c) { writeOnCanvas(op, out); }
     }
 
@@ -244,6 +297,7 @@ final class LobbyChat {
     }
 
     void read(String op, DataInputStream in) throws IOException {
+        if(local)throw new IOException("Offline chat has no transport");
         if (op.startsWith("chatroom")) { if(op.equals("chatroomsend")) roomSpeech.sent(); roomSpeech.read(in); return; }
         if (op.equals("chatpoll")) {
             unread = in.readBoolean();
@@ -345,7 +399,7 @@ final class LobbyChat {
     }
 
     void useQuickText(String text) {
-        if (roomSpeech.context()!=0) { roomSpeech.send(text,-1); return; }
+        if (!local && roomSpeech.context()!=0) { roomSpeech.send(text,-1); return; }
         draft = text;
         submitDraft();
     }
@@ -354,6 +408,12 @@ final class LobbyChat {
         if (channel < PUBLIC || sending || queued.length() > 0) return;
         String value = draft.trim();
         if (value.length() == 0 && draftEmoji < 0) return;
+        if(local){
+            localMessage(-1,value,-1,channel,draftEmoji);
+            draft="";draftEmoji=-1;completedMention="";first=selected=0;note="";
+            c.offlineLobby.replyChat(channel);
+            return;
+        }
         int at = mentionStart(value);
         if (at >= 0 && draft.equals(value) && value.indexOf(' ', at) < 0 && channel == PUBLIC
                 && !value.substring(at + 1).equals(completedMention)) {
@@ -386,6 +446,7 @@ final class LobbyChat {
             insertMention(peerName);
             return;
         }
+        if(local){names=BotRoster.NAMES;namePicker=true;pickerFirst=pickerSelected=0;return;}
         prefix = draft.substring(at + 1);
         note = "Đang tìm người chơi...";
         queued = "chatmentions";
@@ -408,12 +469,13 @@ final class LobbyChat {
             if (i < contacts.length) switchChannel(contacts[i].id, contacts[i].name);
         } else if (i < historyCount) {
             Message m = history[i];
+            if(local&&m.roomLink>=101){c.offlineLobby.joinChatRoom(m.roomLink);return;}
             c.popup.notice(m.author, m.body.length() > 0 ? m.body : "Cảm xúc");
         }
     }
 
     private void olderPage() {
-        if (!more || historyCount == 0) return;
+        if (local || !more || historyCount == 0) return;
         cursor = history[historyCount - 1].id;
         historyCount = first = selected = 0;
         more = false;
@@ -461,7 +523,7 @@ final class LobbyChat {
             if (hotkey(key)) { toggle(); return true; }
             return false;
         }
-        if (hotkey(key)) { close(); return true; }
+        if (local ? (key=='j'||key=='J') : hotkey(key)) { close(); return true; }
         if (quick.opened) { quick.key(key, dir, ok); return true; }
         if (key == -7 || key == '0') {
             if (namePicker || emojiPicker) namePicker = emojiPicker = false;
@@ -481,7 +543,7 @@ final class LobbyChat {
         if (key == '#') switchChannel(channel == PUBLIC ? CONTACTS : PUBLIC, "");
         else if (key == '@' && channel >= PUBLIC) button(3);
         else if (key == '/' && channel >= PUBLIC) button(2);
-        else if ((key == 13 || key == 10) && channel >= PUBLIC) compose();
+        else if ((key == 13 || key == 10 || local&&(key=='t'||key=='T')) && channel >= PUBLIC) compose();
         else if (key == '9' && channel >= PUBLIC) older();
         else if (key == -6 && channel >= PUBLIC) compose();
         else if (key == '*') {
@@ -590,8 +652,8 @@ final class LobbyChat {
         HeaderArt.center(c,HeaderArt.CHAT,160,33);
         c.img(closeIcon,283,25);
         // Approved chat layout: white message surface inside the shared yellow popup.
-        c.rect(20,66,280,126,0x9b6d31);
         c.rect(22,68,276,122,0xffffff);
+        c.drawSelectionGlowPhase(19,65,282,128,0);
         if (namePicker || emojiPicker) {
             drawPicker();
             c.all();
@@ -600,6 +662,7 @@ final class LobbyChat {
         c.ui.button("Công khai",22,48,84,17,channel == PUBLIC);
         c.ui.button("Bạn bè",110,48,84,17,channel != PUBLIC);
         if (unread) dot(185, 49);
+        if(local)c.pcText("Bot Offline",207,52);
         if (channel == CONTACTS) drawContacts();
         else drawMessages();
         if (note.length() > 0) c.pcCenter(c.pcShort(note, 258),160,194);
@@ -661,7 +724,7 @@ final class LobbyChat {
     private void drawMessages() {
         int drawn=Math.min(MESSAGE_ROWS,historyCount-first);
         for(int i=0;i<drawn;i++){
-            int index=drawn-1-i;Message m=history[first+index];boolean mine=m.author.equals(c.playerName);int y=ROW_Y+i*MESSAGE_H;
+            int index=drawn-1-i;Message m=history[first+index];boolean mine=local?m.localMine:m.author.equals(c.playerName);int y=ROW_Y+i*MESSAGE_H;
             int ax=mine?269:26;Image head=avatar(m);c.rect(ax,y+9,24,24,0xf0e3c6);
             if(head!=null)c.img(head,ax,y+9);else c.pcCenter("?",ax+12,y+16);
             if(m.wrappedBody==null)m.wrappedBody=wrapBody(m.body,m.emoji>=0?174:194);
@@ -679,7 +742,7 @@ final class LobbyChat {
             if(index==selected)c.drawSelectionGlow(x-1,by-1,w+2,h+1);
         }
         if (historyCount == 0) c.pcCenter(loading ? "Đang tải..." : "Chưa có tin nhắn", 160, 114);
-        if (channel > PUBLIC && drawn > 0 && first == 0 && cursor == 0 && !c.typing.active() && !c.popup.opened
+        if (!local && channel > PUBLIC && drawn > 0 && first == 0 && cursor == 0 && !c.typing.active() && !c.popup.opened
                 && !quick.opened && !c.presentation.settings && System.currentTimeMillis() >= blockedReadUntil) {
             renderedId = history[0].id;
             renderedChannel = channel;
