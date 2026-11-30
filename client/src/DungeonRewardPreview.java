@@ -4,8 +4,8 @@ final class DungeonRewardPreview {
  static final int PANEL_X=10,PANEL_Y=20,PANEL_W=300,PANEL_H=200;
  static final int CLOSE_X=PANEL_X+PANEL_W-25,CLOSE_Y=PANEL_Y+5;
  static boolean closeHit(int x,int y){return x>=CLOSE_X&&x<CLOSE_X+21&&y>=CLOSE_Y&&y<CLOSE_Y+19;}
- static int count(int stage,int diff){int n=0;for(int i=0;i<7;i++)if(ExpeditionCards.WEIGHTS[ExpeditionCards.row(stage>=3,diff)][i]>0)n++;return n+(stage==6&&diff>=2?1:0)+(stage==2||stage==6?1:0);}
- static int item(int stage,int diff,int index){int r=ExpeditionCards.row(stage>=3,diff);for(int i=0;i<7;i++)if(ExpeditionCards.WEIGHTS[r][i]>0){if(index--==0)return i==5?WING:i==6?PROTECT:i;}if(stage==6&&diff>=2&&index--==0)return WEAPON;return GIFT;}
+ static int count(int stage,int diff){int n=0;for(int i=0;i<7;i++)if(ExpeditionCards.WEIGHTS[ExpeditionCards.row(stage>=3,diff)][i]>0)n++;return n+(stage==2||stage==6?1:0);}
+ static int item(int stage,int diff,int index){int r=ExpeditionCards.row(stage>=3,diff);for(int i=0;i<7;i++)if(ExpeditionCards.WEIGHTS[r][i]>0){if(index--==0)return i==5?WING:i==6?PROTECT:i;}return GIFT;}
  static int tenths(int stage,int diff,int item){if(item==WEAPON||item==GIFT)return 1000;int i=item==WING?5:item==PROTECT?6:item;return ExpeditionCards.WEIGHTS[ExpeditionCards.row(stage>=3,diff)][i]*10;}
  static String percent(int stage,int diff,int item){return tenths(stage,diff,item)/10+"%";}
  static int columns(int count){return count>8?5:count>6?4:3;}

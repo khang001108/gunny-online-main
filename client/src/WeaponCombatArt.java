@@ -60,6 +60,7 @@ final class WeaponCombatArt {
     }
     boolean trail(int weapon,boolean powered,int frame,int age,int life,int x,int y){
         int fade=Math.min(2,age*3/Math.max(1,life));
+        if(weapon==2&&!powered)frame=(frame+11)%16;
         return draw(weapon,powered,TRAIL,fade*16+frame,x,y,Sprite.TRANS_NONE);
     }
     boolean impact(Battle.Blast b,int x,int y){

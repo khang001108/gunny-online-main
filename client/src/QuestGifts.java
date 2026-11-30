@@ -10,7 +10,11 @@ final class QuestGifts {
  static String label(int type,int icon){if(icon>=6&&icon<=11)return "Lì xì"+(icon==6?"":" Lv"+(icon-6));if(icon>=12&&icon<=27)return type>=2&&type<=6?"Hòm đá Lv"+(type-1):type==0?"Hòm xu":type==1?"Hòm EXP":type==11?"Hòm tiền":"Hộp quà";return NAMES[type];}
  static String amount(int type,int min,int max){String n=min==max?""+min:min+"-"+max;return n+(type==0?" xu":type==1?" EXP":type==11?" tiền":"");}
  static void defaults(int[] min,int[] max,int[] icons,int id,int cat,int level){int b=band(level),grade=Math.min(4,b),base=cat==2?600:cat==4?1000:cat==3?300:cat==1?200:100;
-  for(int i=0;i<TYPES;i++){min[i]=max[i]=0;icons[i]=icon(i,level);}int[] low={2000,3000,4000,5500,7000},high={4000,5500,7000,8500,10000};min[0]=low[b];max[0]=high[b];min[1]=max[1]=base*(b+1);
+  for(int i=0;i<TYPES;i++){min[i]=max[i]=0;icons[i]=icon(i,level);}
+  if(QuestData.extra(id)){int x=id-QuestData.EXTRA;int multiplier=cat==2?2:1;if(id==QuestData.SPEAR_QUEST)return;
+   int[] type={2,3,7,8,6,9,4,0,4,5},lo={3,2,1,1,1,1,2,0,1,1},hi={6,4,2,2,1,1,4,0,3,2};int t=type[x];min[t]=lo[x]*multiplier;max[t]=hi[x]*multiplier;
+   min[0]=200*multiplier;max[0]=500*multiplier;min[1]=max[1]=(x==2||x==3||x==4?500:250)*multiplier;return;}
+  int[] low={2000,3000,4000,5500,7000},high={4000,5500,7000,8500,10000};min[0]=low[b];max[0]=high[b];min[1]=max[1]=base*(b+1);
   if(cat==1||cat==2||cat==3||cat==4){int[] stoneMin={20,12,6,3,1},stoneMax={50,30,15,8,4};min[2+grade]=stoneMin[grade];max[2+grade]=stoneMax[grade];}
   if(cat==2){min[7]=max[7]=1;min[11]=20*(b+1);max[11]=50*(b+1);}
   if(cat==3)min[7]=max[7]=1;

@@ -5,6 +5,7 @@ class CombatTracker implements Battle.CombatObserver {
     final Action[] actions=new Action[Battle.MAX_UNITS];
     final int[] streak=new int[Battle.MAX_UNITS],awardTurn=new int[Battle.MAX_UNITS],awarded=new int[Battle.MAX_UNITS];
     final int[] hits=new int[Battle.MAX_UNITS],highAngles=new int[Battle.MAX_UNITS],headwinds=new int[Battle.MAX_UNITS],bpowFires=new int[Battle.MAX_UNITS],critHits=new int[Battle.MAX_UNITS],receivedDamage=new int[Battle.MAX_UNITS],antKills=new int[Battle.MAX_UNITS],tribalKills=new int[Battle.MAX_UNITS],tripleHits=new int[Battle.MAX_UNITS],kills=new int[Battle.MAX_UNITS],fires=new int[Battle.MAX_UNITS];
+    final int[] antRed=new int[Battle.MAX_UNITS],antBlue=new int[Battle.MAX_UNITS],higherKills=new int[Battle.MAX_UNITS],spearMobs=new int[Battle.MAX_UNITS],javelinMobs=new int[Battle.MAX_UNITS];
     final int[][] titleCounts=new int[Battle.MAX_UNITS][6];
     int clock,turnActor,turnToken;
     boolean turnClosed,turnShot,turnHit,turnMiss;
@@ -15,7 +16,7 @@ class CombatTracker implements Battle.CombatObserver {
         int hits,kills;boolean open,normalTriple,nuclear,excluded;
     }
     CombatTracker(Battle battle){b=battle;for(int i=0;i<actions.length;i++)actions[i]=new Action();clearState();}
-    private void clearState(){clock=0;turnActor=b.active;turnToken=b.turn;turnClosed=turnShot=turnHit=turnMiss=false;for(int i=0;i<actions.length;i++){actions[i].open=false;actions[i].pending=0;streak[i]=awarded[i]=0;awardTurn[i]=-1;hits[i]=highAngles[i]=headwinds[i]=bpowFires[i]=critHits[i]=receivedDamage[i]=antKills[i]=tribalKills[i]=tripleHits[i]=kills[i]=fires[i]=0;for(int k=0;k<6;k++)titleCounts[i][k]=0;}}
+    private void clearState(){clock=0;turnActor=b.active;turnToken=b.turn;turnClosed=turnShot=turnHit=turnMiss=false;for(int i=0;i<actions.length;i++){actions[i].open=false;actions[i].pending=0;streak[i]=awarded[i]=0;awardTurn[i]=-1;hits[i]=highAngles[i]=headwinds[i]=bpowFires[i]=critHits[i]=receivedDamage[i]=antKills[i]=tribalKills[i]=tripleHits[i]=kills[i]=fires[i]=0;antRed[i]=antBlue[i]=higherKills[i]=spearMobs[i]=javelinMobs[i]=0;for(int k=0;k<6;k++)titleCounts[i][k]=0;}}
     public void reset(){clearState();}
     public void turn(int actor){endTurn();turnActor=actor;turnToken=b.turn;turnClosed=turnShot=turnHit=turnMiss=false;}
     public void endTurn(){
@@ -67,7 +68,7 @@ class CombatTracker implements Battle.CombatObserver {
         if(ball.titleHits==0){hits[ball.owner]++;if(a.angle>60)highAngles[ball.owner]++;if(ball.titleLaunchVx*a.wind<0)headwinds[ball.owner]++;}
         if(critical)critHits[ball.owner]++;
         receivedDamage[ball.owner]+=received;
-        if(hpBefore>0&&b.units[target].hp<=0){kills[ball.owner]++;int npc=b.units[target].npc;if(npc==1||npc==2)antKills[ball.owner]++;if(npc==TribalRules.SPEAR||npc==TribalRules.JAVELIN||npc==TribalRules.ELITE)tribalKills[ball.owner]++;}
+        if(hpBefore>0&&b.units[target].hp<=0){kills[ball.owner]++;int npc=b.units[target].npc;if(npc==1||npc==2)antKills[ball.owner]++;if(b.dungeonStage==1&&npc==1)antRed[ball.owner]++;if(b.dungeonStage==1&&npc==2)antBlue[ball.owner]++;if(npc==TribalRules.SPEAR)spearMobs[ball.owner]++;if(npc==TribalRules.JAVELIN)javelinMobs[ball.owner]++;if(npc==0&&b.units[ball.owner].npc==0&&b.dungeonStage==0&&Progression.level(b.units[target].experience)>Progression.level(b.units[ball.owner].experience))higherKills[ball.owner]++;if(npc==TribalRules.SPEAR||npc==TribalRules.JAVELIN||npc==TribalRules.ELITE)tribalKills[ball.owner]++;}
         ball.titleHits|=bit;a.hits|=bit;
         if(ball.owner==turnActor)turnHit=true;
         if(hpBefore>0&&b.units[target].hp<=0)a.kills|=bit;

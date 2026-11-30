@@ -32,6 +32,8 @@ final class RoomSpeech {
         quick = phrases;
     }
 
+    boolean modal(){return picker||quick.opened;}
+
     int context() {
         if ((c.mode == 1 || c.mode == 3) && !c.game.over) return FIGHT;
         if (c.mode == 10 || c.mode == 19 && !c.offlineDungeon.picker) return WAITING;

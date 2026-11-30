@@ -46,7 +46,7 @@ final class OnlineRooms implements CommandListener {
     }
     void drawToolTip(int selected){
         for(int i=0;i<TOOL_IDS.length;i++)if(selected==TOOL_IDS[i])
-            c.drawTooltip(new String[]{"Shop ("+c.keyBindings.name('s')+")","Túi ("+c.keyBindings.name('i')+")","Nhiệm vụ (Q)",local()?"Chat Bot (J)":"Bạn bè","Thiết lập","Về sảnh"}[i],TOOL_X[i],168);
+            c.drawTooltip(new String[]{"Shop (S)","Túi (B)","Nhiệm vụ (Q)","Bạn bè (F)","Thiết lập (T)","Về sảnh (O)"}[i],TOOL_X[i],168);
     }
     void draw(){
         load();list();c.all();c.img(background,0,0);c.part(background,0,205,320,35,0,165,false);c.part(background,0,140,320,45,0,195,false);drawToolbar(net.selection);

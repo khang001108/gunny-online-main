@@ -330,7 +330,7 @@ final class DungeonScreen {
   if(rewardInfo){
    int item=DungeonRewardPreview.item(rewardStage,rewardDifficulty,rewardFocus);int[] anchor={DungeonRewardPreview.x(count,rewardFocus),DungeonRewardPreview.y(count,rewardFocus),w,72};
    if(item<5)c.stoneShop.drawInfo(item,anchor);
-   else if(item==DungeonRewardPreview.WEAPON)c.tooltip.goods("VIP Thương Cổ","Vũ khí","Thắng Tà Thần ải 3 độ Khó: nhận trực tiếp nếu chưa có. Đã có: thêm 1 túi quà phó bản.",anchor);
+   else if(item==DungeonRewardPreview.WEAPON)c.tooltip.goods("VIP Thương Cổ","Vũ khí","Hoàn thành nhiệm vụ Tà Thần Siêu khó để nhận một lần.",anchor);
    else if(item==DungeonRewardPreview.WING)c.stoneShop.drawInfo(5,anchor);else if(item==DungeonRewardPreview.PROTECT)c.stoneShop.drawInfo(6,anchor);
    else c.tooltip.goods(c.gifts.name(1),"Quà",c.gifts.dungeonDescription(),anchor);
   }
@@ -526,6 +526,7 @@ final class DungeonScreen {
    }
   } else if (action == 5) {
    if (online && n.inBattle) c.mode = c.game.over ? 5 : 1;
+   else if (!online&&c.offlineDungeon.localGuest)c.offlineDungeon.readyGuest();
    else if (!online || n.host) start(online, false);
    else {
     n.readyDraft = (n.readyMask & (1 << n.myActor)) == 0;

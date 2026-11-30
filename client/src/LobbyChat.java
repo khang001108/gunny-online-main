@@ -90,7 +90,7 @@ final class LobbyChat {
     }
 
     boolean lobby() {
-        return local ? c.offlineLobby.available() && c.mode==0 && c.offlineLobby.chat : net.logged && !net.homeAfterLogin && c.mode == 0;
+        return local ? c.offlineLobby.available() && (c.mode==0 && c.offlineLobby.chat || c.offlineLobby.friendsOverlay && (c.mode==0||c.mode==10||c.mode==19)) : net.logged && !net.homeAfterLogin && (c.mode==0||c.mode==16&&net.roomId==0&&net.phase==0&&!net.create.opened&&!net.social.opened);
     }
 
     boolean enter(int key) { return key == 13 || key == 10; }
@@ -192,6 +192,8 @@ final class LobbyChat {
         generation++;
         if(local){loading=false;refreshLocal();}
     }
+
+    void openContacts(){openLocal();switchChannel(CONTACTS, "");}
 
     void openLocal(){
         opened=true; openedAt=System.currentTimeMillis();

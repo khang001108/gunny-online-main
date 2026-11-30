@@ -353,29 +353,26 @@ final class RoomLoadout {
         int focus = toolbarTouch ? toolbarHover : c.roomSelection;
         c.img(toolBar, 0, 195);
         for (int i = 0; i < TOOL_IDS.length; i++) {
-            if (!online && !localPvpRoom() && i == 3)
-                continue;
             int tx = toolX(i, online);
             if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (Q)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (Q)")+12)/2),168);continue;}
             int art=i>2?i-1:i;Image image = tools[art * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
             c.img(image, tx - image.getWidth() / c.s / 2, 238 - image.getHeight() / c.s);
             if (focus == TOOL_IDS[i]) {
-                String title = new String[] { "Shop", "Túi", "Nhiệm vụ (Q)", localPvpRoom()?"Chat Bot":"Bạn bè", "Thiết lập",
-                        online ? "Rời phòng" : "Về sảnh" }[i];
+                String title = new String[] { "Shop (S)", "Túi (B)", "Nhiệm vụ (Q)", "Bạn bè (F)", "Thiết lập (T)", "Rời phòng (O)" }[i];
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
             }
         }
     }
 
     int toolX(int i, boolean online) {
-        return TOOL_X[i] - (!online && !localPvpRoom() && i > 3 ? 32 : 0);
+        return TOOL_X[i];
     }
 
     int toolbarHit(int x, int y) {
         if (y < 195 || y >= 240 || x < 7 || x >= 205)
             return -1;
         for (int i = 0; i < TOOL_IDS.length; i++)
-            if ((c.onlineAccount() || localPvpRoom() || i != 3) && Math.abs(x - toolX(i, c.onlineAccount())) <= 16)
+            if (Math.abs(x - toolX(i, c.onlineAccount())) <= 16)
                 return TOOL_IDS[i];
         return -1;
     }
@@ -512,7 +509,7 @@ final class RoomLoadout {
             else if (f == 42)
                 c.openBag();
             else if (f == 45)
-                return true;
+                c.offlineLobby.openFriends();
             else if (f == 46)
                 c.net.waiting.notice("HƯỚNG DẪN", c.keyBindings.help());
             return true;
@@ -596,7 +593,7 @@ final class RoomLoadout {
         int from = c.roomSelection, best = from, score = 999999;
         for (int i = 0; i < order.length; i++) {
             int f = order[i];
-            if (!online && (f == 11 || f == 10 || f == 45&&!localPvpRoom()))
+            if (!online && (f == 11 || f == 10))
                 continue;
             if (online && (f == 0 || !c.net.host && (f == 10 || f == 1)))
                 continue;

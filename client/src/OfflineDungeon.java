@@ -1,13 +1,13 @@
 /** Local Ant Cave campaign; never logs in or sends account/network requests. */
 final class OfflineDungeon {
- final PhoneCanvas c;boolean active,settled,picker;int stage,difficulty,kills,spawned,alive;
+ final PhoneCanvas c;boolean active,settled,picker,skipped;int stage,difficulty,kills,spawned,alive;
  final int[] allies = {-1,-1};
  boolean localGuest,guestReady,searching;long readyAt,searchUntil,nextJoin,nextRoomChat,roomLineUntil;String roomLine="";int chatIndex,roomSpeaker=-1;
  int closedSlots,localRoomId;String localTitle="Phó bản vui vẻ";
  OfflineDungeon(PhoneCanvas canvas){c=canvas;}
  void open(){active=false;localGuest=guestReady=searching=false;roomLine="";roomSpeaker=-1;roomLineUntil=nextRoomChat=0;localRoomId=0;localTitle="Phó bản vui vẻ";stage=0;allies[0]=allies[1]=-1;closedSlots=0;picker=false;c.roomSelection=29;c.mode=19;}
  int roomActor(int seat){return localGuest&&seat<2?2-seat*2:seat*2;}
- void tickRoom(long now){if(active||localRoomId<=0||picker||c.dungeon.rewardsOpen||c.net.social.opened||c.popup.opened)return;
+ void tickRoom(long now){if(active||localRoomId<=0||picker||c.dungeon.rewardsOpen||c.net.social.opened||c.popup.opened||c.offlineLobby.friendsOverlay||c.typing.active())return;
   if(searching){if(now>=searchUntil){searching=guestReady=false;begin();}return;}
   if(guestReady&&now>=readyAt){fillGuestAllies();searching=true;searchUntil=now+1000+now%4001;c.net.waiting.releaseArt();return;}
   if(!guestReady&&now>=nextJoin){nextJoin=now+2300+now%1800;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+i*2)))==0){int b=(localRoomId+i+(int)(now%BotRoster.COUNT))%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;roomSpeaker=2+i*2;roomLine="Sẵn sàng rồi!";roomLineUntil=now+3400;break;}}
@@ -24,7 +24,7 @@ final class OfflineDungeon {
   if(c.toastTicks>0)c.drawBattleNotice();
  }
  void key(int key,int dir,boolean ok){
-  if(searching){if(key=='0'||key==-7){searching=guestReady=false;}return;}
+  if(searching){if(key=='0'||key==-7||key=='o'||key=='O'){searching=guestReady=false;}return;}
   if(key=='0'&&!picker&&!c.net.social.opened){active=false;c.openLobby();return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupKey(key,dir,ok);
   else if(!picker && (key=='g' || key=='G'))c.openCheats();
@@ -36,7 +36,7 @@ final class OfflineDungeon {
   else c.dungeon.pointerRoom(false,x,y);
  }
  void begin(){
-  fillGuestAllies();active=true;settled=false;if(stage<1)stage=1;kills=spawned=alive=0;prepare();
+  fillGuestAllies();active=true;settled=skipped=false;if(stage<1)stage=1;kills=spawned=alive=0;prepare();
  }
  void returnForBoss(){active=false;stage=stage>=3?DungeonRewards.nextTribal(stage):2;c.roomSelection=5;c.mode=19;}
  void prepare(){
@@ -118,6 +118,7 @@ final class OfflineDungeon {
  void skipStage(){
   Battle b=c.game;
   if(!active||b.over||AntCaveRules.dying(b))return;
+  skipped=true;
   b.ballCount=b.bursts=b.settle=0;
   if(stage>=3){TribalRules.win(b,0);return;}
   if(stage==1){
@@ -128,5 +129,5 @@ final class OfflineDungeon {
   b.check();
   progress();
  }
- void finish(){if(settled)return;settled=true;if(c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;if(stage==2||stage==6){c.gifts.awardOffline();if(stage==6&&difficulty>=2){if((c.owned&256)!=0)c.gifts.awardOffline();else c.owned|=256;}if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
+ void finish(){if(settled)return;settled=true;if(!skipped&&c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;if(stage==2||stage==6){c.gifts.awardOffline();if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
 }

@@ -687,7 +687,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             "Giỏ đồ", "VIP Thương Cổ", "Sấm sét" };
     static final String[] WEAPON_DESC = { "Lựu đạn: nổ và đào đất", "Pháo: ném ống pháo, nổ tập trung",
             "Tủ thuốc: ném viên thuốc, nhạy gió", "Lu gạch: ném viên gạch", "Tủ lạnh: đạn nặng, đào đất rộng",
-            "Phi tiêu: đạn phi tiêu", "Cung: bắn mũi tên", "Giỏ đồ: ném cà chua xoay", "VIP Thương Cổ: thắng Sulan độ Khó",
+            "Phi tiêu: đạn phi tiêu", "Cung: bắn mũi tên", "Giỏ đồ: ném cà chua xoay", "VIP Thương Cổ: nhiệm vụ Tà Thần Siêu khó",
             "Sấm sét: luồng điện" };
     static final int[] PRICES = { 0, 650, 950, 450, 550, 800, 1100, 700, 600, 1200 };
     int[] pixels, scratch;
@@ -890,7 +890,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 wins = ((b[2] & 255) << 8) | (b[3] & 255);
                 if (b.length >= 10) {
                     coins = ((b[4] & 255) << 24) | ((b[5] & 255) << 16) | ((b[6] & 255) << 8) | (b[7] & 255);
-                    owned = (b[8] & 255) | 1;
+                    owned = (b[8] & 255) | ((b[0]&3)<<8) | 1;
+                    if(quests.local.book.spearClaimed())owned|=256;
                     equipped = b[9] & 15;
                     if (equipped > 9 || (owned & (1 << equipped)) == 0)
                         equipped = 0;
@@ -899,6 +900,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             rs.closeRecordStore();
         } catch (Exception ignored) {
         }
+        if(quests.local.book.spearClaimed())owned|=256;
         loadBag();
     }
 
@@ -909,7 +911,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         saveBag();
         try {
             RecordStore rs = RecordStore.openRecordStore("gunny-v2", true);
-            byte[] b = { (byte) 0, (byte) 0, (byte) (wins >> 8), (byte) wins, (byte) (coins >> 24),
+            byte[] b = { (byte) (owned>>8), (byte) 0, (byte) (wins >> 8), (byte) wins, (byte) (coins >> 24),
                     (byte) (coins >> 16), (byte) (coins >> 8), (byte) coins, (byte) owned, (byte) equipped };
             if (rs.getNumRecords() == 0)
                 rs.addRecord(b, 0, b.length);
@@ -2090,13 +2092,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             presentation.draw();
             if(mode==16&&!net.logged&&!quests.opened)pcText("Q: NPC / Luyện tập",7,228);
             if(mode==0&&offlineLobby.opened&&!onlineAccount()&&!quests.opened&&!presentation.settings&&!ranking.opened)offlineLobby.draw();
+            if(offlineLobby.friendsOverlay)offlineLobby.chatUI().draw();
             if(quests.opened)quests.draw();
             quests.guide.draw();
             quests.guide.tour.drawTarget();
             popup.draw();
             typing.draw();
         }
-        if(mode!=14&&!offlineLobby.searching&&!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened&&!quests.opened&&!quests.guide.opened&&!((mode==1||mode==5)&&combatTitles.size>0))drawBattleNotice();
+        if(mode!=14&&!offlineLobby.searching&&!net.soloSearching()&&presentation.boot==2&&toastTicks>0&&!popup.opened&&(!quests.opened||toast.startsWith("Đã nhận"))&&!quests.guide.opened&&!((mode==1||mode==5)&&combatTitles.size>0))drawBattleNotice();
         // HF32: forge result above the toast; interactive modal dialogs stay unobscured.
         if(mode==18&&presentation.boot==2&&!net.soloSearching()&&!popup.opened&&!presentation.settings&&!typing.active())forge.drawResultOverlay();
         if (presentation.showFps) {
@@ -2233,8 +2236,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     String lobbyTooltipLabel() {
-        return lobbySelection == 0 ? "Túi (" + keyBindings.name('i') + ")"
-                : lobbySelection == 1 ? "Shop (" + keyBindings.name('s') + ")" : lobbySelection == 3 ? "Thiết lập" : "Thoát";
+        return lobbySelection == 0 ? "Túi (B)"
+                : lobbySelection == 1 ? "Shop (" + keyBindings.name('s') + ")" : lobbySelection == 3 ? "Thiết lập (T)" : "Thoát";
     }
 
     void drawLobbyTooltip() {
@@ -3966,7 +3969,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void keyPressed(int key) {
-        if(net.soloSearching()){int mapped=keyBindings.map(key);if(key==-7||mapped==-7||key==27||key=='0')net.cancelSolo();else if(key=='h'||key=='H'||mapped=='h'||mapped=='H')net.soloBot();return;}
+        if(net.soloSearching()){int mapped=keyBindings.map(key);if(key==-7||mapped==-7||key==27||key=='0'||key=='o'||key=='O')net.cancelSolo();else if(key=='h'||key=='H'||mapped=='h'||mapped=='H')net.soloBot();return;}
         if (typing.key(key)) { repaint(); return; }
         if(mode==1&&!popup.opened&&game.dungeonStage>0&&(key=='m'||key=='M')){conditions.toggle();repaint();return;}
         int rawKey = key;
@@ -4001,10 +4004,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.key(key,dir,ok);return;}
-        if((key=='q'||key=='Q')&&(mode==0||mode==16&&net.logged&&net.phase==0||mode==10||mode==19&&!offlineDungeon.picker)&&!net.inBattle&&!net.chat.opened&&!net.social.opened&&!ranking.opened&&!presentation.settings&&!offlineLobby.searching&&!net.create.opened&&!net.soloSearching()&&!net.matchQueued){quests.openBoard();return;}
+        if((key=='q'||key=='Q'||rawKey=='q'||rawKey=='Q')&&(mode==0||mode==16&&net.logged&&net.phase==0&&!dungeon.picker&&!dungeon.rewardsOpen||mode==10||mode==19&&!offlineDungeon.picker&&!offlineDungeon.searching)&&!net.inBattle&&!net.chat.opened&&!net.chat.roomSpeech.modal()&&!net.social.opened&&!ranking.opened&&!presentation.settings&&!offlineLobby.searching&&!offlineLobby.chat&&!offlineLobby.friendsOverlay&&!net.create.opened&&!net.soloSearching()&&!net.matchQueued){quests.openBoard();return;}
+        if(offlineLobby.friendsOverlay){offlineLobby.friendsKey(rawKey,dir,ok);return;}
+        if(lobbyShortcuts(rawKey,key))return;
         if(mode==0&&!onlineAccount()&&offlineLobby.key(key,dir,ok))return;
         if(mode==0&&offlineLobby.available()&&!presentation.settings&&!ranking.opened&&(key=='j'||key=='J')){offlineLobby.openChat();return;}
-        if((key=='q'||key=='Q')&&(mode==0||mode==16&&!net.logged)&&!net.chat.opened&&!net.social.opened&&!ranking.opened&&!presentation.settings){typing.cancel();quests.openBoard();return;}
+        if((key=='q'||key=='Q')&&mode==16&&!net.logged&&!net.chat.opened&&!net.social.opened&&!ranking.opened&&!presentation.settings){typing.cancel();quests.openBoard();return;}
         if(quests.practice.active&&mode==1){if((key=='f'||key=='F')&&game.active==0&&game.input()){int w=nextWeapon(game.units[game.active].weapon,1);ItemRules.weapon(game.units[game.active],w);message(WEAPON_NAMES[w]);return;}if(key=='0'){quests.practice.leave();return;}if(key=='*'&&quests.practice.lesson){quests.key(key,dir,ok);return;}}
         if(mode==16&&net.roomKind==3&&net.roomId>0&&dungeon.rewardsOpen&&!net.social.opened){dungeon.keyRewards(key,dir,ok);return;}
         if((key=='g'||key=='G')&&cheatAllowed()&&mode!=9&&mode!=7&&mode!=14&&mode!=5&&!presentation.settings&&!net.social.opened&&!ranking.opened&&!net.chat.opened){openCheats();return;}
@@ -4084,7 +4089,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (freeCamera && key != -7 && key != '0')
                 return;
         }
-        if (mode == 0 && (rawKey == 'o' || rawKey == 'O' || key == 'o' || key == 'O')) {
+        if (mode == 0 && (rawKey == 'c' || rawKey == 'C' || key == 'c' || key == 'C')) {
             entry.toggle();
             return;
         }
@@ -4445,6 +4450,39 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
     }
 
+    // Lobby-only shortcuts: B/F/T keep their original meanings in battle.
+    boolean lobbyShortcuts(int raw,int key){
+        if(presentation.boot!=2||presentation.settings||net.inBattle||net.social.opened||net.create.opened||net.chat.opened||ranking.opened||offlineLobby.chat||offlineLobby.friendsOverlay||offlineLobby.searching||offlineDungeon.searching||net.soloSearching()||net.wake.waiting||net.chat.roomSpeech.modal())return false;
+        if(net.matchQueued){if(mode==16&&net.logged&&net.roomId>0&&net.phase==0&&(key=='o'||key=='O')){net.request("leave");return true;}return false;}
+        boolean home=mode==0, online=mode==16&&net.logged&&net.phase==0, legacy=mode==10, expedition=mode==19&&!offlineDungeon.picker&&!dungeon.rewardsOpen;
+        if(!(home||online||legacy||expedition)||online&&(dungeon.picker||dungeon.rewardsOpen))return false;
+        boolean localRoom=home&&offlineLobby.waiting;
+        boolean room=localRoom||legacy||expedition||online&&net.roomId>0;
+        if(room&&loadout.activeFocus())return false;
+        int k=key>=65&&key<=90?key+32:key;
+        if(k=='s'){openShop();return true;}
+        if(k=='b'||k=='i'){openBag();return true;}
+        if(k=='t'||k=='*'||key==-9){presentation.settings=true;return true;}
+        if(k=='f'){
+            if(onlineAccount())net.social.open(false);else if(offlineLobby.available())offlineLobby.openFriends();else return false;
+            return true;
+        }
+        if(k=='o'){
+            if(localRoom){offlineLobby.leaveRoom();return true;}
+            if(expedition){offlineDungeon.active=false;openLobby();return true;}
+            if(legacy){openLobby();return true;}
+            if(online){if(net.roomId>0){if(net.roomKind==3)dungeon.leaveWaiting();else net.request("leave");}else net.returnHome();return true;}
+            if(home&&offlineLobby.browser()){offlineLobby.close();return true;}
+            return false; // O leaves rooms; C switches Offline/Online at island home
+        }
+        if((raw==13||raw==10)&&!onlineAccount()&&offlineLobby.available()){
+            if(localRoom){offlineLobby.roomChat();return true;}
+            if(home){offlineLobby.openChat();offlineLobby.chatUI().openCompose();return true;}
+        }
+        if((raw==13||raw==10)&&online&&net.roomId==0){net.chat.openCompose();return true;}
+        return false;
+    }
+
     boolean roomKitContext(){return !presentation.settings&&!net.social.opened&&!net.create.opened&&!net.chat.opened&&!net.inBattle&&(mode==10||mode==19||mode==16&&net.logged&&net.roomId>0&&net.phase==0&&!dungeon.picker&&!dungeon.rewardsOpen);}
     protected synchronized void pointerPressed(int px, int py) {
         int mappedX=pointerX(px,py),mappedY=pointerY(px,py);px=mappedX;py=mappedY;
@@ -4461,6 +4499,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if(quests.guide.tour.pointer(x,y))return;
         if(!quests.practice.allowedTouch(x,y))return;
         if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.pointer(x,y);return;}
+        if(offlineLobby.friendsOverlay){offlineLobby.friendsPointer(x,y);return;}
         if(mode==0&&!onlineAccount()&&offlineLobby.pointer(x,y))return;
         if(mode==0&&offlineLobby.available()&&!presentation.settings&&!ranking.opened&&x>=288&&y<29){offlineLobby.openChat();return;}
         if(mode==16&&!net.logged&&y>=220&&x<170){typing.cancel();quests.openNpc(1);return;}

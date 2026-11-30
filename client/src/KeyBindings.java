@@ -6,7 +6,7 @@ import javax.microedition.rms.RecordStore;
 final class KeyBindings implements CommandListener {
  final PhoneCanvas c;
  static final int[] DEFAULT={52,54,50,56,32,-6,-7,'q','w','e','r','t','b','v','f','z','x','c','i','s','*','h','@','p','l'};
- static final String[] LABEL={"Trái / di chuyển","Phải / di chuyển","Lên / tăng góc","Xuống / giảm góc","OK / giữ lực / bắn","Phím mềm trái / camera","Trở về / tạm dừng","Buff +2","Buff ba tia","Buff sát thương","Hồi HP","Bay","POW","Bỏ lượt","Đổi vũ khí","Đạo cụ 1","Đạo cụ 2","Đạo cụ 3","Ba lô","Cửa hàng","Thiết lập","Đấu bot","Biểu cảm","Túi trang bị","Túi thời trang"};
+ static final String[] LABEL={"Trái / di chuyển","Phải / di chuyển","Lên / tăng góc","Xuống / giảm góc","OK / giữ lực / bắn","Phím mềm trái / camera","Trở về / tạm dừng","Buff +2","Buff ba tia","Buff sát thương","Hồi HP","Bay","POW","Bỏ lượt","Đổi vũ khí","Đạo cụ 1","Đạo cụ 2","Đạo cụ 3","Ba lô (B/I)","Cửa hàng (S)","Thiết lập (T/*)","Đấu bot","Biểu cảm","Túi trang bị","Túi thời trang"};
  final int[] keys=new int[DEFAULT.length];final boolean[] custom=new boolean[DEFAULT.length];
  Form form;ChoiceGroup choice;int capture=-1;boolean releaseCapture;
  final Command change=new Command("Gán phím",Command.OK,1),reset=new Command("Mặc định",Command.SCREEN,2),back=new Command("Trở về",Command.BACK,3);

@@ -5,7 +5,7 @@ import javax.microedition.lcdui.*;
  * room browser.
  */
 final class HomeScreen {
-    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=questLabel=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
+    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
 
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
@@ -61,18 +61,17 @@ final class HomeScreen {
         drawLabel(7, X[7], 101);
         drawLabel(5, 226, 193);
         int selected = c.lobbySelection;
-        if (selected == 0 || selected == 1 || selected == 3 || selected == 4)
-            drawLabel(selected, x(selected), 222);
-        if(c.mode==0){c.quests.drawTool(x(QUEST),237,selected==QUEST);if(selected==QUEST)drawQuestLabel(x(QUEST),222);}
+        if(c.mode==0)c.quests.drawTool(x(QUEST),237,selected==QUEST);
         if (c.onlineAccount()) {
             int state = selected == FRIENDS ? 1 : 0;
             if (friends[state] == null) friends[state] = c.combatRoomArt("room-tool2-" + state);
             Image icon = friends[state];
             c.img(icon, x(FRIENDS) - icon.getWidth() / (2 * c.s), c.lobbyIconY(FRIENDS, icon.getHeight() / c.s));
-            if (state == 1) drawLabel(9, x(FRIENDS), 222);
             c.net.chat.drawPreview();
         }
-        if(c.mode==0){drawModeSwitch();if(c.offlineLobby.available()){if(offlineChatIcon==null)offlineChatIcon=c.combatRoomArt("chat-launch");c.img(offlineChatIcon,291,4);c.pcCenter("Chat (J)",300,25);}}
+        if(c.mode==0){drawModeSwitch();if(c.offlineLobby.available()){if(offlineChatIcon==null)offlineChatIcon=c.combatRoomArt("chat-launch");c.img(offlineChatIcon,291,4);c.pcCenter("Enter",300,25);}}
+        // Same font, width, border and background as the room toolbar.
+        drawToolbarTooltip(selected);
     }
 
     // Native toolbar switch and text share the existing touch target, with no panel.
@@ -80,15 +79,26 @@ final class HomeScreen {
         if(modeSwitch==null)modeSwitch=c.combatRoomArt("mode-switch");
         c.img(modeSwitch,7,7);
         boolean loading=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
-        c.pcText(loading?"Đang xử lý":"(O) "+(c.onlineAccount()?"Online":"Offline"),29,12);
+        c.pcText(loading?"Đang xử lý":"(C) "+(c.onlineAccount()?"Online":"Offline"),29,12);
     }
     boolean modeSwitchHit(int x,int y){return x>=4&&x<100&&y>=3&&y<43;}
 
 
     int x(int index) { return index == 3 ? (c.onlineAccount()?194:c.mode==0?151:108) : X[index]; }
 
-    Image questLabel;
-    void drawQuestLabel(int center,int y){if(questLabel==null)questLabel=c.combatRoomArt("home-label-quest");if(questLabel!=null)c.img(questLabel,center-questLabel.getWidth()/(2*c.s),y);else c.center("Nhiệm vụ (Q)",center,y);}
+    void drawToolbarTooltip(int selected) {
+        String label;
+        switch(selected){
+            case 0: label="Túi (B)"; break;
+            case 1: label="Shop (S)"; break;
+            case 3: label="Thiết lập (T)"; break;
+            case 4: label="Thoát"; break;
+            case QUEST: label="Nhiệm vụ (Q)"; break;
+            case FRIENDS: if(!c.onlineAccount())return; label="Bạn bè (F)"; break;
+            default: return;
+        }
+        c.drawTooltip(label,x(selected),168);
+    }
     void drawLabel(int index, int center, int y) {
         if (labels[index] == null)
             labels[index] = c.combatRoomArt("home-label-" + index);
