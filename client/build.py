@@ -8,6 +8,7 @@ import re
 import os
 import time
 import hashlib
+from build_asha import build_asha
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -23,8 +24,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '51':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF51 (expedition rewards). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '52':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF52 (quest expansion). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -228,7 +229,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         jad_seed = next((p for p in (jad, downloads/(name.replace('7922','7921')+'.jad'), downloads/(name.replace('7922','7920')+'.jad'), downloads/(name.replace('7922','7918')+'.jad'), downloads/(name.replace('7922','7917')+'.jad')) if p.is_file()), None)
         if jad_seed is None:
             raise SystemExit('Missing handset JAD seed: '+name)
-        text = jad_seed.read_text(encoding="utf-8").replace(":22122", ":22123")
+        text = jad_seed.read_text(encoding="utf-8").lstrip("\x00\r\n").replace(":22122", ":22123")
         text = upsert_prop_text(text, "MIDlet-Version", APP_VERSION)
         text = upsert_prop_text(text, "MIDlet-Vendor", APP_VENDOR)
         text = upsert_prop_text(text, "MIDlet-Description", APP_DESCRIPTION)
@@ -237,6 +238,8 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         jad.write_text(text, encoding='utf-8')
 if release_errors:
     raise SystemExit('CHUA cap nhat cac ban cai dang bi khoa: '+', '.join(release_errors))
+# Create the separately identified Asha profile from the just-verified E72 JAR.
+build_asha(downloads, APP_VERSION)
 # Both installers have been rebuilt successfully. Check JAD/JAR pairs before
 # removing old release seeds. Never remove unrelated downloads or current files.
 release_suffix = APP_VERSION.replace('.', '')
@@ -268,7 +271,7 @@ for path in sorted(downloads.iterdir()):
         cleanup_errors.append(path.name)
 if cleanup_errors:
     raise SystemExit('Build OK, nhung chua xoa duoc file cu. Dong chuong trinh dang mo file va build lai: ' + ', '.join(cleanup_errors))
-print('Rebuilt and verified E72/E6 '+APP_VERSION+' JAR and JAD with canonical filenames.')
+print('Rebuilt and verified E72/E6/Asha302 '+APP_VERSION+' JAR and JAD with canonical filenames.')
 
 # Release marker checked in Docker. Written only after both builds pass.
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]

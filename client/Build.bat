@@ -24,7 +24,7 @@ if errorlevel 1 (
 ) else (
     echo.
     echo [OK] Build thanh cong!
-    echo Ban cai chuan nam trong public\downloads.
+    echo Ban cai E72, E6 va Asha302 Lite nam trong public\downloads.
     explorer "public\downloads"
 )
 

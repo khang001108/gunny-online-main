@@ -16,6 +16,7 @@ final class WeaponCombatArt {
         short[] regions;
     }
     void prepare(int mask)throws IOException {
+        if(c.lite)return; // reuse the existing basic held/projectile/impact art
         // Decode participant weapons while Loading; weapon switches are prepared before applying input/snapshots.
         for(int weapon=0;weapon<10;weapon++)if((mask&(1<<weapon))!=0&&Battle.nativeWeapon(weapon)&&weapons[weapon]==null){
             InputStream stream=getClass().getResourceAsStream("/weapon-combat-"+weapon+".dat");

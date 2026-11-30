@@ -12,6 +12,7 @@ import java.io.IOException;
  */
 final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     final GunnyMIDlet app;
+    final boolean lite;
     final GameEntry entry=new GameEntry(this);
     CombatTracker offlineCombat;
     final GiftBag gifts=new GiftBag(this);
@@ -490,6 +491,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void startPowCutin() {
         resetPowWorld();
+        if(lite){powCutinActor=game.active;powCutin=null;powCutinTicks=POW_CUTIN_TIME;return;}
         powCutinActor = game.active;
         powCutinLeft = game.units[powCutinActor].x - cameraX < 160;
 
@@ -705,6 +707,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     PhoneCanvas(GunnyMIDlet app) throws IOException {
         this.app = app;
+        lite=app.lite();
         game.deferBotPow = true;
         setFullScreenMode(true);
         DataInputStream input = new DataInputStream(getClass().getResourceAsStream("/screen.dat"));
@@ -1380,13 +1383,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     // Called under the canvas lock: no asset reload, HP/terrain/physics mutation or ACK.
     void hf39ResetPlayback(){pacer.reset();tribalArt.resetVisualClock();}
     public void run() {
-        long previousLoop=0;boolean loopClockReady=false;
+        long previousLoop=0,nextRender=0;boolean loopClockReady=false;
         while (alive) {
             long began = System.currentTimeMillis();
             int tickPeriod=BattlePlaybackPacer.NORMAL_MS;
             if (running) {
                 synchronized (this) {
-                    if(loopClockReady&&BattlePlaybackPacer.discontinuity(began,previousLoop))hf39ResetPlayback();
+                    if(loopClockReady&&BattlePlaybackPacer.discontinuity(began,previousLoop)){hf39ResetPlayback();nextRender=0;}
                     previousLoop=began;loopClockReady=true;
                     frame++;
                     presentation.tick();
@@ -1489,11 +1492,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     tickPeriod=BattlePlaybackPacer.period(projectilePacing());
                 }
                 if(presentation.showFps)updateMs=(updateMs*3+(int)Math.min(1000L,BattlePlaybackPacer.elapsed(System.currentTimeMillis(),began))+2)/4;
-                repaint();
-                serviceRepaints();
+                long renderNow=System.currentTimeMillis();
+                // Keep original update/flight periods. Only throttle rendering in Asha profile.
+                if(!lite||nextRender==0||renderNow>=nextRender||BattlePlaybackPacer.discontinuity(renderNow,previousLoop)){
+                    if(lite){
+                        if(nextRender==0||renderNow-nextRender>100||renderNow<nextRender-100)nextRender=renderNow;
+                        nextRender+=50;
+                    }
+                    repaint();serviceRepaints();
+                }
             }
             // Clamp sleep even if a speed tool moved currentTimeMillis backwards.
-            if(!running){synchronized(this){pacer.reset();}loopClockReady=false;}
+            if(!running){synchronized(this){pacer.reset();}loopClockReady=false;nextRender=0;}
             long wait=BattlePlaybackPacer.sleepDelay(tickPeriod,System.currentTimeMillis(),began);
             try {
                 Thread.sleep(wait);
@@ -1549,7 +1559,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if(game.dungeonStage>=3)mask|=(1<<0)|(1<<5);
         for(int w=0;w<10;w++)if((mask&(1<<w))!=0){
             if(Runtime.getRuntime().freeMemory()<(s==1?1024:3072)*1024)break;
-            try{heldArt(w);backArt(w);if(!combatWeapons.ready(w)||game.dungeonStage>=3&&(w==0||w==5))impactArt(w);}catch(OutOfMemoryError low){break;}
+            try{heldArt(w);backArt(w);if((!lite||presentation.effects)&&(!combatWeapons.ready(w)||game.dungeonStage>=3&&(w==0||w==5)))impactArt(w);}catch(OutOfMemoryError low){break;}
         }
         try{
             if(Runtime.getRuntime().freeMemory()<(s==1?1024:3072)*1024)return;
@@ -2124,6 +2134,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             all();
             rect(0,0,Math.min(180,Math.max(48,pcWidth(fpsText)+6)),14,0x21170e);
             pcText(fpsText,3,2);
+            if(lite){Runtime rt=Runtime.getRuntime();String heap="Asha heap "+((rt.totalMemory()-rt.freeMemory())/1024)+"/"+(rt.totalMemory()/1024)+"K";
+                rect(0,226,Math.min(320,pcWidth(heap)+6),14,0x21170e);pcText(heap,3,228);}
             if(onlineBattle()&&netText.length()>0&&!(mode==1&&SulanRules.active(game))){rect(0,14,240,26,0x21170e);pcText(netText,3,15);pcText(netText2,3,28);}
             if((onlineBattle()||offlineTest)&&mode==1&&gapText.length()>0&&!(onlineBattle()&&SulanRules.active(game))){int y=onlineBattle()?40:14;rect(0,y,Math.min(240,pcWidth(gapText)+6),13,0x21170e);pcText(gapText,3,y+1);}
             drawSulanDiagnostic(now);

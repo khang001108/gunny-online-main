@@ -134,7 +134,7 @@ final class VipSystem {
         return false;
     }
     void retryPackedWingsAfterLoading(){
-        if(c.s!=1||!battleReady)return;
+        if(c.lite||c.s!=1||!battleReady)return;
         int mask=equippedWingMask();
         if(mask==0)return;
         boolean retry=missingFlatWings(mask);
@@ -228,7 +228,15 @@ final class VipSystem {
             if(battleRings[k][context-1]==null)
                 battleRings[k][context-1]=preloadSmall("vip796-ring-static-"+k+"-"+size,size*size*4*c.s*c.s,true);
         }
-        preparePowRings(ringMask);
+        if(!c.lite)preparePowRings(ringMask);
+        if(c.lite){
+            // Static native wings for battle and HUD, never decode packed angle atlases.
+            for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0)for(int context=1;context<=2;context++){
+                int size=WING_SIZE[context];
+                wings[w][context]=preloadSmall("wing796-static-"+w+"-"+size,size*WING_HEIGHT[context]*4,false);
+            }
+            battleReady=true;return;
+        }
         preparePackedWings(wingMask);
         for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0)for(int context=1;context<=2;context++){
             int size=WING_SIZE[context];
@@ -332,6 +340,10 @@ final class VipSystem {
 
     void ring(int kind, int context, int frame, int x, int y) {
         int size = SIZE[context];
+        if(c.lite&&context<3&&!battleScreen()){
+            if(staticRings[kind][context]==null)staticRings[kind][context]=c.combatRoomArt("vip796-ring-static-"+kind+"-"+size);
+            c.img(staticRings[kind][context],x-size/2,y-size);return;
+        }
         if(context==3){
             // Bpow: fixed full-size frame, behind the cut-in actor.
             // Never load or rotate images while drawing the skill.
@@ -371,6 +383,14 @@ final class VipSystem {
             ring((lv - 1) / 3, context, (int) (System.currentTimeMillis() / 75 % 16), x, feet);
         if (wing >= 0 && wing < 6 && context < 3) {
             int size = WING_SIZE[context], h = WING_HEIGHT[context];
+            if(c.lite){
+                if(battleScreen())c.img(wings[wing][context],x-size/2,feet-h*3/4-wingLift);
+                else{
+                    if(staticWings[wing][context]==null)staticWings[wing][context]=c.combatRoomArt("wing796-static-"+wing+"-"+size);
+                    c.img(staticWings[wing][context],x-size/2,feet-h*3/4-wingLift);
+                }
+                return;
+            }
             if (wings[wing][context] == null && !battleScreen())
                 wings[wing][context] = c.combatRoomArt("wing796-show-" + wing + "-" + size);
             c.part(wings[wing][context], (int) (System.currentTimeMillis() / 65 % 20) * size, 0, size, h, x - size / 2,
@@ -409,6 +429,10 @@ final class VipSystem {
         int wing = actorWing(actor);
         if (wing < 0 || wing > 5) return;
         Battle.Unit u = c.game.units[actor];
+        if(c.lite){
+            if(!outer){int w=WING_SIZE[1],h=WING_HEIGHT[1];c.img(wings[wing][1],u.x-c.cameraX-w/2,u.y-c.cameraY-h*3/4);}
+            return;
+        }
         // Match the exact body draw branch in PhoneCanvas: shooting frames are
         // drawn upright, other frames share the terrain rotation about the feet.
         boolean shooting = c.attackPose(actor) || c.freezeHolding(actor);
