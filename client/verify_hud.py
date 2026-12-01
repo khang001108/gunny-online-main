@@ -5,7 +5,8 @@ import zipfile
 import sys
 root=Path(__file__).resolve().parent
 source=root/'src/PhoneCanvas.java'
-expected='3effbf14c3ae46fc00ef3b1d80693c0f7d67d2a31d0ddc40b589714278f56c32'
+# Army2 bitmap-font merge; the merged HUD positions and speech anchors are unchanged.
+expected='bc5b2c829c66aff0f585b60de77c91d974c9e1b417870a4079d08e757300a8c9'
 try:
     actual=hashlib.sha256(source.read_text(encoding='utf-8-sig').encode('utf-8')).hexdigest()
     if actual!=expected:

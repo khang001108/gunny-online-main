@@ -16,7 +16,7 @@ final class WeaponCombatArt {
         short[] regions;
     }
     void prepare(int mask)throws IOException {
-        if(c.lite)return; // reuse the existing basic held/projectile/impact art
+        // Asha JAR contains compact one-frame packs of the same normal/POW artwork.
         // Decode participant weapons while Loading; weapon switches are prepared before applying input/snapshots.
         for(int weapon=0;weapon<10;weapon++)if((mask&(1<<weapon))!=0&&Battle.nativeWeapon(weapon)&&weapons[weapon]==null){
             InputStream stream=getClass().getResourceAsStream("/weapon-combat-"+weapon+".dat");
@@ -46,7 +46,7 @@ final class WeaponCombatArt {
         Pack p=weapons[weapon];short[] frames=p.frames[section+(powered?1:0)];
         int n=(frames[frame%frames.length]&65535)*6;
         int w=p.regions[n+2],h=p.regions[n+3];
-        if(w==0||h==0)return true;
+        if(w==0||h==0)return section!=HELD;
         int dx=p.regions[n+4],dy=p.regions[n+5];
         if(transform==Sprite.TRANS_MIRROR||transform==Sprite.TRANS_ROT180)dx=-dx-w;
         if(transform==Sprite.TRANS_MIRROR_ROT180||transform==Sprite.TRANS_ROT180)dy=-dy-h;
@@ -56,6 +56,7 @@ final class WeaponCombatArt {
     }
     boolean projectile(Battle.Ball b,int x,int y){
         int rows=ready(b.weapon)?weapons[b.weapon].frames[b.powered?1:0].length/16:1;
+        // Asha keeps one animation row, but retains all 16 angles for directional shots.
         int frame=Battle.projectileAtlasFrame(b,rows);
         return draw(b.weapon,b.powered,PROJECTILE,frame,x,y,Sprite.TRANS_NONE);
     }

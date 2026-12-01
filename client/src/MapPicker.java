@@ -51,36 +51,10 @@ final class MapPicker {
     }
     private void drawDungeonDescription() {
         String description=c.onlineAccount()&&c.dungeon.draftDungeon==1?"Hạ 20 lính bộ lạc, đánh bại anh em Bulan và Sulan hai dạng. Tổ đội 1-3 người.":DUNGEON_DESCRIPTION;
-        if (compactFont == null) {
-            Image source = c.combatRoomArt("font-pc");
-            compactFont = NativeUi.fit(source, source.getWidth()*3/4, source.getHeight()*7/10, 0);
-        }
-        int x = 216, y = 143, start = 0;
-        while (start < description.length()) {
-            int end = description.indexOf(' ', start);
-            if (end < 0) end = description.length();
-            String word = description.substring(start, end);
-            int width = 0;
-            for (int i = 0; i < word.length(); i++)
-                width += compactWidth(word.charAt(i));
-            if (x + width > 306) {
-                x = 216;
-                y += 8;
-                if(y>199)return;
-            }
-            for (int i = 0; i < word.length(); i++) {
-                int glyph = c.glyph(word.charAt(i));
-                c.part(compactFont, glyph%16*6, glyph/16*7, 6, 7, x, y, false);
-                x += compactWidth(word.charAt(i));
-            }
-            x += 3;
-            start = end + 1;
-        }
+        String[] lines=c.quests.wrap(description,90);
+        for(int row=0;row<lines.length&&row<6;row++)c.pcText(c.pcShort(lines[row]+(row==5&&lines.length>6?"...":""),90),216,143+row*11);
     }
-    void smallText(String text,int center,int y){if(compactFont==null){Image source=c.combatRoomArt("font-pc");compactFont=NativeUi.fit(source,source.getWidth()*3/4,source.getHeight()*7/10,0);}int width=0;for(int i=0;i<text.length();i++)width+=compactWidth(text.charAt(i));int x=center-width/2;for(int i=0;i<text.length();i++){int glyph=c.glyph(text.charAt(i));c.part(compactFont,glyph%16*6,glyph/16*7,6,7,x,y,false);x+=compactWidth(text.charAt(i));}}
-    private int compactWidth(char ch) {
-        return Math.max(2,(c.pcWidth(String.valueOf(ch))*3+2)/4);
-    }
+    void smallText(String text,int center,int y){c.pcCenter(text,center,y);}
     boolean hitConfirm(int x,int y) {
         return x>=CONFIRM_X && x<CONFIRM_X+CONFIRM_W && y>=CONFIRM_Y && y<CONFIRM_Y+CONFIRM_H;
     }

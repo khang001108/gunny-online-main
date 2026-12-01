@@ -9,10 +9,13 @@ import os
 import time
 import hashlib
 from build_asha import build_asha
+from hall_audio import find_065, find_track, hall_mp3
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument('--tools', type=Path, required=True, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
+parser.add_argument('--hall-audio', type=Path, help='Exact original 065.flv or its converted MP3; also accepts GUNNY_HALL_AUDIO')
+parser.add_argument('--menu-audio', type=Path, help='Exact 062.flv or converted MP3; also accepts GUNNY_MENU_AUDIO')
 parser.add_argument('--code-only', action='store_true', help='Compile and preverify without replacing release installers')
 args = parser.parse_args()
 tools = args.tools.resolve()
@@ -124,11 +127,30 @@ def upsert_prop_text(text, key, value):
 def retired_asset(name):
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 
+# Only the original 065 soundtrack is accepted for the lobby/room list.
+hall_source = find_065(root, tools, args.hall_audio)
+hall_data = hall_mp3(hall_source) if hall_source is not None else None
+if hall_source is not None:
+    print('Hall soundtrack 065: '+str(hall_source))
+else:
+    print('[WARNING] 065.flv not found. Put it in client/assets-audio/065.flv or set GUNNY_HALL_AUDIO. Existing verified music-hall065.mp3 in the seed will be retained; otherwise the hall is silent.')
+
+menu_source = find_track(root, tools, '062', 'GUNNY_MENU_AUDIO', args.menu_audio)
+menu_data = hall_mp3(menu_source) if menu_source is not None else None
+if menu_source is not None:
+    print('Menu soundtrack 062: '+str(menu_source))
+else:
+    print('[WARNING] 062.flv not found; retaining the original seed music-menu.mp3 (track number unverified).')
+
 with zipfile.ZipFile(build/'preverified.jar') as code:
     for name in ('Gunny-E6-Online-7922', 'Gunny-E72-2009-Online-7922'):
         jar = downloads/(name+'.jar')
         temp = build/(name+'.jar')
         overlays = {p.name:p.read_bytes() for p in (root/('assets2' if 'E6' in name else 'assets1')).iterdir() if p.is_file() and p.suffix in ('.png','.dat') and p.name!='tribal797-loading-bg.png' and not retired_asset(p.name)}
+        if hall_data is not None:
+            overlays['music-hall065.mp3'] = hall_data
+        if menu_data is not None:
+            overlays['music-menu.mp3'] = menu_data
         seed = next((p for p in (jar, downloads/(name.replace('7922','7921')+'.jar'), downloads/(name.replace('7922','7920')+'.jar'), downloads/(name.replace('7922','7918')+'.jar'), downloads/(name.replace('7922','7917')+'.jar')) if p.is_file()), None)
         if seed is None:
             raise SystemExit('Missing handset asset seed: '+name)

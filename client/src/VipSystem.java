@@ -9,6 +9,7 @@ import javax.microedition.lcdui.game.Sprite;
  */
 final class VipSystem {
     final PhoneCanvas c;
+    AshaWingArt ashaWings;
     int experience, owned, equipped = -1;
     final int[] cards = new int[13];
     boolean loaded;
@@ -97,6 +98,7 @@ final class VipSystem {
     void clearPackedWings(){
         for(int w=0;w<6;w++)for(int a=0;a<15;a++)packedWings[w][a]=null;
         wingWork=null;
+        if(ashaWings!=null)ashaWings.clear();
     }
     int wingAvailable(boolean essential){
         long free=Runtime.getRuntime().freeMemory()-(c.s==1?(essential?128:512):(essential?1024:3072))*1024L;
@@ -228,12 +230,16 @@ final class VipSystem {
             if(battleRings[k][context-1]==null)
                 battleRings[k][context-1]=preloadSmall("vip796-ring-static-"+k+"-"+size,size*size*4*c.s*c.s,true);
         }
-        if(!c.lite)preparePowRings(ringMask);
+        preparePowRings(ringMask);
         if(c.lite){
             // Static native wings for battle and HUD, never decode packed angle atlases.
-            for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0)for(int context=1;context<=2;context++){
+            if(ashaWings==null)ashaWings=new AshaWingArt(c);
+            for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
+                ashaWings.prepare(w);
+                for(int context=1;context<=2;context++){
                 int size=WING_SIZE[context];
-                wings[w][context]=preloadSmall("wing796-static-"+w+"-"+size,size*WING_HEIGHT[context]*4,false);
+                wings[w][context]=preloadSmall("wing796-static-"+w+"-"+size,size*WING_HEIGHT[context]*4,true);
+                }
             }
             battleReady=true;return;
         }
@@ -430,7 +436,11 @@ final class VipSystem {
         if (wing < 0 || wing > 5) return;
         Battle.Unit u = c.game.units[actor];
         if(c.lite){
-            if(!outer){int w=WING_SIZE[1],h=WING_HEIGHT[1];c.img(wings[wing][1],u.x-c.cameraX-w/2,u.y-c.cameraY-h*3/4);}
+            boolean shooting=c.attackPose(actor)||c.freezeHolding(actor);
+            int slope=shooting?0:u.slope;
+            boolean compact=c.onlineBattle()?c.net.custom[actor]:actor==0&&c.customLook;
+            int pose=WingAttachment.pose(c.unitAnimation(actor),compact);
+            if(ashaWings!=null)ashaWings.draw(wing,outer?1:0,u.face,u.x-c.cameraX+WingAttachment.jointX(wing,pose,u.face,slope),u.y-c.cameraY+WingAttachment.jointY(wing,pose,u.face,slope));
             return;
         }
         // Match the exact body draw branch in PhoneCanvas: shooting frames are

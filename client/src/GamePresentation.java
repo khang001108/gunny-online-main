@@ -6,13 +6,22 @@ final class GamePresentation {
  static final String SOUND_TITLE="Âm thanh",SOUND_MESSAGE="Bật âm thanh khi chơi game?";
  static final String[] SOUND_CHOICES={"Bật","Tắt"};
  // A fresh launch asks once; resume keeps the existing canvas and selection.
- void askSound(boolean lite){boot=0;music=!lite;if(lite){effects=false;showFps=true;}}
+ void askSound(boolean lite){boot=0;music=!lite;if(lite){effects=true;showFps=true;}}
  void confirmSound(){save();boot=2;}
  GamePresentation(PhoneCanvas canvas){c=canvas;try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);if(r.getNumRecords()>0){byte[] b=r.getRecord(1);music=b[0]!=0;effects=b[1]!=0;skipSoloDungeonHint=b.length>2&&b[2]!=0;showFps=b.length>3&&b[3]!=0;}r.closeRecordStore();}catch(Exception ignored){}}
  int gearX(){return c.mode==10||c.mode==16&&c.net.roomId>0&&c.net.roomKind!=1?147:253;}
  void save(){try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);byte[] b={(byte)(music?1:0),(byte)(effects?1:0),(byte)(skipSoloDungeonHint?1:0),(byte)(showFps?1:0)};if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);r.closeRecordStore();}catch(Exception ignored){}}
  void silence(){if(player!=null){try{player.stop();}catch(Exception ignored){}try{player.close();}catch(Exception ignored){}player=null;}if(soundSource!=null){try{soundSource.close();}catch(Exception ignored){}soundSource=null;}playing="";}
- String musicTrack(){if(boot==1)return "menu";if(c.mode==5)return c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?"win":"lose";if(c.mode==1||c.mode==2||c.mode==3||c.mode==14)return "map"+c.map;if(c.mode==10||c.mode==12||c.mode==15||c.mode==17||c.mode==16&&c.net.logged)return "hall";if(c.mode==6&&(c.shopReturnMode==10||c.shopReturnMode==16))return "hall";if(c.mode==8&&(c.bagReturnMode==10||c.bagReturnMode==16))return "hall";return "menu";}
+ // Mode 0 is also the host of the offline room browser; distinguish its overlay.
+ boolean roomMusic(int mode){return mode==10||mode==12||mode==13||mode==15||mode==17||mode==19||mode==16&&(c.net.logged||c.offlineLobby.available())||mode==0&&c.offlineLobby.opened&&!c.onlineAccount();}
+ String musicTrack(){
+  if(boot==1)return "menu";
+  if(c.mode==5)return c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?"win":"lose";
+  if(c.mode==1||c.mode==2||c.mode==3||c.mode==14)return "map"+c.map;
+  if(roomMusic(c.mode))return "hall065";
+  if(c.mode==6&&roomMusic(c.shopReturnMode)||c.mode==8&&roomMusic(c.bagReturnMode))return "hall065";
+  return "menu";
+ }
  void tick(){if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(!music||boot==0){silence();return;}String track=musicTrack();if(track.equals(playing))return;silence();playing=track;try{soundSource=getClass().getResourceAsStream("/music-"+track+".mp3");if(soundSource==null)throw new java.io.IOException();player=Manager.createPlayer(soundSource,"audio/mpeg");player.setLoopCount(track.equals("win")||track.equals("lose")?1:-1);player.start();}catch(Throwable ignored){silence();playing=track;}}
  boolean searching(){return c.onlineAccount()?c.net.roomId>0&&c.net.phase==0&&(c.net.matchQueued||c.net.roomKind==1&&c.net.waitingSeconds>0):offlineSearch>0;}
  void toggleSearch(){if(!searching()&&c.requireWeapon())return;if(c.onlineAccount()){if(c.net.roomKind==1){c.net.request("leave");return;}if(c.net.host)c.net.request("start");return;}if(offlineSearch>0)offlineSearch=0;else offlineSearch=System.currentTimeMillis();}

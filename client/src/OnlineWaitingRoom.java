@@ -15,6 +15,7 @@ final class OnlineWaitingRoom {
     Image previewScaled;
     int previewIndex = -1;
     final Image[] portraits = new Image[6];
+    final Image[] teamWeaponIcons = new Image[10];
     final String[] portraitKeys = new String[6];
 
     OnlineWaitingRoom(OnlineClient n) {
@@ -27,6 +28,7 @@ final class OnlineWaitingRoom {
         previewScaled = null;
         previewIndex = -1;
         soloHero = soloRandomMap = null; soloHeroKey = null;clearSearchParty();
+        for(int i=0;i<teamWeaponIcons.length;i++)teamWeaponIcons[i]=null;
         for (int i = 0; i < 6; i++) {
             portraits[i] = null;
             portraitKeys[i] = null;
@@ -38,6 +40,7 @@ final class OnlineWaitingRoom {
         previewScaled = null;
         previewIndex = -1;
         soloHero = soloRandomMap = null; soloHeroKey = null;clearSearchParty();
+        for(int i=0;i<teamWeaponIcons.length;i++)teamWeaponIcons[i]=null;
         for (int i = 0; i < 6; i++) {
             portraits[i] = null;
             portraitKeys[i] = null;
@@ -256,6 +259,21 @@ final class OnlineWaitingRoom {
         }catch(Exception ignored){}
     }
     void drawLocal(){load();c.all();if(c.offlineLobby.kind==1)drawTeams();else drawClassic();}
+    void drawTeamWeapon(int actor,int x,int y){
+        if(localRoom()?actor==c.offlineLobby.localSeat()&&(c.wornMask&1)==0:(net.wornMasks[actor]&1)==0)return;
+        int weapon=seatWeapon(actor);
+        if(!PhoneCanvas.enabledWeapon(weapon))return;
+        Image source=c.weapons[weapon];
+        if(source==null)return;
+        // Reuse the real inventory sprite; keep the card footer and name clear.
+        Image icon=teamWeaponIcons[weapon];
+        if(icon==null){
+            try{icon=NativeUi.fit(source,18*c.s,18*c.s,0);teamWeaponIcons[weapon]=icon;}
+            catch(OutOfMemoryError low){return;}
+        }
+        c.img(icon,x+29,y+44);
+    }
+
     void drawTeams() {
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
@@ -278,6 +296,7 @@ final class OnlineWaitingRoom {
                         c.loadRoomArt();
                         c.img(c.roomReady, x + 2, y + 28);
                     }
+                    drawTeamWeapon(actor,x,y);
                     if (!localRoom() && net.rewardWaitingMask != 0 && !net.bots[actor])
                         c.pcCenter(rewardLabel(actor), x + 25, y + 63);
                     else if (seatHost(actor))

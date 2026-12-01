@@ -1,5 +1,4 @@
 import javax.microedition.lcdui.Image;
-import javax.microedition.lcdui.Font;
 import javax.microedition.lcdui.Graphics;
 import java.util.Vector;
 /** Original static portraits and an allocation-free, preloaded 19-frame arrow. */
@@ -33,9 +32,8 @@ final class GuideDialog {
  int letters(){int n=0;for(int i=0;i<pages[page].length;i++)n+=pages[page][i].length();return n;}
  void next(){if(page+1<pages.length){page++;started=System.currentTimeMillis();return;}if(preview){previewMove(1);return;}if(q.features.feature>=0){q.features.finish();close();return;}int story=id;if(story>=0&&!replay&&!q.seen(story)){if(q.scope==1){if(q.request("queststory",story))close();}else{q.local.book.storySeen|=1L<<story;if(q.local.save()){close();confirmed(story);}else c.message("Chưa lưu được câu chuyện. Hãy thử lại.");}}else {close();if(story>=0)confirmed(story);}}
  // NPC dialogue uses the same white / lavender speech style as battle dialogue.
- Font strongFont(){return Font.getFont(Font.FACE_SYSTEM,Font.STYLE_BOLD,c.s==1?Font.SIZE_SMALL:Font.SIZE_MEDIUM);}
- String[] wrapStrong(String value,int width){Vector out=new Vector();Font f=strongFont();int start=0;while(start<value.length()){int end=start,last=-1;while(end<value.length()){if(value.charAt(end)==' ')last=end;if(f.stringWidth(value.substring(start,end+1))>width*c.s)break;end++;}if(end<value.length()&&last>start)end=last;if(end==start)end++;out.addElement(value.substring(start,end));start=end;while(start<value.length()&&value.charAt(start)==' ')start++;}String[] lines=new String[out.size()];out.copyInto(lines);return lines;}
- int lineHeight(boolean strong){return strong?Math.max(11,(strongFont().getHeight()+c.s-1)/c.s):11;}
+ String[] wrapStrong(String value,int width){Vector out=new Vector();int start=0;while(start<value.length()){int end=start,last=-1;while(end<value.length()){if(value.charAt(end)==' ')last=end;if(c.army.width(value.substring(start,end+1),ArmyFont.BOLD)>width)break;end++;}if(end<value.length()&&last>start)end=last;if(end==start)end++;out.addElement(value.substring(start,end));start=end;while(start<value.length()&&value.charAt(start)==' ')start++;}String[] lines=new String[out.size()];out.copyInto(lines);return lines;}
+ int lineHeight(boolean strong){return 11;}
  void bubble(int x,int y,int w,int h,int tailX,int tailY,String[] lines,int visible){bubble(x,y,w,h,tailX,tailY,lines,visible,false);}
  void bubble(int x,int y,int w,int h,int tailX,int tailY,String[] lines,int visible,boolean strong){
   c.g.setColor(0x302d2e);c.g.fillRoundRect(c.ox+x*c.s,c.oy+y*c.s,w*c.s,h*c.s,12*c.s,12*c.s);
@@ -43,9 +41,10 @@ final class GuideDialog {
   c.g.setColor(0xc6cfee);c.g.fillRoundRect(c.ox+(x+1)*c.s,c.oy+(y+1)*c.s,(w-2)*c.s,(h-2)*c.s,11*c.s,11*c.s);
   c.g.setColor(0xffffff);c.g.fillRoundRect(c.ox+(x+3)*c.s,c.oy+(y+3)*c.s,(w-6)*c.s,(h-6)*c.s,8*c.s,8*c.s);
   c.g.fillTriangle(c.ox+(x+4)*c.s,c.oy+(y+h/2-5)*c.s,c.ox+(x+4)*c.s,c.oy+(y+h/2+6)*c.s,c.ox+(tailX+3)*c.s,c.oy+tailY*c.s);
-  if(strong){Font previous=c.g.getFont(),font=strongFont();c.g.setFont(font);c.g.setColor(0x087d32);int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();c.g.clipRect(c.ox+(x+6)*c.s,c.oy+(y+3)*c.s,(w-12)*c.s,(h-6)*c.s);for(int r=0;r<lines.length;r++){String line=lines[r];int n=Math.max(0,Math.min(visible,line.length()));if(n>0)c.g.drawString(n==line.length()?line:line.substring(0,n),c.ox+(x+7)*c.s,c.oy+(y+5+r*lineHeight(true))*c.s,Graphics.TOP|Graphics.LEFT);visible-=line.length();}c.g.setClip(cx,cy,cw,ch);c.g.setFont(previous);return;}
-  if(c.speechFont==null)c.speechFont=c.combatRoomArt("font-dungeon-speech");
-  for(int r=0;r<lines.length;r++){String line=lines[r];int tx=x+8,n=Math.max(0,Math.min(visible,line.length()));for(int i=0;i<n;i++){int g=c.glyph(line.charAt(i));c.part(c.speechFont,g%16*8,g/16*10,8,10,tx,y+7+r*11,false);tx+=(c.widths[g]*8+5)/11;}visible-=line.length();}
+  int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();c.g.clipRect(c.ox+(x+6)*c.s,c.oy+(y+3)*c.s,(w-12)*c.s,(h-6)*c.s);
+  Image face=c.army.image(strong?ArmyFont.BOLD:ArmyFont.SMALL,strong?ArmyFont.GREEN:ArmyFont.INK);
+  for(int r=0;r<lines.length;r++){String line=lines[r];int n=Math.max(0,Math.min(visible,line.length()));c.army.draw(line,x+8,y+(strong?5:7)+r*11,strong?ArmyFont.BOLD:ArmyFont.SMALL,face,n);visible-=line.length();}
+  c.g.setClip(cx,cy,cw,ch);
  }
  void draw(){if(!opened)return;q.preload();int py=panelY();if(preview){int vy=py==3?121:75;c.rect(5,vy,310,49,0x372b18);c.pcCenter("TEST NPC "+(previewIndex+1)+"/"+previewCount(),160,vy+4);String label=previewIndex<GuideData.CHAPTERS.length?GuideData.CHAPTERS[previewIndex]:previewIndex<GuideData.STORY.length+COACH.length?"Hướng dẫn thực hành":previewIndex<GuideData.STORY.length+COACH.length+GuideData.GREET.length?"Lời chào":previewIndex<GuideData.STORY.length+COACH.length+GuideData.GREET.length+GuideData.RANDOM.length?"Lời thoại ngẫu nhiên":"Hướng dẫn mới";c.pcCenter(c.pcShort(label,300),160,vy+16);c.pcCenter("< Trước",53,vy+34);c.pcCenter("Sau >",160,vy+34);c.pcCenter("Thoát",267,vy+34);}
   Image face=q.portraits[npc];if(face!=null)c.img(face,11+(87-face.getWidth()/c.s)/2,py+14+(82-face.getHeight()/c.s));
@@ -53,7 +52,7 @@ final class GuideDialog {
   bubble(100,py+20,212,Math.max(28,lines.length*lineHeight(emphasis!=null&&emphasis[page])+14),85,py+49,lines,available,emphasis!=null&&emphasis[page]);
   c.pcText((page+1)+"/"+pages.length+"  Tiếp tục",108,py+96);int x=targetX(),y=targetY();if(page==pages.length-1&&x>=14&&x<=306&&y>=42&&y<240)tour.marker(x-14,y,28,Math.min(28,240-y));
  }
- void arrow(int x,int y){if(arrow==null)arrow=c.combatRoomArt("quest-arrow");if(arrow==null)return;int frame=(int)(System.currentTimeMillis()/40%19);c.part(arrow,frame*28,0,28,42,x-14,y-42,false);}
+ void arrow(int x,int y){if(arrow==null)arrow=c.combatRoomArt("quest-arrow");if(arrow==null)return;int frame=c.lite?0:(int)(System.currentTimeMillis()/40%19);c.part(arrow,frame*28,0,28,42,x-14,y-42,false);}
  boolean coachHit(int x,int y){return x>=54&&x<288&&y>=49&&y<105;}
  void drawCoach(){QuestPractice p=q.practice;if(!p.active||!p.lesson||c.mode!=1||c.game.active!=0||!c.battleControlsVisible()||c.freeCamera||c.powCutinTicks>0||c.combatTitles.size>0)return;int s=p.step;String hint=p.hint();if(hint==null)return;if(coachStep!=s||!hint.equals(coachText)){coachStep=s;coachText=hint;coachLines=wrapStrong(hint,176);}c.img(q.heads[1],56,52);bubble(91,49,197,Math.max(28,coachLines.length*lineHeight(true)+14),82,65,coachLines,10000,true);
   p.drawTarget();

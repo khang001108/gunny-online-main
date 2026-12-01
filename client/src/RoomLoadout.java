@@ -462,8 +462,8 @@ final class RoomLoadout {
         if (dungeonMapCover == null || dungeonCoverStage != selectedStage) {
             dungeonCoverStage = selectedStage;
             dungeonMapCover = NativeUi.fit(c.dungeon.mapCover(selectedStage >= 3 ? 1 : 0), 82 * c.s, 37 * c.s, 0);
-            dungeonMapGreen = c.combatRoomArt("font-pc-green");
-            dungeonMapYellow = c.combatRoomArt("font-pc-yellow");
+            dungeonMapGreen = c.army.image(ArmyFont.SMALL,ArmyFont.GREEN);
+            dungeonMapYellow = c.army.image(ArmyFont.SMALL,ArmyFont.YELLOW);
         }
         c.img(randomMap, 220, 147);
         c.img(dungeonMapCover, 230, 151);

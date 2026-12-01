@@ -57,8 +57,8 @@ final class DungeonConditions {
         c.img(frame, 16, 44);
 
         if (orange == null) {
-            orange = c.combatRoomArt("font-pc-orange");
-            green = c.combatRoomArt("font-pc-green");
+            orange = c.army.image(ArmyFont.SMALL,ArmyFont.ORANGE);
+            green = c.army.image(ArmyFont.SMALL,ArmyFont.GREEN);
         }
 
         final int LEFT_X = 91;

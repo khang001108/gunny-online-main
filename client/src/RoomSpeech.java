@@ -21,7 +21,7 @@ final class RoomSpeech {
     boolean supported;
     private boolean bar, picker;
     private int selected, lastContext, lastRoom, sendRoom, sendPhase, sendEmoji, avatarChatStep;
-    private String outgoing;
+    private String outgoing, nextText; private int nextEmoji;
     private long pollAt;
     private Image input, sendIcon, quickIcon, smile;
 
@@ -47,7 +47,7 @@ final class RoomSpeech {
         lastContext = lastRoom = 0;
         bar = picker = false;
         avatarChatStep=0;
-        outgoing = null;
+        outgoing = nextText = null;
         pollAt = 0;
         for (int i = 0; i < until.length; i++) { until[i] = 0; seen[i] = false; messages[i]=bubbleTexts[i]=null;bubbleLines[i]=null; }
     }
@@ -101,10 +101,11 @@ final class RoomSpeech {
         return false;
     }
 
-    private void compose() {
+    private void compose(){compose("");}
+    private void compose(String initial) {
         bar = true;
-        c.typing.field("Trò chuyện","",96,false,false,14,210,224,new InlineText.Done() {
-            public void accept(String value) { if(context()==FIGHT)bar=false; send(value,-1); }
+        c.typing.field("Trò chuyện",initial,96,false,false,14,210,224,new InlineText.Done() {
+            public void accept(String value) { boolean accepted=send(value,-1);if(c.typing.keyboardSubmit&&context()!=0)compose(accepted?"":value);else if(context()==FIGHT)bar=false; }
         });
     }
 
@@ -145,21 +146,22 @@ final class RoomSpeech {
         return true;
     }
 
-    void send(String value, int emoji) {
+    boolean send(String value, int emoji) {
         int current=refresh();
         value=value.trim();
-        if (current==0 || value.length()==0 && emoji<0) return;
+        if(current==0)return false;if(value.length()==0&&emoji<0)return true;
         if (value.length()>96) value=value.substring(0,96);
         if (net.roomId==0) {
             show(0,value,emoji,3800);
         } else {
-            if (!supported) {c.message("Cập nhật máy chủ 7.8.3 để dùng chat trong phòng.");return;}
-            if (outgoing!=null) {c.message("Đang gửi tin nhắn trước.");return;}
+            if (!supported) {c.message("Cập nhật máy chủ 7.8.3 để dùng chat trong phòng.");return false;}
+            if(outgoing!=null){if(nextText!=null){c.message("Đang gửi tin nhắn trước.");return false;}nextText=value;nextEmoji=emoji;return true;}
             sendRoom=net.roomId;
             sendPhase=current-1;
             sendEmoji=emoji;
             outgoing=value;
         }
+        return true;
     }
 
     String nextRequest(long now) {
@@ -198,11 +200,12 @@ final class RoomSpeech {
         }
     }
 
-    void sent() { outgoing=null; }
+    void sent() { outgoing=null;if(nextText!=null){String value=nextText;int emoji=nextEmoji;nextText=null;send(value,emoji);} }
 
     void failed(String op,String message) {
         if(op.equals("chatroomsend")) {
-            outgoing=null;
+            if(outgoing!=null&&context()==sendPhase+1&&net.roomId==sendRoom)c.typing.restoreEmptyChat(outgoing);
+            outgoing=null;if(nextText!=null){String value=nextText;int emoji=nextEmoji;nextText=null;send(value,emoji);}
             c.message(message==null?"Không gửi được tin nhắn.":message);
         }
         pollAt=System.currentTimeMillis()+3000;
@@ -262,7 +265,8 @@ final class RoomSpeech {
             }
             bubbleTexts[actor]=text;bubbleHud[actor]=hud;bubbleLines[actor]=lines;
         }
-        int top=36+actor/2*36;
+        // All HUD avatars share the same y coordinate. Keep the tail short for every actor.
+        int top=y+9;
         if(hud)c.drawSpeechBubble(x,y,lines,top,true);
         else c.drawSpeechBubble(x,y,lines,4);
         if(text.length()==0){

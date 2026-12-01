@@ -26,10 +26,11 @@ final class OnlineRooms implements CommandListener {
     Image map(int i){int index=(local()?c.offlineLobby.listMap(i):net.roomMaps[i])+1;if(index<0||index>=cardMaps.length)index=0;if(cardMaps[index]==null)cardMaps[index]=c.combatRoomArt("roomlist-map"+index);return cardMaps[index];}
     void list(){matches=0;for(int i=0;i<roomCount();i++)if(filter==0||filter==1&&kind(i)!=2||filter==2&&kind(i)==2)visible[matches++]=i;page=Math.max(0,Math.min(page,Math.max(0,(matches-1)/4)));}
     OnlineRooms(OnlineClient owner){net=owner;c=owner.c;}
-    void load(){if(background!=null)return;loadToolbar();background=c.combatRoomArt("roomlist-background");card=c.combatRoomArt("roomlist-card-free");challengeCard=c.combatRoomArt("roomlist-card-challenge");filterArt=c.combatRoomArt("roomlist-filter");searchArt=c.combatRoomArt("roomlist-search");lock=c.combatRoomArt("roomlist-lock");font=c.combatRoomArt("roomlist-font");}
+    void load(){if(background!=null)return;loadToolbar();background=c.combatRoomArt("roomlist-background");card=c.combatRoomArt("roomlist-card-free");challengeCard=c.combatRoomArt("roomlist-card-challenge");filterArt=c.combatRoomArt("roomlist-filter");searchArt=c.combatRoomArt("roomlist-search");lock=c.combatRoomArt("roomlist-lock");font=c.army.image(ArmyFont.SMALL,ArmyFont.INK);}
     void releaseArt(){toolbarTouch=false;for(int i=0;i<10;i++)toolIcons[i]=null;toolbar=background=card=challengeCard=filterArt=searchArt=lock=font=null;for(int i=0;i<7;i++)cardMaps[i]=null;}
     void glow(int id,int x,int y,int w,int h){if(net.selection==id)c.drawSelectionGlow(x,y,w,h);}
-    void text(String value,int x,int y){for(int i=0;i<value.length();i++){int glyph=c.glyph(value.charAt(i));c.part(font,glyph%16*8,glyph/16*10,8,10,x,y,false);x+=(c.widths[glyph]*8+5)/11;}}
+    void text(String value,int x,int y){c.army.draw(value,x,y,ArmyFont.SMALL,font);}
+
     void drawToolbar(int selected){
         loadToolbar();
         c.img(toolbar,0,195);

@@ -129,7 +129,7 @@ final class LobbyChat {
         pollAt = 0;
         renderedChannel = CLOSED;
         generation++;
-        if(local){backdrop=quickIcon=smileIcon=sendIcon=faces=closeIcon=input=facePanel=null;
+        if(local||c.lite){backdrop=quickIcon=smileIcon=sendIcon=faces=closeIcon=input=facePanel=null;
             for(int i=0;i<portraitImages.length;i++){portraitImages[i]=null;portraitKeys[i]=null;}}
     }
 
@@ -148,7 +148,7 @@ final class LobbyChat {
         channel = PUBLIC;
         blockedReadUntil = 0;
         socialContactsAt = 0;
-        sending = false;
+        sending = false;nextText=null;
         queued = "";
         readId = seenId = 0;
     }
@@ -245,7 +245,7 @@ final class LobbyChat {
             queued = "";
             return op;
         }
-        if (opened && channel > 0 && !c.typing.active() && !c.popup.opened && !emojiPicker && !namePicker
+        if (opened && channel > 0 && (!c.typing.active()||c.typing.editingChat()) && !c.popup.opened && !emojiPicker && !namePicker
                 && !quick.opened && !c.presentation.settings
                 && renderedChannel == channel && renderedId > seenId) {
             readChannel = channel;
@@ -357,16 +357,12 @@ final class LobbyChat {
             note = "";
         } else if (op.equals("chatsend")) {
             if (channel == sendChannel && generation == sendGeneration) {
-                draft = "";
-                completedMention = "";
-                draftEmoji = -1;
                 cursor = 0;
                 first = selected = 0;
-                generation++;
             }
             sending = false;
             pollAt = 0;
-            note = "";
+            note = "";sendNext();
         } else if (op.equals("chatread")) {
             pollAt = 0;
         }
@@ -375,7 +371,7 @@ final class LobbyChat {
     void failed(String op, String message) {
         if (op.startsWith("chatroom")) { roomSpeech.failed(op,message); return; }
         loading = false;
-        if (op.equals("chatsend")) sending = false;
+        if (op.equals("chatsend")) {sending=false;if(opened&&channel==sendChannel&&generation==sendGeneration&&draft.length()==0){if(!c.typing.restoreEmptyChat(outgoing)){if(!c.typing.active())draft=outgoing;}}sendNext();}
         if (op.equals("chatread")) {
             // Retry after a fresh poll instead of repeatedly acknowledging a failed request.
             renderedChannel = CLOSED;
@@ -391,12 +387,13 @@ final class LobbyChat {
 
     private long blockedReadUntil;
     private boolean sending;
+    private String nextText; private int nextEmoji,nextChannel,nextGeneration;
     private int sendEmoji, sendGeneration, pickerFirst, pickerSelected;
 
     private void compose() {
-        if (channel < PUBLIC || sending) return;
+        if (channel < PUBLIC) return;
         c.typing.field("Trò chuyện",draft,160,false,false,20,INPUT_Y+3,210,new InlineText.Done(){
-            public void accept(String value) { draft=value; submitDraft(); }
+            public void accept(String value) { draft=value; submitDraft(); if(c.typing.keyboardSubmit&&opened&&!namePicker&&!queued.equals("chatmentions"))compose(); }
         });
     }
 
@@ -407,7 +404,7 @@ final class LobbyChat {
     }
 
     private void submitDraft() {
-        if (channel < PUBLIC || sending || queued.length() > 0) return;
+        if (channel < PUBLIC) return;
         String value = draft.trim();
         if (value.length() == 0 && draftEmoji < 0) return;
         if(local){
@@ -422,13 +419,23 @@ final class LobbyChat {
             suggest();
             return;
         }
-        sendChannel = channel;
-        sendGeneration = generation;
-        outgoing = value;
-        sendEmoji = draftEmoji;
-        sending = true;
-        note = "Đang gửi...";
-        queued = "chatsend";
+        if(sending){
+            if(nextText!=null){note="Đang gửi, thử lại sau.";return;}
+            nextText=value;nextEmoji=draftEmoji;nextChannel=channel;nextGeneration=generation;
+        }else{
+            if(queued.length()>0){note="Đang xử lý, thử lại sau.";return;}
+            startSend(value,draftEmoji,channel,generation);
+        }
+        draft="";draftEmoji=-1;completedMention="";
+    }
+
+    private void startSend(String value,int emoji,int target,int gen){
+        sendChannel=target;sendGeneration=gen;outgoing=value;sendEmoji=emoji;sending=true;note="Đang gửi...";queued="chatsend";
+    }
+    private void sendNext(){
+        if(nextText==null)return;
+        String value=nextText;nextText=null;
+        if(net.logged)startSend(value,nextEmoji,nextChannel,nextGeneration);
     }
 
     private int mentionStart(String value) {
@@ -575,7 +582,7 @@ final class LobbyChat {
     boolean pointer(int x, int y) {
         if (!lobby()) return false;
         if (!opened) {
-            if (x >= 278 && x < 320 && y >= 0 && y < 38) { toggle(); return true; }
+            if (c.mode==0 && x >= 278 && x < 320 && y >= 0 && y < 38) { toggle(); return true; }
             return false;
         }
         if (quick.opened) { quick.pointer(x, y); return true; }
@@ -716,11 +723,11 @@ final class LobbyChat {
     }
     private String[] wrapBody(String body,int limit){
         String[] lines={"",""};int end=0;
-        while(end<body.length()&&c.textWidth(body.substring(0,end+1))<=limit)end++;
+        while(end<body.length()&&c.army.width(body.substring(0,end+1),ArmyFont.BOLD)<=limit)end++;
         if(end==body.length()){lines[0]=body;return lines;}
         int space=body.lastIndexOf(' ',end);if(space>0)end=space;
         end=Math.max(1,end);lines[0]=body.substring(0,end);String tail=body.substring(end).trim();
-        if(c.textWidth(tail)>limit){while(tail.length()>0&&c.textWidth(tail+"...")>limit)tail=tail.substring(0,tail.length()-1);tail+="...";}
+        if(c.army.width(tail,ArmyFont.BOLD)>limit){while(tail.length()>0&&c.army.width(tail+"...",ArmyFont.BOLD)>limit)tail=tail.substring(0,tail.length()-1);tail+="...";}
         lines[1]=tail;return lines;
     }
     private void drawMessages() {
@@ -731,20 +738,20 @@ final class LobbyChat {
             if(head!=null)c.img(head,ax,y+9);else c.pcCenter("?",ax+12,y+16);
             if(m.wrappedBody==null)m.wrappedBody=wrapBody(m.body,m.emoji>=0?174:194);
             String[] lines=m.wrappedBody;
-            int textW=Math.max(c.textWidth(lines[0]),c.textWidth(lines[1]));int w=Math.min(204,Math.max(36,textW+(m.emoji>=0?28:10)));
+            int textW=Math.max(c.army.width(lines[0],ArmyFont.BOLD),c.army.width(lines[1],ArmyFont.BOLD));int w=Math.min(204,Math.max(36,textW+(m.emoji>=0?28:10)));
             int x=mine?263-w:56, tail=mine?x+w:x, tip=mine?tail+6:tail-6;
             c.pcText(c.pcShort(m.author,w),x+2,y);
-            int h=lines[1].length()>0?30:18;if(m.emoji>=0)h=Math.max(h,20);
-            int by=y+9;int color=mine?0xddeed0:0xf1e6d2;
+            int h=lines[1].length()>0?28:18;if(m.emoji>=0)h=Math.max(h,20);
+            int by=y+11;int color=mine?0xddeed0:0xf1e6d2;
             c.g.setColor(0xa18b66);c.g.fillRoundRect(c.ox+x*c.s,c.oy+by*c.s,w*c.s,h*c.s,8*c.s,8*c.s);
             c.g.setColor(color);c.g.fillRoundRect(c.ox+(x+1)*c.s,c.oy+(by+1)*c.s,(w-2)*c.s,(h-2)*c.s,7*c.s,7*c.s);
             c.g.fillTriangle(c.ox+tail*c.s,c.oy+(by+6)*c.s,c.ox+tail*c.s,c.oy+(by+12)*c.s,c.ox+tip*c.s,c.oy+(by+9)*c.s);
-            c.text(lines[0],x+4,by+2);if(lines[1].length()>0)c.text(lines[1],x+4,by+15);
+            Image bodyFont=c.army.image(ArmyFont.BOLD,ArmyFont.INK);c.army.draw(lines[0],x+4,by+2,ArmyFont.BOLD,bodyFont);if(lines[1].length()>0)c.army.draw(lines[1],x+4,by+15,ArmyFont.BOLD,bodyFont);
             if(m.emoji>=0)drawEmoji(m.emoji,x+w-21,by+2);
             if(index==selected)c.drawSelectionGlow(x-1,by-1,w+2,h+1);
         }
         if (historyCount == 0) c.pcCenter(loading ? "Đang tải..." : "Chưa có tin nhắn", 160, 114);
-        if (!local && channel > PUBLIC && drawn > 0 && first == 0 && cursor == 0 && !c.typing.active() && !c.popup.opened
+        if (!local && channel > PUBLIC && drawn > 0 && first == 0 && cursor == 0 && (!c.typing.active()||c.typing.editingChat()) && !c.popup.opened
                 && !quick.opened && !c.presentation.settings && System.currentTimeMillis() >= blockedReadUntil) {
             renderedId = history[0].id;
             renderedChannel = channel;

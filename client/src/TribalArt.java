@@ -51,8 +51,8 @@ final class TribalArt {
   if(scenePrepared)return;scenePrepared=true;
   sceneArt[0]=safeLoad("hf24-gold-death");sceneArt[1]=safeLoad("hf24-red-rebirth");
   sceneArt[2]=safeLoad("hf24-bean-grow");sceneArt[3]=safeLoad("hf24-bean-talk");
-  sulanTitle=safeLoad("tribal-sulan-title");redSpeech=safeLoad("font-sulan-red");
-  if(c.speechFont==null)c.speechFont=safeLoad("font-dungeon-speech");
+  sulanTitle=safeLoad("tribal-sulan-title");redSpeech=c.army.image(ArmyFont.SMALL,ArmyFont.RED);
+  if(c.speechFont==null)c.speechFont=c.army.image(ArmyFont.SMALL,ArmyFont.INK);
   try{c.impactArt(0);c.impactArt(5);}catch(OutOfMemoryError low){}
  }
  boolean drawScene(int kind,int row,int tick,int cell,int x,int y,boolean flip){
@@ -60,7 +60,7 @@ final class TribalArt {
   if(i<0||sceneArt[i]==null)return false;
   int sx=i==0?20:i==1?10:i==2?12:0,sy=i==0?26:i==1?20:i==2?14:0;
   int w=i==0?58:i==1?72:i==2?33:56,h=i==0?68:i==1?76:i==2?42:56;
-  c.part(sceneArt[i],tick%4*w,tick/4*h,w,h,x-cell/2+(flip?cell-sx-w:sx),y-cell+5+sy,flip);return true;
+  c.part(sceneArt[i],c.lite?0:tick%4*w,c.lite?0:tick/4*h,w,h,x-cell/2+(flip?cell-sx-w:sx),y-cell+5+sy,flip);return true;
  }
  void header(int kind){if(headers[kind]==null)headers[kind]=safeLoad("tribal797-portrait-"+kind);c.img(headers[kind],0,10);}
  void draw(int actor){
@@ -95,7 +95,7 @@ final class TribalArt {
    boolean split=rowAtlas(kind);Image art=split?poseRow(kind,row):atlas(kind);int drawRow=split?0:row;
    // In a transient allocation failure use the moving idle row, never permanently lock a sprite.
    if(art==null&&split&&row!=0){art=poseRow(kind,0);tick=poseClock()/3%8;}
-   if(art!=null)c.part(art,tick*cell,drawRow*cell,cell,cell,x-cell/2,y-cell+5,u.face>0);
+   if(art!=null)c.part(art,c.lite?0:tick*cell,drawRow*cell,cell,cell,x-cell/2,y-cell+5,u.face>0);
    else c.rect(x-7,y-22,14,22,u.team==0?0x50ba68:0xbd6739);
   }
   if(u.hp<=0)return;
@@ -117,9 +117,9 @@ final class TribalArt {
   int frame=ball.weapon==TribalRules.FIRE_SHOT?ball.age/6%8:c.flightDirection(ball.vx,ball.vy)/2;
   c.part(missiles,frame*32,row*32,32,32,ball.x/256-c.cameraX-16,ball.y/256-c.cameraY-16,false);
  }
- void trail(int x,int y,int weapon,int age,int frame){int id=weapon==TribalRules.FIRE_SHOT?0:8;int size=c.projectileArtSize(id),fade=Math.min(5,age*6/Math.max(1,18));c.part(c.trailArt[id],frame*size,fade*size,size,size,x-size/2,y-size/2,false);}
+ void trail(int x,int y,int weapon,int age,int frame){int id=weapon==TribalRules.FIRE_SHOT?0:8;int size=c.projectileArtSize(id),fade=Math.min(5,age*6/Math.max(1,18));c.part(c.trailArt[id],c.lite?0:frame*size,c.lite?0:fade*size,size,size,x-size/2,y-size/2,false);}
 
- void impact(Battle.Blast blast){int frame=Math.min(11,blast.time*12/25),weapon=blast.weapon==TribalRules.FIRE_SHOT?0:5;Image art=c.impactArt[weapon];if(art==null)try{art=c.impactArt(weapon);}catch(OutOfMemoryError low){}if(art==null){c.oval(blast.x-c.cameraX-5,blast.y-c.cameraY-5,10,10,0xff9844);return;}c.part(art,frame%4*96,frame/4*96,96,96,blast.x-c.cameraX-48,blast.y-c.cameraY-48,false);}
+ void impact(Battle.Blast blast){int frame=Math.min(11,blast.time*12/25),weapon=blast.weapon==TribalRules.FIRE_SHOT?0:5;Image art=c.impactArt[weapon];if(art==null)try{art=c.impactArt(weapon);}catch(OutOfMemoryError low){}if(art==null){c.oval(blast.x-c.cameraX-5,blast.y-c.cameraY-5,10,10,0xff9844);return;}c.part(art,c.lite?0:frame%4*96,c.lite?0:frame/4*96,96,96,blast.x-c.cameraX-48,blast.y-c.cameraY-48,false);}
  void boss(int actor,int y){
   Battle.Unit u=c.game.units[actor];if(u.npc<4||u.npc>15||u.maxHp<=0)return;if(healthFrame==null)healthFrame=safeLoad("npc780-boss-frame");if(healthBar==null)healthBar=safeLoad("npc780-boss-hp");
   int x=171,percent=Math.max(0,u.hp)*100/Math.max(1,u.maxHp);c.img(healthFrame,x,y);
@@ -181,8 +181,8 @@ final class TribalArt {
   int height=talkLines.length*11+10,feet=u.y-c.cameraY+6;
   boolean below=y<65+height+9&&feet+height+9<=240;
   int tip=below?feet:y,top=below||y>=65+height+9?65:4;
-  if(SulanRules.red(b)){if(redSpeech==null)redSpeech=safeLoad("font-sulan-red");c.speechOverride=redSpeech;}
-  try{if(c.speechFont==null)c.speechFont=safeLoad("font-dungeon-speech");if(c.speechFont==null){if(talkLines.length>0)c.pcCenter(talkLines[0],160,75);return;}if(x>=0&&x<320&&y>=0&&y<240)c.drawSpeechBubble(x,tip,talkLines,top,below);}finally{c.speechOverride=null;}
+  if(SulanRules.red(b)){if(redSpeech==null)redSpeech=c.army.image(ArmyFont.SMALL,ArmyFont.RED);c.speechOverride=redSpeech;}
+  try{if(c.speechFont==null)c.speechFont=c.army.image(ArmyFont.SMALL,ArmyFont.INK);if(c.speechFont==null){if(talkLines.length>0)c.pcCenter(talkLines[0],160,75);return;}if(x>=0&&x<320&&y>=0&&y<240)c.drawSpeechBubble(x,tip,talkLines,top,below);}finally{c.speechOverride=null;}
  }
  void worldEffects(){
   Battle b=c.game;

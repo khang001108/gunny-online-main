@@ -24,6 +24,7 @@ public final class HudSpeechCheck {
   check(Arrays.equals(pixels(first),pixels(distant)),"Legacy battle emoji is visible beside HUD portrait for an offscreen sender");
   check((distantPixel(distant,124,30,scale)&0xffffff)!=0x13579b,"Emoji balloon shares the upward sender pointer");
   c.emotions.reset();c.game.teams=true;c.game.unitCount=6;net.count=6;
+  check(c.teamPortraitX(5)+26<=248,"Last avatar including selection glow fits before minimap");
   message(speech,42,4,"",64);first=draw(c,0);distant=draw(c,400);
   check(Arrays.equals(pixels(first),pixels(distant)),"3v3 expanded emoji follows its own HUD portrait");
   c.mode=16;net.phase=0;message(speech,42,0,"Chat phòng chờ",-1);
@@ -40,7 +41,7 @@ public final class HudSpeechCheck {
  static javax.microedition.lcdui.Image draw(PhoneCanvas c,int camera){
   var image=javax.microedition.lcdui.Image.createImage(320*c.s,240*c.s);c.g=image.getGraphics();c.g.setColor(0x13579b);c.g.fillRect(0,0,image.getWidth(),image.getHeight());
   c.cameraX=camera;c.cameraY=0;c.net.chat.roomSpeech.beginFrame();
-  if(c.game.teams)for(int i=0;i<6;i++)c.drawTurnPortrait(i,i%2==0?70+i/2*24:190+i/2*24,1);
+  if(c.game.teams)for(int i=0;i<6;i++)c.drawTurnPortrait(i,c.teamPortraitX(i),1);
   else{c.drawTurnPortrait(0,112,1);c.drawTurnPortrait(1,184,1);}
   c.emotions.draw();c.net.chat.roomSpeech.draw();return image;
  }

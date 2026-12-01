@@ -10,6 +10,7 @@ final class InlineText {
     private String label, value;
     private int mode, room, max, cursor, x, y, width;
     private boolean numeric, secret, panel, chatField, telex = true;
+    boolean keyboardSubmit;
     private Image popupFrame, popupClose, popupInput, popupButton;
     private int skinScale;
     // Boxed editor: 248 x 86; input and buttons retain their original anchors.
@@ -39,7 +40,7 @@ final class InlineText {
     private void start(String title, String initial, int limit, boolean digits, boolean masked,
                        int left, int top, int w, boolean boxed, Done action) {
         label = title;
-        chatField = "Trò chuyện".equals(title);
+        chatField = "Trò chuyện".equals(title)||"Chat phòng".equals(title);
         value = initial;
         cursor = initial.length();
         max = limit;
@@ -61,6 +62,8 @@ final class InlineText {
     }
 
     void cancel() { done = null; value = ""; }
+    boolean editingChat(){return active()&&chatField;}
+    boolean restoreEmptyChat(String text){if(!active()||!chatField||value.length()!=0)return false;value=text;cursor=value.length();return true;}
 
     void finish() {
         if (!active()) return;
@@ -69,6 +72,8 @@ final class InlineText {
         cancel();
         action.accept(result);
     }
+
+    private void finishKey(){keyboardSubmit=true;try{finish();}finally{keyboardSubmit=false;}}
 
     boolean key(int key) {
         if (!active()) return false;
@@ -81,7 +86,7 @@ final class InlineText {
         }
         if (chatField && key == Canvas.KEY_POUND) { telex = !telex; return true; }
         if (key == -7 || key == 27) cancel();
-        else if (key == 13 || key == 10 || key == -6 || key == -5) finish();
+        else if (key == 13 || key == 10 || key == -6 || key == -5) finishKey();
         else if (key == 8 || key == -8 || key == 127) {
             if (cursor > 0) {
                 value = value.substring(0, cursor - 1) + value.substring(cursor);
@@ -92,7 +97,7 @@ final class InlineText {
                 int action = c.getGameAction(key);
                 if (action == Canvas.LEFT && cursor > 0) cursor--;
                 if (action == Canvas.RIGHT && cursor < value.length()) cursor++;
-                if (action == Canvas.FIRE) finish();
+                if (action == Canvas.FIRE) finishKey();
             } catch (IllegalArgumentException ignored) {}
         } else if (key >= 32 && key <= 0xffff && (key < 127 || key >= 160)
                 && (!numeric || key >= '0' && key <= '9')  ) {
