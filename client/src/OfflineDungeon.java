@@ -5,7 +5,7 @@ final class OfflineDungeon {
  boolean localGuest,guestReady,searching;long readyAt,searchUntil,nextJoin,nextRoomChat,roomLineUntil;String roomLine="";int chatIndex,roomSpeaker=-1;
  int closedSlots,localRoomId;String localTitle="Phó bản vui vẻ";
  OfflineDungeon(PhoneCanvas canvas){c=canvas;}
- void open(){active=false;localGuest=guestReady=searching=false;roomLine="";roomSpeaker=-1;roomLineUntil=nextRoomChat=0;localRoomId=0;localTitle="Phó bản vui vẻ";stage=0;allies[0]=allies[1]=-1;closedSlots=0;picker=false;c.roomSelection=29;c.mode=19;}
+ void open(){active=false;localGuest=guestReady=searching=false;roomLine="";roomSpeaker=-1;roomLineUntil=0;nextJoin=System.currentTimeMillis()+2000;nextRoomChat=nextJoin+3000;localRoomId=199;localTitle="Phó bản vui vẻ";stage=0;allies[0]=allies[1]=-1;closedSlots=0;picker=false;c.roomSelection=29;c.mode=19;}
  int roomActor(int seat){return localGuest&&seat<2?2-seat*2:seat*2;}
  void tickRoom(long now){if(active||localRoomId<=0||picker||c.dungeon.rewardsOpen||c.net.social.opened||c.popup.opened||c.offlineLobby.friendsOverlay||c.typing.active())return;
   if(searching){if(now>=searchUntil){searching=guestReady=false;begin();}return;}
@@ -25,7 +25,7 @@ final class OfflineDungeon {
  }
  void key(int key,int dir,boolean ok){
   if(searching){if(key=='0'||key==-7||key=='o'||key=='O'){searching=guestReady=false;}return;}
-  if(key=='0'&&!picker&&!c.net.social.opened){active=false;c.openLobby();return;}
+  if((key=='0'||key=='o'||key=='O')&&!picker&&!c.net.social.opened){c.dungeon.leaveWaiting();return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupKey(key,dir,ok);
   else if(!picker && (key=='g' || key=='G'))c.openCheats();
   else c.dungeon.keyRoom(false,key,dir,ok);
@@ -38,7 +38,8 @@ final class OfflineDungeon {
  void begin(){
   fillGuestAllies();active=true;settled=skipped=false;if(stage<1)stage=1;kills=spawned=alive=0;prepare();
  }
- void returnForBoss(){active=false;stage=stage>=3?DungeonRewards.nextTribal(stage):2;c.roomSelection=5;c.mode=19;}
+ void returnForBoss(){c.returnOfflineEncounter(true);}
+ void returnRoom(int nextStage){active=settled=skipped=picker=guestReady=searching=false;stage=nextStage;kills=spawned=alive=0;readyAt=searchUntil=0;roomSpeaker=-1;roomLine="";roomLineUntil=0;nextJoin=System.currentTimeMillis()+2000;nextRoomChat=nextJoin+3000;c.dungeon.closeRewards();c.loadout.resetFocus();c.net.waiting.releaseArt();c.roomSelection=5;c.mode=19;}
  void prepare(){
   try{
    Battle b=c.game;
@@ -74,7 +75,7 @@ final class OfflineDungeon {
     AntCaveRules.startQueenIntro(b);
    }
    c.observeOffline();c.loadTicks=0;c.mode=14;
-  }catch(Exception e){active=false;c.mode=19;c.popup.notice(DungeonScreen.TITLE,"Không tải được ải viễn chinh");}
+  }catch(Exception e){c.returnOfflineEncounter(false);c.popup.notice(DungeonScreen.TITLE,"Không tải được ải viễn chinh");}catch(OutOfMemoryError low){c.returnOfflineEncounter(false);c.popup.notice(DungeonScreen.TITLE,"Không đủ bộ nhớ để tải ải viễn chinh");}
  }
  int allyAt(int actor) { return actor==2||actor==4 ? allies[actor/2-1] : -1; }
  private void prepareAlly(Battle battle, int slot) throws java.io.IOException {

@@ -68,8 +68,8 @@ public final class ReturnRoomClientCheck {
   c.game.balls[0].x=400*256;for(int i=0;i<40;i++)c.followCamera();check(c.cameraX==160,"Camera tracks projectile across map");
   c.game.ballCount=0;c.game.balls[0]=null;
   net.ack=10;net.sequence=13;net.sentMax=12;net.queueCount=3;net.returnToWaitingRoom();check(net.sequence==10&&net.sentMax==10&&net.ack==10,"Discarded queued commands rebase to acknowledged sequence");net.acknowledgeCommands(12);check(net.sequence==12&&net.sentMax==12,"Server ACK can advance the next local command");check(!net.inBattle&&c.mode==16&&net.queueCount==0,"Returning clears battle state and opens waiting room");
-  net.inBattle=false;c.offlineDungeon.active=false;net.results.leave();check(c.mode==10,"Offline PVP returns to setup");
-  c.offlineDungeon.active=true;c.offlineDungeon.stage=2;net.results.leave();check(c.mode==19&&!c.offlineDungeon.active&&c.offlineDungeon.stage==1,"Offline dungeon returns to setup");
+  net.inBattle=false;net.logged=false;c.entry.offline=true;c.offlineDungeon.active=false;c.offlineLobby.match=false;net.results.leave();check(c.mode==0&&c.offlineLobby.browser(),"Roomless Offline PVP returns to room list");
+  c.offlineDungeon.active=true;c.offlineDungeon.localRoomId=199;c.offlineDungeon.stage=2;net.results.leave();check(c.mode==19&&!c.offlineDungeon.active&&c.offlineDungeon.stage==1,"Offline dungeon returns to setup");
   net.stop();c.stop();System.exit(0);
  }
 }

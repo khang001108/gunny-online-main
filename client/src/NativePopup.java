@@ -73,7 +73,7 @@ final class NativePopup {
   if(action==OfflineReset.CONFIRM){boolean reset=selected==1;dismiss();if(reset&&c.presentation.canResetOffline()){try{OfflineReset.schedule();c.app.quit();}catch(Exception e){notice("Khôi phục","Không lưu được yêu cầu. Dữ liệu vẫn giữ nguyên.");}}return;}
   if(action==GameEntry.CHOOSE){c.entry.choose(selected);return;}
   if(action==INVITE_TEAM){if(c.net.social.respond(selected==0))opened=false;return;}
-  if((action==2||action==3&&selected==1)&&c.net.pending.length()>0)return;
+  if((action==2||action==3&&selected==1&&c.onlineBattle())&&c.net.pending.length()>0)return;
   if(action==CONFIRM_QUIT){
    boolean quit=selected==1;
    dismiss();
@@ -85,7 +85,7 @@ final class NativePopup {
    dismiss();
    return;
   }
-  int callback=action,index=selected;if((callback==70||callback==1)&&index==1){openRange(true);return;}opened=false;if(callback==70){resumeOffline();if(index==2){QuestPractice p=c.quests.practice;p.start(p.lesson,p.survival,p.weapon,p.map);}else if(index==3)c.quests.practice.leave();}else if(callback==34){if(index==1)c.dungeon.beginPicker(true);}else if(callback==32){if(index==1&&c.net.request("logout"))c.presentation.settings=false;}else if(callback==31){if(index==1)c.stoneShop.confirmConversion();}else if(callback==DungeonScreen.CONFIRM_LEAVE_CAMPAIGN){if(index==1)c.dungeon.confirmLeaveWaiting();}else if(callback==DungeonScreen.CONFIRM_SOLO){if(index==0)c.dungeon.confirmSolo(skipHint);}else if(callback==StoneShop.CONFIRM_PURCHASE){if(index==1)c.stoneShop.confirmPurchase();}else if(callback==1){if(index==0)resumeOffline();else if(index==2)c.presentation.settings=true;else if(index==3)open("Thoát trận","Bạn muốn rời trận đang chơi?",new String[]{"Ở lại","Thoát trận"},3);}else if(callback==3){resumeOffline();if(index==1){if(c.onlineBattle())c.net.request(c.net.roomKind==3?"dungeonretreat":c.net.roomKind==1?"leave":"pvpretreat");else c.openLobby();}}else if(callback==4){c.notices.confirm();}else if(callback==2){c.net.departureVersion=c.net.departure.alertVersion;c.net.departureFinish=index==1;c.net.request("departure");}
+  int callback=action,index=selected;if((callback==70||callback==1)&&index==1){openRange(true);return;}opened=false;if(callback==70){resumeOffline();if(index==2){QuestPractice p=c.quests.practice;p.start(p.lesson,p.survival,p.weapon,p.map);}else if(index==3)c.quests.practice.leave();}else if(callback==34){if(index==1)c.dungeon.beginPicker(true);}else if(callback==32){if(index==1&&c.net.request("logout"))c.presentation.settings=false;}else if(callback==31){if(index==1)c.stoneShop.confirmConversion();}else if(callback==DungeonScreen.CONFIRM_LEAVE_CAMPAIGN){if(index==1)c.dungeon.confirmLeaveWaiting();}else if(callback==DungeonScreen.CONFIRM_SOLO){if(index==0)c.dungeon.confirmSolo(skipHint);}else if(callback==StoneShop.CONFIRM_PURCHASE){if(index==1)c.stoneShop.confirmPurchase();}else if(callback==1){if(index==0)resumeOffline();else if(index==2)c.presentation.settings=true;else if(index==3)open("Thoát trận","Bạn muốn rời trận đang chơi?",new String[]{"Ở lại","Thoát trận"},3);}else if(callback==3){resumeOffline();if(index==1){if(c.onlineBattle())c.net.request(c.net.roomKind==3?"dungeonretreat":c.net.roomKind==1?"leave":"pvpretreat");else c.returnOfflineEncounter(false);}}else if(callback==4){c.notices.confirm();}else if(callback==2){c.net.departureVersion=c.net.departure.alertVersion;c.net.departureFinish=index==1;c.net.request("departure");}
  }
  void key(int key,int dir,boolean ok){
   if(rangeOpen()){

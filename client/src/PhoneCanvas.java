@@ -208,8 +208,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     boolean canFinishLoading(){return loadTicks>=60&&vip.battleReady&&(!onlineBattle()||net.phase==1);}
     void tickLoading() {
         if (mode == 14) {
+            if(!onlineBattle()&&popup.pausedOffline)return;
             // Never report ready to the server until local assets have been prepared.
-            if(loadTicks==59&&!vip.battleReady)prepareBattleAssets();
+            if(loadTicks==59&&!vip.battleReady){
+                if(!onlineBattle()&&!onlineAccount()&&!offlineTest&&!quests.practice.active){
+                    try{prepareBattleAssets();}
+                    catch(RuntimeException error){returnOfflineEncounter(false);message("Không tải được tài nguyên trận.");return;}
+                    catch(OutOfMemoryError low){returnOfflineEncounter(false);message("Không đủ bộ nhớ để tải trận.");return;}
+                }else prepareBattleAssets();
+            }
             if(loadTicks<60)loadTicks++;
             if (canFinishLoading()) {
                 mode = 1;
@@ -1404,9 +1411,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                             }
                         } catch (Throwable e) {
                             message("Không đủ bộ nhớ. Hãy khởi động lại game.");
-                            if(lite)releaseBattleArt();
-                            mode = 0;
-                            if(offlineTest){releaseBattleArt();finishOfflineTest();}
+                            if(!onlineBattle()&&!onlineAccount()&&!quests.practice.active&&!offlineTest){
+                                returnOfflineEncounter(false);
+                                message("Không tải được trận. Đã trở về phòng hoặc sảnh.");
+                            }else{
+                                if(lite)releaseBattleArt();
+                                mode = 0;
+                                if(offlineTest){releaseBattleArt();finishOfflineTest();}
+                            }
                         }
                     }
                     if(mode==1&&!vip.battleReady)prepareBattleAssets();
@@ -1784,6 +1796,31 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void observeOffline(){offlineCombat=new CombatTracker(game){protected void onTitle(int actor,int title,int turn){super.onTitle(actor,title,turn);combatTitles.local(actor,title);}};game.combatObserver=offlineCombat;}
+
+    // Same return destination for result cards, retreat and loading failure.
+    // Save the room context before openLobby clears the encounter flags.
+    void returnOfflineEncounter(boolean completed) {
+        if(onlineBattle()||onlineAccount())return;
+        if(quests.practice.active){quests.practice.leave();return;}
+        if(offlineTest){openLobby();return;}
+        boolean expedition=offlineDungeon.active;
+        boolean party=offlineLobby.match&&!offlineLobby.quickMatch&&offlineLobby.room>0;
+        int group=offlineLobby.kind;
+        int nextStage=OfflineReturn.dungeonStage(offlineDungeon.stage,completed,game.winner==0);
+        int destination=OfflineReturn.destination(expedition,party,offlineDungeon.localRoomId>0);
+        popup.opened=false;popup.resumeOffline();presentation.settings=false;
+        typing.cancel();pressTouch=-1;held=fireKey=cameraHeld=0;
+        net.social.opened=net.social.offlineInvite=false;
+        net.create.opened=net.create.locked=false;net.create.secret="";
+        net.chat.leaveWaitingRoom();net.chat.roomSpeech.reset();emotions.reset();
+        net.results.reset();game.combatObserver=null;offlineCombat=null;
+        offlineDungeon.searching=offlineDungeon.guestReady=false;
+        openLobby();
+        if(destination==OfflineReturn.DUNGEON_ROOM){offlineDungeon.returnRoom(nextStage);return;}
+        offlineLobby.open(destination==OfflineReturn.DUNGEON_LIST?2:destination==OfflineReturn.PARTY_ROOM?group:0);
+        if(destination==OfflineReturn.PARTY_ROOM)offlineLobby.returnRoom();
+        else {offlineLobby.room=0;offlineLobby.match=false;offlineLobby.quickMatch=false;}
+    }
 
     void openLobby() {
         releaseBattleArt();
@@ -4206,6 +4243,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if (mode == 14) {
+            if(!onlineBattle()&&!offlineTest&&!quests.practice.active&&(key=='0'||key==-7||key=='o'||key=='O')){
+                popup.pausedOffline=true;
+                popup.open("Thoát trận","Bạn muốn rời trận đang tải?",new String[]{"Ở lại","Thoát trận"},3);
+                return;
+            }
             if (ok && canFinishLoading()) {
                 mode = 1;
                 releaseLoadingArt();
@@ -4501,7 +4543,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if(k=='o'){
             if(localRoom){offlineLobby.leaveRoom();return true;}
-            if(expedition){offlineDungeon.active=false;openLobby();return true;}
+            if(expedition){dungeon.leaveWaiting();return true;}
             if(legacy){openLobby();return true;}
             if(online){if(net.roomId>0){if(net.roomKind==3)dungeon.leaveWaiting();else net.request("leave");}else net.returnHome();return true;}
             if(home&&offlineLobby.browser()){offlineLobby.close();return true;}

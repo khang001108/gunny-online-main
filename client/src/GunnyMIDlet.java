@@ -29,6 +29,8 @@ public final class GunnyMIDlet extends MIDlet {
     protected void startApp(){
         try{
             if(game==null){
+                // Apply the durable reset before any RMS-backed game objects are created.
+                OfflineReset.applyPending();
                 game=new PhoneCanvas(this);
                 game.presentation.askSound(lite());
             }

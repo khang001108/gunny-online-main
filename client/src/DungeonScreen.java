@@ -539,13 +539,26 @@ final class DungeonScreen {
 
  private int leavingRoom;
  void leaveWaiting(){
+  if(!c.onlineAccount()&&c.mode==19&&!c.offlineDungeon.active){
+   if(c.offlineDungeon.stage>(c.offlineDungeon.stage>=3?3:1)){
+    leavingRoom=c.offlineDungeon.localRoomId;
+    c.popup.open("Rời phòng ải viễn chinh", "Trở về danh sách phòng ải viễn chinh? Tiến trình vượt ải sẽ bị mất.",new String[]{"Ở lại","Trở về"},CONFIRM_LEAVE_CAMPAIGN);
+   }else leaveOfflineWaiting();
+   return;
+  }
   if(n.roomId<=0||n.roomKind!=3||n.phase!=0)return;
   if(n.dungeonStage==2||n.dungeonStage>3){
    leavingRoom=n.roomId;
    c.popup.open("Rời phòng ải viễn chinh", "Trở về danh sách phòng ải viễn chinh? Tiến trình vượt ải sẽ bị mất.",new String[]{"Ở lại","Trở về"},CONFIRM_LEAVE_CAMPAIGN);
   }else n.request("leave");
  }
+ void leaveOfflineWaiting(){
+  c.offlineDungeon.active=c.offlineDungeon.searching=c.offlineDungeon.guestReady=c.offlineDungeon.picker=false;
+  c.offlineDungeon.localRoomId=0;c.offlineDungeon.stage=0;
+  closeRewards();c.openLobby();c.offlineLobby.open(2);
+ }
  void confirmLeaveWaiting(){
+  if(!c.onlineAccount()&&c.mode==19&&!c.offlineDungeon.active&&c.offlineDungeon.localRoomId==leavingRoom){leaveOfflineWaiting();return;}
   if(c.mode==16&&n.roomKind==3&&n.phase==0&&n.roomId==leavingRoom)n.request("leave");
  }
 

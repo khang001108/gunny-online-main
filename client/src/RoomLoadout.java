@@ -500,6 +500,8 @@ final class RoomLoadout {
                     c.dungeon.leaveWaiting();
                 else if (online)
                     c.net.request("leave");
+                else if(c.mode==19)
+                    c.dungeon.leaveWaiting();
                 else
                     c.openLobby();
             } else if (online)
