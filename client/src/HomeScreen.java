@@ -5,8 +5,9 @@ import javax.microedition.lcdui.*;
  * room browser.
  */
 final class HomeScreen {
-    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=null;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
+    void releaseArt(){background=online=forge=dungeon=onlineGlow=forgeGlow=onlineZoom=forgeZoom=modeSwitch=offlineChatIcon=achievementIcon=homeAvatar=null;avatarStamp=0x80000000;for(int i=0;i<labels.length;i++)labels[i]=null;for(int i=0;i<friends.length;i++)friends[i]=null;}
 
+    Image achievementIcon,homeAvatar;int avatarStamp=0x80000000;
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
@@ -76,14 +77,18 @@ final class HomeScreen {
 
     // Native toolbar switch and text share the existing touch target, with no panel.
     void drawModeSwitch(){
-        if(modeSwitch==null)modeSwitch=c.combatRoomArt("mode-switch");
-        c.img(modeSwitch,7,7);
+        if(modeSwitch==null)modeSwitch=NativeUi.fit(c.combatRoomArt("mode-switch"),16*c.s,16*c.s,0);
+        int stamp=c.gender+c.skin*31+(c.customLook?997:0)+c.wornMask*7919;for(int i=0;i<c.look.length;i++)stamp=stamp*31+c.look[i];if(stamp!=avatarStamp){try{homeAvatar=c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,32,36);avatarStamp=stamp;}catch(Exception ignored){}}
+        c.img(homeAvatar,4,3);c.pcText(c.pcShort(c.playerName,124),40,2);
+        if(achievementIcon==null)achievementIcon=c.combatRoomArt("achievement-cap");c.img(achievementIcon,39,15);c.pcText("Thành tựu (A)",61,18);
+        c.img(modeSwitch,39,32);c.oval(57,37,4,4,c.onlineAccount()?0x39e274:0xff4545);
         boolean loading=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
-        c.pcText(loading?"Đang xử lý":"(C) "+(c.onlineAccount()?"Online":"Offline"),29,12);
+        c.pcText(loading?"Đang xử lý":(c.onlineAccount()?"Online":"Offline"),65,34);
     }
-    boolean modeSwitchHit(int x,int y){return x>=4&&x<100&&y>=3&&y<43;}
+    boolean modeSwitchHit(int x,int y){return x>=37&&x<132&&y>=32&&y<49;}
 
 
+    boolean achievementHit(int x,int y){return x>=37&&x<157&&y>=14&&y<32;}
     int x(int index) { return index == 3 ? (c.onlineAccount()?194:c.mode==0?151:108) : X[index]; }
 
     void drawToolbarTooltip(int selected) {

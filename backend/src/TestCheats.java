@@ -2,7 +2,7 @@ import java.io.*;import java.util.*;
 /** Test-account permission is checked in storage; client flags never authorize a cheat. */
 final class TestCheats {
  static void handle(GunnyServer server,GunnyServer.Session s,DataInputStream in,DataOutputStream out)throws Exception{
-  int action=in.readUnsignedByte();boolean enabled=in.readBoolean();if(action>9)throw new IllegalArgumentException("Sai cheat");
+  int action=in.readUnsignedByte();boolean enabled=in.readBoolean();if(action>10)throw new IllegalArgumentException("Sai cheat");
   s.profile=server.store.profile(s.id);if(!s.profile.testCheats)throw new IllegalArgumentException("Admin chưa bật cheat cho tài khoản này");
   var room=server.rooms.get(s.room);if(room!=null)synchronized(room){room.questEligible=false;}
   int powRoom=0,powTurn=0,powActor=0;

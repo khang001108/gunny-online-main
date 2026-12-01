@@ -56,10 +56,10 @@ final class LobbyChat {
 
         void readPortrait(DataInputStream in)throws IOException{
             if(!in.readBoolean())return;
-            sex=in.readUnsignedByte();skin=in.readUnsignedByte();custom=in.readBoolean();mask=in.readUnsignedByte();look=new int[5];
+            sex=in.readUnsignedByte();skin=in.readUnsignedByte();custom=in.readBoolean();mask=in.readUnsignedByte();look=new int[6];
             portraitKey=sex+":"+skin+":"+mask+":"+custom;
-            boolean valid=sex<=1&&skin<=9;
-            for(int i=0;i<5;i++){look[i]=in.readUnsignedByte();portraitKey+=":"+look[i];if(look[i]>9)valid=false;}
+            boolean valid=sex<=1&&GarmentCatalog.valid(sex,1,skin);
+            for(int i=0;i<6;i++){look[i]=in.readUnsignedByte();portraitKey+=":"+look[i];if(!GarmentCatalog.valid(sex,i+2,look[i]))valid=false;}
             if(!valid)portraitKey=null;
         }
         String text() { return author + ": " + body; }
@@ -222,9 +222,9 @@ final class LobbyChat {
         m.localMine=bot<0;m.author=m.localMine?c.playerName:BotRoster.NAMES[bot];
         m.sex=m.localMine?c.gender:BotRoster.SEX[bot];m.skin=m.localMine?c.skin:BotRoster.SKIN[bot];
         m.custom=m.localMine?c.customLook:true;m.mask=m.localMine?c.wornMask:BotRoster.MASK;
-        m.look=new int[5];int[] look=m.localMine?c.look:BotRoster.look(bot);
+        m.look=new int[6];int[] look=MaleFaceCatalog.parts(m.localMine?c.look:BotRoster.look(bot));
         m.portraitKey=m.sex+":"+m.skin+":"+m.mask+":"+m.custom;
-        for(int i=0;i<5;i++){m.look[i]=look[i];m.portraitKey+=":"+m.look[i];}
+        for(int i=0;i<6;i++){m.look[i]=look[i];m.portraitKey+=":"+m.look[i];}
         for(int i=Math.min(localCount,localLog.length-1);i>0;i--)localLog[i]=localLog[i-1];
         localLog[0]=m;if(localCount<localLog.length)localCount++;
         if(opened&&channel==target)refreshLocal();
@@ -714,7 +714,7 @@ final class LobbyChat {
         try{
             // Same composed head layers as the ranking board, cropped at the head.
             int[] pixels=new int[80*100*c.s*c.s];
-            if(m.custom){int[] order=PhoneCanvas.LOOK_ORDER;for(int k=0;k<5;k++){String layer=c.layerName(m.sex,order[k],m.look[order[k]],m.mask,"cutin");if(layer!=null)c.blendCutin(pixels,c.load(layer));}}
+            if(m.custom){int[] order=PhoneCanvas.LOOK_ORDER;for(int k=0;k<6;k++){String layer=c.layerName(m.sex,order[k],m.look[order[k]],m.mask,"cutin",m.look[1]);if(layer!=null)c.blendCutin(pixels,c.load(layer));}}
             else c.blendCutin(pixels,c.load("cutin"+m.sex+"_0_"+m.skin));
             int side=24*c.s;int[] crop=new int[side*side];for(int y=0;y<side;y++)for(int x=0;x<side;x++)crop[y*side+x]=pixels[(y*65*c.s/side)*80*c.s+x*80*c.s/side];
             image=Image.createRGBImage(crop,side,side,true);

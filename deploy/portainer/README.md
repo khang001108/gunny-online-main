@@ -64,7 +64,4 @@ nhưng tên miền không vào được trong Wi-Fi nhà, kiểm tra NAT loopbac
 DNS nội bộ trỏ tên miền về IP LAN. Một lần timeout từ LAN qua IP công cộng chưa đủ
 để kết luận cổng Internet bị đóng.
 
-Nếu Supabase đang ở schema 7.7.0, chạy một lần
-[SQL nâng cấp gộp](../../supabase/UPDATE-CURRENT.sql).
-Từ 7.8.x phải chạy `supabase/migrations/202611220001_vip_wings.sql` trước. Đặt `GUNNY_IMAGE=gunny-online:7.9.18` trong stack
-Portainer rồi cập nhật stack để đưa bộ cài 790 lên trang tải.
+Chạy toàn bộ [GUNNY-ALL.sql](../../supabase/GUNNY-ALL.sql) trong SQL Editor cho cả DB mới và DB hiện có; sau đó cập nhật stack/backend cùng bộ cài hiện tại.

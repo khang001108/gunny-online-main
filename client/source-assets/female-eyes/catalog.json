@@ -1,0 +1,206 @@
+{
+  "stats": [
+    5,
+    5,
+    5
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "name": "Lãng mạn",
+      "price": 0,
+      "pic": "face1",
+      "reference": false
+    },
+    {
+      "id": 1,
+      "name": "Chất phác",
+      "price": 35,
+      "pic": "face2",
+      "reference": false
+    },
+    {
+      "id": 2,
+      "name": "Tình ý",
+      "price": 75,
+      "pic": "face3",
+      "reference": true
+    },
+    {
+      "id": 3,
+      "name": "Long lanh",
+      "price": 35,
+      "pic": "face4",
+      "reference": false
+    },
+    {
+      "id": 4,
+      "name": "Thuần khiết",
+      "price": 35,
+      "pic": "face5",
+      "reference": false
+    },
+    {
+      "id": 5,
+      "name": "Khó chịu",
+      "price": 35,
+      "pic": "face6",
+      "reference": false
+    },
+    {
+      "id": 6,
+      "name": "Lanh lợi",
+      "price": 35,
+      "pic": "face7",
+      "reference": false
+    },
+    {
+      "id": 7,
+      "name": "Bất mãn",
+      "price": 35,
+      "pic": "face8",
+      "reference": false
+    },
+    {
+      "id": 8,
+      "name": "Búp bê",
+      "price": 35,
+      "pic": "face9",
+      "reference": false
+    },
+    {
+      "id": 9,
+      "name": "Vết thương",
+      "price": 35,
+      "pic": "face10",
+      "reference": false
+    },
+    {
+      "id": 10,
+      "name": "Đắc ý",
+      "price": 30,
+      "pic": "face50",
+      "reference": true
+    },
+    {
+      "id": 11,
+      "name": "Tiu nghỉu",
+      "price": 30,
+      "pic": "face51",
+      "reference": true
+    },
+    {
+      "id": 12,
+      "name": "Dịu dàng",
+      "price": 75,
+      "pic": "face54",
+      "reference": true
+    },
+    {
+      "id": 13,
+      "name": "Nhớ nhung",
+      "price": 30,
+      "pic": "face52",
+      "reference": true
+    },
+    {
+      "id": 14,
+      "name": "Vô cảm",
+      "price": 30,
+      "pic": "face53",
+      "reference": true
+    },
+    {
+      "id": 15,
+      "name": "Lạnh lùng",
+      "price": 79,
+      "pic": "face47",
+      "reference": true
+    },
+    {
+      "id": 16,
+      "name": "Kinh ngạc",
+      "price": 75,
+      "pic": "face49",
+      "reference": true
+    },
+    {
+      "id": 17,
+      "name": "Tội nghiệp",
+      "price": 79,
+      "pic": "face43",
+      "reference": true
+    },
+    {
+      "id": 18,
+      "name": "Ngờ nghệch",
+      "price": 75,
+      "pic": "face48",
+      "reference": true
+    },
+    {
+      "id": 19,
+      "name": "Ngơ ngác",
+      "price": 75,
+      "pic": "face44",
+      "reference": true
+    },
+    {
+      "id": 20,
+      "name": "Ánh mắt đưa tình",
+      "price": 75,
+      "pic": "face45",
+      "reference": true
+    },
+    {
+      "id": 21,
+      "name": "Giận dữ",
+      "price": 75,
+      "pic": "face40",
+      "reference": true
+    },
+    {
+      "id": 22,
+      "name": "Đáng thương",
+      "price": 75,
+      "pic": "face38",
+      "reference": true
+    },
+    {
+      "id": 23,
+      "name": "Mắt đỏ đói bụng",
+      "price": 75,
+      "pic": "face41",
+      "reference": true
+    },
+    {
+      "id": 24,
+      "name": "Chí tình",
+      "price": 75,
+      "pic": "face34",
+      "reference": true
+    },
+    {
+      "id": 25,
+      "name": "Mê ly",
+      "price": 75,
+      "pic": "face32",
+      "reference": true
+    },
+    {
+      "id": 26,
+      "name": "poket",
+      "price": 75,
+      "pic": "face28",
+      "reference": true
+    },
+    {
+      "id": 27,
+      "name": "Buồn ngủ",
+      "price": 75,
+      "pic": "face18",
+      "reference": true
+    }
+  ]
+}

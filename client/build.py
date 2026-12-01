@@ -8,16 +8,25 @@ import re
 import os
 import time
 import hashlib
+import sys
 from build_asha import build_asha
+from package_downloads import restore_missing, package
 from hall_audio import find_065, find_track, hall_mp3
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument('--tools', type=Path, required=True, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
+parser.add_argument('--tools', type=Path, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
 parser.add_argument('--hall-audio', type=Path, help='Exact original 065.flv or its converted MP3; also accepts GUNNY_HALL_AUDIO')
 parser.add_argument('--menu-audio', type=Path, help='Exact 062.flv or converted MP3; also accepts GUNNY_MENU_AUDIO')
 parser.add_argument('--code-only', action='store_true', help='Compile and preverify without replacing release installers')
+parser.add_argument('--package-only', action='store_true', help='Package existing JAR/JAD pairs without recompiling')
 args = parser.parse_args()
+if (root.parent/'.git').exists():subprocess.run([sys.executable,'-B',str(root.parent/'deploy/setup_git.py')],check=True)
+if args.package_only:
+    package(root.parent/'public/downloads')
+    raise SystemExit(0)
+if args.tools is None:parser.error('--tools is required for compilation')
+restore_missing(root.parent/'public/downloads')
 tools = args.tools.resolve()
 # Fail before compilation if the release files were not overlaid together.
 APP_VERSION = "7.9.22"
@@ -27,8 +36,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '52':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF52 (quest expansion). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '67':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF67 (native hair and projectile art patch). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -125,6 +134,7 @@ def upsert_prop_text(text, key, value):
     return text + ending + line + "\n"
 # These sizes/effects have no runtime references; do not reintroduce them via overlays.
 def retired_asset(name):
+    if name in {'music-hall.mp3', 'auth-logo.png', 'online-button.png', 'online-waiting.png', 'roomlist-font.png', 'auth-background.png', 'teams-room-slot.png', 'online-card.png', 'auth-input.png', 'online-frame.png', 'teams-room-closed.png', 'auth-logo-small.png', 'auth-register-panel.png', 'roomlist-card.png', 'auth-button.png', 'teams-start.png', 'auth-login-panel.png', 'online-classic-frame.png'}:return True
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 
 # Only the original 065 soundtrack is accepted for the lobby/room list.
@@ -299,3 +309,6 @@ print('Rebuilt and verified E72/E6/Asha302 '+APP_VERSION+' JAR and JAD with cano
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]
 release_hashes.write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files).encode('ascii'))
 print('SHA256 release manifest: '+str(release_hashes))
+
+# Canonical ZIPs are the only Git-published installers; raw pairs stay for local use.
+package(downloads)

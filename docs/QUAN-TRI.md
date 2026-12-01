@@ -1,11 +1,13 @@
 # Quản trị tài khoản và thông báo 7.5.0
 
+> SQL hiện tại chỉ dùng [supabase/GUNNY-ALL.sql](../supabase/GUNNY-ALL.sql), cho cả cài mới và cập nhật. Không chạy chuỗi migration cũ. Kiểm tra hiện tại: SingleSqlCheck và CatalogSqlCheck. Các ghi chú phiên bản bên dưới được giữ để tra cứu.
+
 Web riêng tại `https://TEN-SERVER.onrender.com/admin/`, dùng cùng backend Gunny và Supabase. Không có mật khẩu mặc định trong bản production. Không có khoá Supabase trong HTML/JS/JAR.
 
 ## Cài đặt
 
-1. Giữ bản sao dự phòng. Chạy đủ các migration cũ trước, rồi chạy `supabase/migrations/202611050006_gunny_admin.sql` trong Supabase SQL Editor.
-2. Bật pg_cron trong Database > Extensions, rồi chạy `supabase/admin-cron.sql`. Job mỗi phút xoá tài khoản đến hạn ngay tại DB, kể cả Render đang ngủ. Không cần mở máy tính cá nhân. Nếu bỏ bước này, backend chỉ xử lý lịch khi Render đang chạy, hoặc tại lần đăng nhập tiếp theo.
+1. Nếu cần job dọn tài khoản tự chạy khi server ngủ, bật pg_cron trong Database > Extensions trước khi chạy SQL.
+2. Chạy toàn bộ `supabase/GUNNY-ALL.sql` một lần trong SQL Editor, cho cả DB mới và DB hiện có. Không chạy migration cũ hay file UPDATE riêng. Nếu pg_cron chưa bật, backend vẫn xử lý lịch khi chạy hoặc ở lần đăng nhập tiếp theo; có thể bật extension rồi chạy lại chính file đó.
 3. Cập nhật toàn bộ gói server. Trên Render thêm secret `GUNNY_ADMIN_PASSWORD` dài ít nhất 16, tối đa 256 ký tự. Tự chọn mật khẩu; đừng đưa mật khẩu lên GitHub. Deploy rồi mở `/admin/` qua HTTPS. Bỏ biến này để tắt trang quản trị và chức năng quản trị trong login; cron đã cài vẫn chạy, muốn dừng cần huỷ lịch xoá hoặc tắt job cron. Cần SQL trước khi bật biến.
 4. Cài JAR 7.5.0 E72/E6 để nhận thông báo asset và liên hệ khiếu nại. Server giữ giao thức cũ, nhưng JAR cũ không hiển thị các thông báo mới.
 
@@ -37,12 +39,12 @@ SQL/cron chưa được chạy trên Supabase thật. Cần thực hiện hai b�
 
 ## Vá danh sách tài khoản 06/11/2026
 
-Nếu trang chỉ hiện dấu —, chưa phải kết quả có 0 tài khoản. Bản SQL đầu có alias a trùng biến record a trong PL/pgSQL. Chạy `supabase/migrations/202611060001_gunny_admin_accounts_fix.sql` trong SQL Editor rồi làm mới trang. File chỉ thay hàm và nạp lại schema, không đặt lại hoặc xoá dữ liệu tài khoản. Không cần đổi JAR. Bản web cập nhật cũng hiện lỗi tải dữ liệu cố định thay vì giấu lỗi lúc mở trang.
+Nếu trang chỉ hiện dấu —, chưa phải kết quả có 0 tài khoản. Bản SQL đầu có alias a trùng biến record a trong PL/pgSQL. Chạy `supabase/GUNNY-ALL.sql` trong SQL Editor rồi làm mới trang. File chỉ thay hàm và nạp lại schema, không đặt lại hoặc xoá dữ liệu tài khoản. Không cần đổi JAR. Bản web cập nhật cũng hiện lỗi tải dữ liệu cố định thay vì giấu lỗi lúc mở trang.
 
 
 ## Cập nhật lựa chọn tự huỷ lịch xoá
 
-Chạy `supabase/migrations/202611060002_gunny_admin_auto_cancel.sql` để đặt mặc định mới và chuyển các lịch đang chờ sang tự huỷ khi đăng nhập trước hạn. File không xoá tài khoản, không thay đổi ngày hẹn. Sau đó cập nhật web/server và tải lại trang. Tài khoản đã quá hạn vẫn bị xoá; đăng nhập sau hạn không cứu lại tài khoản. Tỷ lệ giữ 100 xu = 1 tiền, các nút nhanh là 2.000 / 5.000 / 10.000 xu.
+Chạy `supabase/GUNNY-ALL.sql` để đặt mặc định mới và chuyển các lịch đang chờ sang tự huỷ khi đăng nhập trước hạn. File không xoá tài khoản, không thay đổi ngày hẹn. Sau đó cập nhật web/server và tải lại trang. Tài khoản đã quá hạn vẫn bị xoá; đăng nhập sau hạn không cứu lại tài khoản. Tỷ lệ giữ 100 xu = 1 tiền, các nút nhanh là 2.000 / 5.000 / 10.000 xu.
 
 
 ## VIP / cánh 7.9.0

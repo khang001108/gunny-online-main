@@ -1,3 +1,4 @@
+import {masterSql,supabaseFixture} from './sql-harness.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -5,12 +6,8 @@ const {PGlite}=createRequire(import.meta.url)(process.env.PGLITE_MODULE||'@elect
 const db=new PGlite();let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};
 const user='11111111-1111-4111-8111-111111111111';
 try {
- await db.exec(`create role anon;create role authenticated;create role service_role;
- create table public.profiles(id uuid primary key,coins integer not null default 0,experience integer not null default 0,shopping_money integer not null default 0,stones integer not null default 0,craft_stones integer[] not null default '{0,0,0,0}',lucky_charms integer not null default 0,protection_charms integer not null default 0,vip_cards integer[] not null default array_fill(0,array[13]),gift_bags integer not null default 0,vip_tickets integer not null default 0);
- create table public.gunny_craft_receipts(request_key text);
- create table public.gunny_gift_receipts(user_id uuid,request_key text,item_type integer,result jsonb,primary key(user_id,request_key));
- insert into public.profiles(id)values('${user}');`);
- const sql=readFileSync(new URL('../../supabase/migrations/202611290001_quests.sql',import.meta.url),'utf8');
+ await supabaseFixture(db);await db.exec(masterSql());await db.query('insert into auth.users(id,email)values($1,$2)',[user,'feature@local.test']);await db.query('update public.profiles set coins=0,shopping_money=0,experience=0,stones=0 where id=$1',[user]);
+ const sql=masterSql();
  // Reproduce the reported parser error, then validate the corrected function on PostgreSQL.
  const broken=sql.replace('(case when i=2 then 2147483647 else 999999 end)','case when i=2 then 2147483647 else 999999 end');
  await assert.rejects(db.exec(broken),e=>e.code==='42601');checks++;await db.exec('rollback');

@@ -1,0 +1,368 @@
+{
+  "referenceCount": 45,
+  "matched": 22,
+  "unmatched": 23,
+  "policy": "Use only verified native female f/eff artwork; no lookalike substitutions or duplicate eff3 under another name.",
+  "items": [
+    {
+      "image": 1,
+      "name": "Thỏ Đáng Yêu",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Xăm Chữ A",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Đắc Kỷ",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Trang sức cổ",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Bông tai bướm",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Sao Đỏ",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Cô bé ngây thơ",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 1,
+      "name": "Vua băng giá",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Gai ngọc bích",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Gai rắn mối",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Đậu tròn",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Ngôi sao bạch ngân",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Ảm mê hồn",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Hoa văn độc đáo",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Mộng tương tư",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 2,
+      "name": "Nụ hôn xanh",
+      "price": 25,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 3,
+      "name": "Xanh ngọc bích",
+      "price": 15,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 3,
+      "name": "Bông tai cam",
+      "price": 15,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 3,
+      "name": "Bông tai ngôi sao",
+      "price": 15,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 3,
+      "name": "Vòng Ngọc Xanh",
+      "price": 15,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 3,
+      "name": "Cầu sắt lạnh buốt",
+      "price": 15,
+      "status": "matched",
+      "id": 2,
+      "pic": "eff79"
+    },
+    {
+      "image": 3,
+      "name": "Vòng ngọc xanh biếc",
+      "price": 15,
+      "status": "matched",
+      "id": 1,
+      "pic": "eff75"
+    },
+    {
+      "image": 3,
+      "name": "Hoa văn đỏ rực",
+      "price": 15,
+      "status": "matched",
+      "id": 3,
+      "pic": "eff78"
+    },
+    {
+      "image": 3,
+      "name": "Hoa văn lạnh giá",
+      "price": 15,
+      "status": "matched",
+      "id": 4,
+      "pic": "eff80"
+    },
+    {
+      "image": 4,
+      "name": "Bông tai bướm",
+      "price": 15,
+      "status": "matched",
+      "id": 5,
+      "pic": "eff67"
+    },
+    {
+      "image": 4,
+      "name": "Bông tai thiên sứ",
+      "price": 15,
+      "status": "matched",
+      "id": 6,
+      "pic": "eff68"
+    },
+    {
+      "image": 4,
+      "name": "Cá heo xanh",
+      "price": 15,
+      "status": "matched",
+      "id": 7,
+      "pic": "eff81"
+    },
+    {
+      "image": 4,
+      "name": "Dấu ấn trái tim",
+      "price": 30,
+      "status": "matched",
+      "id": 8,
+      "pic": "eff69"
+    },
+    {
+      "image": 4,
+      "name": "Love",
+      "price": 30,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 4,
+      "name": "Phấn sắc trào ấn",
+      "price": 15,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    },
+    {
+      "image": 4,
+      "name": "Trân châu xanh",
+      "price": 30,
+      "status": "matched",
+      "id": 9,
+      "pic": "eff73"
+    },
+    {
+      "image": 4,
+      "name": "Anh đào vui vẻ",
+      "price": 30,
+      "status": "matched",
+      "id": 10,
+      "pic": "eff76"
+    },
+    {
+      "image": 5,
+      "name": "Fan cuồng nhiệt",
+      "price": 35,
+      "status": "matched",
+      "id": 11,
+      "pic": "eff71"
+    },
+    {
+      "image": 5,
+      "name": "Bánh đậu đỏ",
+      "price": 30,
+      "status": "matched",
+      "id": 12,
+      "pic": "eff61"
+    },
+    {
+      "image": 5,
+      "name": "Bong bóng",
+      "price": 30,
+      "status": "matched",
+      "id": 13,
+      "pic": "eff62"
+    },
+    {
+      "image": 5,
+      "name": "E thẹn",
+      "price": 30,
+      "status": "matched",
+      "id": 14,
+      "pic": "eff3"
+    },
+    {
+      "image": 5,
+      "name": "Tủi tỉ",
+      "price": 30,
+      "status": "matched",
+      "id": 15,
+      "pic": "eff66"
+    },
+    {
+      "image": 5,
+      "name": "Fan dâu tây",
+      "price": 30,
+      "status": "matched",
+      "id": 16,
+      "pic": "eff56"
+    },
+    {
+      "image": 5,
+      "name": "Tổng đài viên",
+      "price": 30,
+      "status": "matched",
+      "id": 17,
+      "pic": "eff50"
+    },
+    {
+      "image": 5,
+      "name": "Dấu môi son",
+      "price": 30,
+      "status": "matched",
+      "id": 18,
+      "pic": "eff51"
+    },
+    {
+      "image": 6,
+      "name": "Dấu ấn Ai Cập",
+      "price": 30,
+      "status": "matched",
+      "id": 19,
+      "pic": "eff52"
+    },
+    {
+      "image": 6,
+      "name": "cô gái ngỗ ngược",
+      "price": 30,
+      "status": "matched",
+      "id": 20,
+      "pic": "eff40"
+    },
+    {
+      "image": 6,
+      "name": "Thẹn thùng",
+      "price": 30,
+      "status": "matched",
+      "id": 21,
+      "pic": "eff8"
+    },
+    {
+      "image": 6,
+      "name": "Tròn trịa",
+      "price": 30,
+      "status": "matched",
+      "id": 22,
+      "pic": "eff17"
+    },
+    {
+      "image": 6,
+      "name": "Hồng Đào",
+      "price": 50,
+      "status": "unmatched",
+      "id": null,
+      "pic": null
+    }
+  ]
+}

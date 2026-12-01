@@ -1,0 +1,398 @@
+{
+  "reference_count": 51,
+  "matched": 17,
+  "unmatched": 34,
+  "items": [
+    {
+      "image": 1,
+      "cell": 1,
+      "name": "Gió Thu",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 2,
+      "name": "Bội Thu",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 3,
+      "name": "Mây Trời",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 4,
+      "name": "Đội Tuyển Nga (Nữ)",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 5,
+      "name": "Brazil (Nữ)",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 6,
+      "name": "Bồ Đào Nha (Nữ)",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 7,
+      "name": "Đuôi ngựa thoải mái",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 8,
+      "name": "Hiền Dịu",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 1,
+      "name": "Búp bê sứ",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 2,
+      "name": "Tóc đuôi ngựa",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 3,
+      "name": "Tóc tém kute",
+      "price": 150,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 4,
+      "name": "Tóc suôn mượt",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 5,
+      "name": "Bù xù",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 6,
+      "name": "Cô bé dễ thương",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 7,
+      "name": "Hoa cọ nâu",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 8,
+      "name": "Tóc lọn nâu",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 1,
+      "name": "Tóc cột giản dị",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 2,
+      "name": "Tình ý miên miên",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 3,
+      "name": "Đại dương trong xanh",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 4,
+      "name": "Tiếu Thanh Tân",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 5,
+      "name": "Bài ca suối lam",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 6,
+      "name": "Nỗi nhớ màu hồng",
+      "price": 75,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 7,
+      "name": "Thiếu nữ thanh tú",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 8,
+      "name": "Tóc Bunny đỏ",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 1,
+      "name": "Búi lệch đáng yêu",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 2,
+      "name": "Tóc năng động",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 3,
+      "name": "Tóc uốn xanh biếc",
+      "price": 45,
+      "status": "added",
+      "id": 10,
+      "pic": "hair93"
+    },
+    {
+      "image": 4,
+      "cell": 4,
+      "name": "Tóc quý phái thướt tha",
+      "price": 45,
+      "status": "added",
+      "id": 11,
+      "pic": "hair94"
+    },
+    {
+      "image": 4,
+      "cell": 5,
+      "name": "Tóc cuộn hoa hồng",
+      "price": 45,
+      "status": "added",
+      "id": 12,
+      "pic": "hair91"
+    },
+    {
+      "image": 4,
+      "cell": 6,
+      "name": "Tóc công chúa đỏ mận",
+      "price": 45,
+      "status": "added",
+      "id": 13,
+      "pic": "hair92"
+    },
+    {
+      "image": 4,
+      "cell": 7,
+      "name": "Tóc Tím Tung Bay",
+      "price": 90,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 8,
+      "name": "Tóc Ngắn Năng Động",
+      "price": 90,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 1,
+      "name": "Phong cách độc thân-nữ(S)",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 2,
+      "name": "Xoăn tím sành điệu",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 3,
+      "name": "Tóc cánh bướm",
+      "price": 130,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 4,
+      "name": "Quyết tâm",
+      "price": 130,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 5,
+      "name": "Buông lơi",
+      "price": 45,
+      "status": "unmatched"
+    },
+    {
+      "image": 5,
+      "cell": 6,
+      "name": "Tóc búi sang trọng",
+      "price": 130,
+      "status": "added",
+      "id": 14,
+      "pic": "hair89"
+    },
+    {
+      "image": 5,
+      "cell": 7,
+      "name": "Tóc nơ xinh xắn",
+      "price": 130,
+      "status": "added",
+      "id": 15,
+      "pic": "hair90"
+    },
+    {
+      "image": 5,
+      "cell": 8,
+      "name": "Mái ngố",
+      "price": 130,
+      "status": "added",
+      "id": 16,
+      "pic": "hair88"
+    },
+    {
+      "image": 6,
+      "cell": 1,
+      "name": "Tóc vàng óng",
+      "price": 135,
+      "status": "added",
+      "id": 17,
+      "pic": "hair87"
+    },
+    {
+      "image": 6,
+      "cell": 2,
+      "name": "Bươm bướm",
+      "price": 130,
+      "status": "added",
+      "id": 18,
+      "pic": "hair80"
+    },
+    {
+      "image": 6,
+      "cell": 3,
+      "name": "Rực rỡ",
+      "price": 130,
+      "status": "added",
+      "id": 19,
+      "pic": "hair81"
+    },
+    {
+      "image": 6,
+      "cell": 4,
+      "name": "Công chúa tóc vàng",
+      "price": 130,
+      "status": "added",
+      "id": 20,
+      "pic": "hair83"
+    },
+    {
+      "image": 6,
+      "cell": 5,
+      "name": "Rực lửa",
+      "price": 130,
+      "status": "added",
+      "id": 21,
+      "pic": "hair86"
+    },
+    {
+      "image": 6,
+      "cell": 6,
+      "name": "Tóc ngắn dễ thương",
+      "price": 130,
+      "status": "added",
+      "id": 22,
+      "pic": "hair77"
+    },
+    {
+      "image": 6,
+      "cell": 7,
+      "name": "Thảm cỏ xanh",
+      "price": 130,
+      "status": "added",
+      "id": 23,
+      "pic": "hair74"
+    },
+    {
+      "image": 6,
+      "cell": 8,
+      "name": "Trái tim hồng",
+      "price": 130,
+      "status": "added",
+      "id": 24,
+      "pic": "hair71"
+    },
+    {
+      "image": 7,
+      "cell": 1,
+      "name": "Tóc kẹp nơ",
+      "price": 130,
+      "status": "added",
+      "id": 25,
+      "pic": "hair65"
+    },
+    {
+      "image": 7,
+      "cell": 2,
+      "name": "BOBO",
+      "price": 130,
+      "status": "added",
+      "id": 26,
+      "pic": "hair66"
+    },
+    {
+      "image": 7,
+      "cell": 3,
+      "name": "Mát Mẻ",
+      "price": 150,
+      "status": "unmatched"
+    }
+  ]
+}

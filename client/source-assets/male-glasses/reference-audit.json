@@ -1,0 +1,378 @@
+[
+  {
+    "image": 1,
+    "name": "Kính hoa",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Kính ngầu 7 màu",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Mặt nạ Thỏ mẹ",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Kính dâu",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Kính trượt tuyết",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Thám hiểm",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Mắt thỏ",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Kính gọng tròn",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Mắt Hướng Dương",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Mặt nạ vàng đen",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Mắt ưng mơ màng",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Xe đạp teen",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Nhà khoa học",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Mắt chim ưng",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Tinh tường",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Thẫn thờ",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Ánh nhìn rực rỡ",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Tự tin",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Ếch Hippy",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Kính tản nhiệt",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Trứng gà",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Tigress",
+    "price": 45,
+    "status": "matched",
+    "id": 10,
+    "pic": "glass62",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 3,
+    "name": "Kính chống bức xạ",
+    "price": 45,
+    "status": "matched",
+    "id": 11,
+    "pic": "glass66",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 3,
+    "name": "Bông hồng",
+    "price": 45,
+    "status": "matched",
+    "id": 12,
+    "pic": "glass43",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 4,
+    "name": "Hầu vương",
+    "price": 45,
+    "status": "matched",
+    "id": 13,
+    "pic": "glass61",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 4,
+    "name": "Nhóc Mê Tiền",
+    "price": 85,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Kính Tiến Sĩ",
+    "price": 85,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Trái tim dâu tây",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Kính mắt gọng đỏ",
+    "price": 125,
+    "status": "matched",
+    "id": 14,
+    "pic": "glass57",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 4,
+    "name": "Gấu trúc",
+    "price": 125,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Mắt bướm",
+    "price": 45,
+    "status": "matched",
+    "id": 15,
+    "pic": "glass67",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 4,
+    "name": "San hô",
+    "price": 45,
+    "status": "matched",
+    "id": 16,
+    "pic": "glass68",
+    "luck": 2,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Vải băng",
+    "price": 125,
+    "status": "matched",
+    "id": 17,
+    "pic": "glass45",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Kính bốn mắt",
+    "price": 125,
+    "status": "matched",
+    "id": 18,
+    "pic": "glass64",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Chấm xanh lấp lánh",
+    "price": 130,
+    "status": "matched",
+    "id": 19,
+    "pic": "glass63",
+    "luck": 7,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Mặt trời",
+    "price": 125,
+    "status": "matched",
+    "id": 20,
+    "pic": "glass19",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Kính marathon",
+    "price": 125,
+    "status": "matched",
+    "id": 21,
+    "pic": "glass55",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Kính trái tim",
+    "price": 125,
+    "status": "matched",
+    "id": 22,
+    "pic": "glass60",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Kính cánh hoa",
+    "price": 125,
+    "status": "matched",
+    "id": 23,
+    "pic": "glass59",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 5,
+    "name": "Kính bơi hồng",
+    "price": 125,
+    "status": "matched",
+    "id": 24,
+    "pic": "glass54",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Kính 7 màu",
+    "price": 125,
+    "status": "matched",
+    "id": 25,
+    "pic": "glass52",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Viền đen",
+    "price": 125,
+    "status": "matched",
+    "id": 26,
+    "pic": "glass46",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Mắt khói quyến rũ",
+    "price": 125,
+    "status": "matched",
+    "id": 27,
+    "pic": "glass65",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Kính màu trà",
+    "price": 130,
+    "status": "matched",
+    "id": 28,
+    "pic": "glass56",
+    "luck": 7,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Kính lặn",
+    "price": 125,
+    "status": "matched",
+    "id": 29,
+    "pic": "glass37",
+    "luck": 6,
+    "existing": false
+  },
+  {
+    "image": 6,
+    "name": "Kính Laser",
+    "price": 125,
+    "status": "matched",
+    "id": 7,
+    "pic": "glass8",
+    "luck": 6,
+    "existing": true
+  },
+  {
+    "image": 6,
+    "name": "Kính Radar",
+    "price": 125,
+    "status": "matched",
+    "id": 6,
+    "pic": "glass7",
+    "luck": 6,
+    "existing": true
+  },
+  {
+    "image": 6,
+    "name": "Hot Boy Tỏa Sáng",
+    "price": 150,
+    "status": "unmatched"
+  }
+]

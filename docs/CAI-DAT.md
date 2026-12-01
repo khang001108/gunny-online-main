@@ -1,5 +1,7 @@
 # Cài đặt Gunny Java 7.9.22
 
+> SQL hiện tại chỉ dùng [supabase/GUNNY-ALL.sql](../supabase/GUNNY-ALL.sql), cho cả cài mới và cập nhật. Không chạy chuỗi migration cũ. Kiểm tra hiện tại: SingleSqlCheck và CatalogSqlCheck. Các ghi chú phiên bản bên dưới được giữ để tra cứu.
+
 ## Bộ cài trên điện thoại
 
 Dùng một cặp JAD/JAR trong `public/downloads`:
@@ -25,7 +27,7 @@ Cổng TCP bên trong container là 22122; máy chủ hiện tại có thể án
 ## Supabase
 
 - Cài mới: xem `supabase/GUNNY-ALL.sql`.
-- Project đang có dữ liệu: dùng `supabase/UPDATE-CURRENT.sql` theo trạng thái schema hiện tại; giữ chuỗi `supabase/migrations` để đối chiếu và cập nhật các database đã cài.
+- Project đang có dữ liệu: dùng `supabase/GUNNY-ALL.sql` theo trạng thái schema hiện tại; giữ chuỗi `supabase/migrations` để đối chiếu và cập nhật các database đã cài.
 - Không chạy lại SQL cài mới lên project đang có tài khoản. Repo và image không tự chạy SQL khi khởi động.
 - Khóa dịch vụ đặt ở backend, không đưa vào JAR hoặc Git.
 

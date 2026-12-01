@@ -10,4 +10,11 @@ final class BalanceSettings {
  static int[] decode(String s){int[] a=new int[KEYS.length];int start=0;for(int i=0;i<a.length;i++){int end=s.indexOf(',',start);if(i==a.length-1){if(end>=0)throw new IllegalArgumentException("Sai cau hinh");end=s.length();}else if(end<0)throw new IllegalArgumentException("Thieu cau hinh");a[i]=Integer.parseInt(s.substring(start,end));start=end+1;}return validate(a);}
  static int weaponAttack(int item,int rank,int[] a){int base=Battle.baseDamage(item)/2;return base+(Battle.baseDamage(item)*(Math.max(0,Math.min(15,rank))+1)/2-base)*a[0]/100;}
  static int equipmentStat(int kind,int item,int rank,int stat,int[] a){int base=stat==0?ItemRules.attack(kind,item):stat==1?ItemRules.defense(kind,item):ItemRules.luck(kind,item);rank=Math.max(0,Math.min(15,rank));if(kind==0)return stat==0?weaponAttack(item,rank,a):base;int offset=kind==2?1:kind==3?4:kind==6?7:-1;return offset<0?base:base+(a[offset+stat]-base)*rank/15;}
+ static int equipmentStat(int sex,int kind,int item,int rank,int stat,int[] a){
+  if(GlassCatalog.matched(sex,kind,item)&&stat==2){int base=GlassCatalog.base(sex,item),target=(a[9]*base+5)/10;return base+(target-base)*Math.max(0,Math.min(15,rank))/15;}
+  if(HatCatalog.matched(sex,kind,item)&&stat==1){int base=HatCatalog.base(sex,item),target=(a[5]*base+5)/10;return base+(target-base)*Math.max(0,Math.min(15,rank))/15;}
+  if(!GarmentCatalog.matched(sex,kind,item))return equipmentStat(kind,item,rank,stat,a);
+  int base=GarmentCatalog.base(sex,item),reference=stat==1?10:5,target=(a[1+stat]*base+reference/2)/reference;
+  return base+(target-base)*Math.max(0,Math.min(15,rank))/15;
+ }
 }

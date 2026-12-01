@@ -1,0 +1,152 @@
+{
+  "reference_count": 19,
+  "matched": 6,
+  "unmatched": 13,
+  "items": [
+    {
+      "image": 1,
+      "cell": 1,
+      "name": "Người Rước Đuốc",
+      "price": 1500,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 2,
+      "name": "Chú hề mặt xấu",
+      "price": 250,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 3,
+      "name": "Ta là thiên tài",
+      "price": 250,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 4,
+      "name": "Cánh Cụt Xanh",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 5,
+      "name": "Tiểu Bạch",
+      "price": 200,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 6,
+      "name": "Nữ Rocker",
+      "price": 300,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 7,
+      "name": "Nam Rocker",
+      "price": 300,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 8,
+      "name": "Chàng chuột chũi",
+      "price": 300,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 1,
+      "name": "Nam tước",
+      "price": 315,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 2,
+      "name": "Nữ bá tước",
+      "price": 315,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 3,
+      "name": "Thợ săn",
+      "price": 300,
+      "status": "added",
+      "id": 10,
+      "pic": "suits112"
+    },
+    {
+      "image": 2,
+      "cell": 4,
+      "name": "Harry Potter",
+      "price": 300,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 5,
+      "name": "Thuyền trưởng Jack",
+      "price": 300,
+      "status": "added",
+      "id": 11,
+      "pic": "suits132"
+    },
+    {
+      "image": 2,
+      "cell": 6,
+      "name": "Bumble Bee",
+      "price": 300,
+      "status": "added",
+      "id": 12,
+      "pic": "suits111"
+    },
+    {
+      "image": 2,
+      "cell": 7,
+      "name": "Siêu nhân điện quang",
+      "price": 300,
+      "status": "added",
+      "id": 13,
+      "pic": "suits118"
+    },
+    {
+      "image": 2,
+      "cell": 8,
+      "name": "Naruto",
+      "price": 300,
+      "status": "added",
+      "id": 14,
+      "pic": "suits84"
+    },
+    {
+      "image": 3,
+      "cell": 1,
+      "name": "Simon",
+      "price": 315,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 2,
+      "name": "Sóc Alvin",
+      "price": 315,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 3,
+      "name": "Shin_Cậu Bé Bút Chì",
+      "price": 300,
+      "status": "added",
+      "id": 15,
+      "pic": "suits10"
+    }
+  ]
+}

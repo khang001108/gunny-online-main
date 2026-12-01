@@ -1,0 +1,315 @@
+{
+  "price_defense": {
+    "50": 2,
+    "60": 2,
+    "75": 3,
+    "90": 3,
+    "100": 4,
+    "150": 8,
+    "159": 8,
+    "200": 7,
+    "270": 9,
+    "300": 10,
+    "400": 12,
+    "600": 15
+  },
+  "items": [
+    {
+      "id": 0,
+      "pic": "head1",
+      "name": "Hiphop Tím",
+      "price": 0,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "head2",
+      "name": "Nón lông cừu",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 2,
+      "pic": "head3",
+      "name": "Siberia",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 3,
+      "pic": "head4",
+      "name": "Thượng Hải",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "head5",
+      "name": "Phù thuỷ teen",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "head6",
+      "name": "Nón 6",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "head7",
+      "name": "Nón len",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 7,
+      "pic": "head8",
+      "name": "Vòng thiên sứ",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 8,
+      "pic": "head9",
+      "name": "Kẹp tóc cam",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "head10",
+      "name": "Lông vũ trắng",
+      "price": 130,
+      "defense": -1,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "head130",
+      "name": "Thỏ hồng xinh",
+      "price": 100,
+      "defense": 4,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "head154",
+      "name": "Đai màu cà rốt",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "head155",
+      "name": "Mạo hiểm",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "head167",
+      "name": "Băng đô đỏ",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "head170",
+      "name": "Thủy thủ (nữ)",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "head169",
+      "name": "Hoa biển",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "head159",
+      "name": "Trân châu hồng",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "head180",
+      "name": "Bạch tuộc xúc tu",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "head181",
+      "name": "Nón Oa Oa",
+      "price": 159,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "head158",
+      "name": "Nón tai cún",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "head173",
+      "name": "Cá khủng long",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "head176",
+      "name": "Gấu tai hồng",
+      "price": 159,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "head172",
+      "name": "Thỏ hồng",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "head174",
+      "name": "Mèo phù thủy",
+      "price": 60,
+      "defense": 2,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "head122",
+      "name": "Tai mèo trắng",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "head156",
+      "name": "Gió nhiệt đới",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "head162",
+      "name": "Tai nghe",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "head161",
+      "name": "Lời của bướm",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "head163",
+      "name": "Gojira",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "head160",
+      "name": "Bướm tím xinh đẹp",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 30,
+      "pic": "head121",
+      "name": "Nón bảo hiểm",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 31,
+      "pic": "head119",
+      "name": "Nón cá voi",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 32,
+      "pic": "head104",
+      "name": "Bảo vệ tai",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 33,
+      "pic": "head80",
+      "name": "Nơ hồng",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 34,
+      "pic": "head39",
+      "name": "Kẹp bướm",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 35,
+      "pic": "head34",
+      "name": "Nón gấu xinh",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    },
+    {
+      "id": 36,
+      "pic": "head61",
+      "name": "Bùa hộ thân",
+      "price": 150,
+      "defense": 8,
+      "reference": true
+    }
+  ],
+  "matched": 27
+}

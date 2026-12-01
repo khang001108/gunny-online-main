@@ -15,8 +15,8 @@ Nhập mật khẩu hệ thống khi sudo hỏi. Menu có:
 0. **Thoát**.
 
 Tool không chạy SQL, không chuyển project Supabase, không xoá hay reset tài khoản.
-Nếu Supabase đang ở schema 7.7.0, chạy một lần
-[supabase/UPDATE-CURRENT.sql](../supabase/UPDATE-CURRENT.sql)
+Cho cả Supabase mới và đã có dữ liệu, chạy toàn bộ một lần
+[supabase/GUNNY-ALL.sql](../supabase/GUNNY-ALL.sql)
 trong SQL Editor của project hiện tại. Khi tool hỏi, nhập `DA CHAY SQL`.
 Ngay cả khi có xác nhận, tool vẫn chặn cập nhật nếu không xác minh được migration.
 

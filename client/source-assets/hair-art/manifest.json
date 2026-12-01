@@ -1,0 +1,2399 @@
+{
+  "frame": [
+    48,
+    48
+  ],
+  "bodyOffset": [
+    8,
+    4
+  ],
+  "sourceExtent": [
+    -1.5,
+    -0.7,
+    115.5,
+    103.7
+  ],
+  "hatsTrim": [
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  ],
+  "items": [
+    {
+      "sex": 0,
+      "id": 0,
+      "pic": "hair1",
+      "name": "Mái xéo",
+      "price": 0,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair1\\1\\B\\game.png",
+              "sha256": "f14439aecc2607cf01a3d8b757ab2548fbaad95330c8917a84f0f570b3f8a772"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair1\\1\\B\\show.png",
+              "sha256": "355728dba49ce2b09c93ddbc6caa8d505a422515bf985630faa5480253d7061e"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair1\\1\\A\\game.png",
+              "sha256": "c9f242d4a5884193d28bb7577ebab259fbfbbaa18b594556a00c76b2e2e9e230"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair1\\1\\A\\show.png",
+              "sha256": "ee29ac0a0ddb8ad7bca520f4374626a2d50b29dc8d5a9fbc068c34e9a7ffa627"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 1,
+      "pic": "hair2",
+      "name": "Công tử đa tình",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair2\\1\\B\\game.png",
+              "sha256": "115e86d37e63810c6f43255d1b5e7b4a63ef8f2d7dddcd752e5c2efe2db19cc0"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair2\\1\\B\\show.png",
+              "sha256": "9974ddc7ca4c7f2681457ed033ae7c6e12e238079c2b8913d7652f377f5a8917"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair2\\1\\A\\game.png",
+              "sha256": "e3d9057caa32e576cd0455e54baeb449cd3e2ffa4f7b4810a9d416ecbe521089"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair2\\1\\A\\show.png",
+              "sha256": "66b15ad2b392075d19cda4d1dac63131b12d5c0da4326acf093589bc400f86a7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 2,
+      "pic": "hair3",
+      "name": "Kinh điển",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair3\\1\\B\\game.png",
+              "sha256": "0d23bc3955c64acc2a73b68384cee33f9eb4f1b32b21ee4af350d1ec18d7cc2e"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair3\\1\\B\\show.png",
+              "sha256": "d0f72f607965f07ebe7e4636423139e782f806a889e50ac3fff8ab44dc3f80f5"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair3\\1\\A\\game.png",
+              "sha256": "65ba910308aee8ade1c6d620733a89f364715ebe0cb73ea9e8b00e138f0322c3"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair3\\1\\A\\show.png",
+              "sha256": "0ab90521f5ff1659624263f161bd8151f6c992d8cbf69db91c357cade5f715f2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 3,
+      "pic": "hair4",
+      "name": "Trẻ trung",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair4\\1\\B\\game.png",
+              "sha256": "5aacfe26856b16a7c00d87395111e7709ac9e71e3e05ea6e3174aa31b2f30478"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair4\\1\\B\\show.png",
+              "sha256": "f5364a94cc39b70c9beac537f710e204dd1e5cfe81101b7775e8811277b737b6"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair4\\1\\A\\game.png",
+              "sha256": "257fa7dd0041a4a8069a5ed3c1e86cf492c16d6ab7e5b0e46f87b85c346fd945"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair4\\1\\A\\show.png",
+              "sha256": "e7bc3dc9fa482f76ec9efbf9177264e62cd584bf53be8d739062cb000e4ef1f8"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 4,
+      "pic": "hair5",
+      "name": "Điển trai",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair5\\1\\B\\game.png",
+              "sha256": "f9ecf2d85c44a0d8166ad894aad1c6371d03a12eb18f7e2f62bbc162c43b4560"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair5\\1\\B\\show.png",
+              "sha256": "a7154d5cd789448645000df6b720ecd6a38bb53e99bc98a5db4639ebef920395"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair5\\1\\A\\game.png",
+              "sha256": "a07158dc3cb43ed49a28dc43fd4475cc2cb9b8eb951d4ec573f599bc31fa38c7"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair5\\1\\A\\show.png",
+              "sha256": "293f862e654effe67bb6ccd08bbb18c7bc8295797f08776089c7ba7ee75f02fe"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 5,
+      "pic": "hair6",
+      "name": "Đầu trọc",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair6\\1\\B\\game.png",
+              "sha256": "c4255f1cfac1cef5aa7fd8a1111cad04cdbc178da6e3f6df33c316b233878ec9"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair6\\1\\B\\show.png",
+              "sha256": "6be945b61d8085c500e87bb440ec163088a4552fb63e4b6f3940dc196c865f97"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair6\\1\\A\\game.png",
+              "sha256": "19a6330c0ea409afc99cf9cdc9b0830c805c8ede307f7b446c531fb5bba65d58"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair6\\1\\A\\show.png",
+              "sha256": "b3f65779aec944a84d6f35c4451746c8966ad25beb121fafafe23d082ff0b44c"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 6,
+      "pic": "hair7",
+      "name": "La Mã",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair7\\1\\B\\game.png",
+              "sha256": "1f9ba916e50fe23a586b88f58ebe48be292488f78a35ced35c0d702aa8c09767"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair7\\1\\B\\show.png",
+              "sha256": "33fe802548b6a80082f9677d4fbead89cab36a9e4276a0510b65a78d2b701342"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair7\\1\\A\\game.png",
+              "sha256": "cc50bcc3f07158376e233b2b7ff644eea6e4f0acdca90be21006c4def7eb28ae"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair7\\1\\A\\show.png",
+              "sha256": "318fc4b0aea8b9be00547e306d27a223a79794cb372ff08bd50980afeff2e08f"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 7,
+      "pic": "hair8",
+      "name": "Kiểu Teen",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair8\\1\\B\\game.png",
+              "sha256": "9135fafb2ecdadfe6012f2a3c50373c7c7819d2bc64b2db5b7df1085470c8690"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair8\\1\\B\\show.png",
+              "sha256": "003f60eb79e785196fee79c99d93ec3f7e05e4acfb6cd8f2888fb8caea103075"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair8\\1\\A\\game.png",
+              "sha256": "ffb7728399ac0d817ffc9ecaeedc3715f90b1963c6d023d414b13c9354161692"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair8\\1\\A\\show.png",
+              "sha256": "19faaa51cade42211669133cde244a444321518375d805a9b9818377ba062fc9"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 8,
+      "pic": "hair9",
+      "name": "Kiểu râu bắp",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair9\\1\\B\\game.png",
+              "sha256": "f3fbc02082af3320007b7776cf7c6788f5359ef216bf0382bdd65467b948e1bf"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair9\\1\\B\\show.png",
+              "sha256": "dede95c0cdc08cd3e671ab8042627d32ce2a88474fcdb85e86f2a479f2f6fa7d"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair9\\1\\A\\game.png",
+              "sha256": "82614cdbf6a76c41d56dab1d8753786bdcdaed65ed53d4ce754f6cd3c06704cd"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair9\\1\\A\\show.png",
+              "sha256": "8cdbb416d17e9a8bbe047691298bd074120cd268f9fb998c9246343bf9d3f5b0"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 9,
+      "pic": "hair10",
+      "name": "Năng động",
+      "price": 100,
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair10\\1\\B\\game.png",
+              "sha256": "139824fb71f1775d834ec2ebebfd1c0de8bd09de2e83cadc2192d1cc9f7b381a"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair10\\1\\B\\show.png",
+              "sha256": "40f0a484212767ab1d09299a7a029df38a2036fdfb3020fa28f20f505194a404"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair10\\1\\A\\game.png",
+              "sha256": "a6217593975b8a1e12eff4a01824dd27dc0370d566e67ecf9b543437fda3a696"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair10\\1\\A\\show.png",
+              "sha256": "8a9f568b11f05ca7e10e0f14835a31878dde9db5f1d593b0aa89fb67d8b392d7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 10,
+      "pic": "hair89",
+      "name": "Tóc 2 mái giản dị",
+      "price": 45,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair89\\1\\B\\game.png",
+              "sha256": "5c3aca650aca07260172772528c95abab362d2c1ffe86665767e316045d5bc99"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair89\\1\\B\\show.png",
+              "sha256": "33e9c2f3c5a4bf08142a5f08a4e067622cd02e94c7c67ad4c128527200f55620"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair89\\1\\A\\game.png",
+              "sha256": "ef463b666ba91bc71f99fef6c682eb9989595e4abb671c7e8bec83fdd07df48b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair89\\1\\A\\show.png",
+              "sha256": "438f98cf9d5001daadde9623386461bb17dd3703f03b89700c8964dcaa6c1fe8"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 11,
+      "pic": "hair90",
+      "name": "Tóc rực lửa",
+      "price": 45,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair90\\1\\B\\game.png",
+              "sha256": "a8270b831b3160a4dde0565bdeb3cafdca98fdba79bbc72fe94c6c43a7c02fc0"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair90\\1\\B\\show.png",
+              "sha256": "fd6343676c878c7ac0e6290dbfa237ff484a2afed7b7a7a0aa4e6b6b3409517c"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair90\\1\\A\\game.png",
+              "sha256": "4642272c1b8948695ac3807ef4021abdf74f80e61745d1a9a50a04d81d66c0e0"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair90\\1\\A\\show.png",
+              "sha256": "61c96803df016c5d5bdc6745bc2426c3c1189560b8980d23f6571034ad163dd0"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 12,
+      "pic": "hair85",
+      "name": "Tóc bím vàng óng",
+      "price": 45,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair85\\1\\B\\game.png",
+              "sha256": "d4341c72ff03e0db97cdc8f7ff398674a842c975ac8e565327bbe3a43f38a520"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair85\\1\\B\\show.png",
+              "sha256": "4f7f7359762c5dc9921b20494365250e2dc4602a6968071f00d353f158f0697d"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair85\\1\\A\\game.png",
+              "sha256": "db5306e5846006b0835d3913b283ecdf12c3e4388fa4c2465fc52d70ccf206a1"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair85\\1\\A\\show.png",
+              "sha256": "5643369ec690ec5e3978b9e808b0a2afb9429610c07ed2f696b9cedd7d05260f"
+            }
+          ],
+          "oldCropClippedPoses": [
+            32
+          ]
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 13,
+      "pic": "hair88",
+      "name": "Tiểu tư sản",
+      "price": 45,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair88\\1\\B\\game.png",
+              "sha256": "581f49d1bf6ac1451ecc9ab16109f26eb4c0ad01bb3ff4a20a7154549f4f5e1f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair88\\1\\B\\show.png",
+              "sha256": "2fa8d746767303464a53e4f7d1be36e2a5cf4ee39d62b7ac518b77e30a693bd4"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair88\\1\\A\\game.png",
+              "sha256": "29f71cb64a79d4e59bb6ae48a1a9a3a1cd6e7c515fa8f396df1f2218864baec5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair88\\1\\A\\show.png",
+              "sha256": "d9c9471785089eb5e7c14da6a752407e4524b77bdee240f64e28fd6e8fb9278f"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 14,
+      "pic": "hair91",
+      "name": "Tóc mây bồng bềnh",
+      "price": 45,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair91\\1\\B\\game.png",
+              "sha256": "fe8804935fb7cfff3e357a47343c7ec60324156aba88423d6904244c1896e805"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair91\\1\\B\\show.png",
+              "sha256": "c40075b3c898db3765c8eb473088a3912b3fac7894cbfd0878f508f512d8f9d2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair91\\1\\A\\game.png",
+              "sha256": "2b644eedaa599a16e82f76b5f5b358c54f6d1e19bc731b4249173dee391c5141"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair91\\1\\A\\show.png",
+              "sha256": "638e99b1fc55393788c10bd157b906daf74a2f7d7311d21a8e64a61eb9b1a4a7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 15,
+      "pic": "hair86",
+      "name": "Tóc vàng bồng bềnh",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair86\\1\\B\\game.png",
+              "sha256": "1210566c533e19f943baa39d55ee446881d158376f25351aed4f394dfa3a6654"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair86\\1\\B\\show.png",
+              "sha256": "848227573a6b44203259db5c74e026e35cb487ee3e889bf281a3370ae040c426"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair86\\1\\A\\game.png",
+              "sha256": "1d0e591d89d687442d0594e3939c57601fca5e3f916e523e6349f5ecc1e67d84"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair86\\1\\A\\show.png",
+              "sha256": "0601471fa5dcef200c10b7bfc1ecaaafb23e3bea6afe00600d2892af79f84cad"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 16,
+      "pic": "hair84",
+      "name": "Tóc xanh chải ngược",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair84\\1\\B\\game.png",
+              "sha256": "c0e7c4e4f61b1950c6984f6fbe08916a4af41272ea8191b63d5f882b1bbd601b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair84\\1\\B\\show.png",
+              "sha256": "b5a75ef36e140125c2ab7c425b274d3cdddfab4aa1618f787533693365f4632a"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair84\\1\\A\\game.png",
+              "sha256": "1019cdfb3baa406758155942f2563fcbc3c5c280140228dd4f7acff3473a6eac"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair84\\1\\A\\show.png",
+              "sha256": "69aef028852b7be1cdc2d2c3cac915e498c4cbaeb9e8cca699f97d3e99afbec2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 17,
+      "pic": "hair83",
+      "name": "Rocker",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair83\\1\\B\\game.png",
+              "sha256": "0fca2c4d0066f3ef7a8519da273a4ae750581f8ec24d634621e926bc5a4e1b5c"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair83\\1\\B\\show.png",
+              "sha256": "166d7cdf04334f841461efc583deedd30cc0280815ea575287317601f2c70674"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair83\\1\\A\\game.png",
+              "sha256": "2ce6591ba43d9499f0d827cf7d0b2ac829b160257afe3809cbafded176970810"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair83\\1\\A\\show.png",
+              "sha256": "f0798e2858a8d48553cff61cba3fb73946d1cdc818862cc8c62173e70275cad1"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 18,
+      "pic": "hair74",
+      "name": "Phong lưu",
+      "price": 135,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair74\\1\\B\\game.png",
+              "sha256": "a009f97424f613565226edc83509d42ed4b25a8b031ec7f6cb8042f35ab8dd2a"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair74\\1\\B\\show.png",
+              "sha256": "600882e3095139a9e1d0a64a11703412e9c134175e7a1f1024bd0147def54613"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair74\\1\\A\\game.png",
+              "sha256": "9f009b2157ce5b18fed241ea6ffd7ce4489685f40e83621d1a38fa41f2505cea"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair74\\1\\A\\show.png",
+              "sha256": "73b93c029c03d2ae800e5bb28a736ac03d3a51d0157eb12f621139da1cdf1c56"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 19,
+      "pic": "hair73",
+      "name": "Xoăn sành điệu",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair73\\1\\B\\game.png",
+              "sha256": "53d03c4ac0877ee8aa2449e3e50344ecc3b3e70f19b2b3d99667c24a0bdb702f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair73\\1\\B\\show.png",
+              "sha256": "73e5d40562313046a430bad615778515278154901c927e778a3c37c27358273a"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair73\\1\\A\\game.png",
+              "sha256": "f678460b25ec9e9859611b0181d253860bd0b8971a2f7d7f1883c1de7770cea5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair73\\1\\A\\show.png",
+              "sha256": "152cfa4f65ee40d0207460357f7e569d0450cd5002e309ead644327140783d04"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 20,
+      "pic": "hair81",
+      "name": "Nấm tứ sắc",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair81\\1\\B\\game.png",
+              "sha256": "5651f08b3d87d3f3b45ed52558e0362a3220f2f3c8f31ff81ea4dc39c3171636"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair81\\1\\B\\show.png",
+              "sha256": "e345f0a32ed11d5a2be372e041b232ff7ba10c3253e96645a6ab83c367f974be"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair81\\1\\A\\game.png",
+              "sha256": "a4ff4ad26bac151421d374546d11f02efab49ebd37abf7e6ff5556f70c264ffd"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair81\\1\\A\\show.png",
+              "sha256": "2a1d07a42f08ccc2e83d5129106e38430314cba7f1c8344580a527f4fe2cb43a"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 21,
+      "pic": "hair82",
+      "name": "Thần tượng",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair82\\1\\B\\game.png",
+              "sha256": "10d868faa30b09c35c0b059452e513cda1102d5b10834d892e44403081a6c160"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair82\\1\\B\\show.png",
+              "sha256": "2fc729215afb8a0d34cd761c1de37591bc88856c1659117c552772adaf832c98"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair82\\1\\A\\game.png",
+              "sha256": "876e4e14756873140eeae204cb7eb91617b3b27a8a7ac4fe14bc140c65f91de5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair82\\1\\A\\show.png",
+              "sha256": "a6dbb192e2ffa77e55f5f90b48a16118cf5d4bab26e2bc118801b014c6b5ede5"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 22,
+      "pic": "hair78",
+      "name": "Sắc màu",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair78\\1\\B\\game.png",
+              "sha256": "28223be251a0f482836fd26cbf1843e58c93f9f7338d946df405ae205700f8f9"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair78\\1\\B\\show.png",
+              "sha256": "fe36c876eb569d40f32f2391d416b6027f1bf2de0c2999791fd18626c5198750"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair78\\1\\A\\game.png",
+              "sha256": "d76d6eaeecc4a4bd19ec5a1868e42c5e4c28a4433157bea34222f53864d237dc"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair78\\1\\A\\show.png",
+              "sha256": "b9747326826d13bb642508b2851661fc2a0cd3a4fe35b4e56bb9205999ae18bc"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 23,
+      "pic": "hair77",
+      "name": "Đẳng cấp",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair77\\1\\B\\game.png",
+              "sha256": "bdf50aa6337d4317d57526375cd92da4d8fe30f262c654b7aacda1a40f2904ba"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair77\\1\\B\\show.png",
+              "sha256": "1e4273023789973b74372e65b171e21da456cc5d2a0ff93e704bfeea5781200a"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair77\\1\\A\\game.png",
+              "sha256": "f2ac614379216514a24e685c3cb4182c1fabd7e4131f7fc0b23826e11df5b410"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair77\\1\\A\\show.png",
+              "sha256": "a0ccecb1e81c56b9aaa98f7d31ed9850b06f22b7edec19f269c3058e871e0707"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 24,
+      "pic": "hair79",
+      "name": "Dưa tây",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair79\\1\\B\\game.png",
+              "sha256": "35e036b0b3f5ac21381f40a2077895783ec7e6b35c8b234b14dfedb591ff2aa7"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair79\\1\\B\\show.png",
+              "sha256": "7883b9139c6368fe8f3ae0c0db426cf7134137a092e7e2242d60185d34e6f8bd"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair79\\1\\A\\game.png",
+              "sha256": "f7a38d5c764f52ff9682fbb313fcc786f7606f0515937a20c7a50bf14bc62a46"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair79\\1\\A\\show.png",
+              "sha256": "1b41ef989f492b8160c2b6a4336631dc5aabc30e7cf84b6698ef3739fb134d63"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 25,
+      "pic": "hair71",
+      "name": "Tóc sành điệu",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair71\\1\\B\\game.png",
+              "sha256": "073d3af0ffe52c652d4f906ad88e471b4ef9ca4dddab1ef668f7db2e5e7e8d15"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair71\\1\\B\\show.png",
+              "sha256": "60919b9b21a1f9bc831481172a17e90f7f20195f331377912eb1d0e219b4f4ea"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair71\\1\\A\\game.png",
+              "sha256": "e25ce89a0c393ca2b63e4fd79d0e34ae1a116b05d63497bee9290aa30a3844e1"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair71\\1\\A\\show.png",
+              "sha256": "e67201b49b7a8145c57ad65e1cfbc0a7b0d08a31c8ddf316db2367700ae580e7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 26,
+      "pic": "hair69",
+      "name": "Phi Luân Khải",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair69\\1\\B\\game.png",
+              "sha256": "e5849983e3ae5ba5ce16ccd5a75e0e886ff12de1f897eebd30431f3c4afd1edc"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair69\\1\\B\\show.png",
+              "sha256": "6a4755d0743692dc3f5585ee3525df409b379270bbf99675493f4f08dd829721"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair69\\1\\A\\game.png",
+              "sha256": "776a860718e3fa82077754188aa12cf0112e618553f62a9618e852b401df4126"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair69\\1\\A\\show.png",
+              "sha256": "0ecec27cc8f5fa8d3fe877b5db6d53dbecfb9d98eeb67a4ab633a0b76d38dea1"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 27,
+      "pic": "hair70",
+      "name": "Hiệp sĩ trẻ",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair70\\1\\B\\game.png",
+              "sha256": "2f4231c01a9e2f23e46d443ceb28298a2b6c654590aadff00390d42545d18ecc"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair70\\1\\B\\show.png",
+              "sha256": "94cefe5f05720c13454b4218f7565838cf2562b0dd17371ae785c168350f7902"
+            }
+          ],
+          "oldCropClippedPoses": [
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair70\\1\\A\\game.png",
+              "sha256": "26ad27fb8ac6086cdb8eda17d491f40eb6044b4d34b32fb56bdb47beefa197e6"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair70\\1\\A\\show.png",
+              "sha256": "ef05e82705827129ede2ad930b52906f8df23f19e7ce2d0c19133b2165641bc2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 28,
+      "pic": "hair67",
+      "name": "Tóc che mặt",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair67\\1\\B\\game.png",
+              "sha256": "cf223b0ac866fe4bc098abac857d42295ee5ecf87b5c03f731834aa02150cb6f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair67\\1\\B\\show.png",
+              "sha256": "21b2d6c7be9421d1566709fd167144fda7b4532913b71c0616dc346f8e898fb1"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair67\\1\\A\\game.png",
+              "sha256": "6fe9f37d77e34b051bf5ca2feaa7bdab828b40cf38b1d252a462768fada716c8"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair67\\1\\A\\show.png",
+              "sha256": "b5ea7bb68d9caab664625405732d4dd6057629858e7a0d27d8ec8499c2710628"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 29,
+      "pic": "hair68",
+      "name": "Bồng bềnh",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair68\\1\\B\\game.png",
+              "sha256": "4117c175fa3e33ae3a2984a1a71b9acc973cd1c68f5a42a0051c431549faba58"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair68\\1\\B\\show.png",
+              "sha256": "47f4cb76d3f74471a85e8aa1294890ab05b307d45712a6b26b951941a7822a42"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair68\\1\\A\\game.png",
+              "sha256": "05bc955ac96b552f71b4b6513de4a186237a3ecacac2ccf08260f09fe5e83d5a"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair68\\1\\A\\show.png",
+              "sha256": "0f50e8a40beba98dc62675c3910c0d9d8149631098afec578ca0910023121978"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 30,
+      "pic": "hair66",
+      "name": "Quả táo",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair66\\1\\B\\game.png",
+              "sha256": "a318a3433a8183ef2a05300c7ccfb46c9311164e37c1f964cc3eb804abde022d"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair66\\1\\B\\show.png",
+              "sha256": "d0180d3a6aed2f0242ee29f7e85fafd7757d9476889311223bd70ae27b183dc8"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair66\\1\\A\\game.png",
+              "sha256": "43432f72d2d32b4186e520fa2d91368928fb2e44e00d6aee94761ed1983e3b6e"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair66\\1\\A\\show.png",
+              "sha256": "e4865f5f9dd3febe98f42e8ea7837fdc56b0804ec5e8f8c1f125ccbd7121f5af"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 0,
+      "id": 31,
+      "pic": "hair60",
+      "name": "Giận dữ",
+      "price": 130,
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair60\\1\\B\\game.png",
+              "sha256": "af0caab7ac9c90a227f9b7d8afd43826286d22ae72cd03997204d2dda7fd7cb1"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair60\\1\\B\\show.png",
+              "sha256": "eff98af0e12971d4fa00a10249236c0988767171d22c0a3b7d42ac7cccf6fd3b"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair60\\1\\A\\game.png",
+              "sha256": "beabd0dcf2ef5189b4e53a4345eb7626ff72394e4408b497afb5f829c0e2f6ce"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\m\\hair\\hair60\\1\\A\\show.png",
+              "sha256": "36f8eb73ee52823e9dea02242dfeec746efc6808568ce935b5b9b6facd5e8141"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 0,
+      "name": "Đuôi ngựa",
+      "price": 0,
+      "pic": "hair1",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair1\\1\\B\\game.png",
+              "sha256": "d6d785669985a5607bdb717b7e739ba54d5509c59802a8c5ad0478f30e59b243"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair1\\1\\B\\show.png",
+              "sha256": "a25803600c706d48a7ff921de5cb06bd768f9a60112e46f1194ab77e3f44f919"
+            }
+          ],
+          "oldCropClippedPoses": [
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair1\\1\\A\\game.png",
+              "sha256": "82d9bc2d29a6693e7205aaa6f853de892b65239842e63367743d960c7b1e5be2"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair1\\1\\A\\show.png",
+              "sha256": "34f42c1c7cf66e88fd573c9cac9723f8e76869bb4812cf25144060354d70abcd"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 1,
+      "name": "Công chúa",
+      "price": 100,
+      "pic": "hair2",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair2\\1\\B\\game.png",
+              "sha256": "193a328f12309c156b2c85baa58b00a8ab76d428742f4a06fe2488a76892b584"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair2\\1\\B\\show.png",
+              "sha256": "c71de16d96fd386a423f0510498b88ff77175331d8ec5b290adfde184f33b83d"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair2\\1\\A\\game.png",
+              "sha256": "f216c5c97ae8088f2549500674b4981b0e01b3052218e55ac1e853308c433ed6"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair2\\1\\A\\show.png",
+              "sha256": "a64cd8a19de29f0263e0e28abaef76ce91612ce22a97bc1303fc2b638522ee88"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 2,
+      "name": "Chun-li",
+      "price": 100,
+      "pic": "hair3",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair3\\1\\B\\game.png",
+              "sha256": "1e5d056bb33e38aaf45f5f47c369e9744209204f27c6e30de351ffaa38d530bd"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair3\\1\\B\\show.png",
+              "sha256": "5580974a17886f777069d646f764ac1a0eb01c2ddc7af5235abb4d8fd6fffd5a"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6,
+            7,
+            30,
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair3\\1\\A\\game.png",
+              "sha256": "674ef5cde36a63b93985f5ee2ca3c4127353f9aa434dbb8eaf3a077e0905adb1"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair3\\1\\A\\show.png",
+              "sha256": "2141c0ed3ac8ead16bd1b73b7e96975fc84dc93e41edebfcfaab7e155235a1c7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 3,
+      "name": "Nét cổ điển",
+      "price": 100,
+      "pic": "hair4",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair4\\1\\B\\game.png",
+              "sha256": "5b91f9343bd67db603fec759560861a32a44af64c075796897f8ca21dd0b5545"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair4\\1\\B\\show.png",
+              "sha256": "e7383b896b70519b418cdc0eda2e1326116a86d858ce48b45b0dfb80bfd23ed2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair4\\1\\A\\game.png",
+              "sha256": "18fd5c96189f2df80b935a6b35103b1ac47c34cd749f4c739f3b8535a2f2bf65"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair4\\1\\A\\show.png",
+              "sha256": "1cf1d3fadd829a4a0721e1db9ee4495dc618826e91160b6c30a478313379dd88"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 4,
+      "name": "Thảo nguyên",
+      "price": 100,
+      "pic": "hair5",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair5\\1\\B\\game.png",
+              "sha256": "b718ed55f4a61c56a3ba84ec6777c24f63bbb87597b5ebe3f27d7a9509a0364e"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair5\\1\\B\\show.png",
+              "sha256": "b98bb4182581381e85ec6ae92527860e79963586661046bf741d7dcc02300b90"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair5\\1\\A\\game.png",
+              "sha256": "69d7f139d71f83dd82c4101f55ba69b9115a5007c9fda6292fb6c16999f5ed6f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair5\\1\\A\\show.png",
+              "sha256": "e213bef42d62a7edfdf425c6aecb0f087dc3fcabd28b15d18979fae3ca715061"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 5,
+      "name": "Phong cách Ý",
+      "price": 100,
+      "pic": "hair6",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair6\\1\\B\\game.png",
+              "sha256": "b300e0a5b80d8e62a47b08ae7dde561a42e847d9c403193872a8f4c2d74544c9"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair6\\1\\B\\show.png",
+              "sha256": "5facc99a7495db03a9e31aa84866b779acd8ee517a160a7aeece78ae72ec7514"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair6\\1\\A\\game.png",
+              "sha256": "48500c7683c003be116a9d6d88ce9ba7a8565ea9d7523bbea346a0cb0c824e48"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair6\\1\\A\\show.png",
+              "sha256": "3e7c298029c2cd7ae91db677b423a76aa7b1807852ea493b0195cc9692e6b71b"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 6,
+      "name": "Nhí nhảnh",
+      "price": 100,
+      "pic": "hair7",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair7\\1\\B\\game.png",
+              "sha256": "80cdc7e3bcb2435df31aaa7ab3053008b63f4b8b0936db4de8cc1fc6b81e1c91"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair7\\1\\B\\show.png",
+              "sha256": "2fe70b7a2c5eb19d11b720bad78afe1d255a91eebe14b3e10ffe3c7145765347"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair7\\1\\A\\game.png",
+              "sha256": "4a9b3ebe63f5c1e9875014703f7b80583b380200c1f0130b310e6e418449496f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair7\\1\\A\\show.png",
+              "sha256": "821db7e6e1c174d4c08898cf7242bb73e7b33adb2fcb70a220ae1cc3a69ec610"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 7,
+      "name": "Medusa",
+      "price": 100,
+      "pic": "hair8",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair8\\1\\B\\game.png",
+              "sha256": "53088983bbf036f03937205147df1644d9d579bdc5064ccd4e4ddb857ef08ea4"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair8\\1\\B\\show.png",
+              "sha256": "dc615e439cd712db9e1da8f96f041a9a7dd466c8ef735494560f5aaff94cd5a7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair8\\1\\A\\game.png",
+              "sha256": "12d9bd4b5ecff9d7ee89ea8c212b2016223d47c55500736b95ede192444fecd3"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair8\\1\\A\\show.png",
+              "sha256": "59c5563f4c00bf50ce36b665f44a9614b5a10e651b875b03ab91672f8345e2e3"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 8,
+      "name": "Mỹ nhân",
+      "price": 100,
+      "pic": "hair9",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair9\\1\\B\\game.png",
+              "sha256": "0cdc8fdfbdfb518e11ef50fca069ac06293a904ea0f258730e8a08a1c55f44b5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair9\\1\\B\\show.png",
+              "sha256": "f85ebb1c7aa3f7d9ad6fac8763965ec88a69f4352833a586f51d326f2c5f027e"
+            }
+          ],
+          "oldCropClippedPoses": [
+            20,
+            21,
+            22,
+            23,
+            26,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair9\\1\\A\\game.png",
+              "sha256": "7d6f1c1a567bf320aa46e589d2137456aa439f80f35005e9aaa74953495bb5d5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair9\\1\\A\\show.png",
+              "sha256": "532537581b1e1fb293a467b76dcce4d19ff72c6f20e772297671639e418ceca3"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 9,
+      "name": "Đáng yêu",
+      "price": 100,
+      "pic": "hair10",
+      "reference": false,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair10\\1\\B\\game.png",
+              "sha256": "b50401679a36091d1bc654490b73adfee2c39d34e01e50fe8ad6d4d5058480a8"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair10\\1\\B\\show.png",
+              "sha256": "15c9f97a3c1ef276947a0ece9d81dbcdeede307487b109f43ab263d9c16076de"
+            }
+          ],
+          "oldCropClippedPoses": [
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair10\\1\\A\\game.png",
+              "sha256": "570e0bac4bed2fc1c8b86529229c3a8bbdf7ddb911f134a3dbacbc726bb3ddfa"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair10\\1\\A\\show.png",
+              "sha256": "4ddc4dbae792a087bf462f294fac7bcf2e192a725a14203b495a4bee0f1e93d7"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 10,
+      "name": "Tóc uốn xanh biếc",
+      "price": 45,
+      "pic": "hair93",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\B\\game.png",
+              "sha256": "4572d8e7ad010d24a6fe4338e0b82eaa6279ff6c699c1989254f15b91dafaa7a"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\B\\show.png",
+              "sha256": "e8e2baaa6416ce42e6270296f76442c0e98d6849de4de02cac9dd94b11958683"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6,
+            7,
+            19,
+            21,
+            22,
+            23,
+            26,
+            27,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\A\\game.png",
+              "sha256": "908bf988ffd7398ae571ed35aa54562b2fc037a10df8eb16d74fef46b90caf58"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\A\\show.png",
+              "sha256": "3a07fd96f51e7c3f5f38eb8890fdc1f68b956fe9a44fed886d60c8c868837741"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 11,
+      "name": "Tóc quý phái thướt tha",
+      "price": 45,
+      "pic": "hair94",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\B\\game.png",
+              "sha256": "8993ca37f2d14c61b1c8f8c3a147b4aeb08fa9177768ac9c1fa104c4fd538cc8"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\B\\show.png",
+              "sha256": "da83be0bb4928fbeb8a8ab8b64e81252332b5bea4e4b9f7d96279cc6c4b09e51"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\A\\game.png",
+              "sha256": "d3724a8cf4e1344a9212ab0376ed15e3fe26e8e9ba233ddc855e598aeb514ddf"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\A\\show.png",
+              "sha256": "180989cacc7ee25c3f2b6fd20a68bc94433d8566382428767459102910d848dd"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 12,
+      "name": "Tóc cuộn hoa hồng",
+      "price": 45,
+      "pic": "hair91",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\B\\game.png",
+              "sha256": "70dae149fecffe492402a60679581f9d20cecf27902f6121f4f4994310a0aa2b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\B\\show.png",
+              "sha256": "f9aec7349c4106eae46fc1b5d3671ed61644d425ae7f215915f36538da97c61d"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\A\\game.png",
+              "sha256": "b19a0284b27a7ab4246b7bcd9d486a61139013553b5dadbb9d00447e852e230a"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\A\\show.png",
+              "sha256": "50eb00e91b21c3582fdf7634c1f8961997f4399b3094b34621d1b774e933213a"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 13,
+      "name": "Tóc công chúa đỏ mận",
+      "price": 45,
+      "pic": "hair92",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\B\\game.png",
+              "sha256": "8c4d145786f9bb8cd8bdbcbd75db25e8e9d7b29df145fcf00a7601c3b9d53e6b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\B\\show.png",
+              "sha256": "fc9b3d8aca6c25d8aa1cdfcf593297c19a86e0093a725c1788b2a4e393f53cf7"
+            }
+          ],
+          "oldCropClippedPoses": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            33,
+            34,
+            35
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\A\\game.png",
+              "sha256": "bd96a64a6a44ce784c0a766dca4622336f6a261f3e8eaa563e487187322fa62b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\A\\show.png",
+              "sha256": "64ab997df805cfb448882609563cb35d77a11b8cc2f7ed65c78f664ad7ae2605"
+            }
+          ],
+          "oldCropClippedPoses": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            34,
+            35
+          ]
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 14,
+      "name": "Tóc búi sang trọng",
+      "price": 130,
+      "pic": "hair89",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\B\\game.png",
+              "sha256": "fcc970543ded4405762404796c686ee3fb31ca2d582660f0ca051424afeceb2f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\B\\show.png",
+              "sha256": "feef09f34ec6b8aeda707f4c462f4000fdf3ff56484afa359d8477c7e0e64073"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\A\\game.png",
+              "sha256": "bfab37f85361e3edd5ff4111ccc5975ada1fed99d65b754ae21e4f33beff9012"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\A\\show.png",
+              "sha256": "96ad1f1cedd619389238d4680c51e5bda236d3c453cada236cfe03eb40cc02cc"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 15,
+      "name": "Tóc nơ xinh xắn",
+      "price": 130,
+      "pic": "hair90",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\B\\game.png",
+              "sha256": "882342937c1de4a4fb6065b8a0bfe2bdad931cb74a6f185ac8cbefd463b7f6a5"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\B\\show.png",
+              "sha256": "4a37b313848d3be3ad36a2d5be1a33222ed31e453a3e348b739cb2b5f9db43c6"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\A\\game.png",
+              "sha256": "fa050b10d90b2f80d8736f0c25db4a1f1e7b1320c886cb8c2804e9828da8e4ff"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\A\\show.png",
+              "sha256": "8b9afc5b4a16423f0ada8e18d10e987e81d5519aae0be4762bc2b40e7ddd41e4"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 16,
+      "name": "Mái ngố",
+      "price": 130,
+      "pic": "hair88",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\B\\game.png",
+              "sha256": "918dd535efda42d8c28054192edfe36017d68ca1af9b65811040355fa3ad6859"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\B\\show.png",
+              "sha256": "88bc4ed9c5a9e4cec111b00fcfcf760cf78e6d34873cb439da2bc4c7926c8aca"
+            }
+          ],
+          "oldCropClippedPoses": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            34,
+            35
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\A\\game.png",
+              "sha256": "47c1a5e083cd2a2717cd1b6a30262ac36bcc5fe945f002ceb10b8eacb9848f22"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\A\\show.png",
+              "sha256": "081928708631f4e0c9f776650d8320131ee3484e34f82aac3a6aaf5f70c7163e"
+            }
+          ],
+          "oldCropClippedPoses": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            34,
+            35
+          ]
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 17,
+      "name": "Tóc vàng óng",
+      "price": 135,
+      "pic": "hair87",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\B\\game.png",
+              "sha256": "92c79367e9bdf3b67592a0f7476d7867886ce7fb087b7297e4be478f6068202b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\B\\show.png",
+              "sha256": "c43837bf186b33dbffa7a79ded07bb3d00132ed4847547da54797c2d7b0b3125"
+            }
+          ],
+          "oldCropClippedPoses": [
+            23,
+            30,
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\A\\game.png",
+              "sha256": "50d1885849c96838088152fe2d34fa5d56fe93fd329c8c5c03ad1121fe30b79f"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\A\\show.png",
+              "sha256": "dfbeb61ac9ab250779dfcd99564720257e061a58d38ebd417a2de0315aa1285c"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 18,
+      "name": "Bươm bướm",
+      "price": 130,
+      "pic": "hair80",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\B\\game.png",
+              "sha256": "ec65a64a102d7ed8e563be18ff2aa417741f62f1443a03d3a25d50af87f981fb"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\B\\show.png",
+              "sha256": "369ccfd7db81dc9a6a8f79e14858ad25fcb006005b24c94fffa4e6bd85823729"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\A\\game.png",
+              "sha256": "46fe983f5e64d478b4b8bb3581f85b9a20c0a3949be8ce6c05fca06547da04be"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\A\\show.png",
+              "sha256": "a331ca970adf1599be41b36a7ae83a66a5d78061cf72b5273e2c50e0c0c3e866"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 19,
+      "name": "Rực rỡ",
+      "price": 130,
+      "pic": "hair81",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\B\\game.png",
+              "sha256": "4133586344250226a28727bcec15048c1f6be47daa739df22b27e21c4f24d5bc"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\B\\show.png",
+              "sha256": "7913b137244eda39578d45faec5c38f09e04d01d4df4d93413ac48af1d3a98a6"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\A\\game.png",
+              "sha256": "2e4175a33d90a4400167768f08c32aa695e5d19449aaee280b8e522cc84f6a26"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\A\\show.png",
+              "sha256": "c0aeabe34738c3622e77c14ed9307003e502240c1e5316c183e071d358595e75"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 20,
+      "name": "Công chúa tóc vàng",
+      "price": 130,
+      "pic": "hair83",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\B\\game.png",
+              "sha256": "b8dc65f8b4f9220d16bceabec6c520b1af806f0a4050be8ee36a94461b90a768"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\B\\show.png",
+              "sha256": "1fbd0c5b2df020b1767836cecd447a9b361bfefd570b87602f3e65b5bd33c571"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\A\\game.png",
+              "sha256": "6db7b1b80617239d607f72a59e849666cba07831c666312d74a25794eef635bd"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\A\\show.png",
+              "sha256": "5cf9034e807b2811ef3055fafc15710ef8fc94289d991822dd076e0a7900690f"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 21,
+      "name": "Rực lửa",
+      "price": 130,
+      "pic": "hair86",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\B\\game.png",
+              "sha256": "9954dc022aa67c94f76aa92fadc1d3ece856d1b11df7b135d6af857c3c05a937"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\B\\show.png",
+              "sha256": "a79712efedb9b113ddf1f267fe5b9162f03c7023fa9451cec42e5bf204cf2c21"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\A\\game.png",
+              "sha256": "8dc3b8798c5fb369ac05f3c3452a6c1f85de19a12171da220e2c101a6b84c59c"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\A\\show.png",
+              "sha256": "0d863561cbb5fdaaa79c2e0b32d3106501d594dfe797d7c2027aa9908651b65c"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 22,
+      "name": "Tóc ngắn dễ thương",
+      "price": 130,
+      "pic": "hair77",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\B\\game.png",
+              "sha256": "a24554a80acda036d037568ba6747a653f267a31e9b8e64ff9ea3971bb8c17f3"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\B\\show.png",
+              "sha256": "411703ffdb260d9776bf9a239c1cf67821739b0c3512fbc103923fa041c0b171"
+            }
+          ],
+          "oldCropClippedPoses": []
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\A\\game.png",
+              "sha256": "4cc9c044a59ff445e8ed2010dc93fe753ef5c672f1c57fc08d3aadc053706198"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\A\\show.png",
+              "sha256": "8610d289ad772a5f8c7f48ba8e18745fa818aa4f42ad37162e9005208dc01d97"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 23,
+      "name": "Thảm cỏ xanh",
+      "price": 130,
+      "pic": "hair74",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\B\\game.png",
+              "sha256": "235f07fcf1c505f296f25f9ed5c340ebc1ebc2efd06616f551f9809e0617b5fa"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\B\\show.png",
+              "sha256": "2e72963399aaace91cc821cf5b46e6cbc002dec64aff34b222fa474d8e0a60a8"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\A\\game.png",
+              "sha256": "71bdc9f6db1b4861ee4bfd86ae2aaa0a44f0ec1ff680b73343e824f38a84e8db"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\A\\show.png",
+              "sha256": "ae936422815b7870b5a21f10a2304ebb163ba3cfca71b866bbb1e1b7892981cb"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 24,
+      "name": "Trái tim hồng",
+      "price": 130,
+      "pic": "hair71",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\B\\game.png",
+              "sha256": "bbb7a4040085fc5119817fe05a6de6f1bee070ed01ebb27278abd983bb586120"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\B\\show.png",
+              "sha256": "d6b5967807206ce964387b447a1b4e37cf0a98692df30c8addcdb823389d4fa3"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            31,
+            32
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\A\\game.png",
+              "sha256": "a7219e35fe8688da3f354f2dd5780232e30760ffb99508b9194e8c4f1fc04e49"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\A\\show.png",
+              "sha256": "8ac4194faf41fd775f18531db26a9f043ef1ea5a0549c48f09790aec51abad23"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 25,
+      "name": "Tóc kẹp nơ",
+      "price": 130,
+      "pic": "hair65",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\B\\game.png",
+              "sha256": "51127b7035956f9dc6843ca76a12a80d6c57377a92ec7f553d0d22675790cc60"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\B\\show.png",
+              "sha256": "70eaecd2deee33063f6cd713366dfeafcc42c77b697869845fdd77f607764b37"
+            }
+          ],
+          "oldCropClippedPoses": [
+            6
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\A\\game.png",
+              "sha256": "2e1d1a85c68a91e312a5dca817e7ec1a68f7a1b49781300d67d1f910842018b6"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\A\\show.png",
+              "sha256": "c69720b5e0509492a0dc8e84748f56aea3b96e02166c0867aee5559af5db3bfd"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    },
+    {
+      "sex": 1,
+      "id": 26,
+      "name": "BOBO",
+      "price": 130,
+      "pic": "hair66",
+      "reference": true,
+      "variants": {
+        "B": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\B\\game.png",
+              "sha256": "54a4e0ec5cc44770920e07062fdcbd552b77715f41c99ab423cecc8b8d2c3e38"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\B\\show.png",
+              "sha256": "306f62ff7961df35d8a02ed67da9fe2d3d0fa2e582890f8c5b1d94cf7269fa9d"
+            }
+          ],
+          "oldCropClippedPoses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            19,
+            23
+          ]
+        },
+        "A": {
+          "sources": [
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\A\\game.png",
+              "sha256": "f3369be94c22e392c4149614f80b1af062e1da16acab9ebc76082f126cf5fa8b"
+            },
+            {
+              "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\A\\show.png",
+              "sha256": "be55f2a04df4e9b58c946562fbb6fba20ebb834b59b07adfd7d6829111cf1dd2"
+            }
+          ],
+          "oldCropClippedPoses": []
+        }
+      }
+    }
+  ]
+}

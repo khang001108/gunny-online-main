@@ -1,0 +1,442 @@
+[
+  {
+    "id": 10,
+    "pic": "glass62",
+    "name": "Tigress",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass62\\1\\game.png",
+        "sha256": "0fae6a05e3565d21b3d16a35494783b147d2e8dccaf495090ed415adc72dd07e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass62\\1\\show.png",
+        "sha256": "78e767cdb9221b722382c8104abc3fd37612d3f58136739d216fb1428b95a331"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass62\\icon_1.png",
+        "sha256": "ecfe23f0dc04937cb0c7b9f9c06d5eed782dd7eb5ead65707f5ad73063712740"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "pic": "glass66",
+    "name": "Kính chống bức xạ",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass66\\1\\game.png",
+        "sha256": "229018e8df1850e048b97bb5c72e0a23943b68b57abbb5ca7dc5e1c3c617e9cf"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass66\\1\\show.png",
+        "sha256": "1b6b621edfeb7aea66559a7bd967c3dc360076ce45bb9d1ff8cb4e1f7aa2c811"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass66\\icon_1.png",
+        "sha256": "69938103507ba7a931ca48ff42300da5c823da938bfbdbd12f2542e348c2cbc2"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "pic": "glass43",
+    "name": "Bông hồng",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\glass\\glass43\\1\\game.png",
+        "sha256": "dfa48f23fc93af7a4e815a9e91f72f6e3e822ee27296729ade235ac16cbc4d90"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass43\\1\\show.png",
+        "sha256": "2a359bfc192de59d99f68948617e91041d6f0da71b569a67d8f88e4940ecf97d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass43\\icon_1.png",
+        "sha256": "4a51d03df1d28ead9a2f44c89db76d5b081387f4221c4f90dc5d2595727bc88a"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "pic": "glass61",
+    "name": "Hầu vương",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass61\\1\\game.png",
+        "sha256": "4c359c80636598c6c88a58a7e9c8ff672dccb25ab19f1fcf9a2829bcc544a3a0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass61\\1\\show.png",
+        "sha256": "dd2da5357f9ac433d05e2f5693d9086660e4f451ce1c9a0f176287cf06eb504b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass61\\icon_1.png",
+        "sha256": "2a078592eae00ef22311d39d04afba098163e83bfce6173add3ac1963e931772"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "pic": "glass57",
+    "name": "Kính mắt gọng đỏ",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass57\\1\\game.png",
+        "sha256": "f515cd6112313649a52ef209c8e53f3c53a1870e874b504ef0d26a4a53755ad7"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass57\\1\\show.png",
+        "sha256": "f318efcf9d5c1f3a42659e9e94a960024dc78ab45dd12cff070315e73048ba35"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass57\\icon_1.png",
+        "sha256": "ec47f372951d678ef0b1d62cc7bb0593d911c8e8bb28a2da8bbb4678570533cc"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "pic": "glass67",
+    "name": "Mắt bướm",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass67\\1\\game.png",
+        "sha256": "e97029ab97c7c70f191219613f50cab11485acd636e649768befdfc22dfca30f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass67\\1\\show.png",
+        "sha256": "0b701ff243919aec121b5b8eaaea4db351340557c5e7bac938512396e1765f56"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass67\\icon_1.png",
+        "sha256": "d3c6170248d5143674d9a1092ab1790b1dfebfd9f17aef8a172a21f6d07572e0"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "pic": "glass68",
+    "name": "San hô",
+    "price": 45,
+    "luck": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass68\\1\\game.png",
+        "sha256": "af3c40fe6857c204b4bf82f73b27c12e11db60baeacc0a564fdb50809b24f184"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass68\\1\\show.png",
+        "sha256": "a184c80a8f39231a3b31b0324ec71a277402aa27603fe26f97dcc5801d00dfaa"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass68\\icon_1.png",
+        "sha256": "32e1113857058f90f9642c424bd7500ec12dec6185c2cd319e5dfe0fda19a11c"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "pic": "glass45",
+    "name": "Vải băng",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass45\\1\\game.png",
+        "sha256": "a53ced9415ca0eccd3c6c97c17fea45ebe3ea9ce27cc0f4f8ba48ab006f227c5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass45\\1\\show.png",
+        "sha256": "d0ec8d1e0a829d82c609e4d986de47234772614f61896ecec944368ec375b53c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass45\\icon_1.png",
+        "sha256": "8c07f46f50fe483b7e79d3e86ed282e2ab0597389bed5a6d541ecb66ba8dca2f"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "pic": "glass64",
+    "name": "Kính bốn mắt",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass64\\1\\game.png",
+        "sha256": "109ccce60d5afeda5f54c4b85a9a8ab2e4a8fdb30be7a80570c2f0f110e22dbc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass64\\1\\show.png",
+        "sha256": "5ca85a596cf65e434c8956c88ed5a30a29f1562549066189ad143e84e8351099"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass64\\icon_1.png",
+        "sha256": "9c033189a2ef0dc72e831aa181a6d403dddf6a5409bac88eb75732f4f9a4fe84"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "pic": "glass63",
+    "name": "Chấm xanh lấp lánh",
+    "price": 130,
+    "luck": 7,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass63\\1\\game.png",
+        "sha256": "6e0b5c80bd7b12ae025c05a2cec02210027e02218eae00d1fabb69525a722484"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass63\\1\\show.png",
+        "sha256": "00a3617dda487b2f21b870ed4b0371651f847bcc1a5c17417659a1934c6391f3"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass63\\icon_1.png",
+        "sha256": "40d667d6c81be0a775d904c905270330f4a50595562b3356f6872f1f9431bf7d"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "pic": "glass19",
+    "name": "Mặt trời",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass19\\1\\game.png",
+        "sha256": "3cb7ec9fb174ecf9fda33c16fca515c75efc704fb303530489bf4728f406ca7d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass19\\1\\show.png",
+        "sha256": "d1bff828717c90d2e16d29b36b4cce26b34c7a2965c63a6b0db2bc5e9dc74fe9"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass19\\icon_1.png",
+        "sha256": "0de8a014a2160b66c5862e323e135201445a8bc4f3c2a49e5f9dca2c76afc310"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "pic": "glass55",
+    "name": "Kính marathon",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass55\\1\\game.png",
+        "sha256": "84d7566c2bb56976fb4f77fdc199e67a1ca92f7b9dfffa75e1552382843814f5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass55\\1\\show.png",
+        "sha256": "98c7ca642bc5dd7bf8e4d104cb5b790030f2ba04206d4f10b2b2cfbea65a9b31"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass55\\icon_1.png",
+        "sha256": "94714d471d60d8ccf2a0184fbc6a70f497177c02251578c5e41e2fbd975cbe47"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "pic": "glass60",
+    "name": "Kính trái tim",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass60\\1\\game.png",
+        "sha256": "e2f435bb3d8ad35c5ad8dc5b243b48b93633e9a5a426fb8768e93da820b887fd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass60\\1\\show.png",
+        "sha256": "1a2348bb809c4ea14e9a228d1fe47d28926866a87fc1fd309626dab756f39923"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass60\\icon_1.png",
+        "sha256": "527fab3e6f188579e1836445b8764c3dd578cb4581823aa73e4a874f51940198"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "pic": "glass59",
+    "name": "Kính cánh hoa",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass59\\1\\game.png",
+        "sha256": "36038e361b31e4f56c1040723f05953dee31e25e0d75df0e3479fca25b6eae8f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass59\\1\\show.png",
+        "sha256": "18aca4ea48056615a6952fbdaf2bffeeff3dfef1c8bace87b79c13facc496a51"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass59\\icon_1.png",
+        "sha256": "af66cdd8f76fe2f9bf52a3f8c764b4a7cf18a63d9aa151e3bb5a6f2300a25eac"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "pic": "glass54",
+    "name": "Kính bơi hồng",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass54\\1\\game.png",
+        "sha256": "df7af6fbb4b7857ff0a958cec54eabe3c0d7f23966c31cc08f0d61c50b4aaffc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass54\\1\\show.png",
+        "sha256": "c70e9fd008747c6ae7f358ed4409f8ac63658d9e3e8fdab32208c9c382b6a0aa"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass54\\icon_1.png",
+        "sha256": "e7f1880f754412dc0033239c6adfcb8498c3c0b6668fe1c38881fa61cebdd087"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "pic": "glass52",
+    "name": "Kính 7 màu",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass52\\1\\game.png",
+        "sha256": "de530d6944a254e9f4ec08f32c2681dbb7221b50ae93fee481736087da9012a5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass52\\1\\show.png",
+        "sha256": "fad1f37bcb2d6e404a81a75a81285410fb72f70c99a25f27736ad1266821eb77"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass52\\icon_1.png",
+        "sha256": "35198c087caa58306cb08d263f9dd6d49eb6edc2e8eeae7c204c99b82a4c7400"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "pic": "glass46",
+    "name": "Viền đen",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass46\\1\\game.png",
+        "sha256": "11fdb1527e58d980b7d750d8b1f33dc5c2278f54ef62e8e1125dcf320011787d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass46\\1\\show.png",
+        "sha256": "05f3a59e575250cbe9518442c82c7b88f76217ea8b0b7eb86107acde1cb56205"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass46\\icon_1.png",
+        "sha256": "662bd095581409eeb3fe397716afac2fecf6c209af62ce95889c2fd9fcb6a20a"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "pic": "glass65",
+    "name": "Mắt khói quyến rũ",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass65\\1\\game.png",
+        "sha256": "c01fed5fe2bb5b8b5eba0929125b1e3087074b449c38d050ce12c3037ff9bd06"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass65\\1\\show.png",
+        "sha256": "8e337fd38e330a51cc0109cee549b26786851e7e46144f3e325fbc49da01b79a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass65\\icon_1.png",
+        "sha256": "23ae467661fb9a58521ef881c7e31c644bcc1daa4e57c8ae79aabec7d9499f10"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "pic": "glass56",
+    "name": "Kính màu trà",
+    "price": 130,
+    "luck": 7,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass56\\1\\game.png",
+        "sha256": "87134f35838500afb539050182b8f3783d1b3baf6e55b8f2eff0321b6b7efe0d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass56\\1\\show.png",
+        "sha256": "7fbb4d7e74bd3b22dfd2b125ec121656934875dd5ca825b78cc67eaaaff23d59"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass56\\icon_1.png",
+        "sha256": "a182c54c3d669d1bf632442fe591dd780a596e9337d9dcf73c7132306255faf9"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "pic": "glass37",
+    "name": "Kính lặn",
+    "price": 125,
+    "luck": 6,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass37\\1\\game.png",
+        "sha256": "ef64435b85a7127847d9838ddef743a3a1559d90875393addac256462f543382"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass37\\1\\show.png",
+        "sha256": "f9641e95513ff359eeb98823d4e9c0b44b51c261136b8dec1e62e635a0732568"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\glass\\glass37\\icon_1.png",
+        "sha256": "cdab9edbb7c8d5562c136ce65f5603f5e78cb5c8139628f77b43d489d2a31735"
+      }
+    ]
+  }
+]

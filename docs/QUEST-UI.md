@@ -1,5 +1,7 @@
 # Giao diện nhiệm vụ theo ảnh tham chiếu
 
+> SQL hiện tại chỉ dùng [supabase/GUNNY-ALL.sql](../supabase/GUNNY-ALL.sql), cho cả cài mới và cập nhật. Không chạy chuỗi migration cũ. Kiểm tra hiện tại: SingleSqlCheck và CatalogSqlCheck. Các ghi chú phiên bản bên dưới được giữ để tra cứu.
+
 Thay đổi nằm ở phần hiển thị `QuestScreen`, các ảnh `quest-ui-*` và công cụ đóng gói riêng `client/tools/quest_ui_assets.py`. Giữ luồng mở bảng trực tiếp bằng Q, mở NPC bằng N, các icon phần thưởng và phân trang phần thưởng bằng phím 9 từ bản repo hiện tại. Không đổi điều kiện, tiến độ, gói tin, phần thưởng hoặc SQL nhiệm vụ.
 
 - Icon ngoài sảnh lấy đúng hình cuộn giấy nơ xanh từ ảnh 1 người chơi gửi. Quầng sáng vàng và điểm sáng dùng 4 khung nạp một lần, nhịp khoảng 1,12 giây, chỉ chạy khi có nhiệm vụ hoàn thành. Nội dung NPC chưa đọc không làm icon nhấp nháy.
@@ -32,7 +34,7 @@ Admin → Nhiệm vụ chiến binh → **Tạo nhiệm vụ Online** thêm tố
 
 Dữ liệu nhiệm vụ v3 đọc được sổ v1/v2, giữ ví, tiến độ, cốt truyện và trạng thái đã nhận. Client mới dùng `quests3`/`questclaim3`/`queststory3` và `questparcels`/`questparcelopen` khi server quảng bá `questParcels:1`. Client vẫn đọc giao thức v1/v2; nhận quà cần server mới để tránh tự mở quà theo cơ chế cũ. Server mới giữ trả lời v1 cho client cũ và không gửi mã nhiệm vụ riêng mà client cũ chưa biết.
 
-Cần chạy lại `supabase/migrations/202611290001_quests.sql` hoặc `supabase/UPDATE-CURRENT.sql` rồi cập nhật server. Đã cập nhật cả `GUNNY-ALL.sql`; không tạo một file SQL phiên bản trùng. Chưa chạy trên Supabase thật trong phiên này. `QuestGiftsCheck`, `QuestSystemCheck`, `QuestSqlCheck` và `UiQuestStyleCheck` kiểm tra khoảng quà, chuyển sổ cũ, tách chế độ, tạo nhiệm vụ, nhận đồng thời và dữ liệu truyền cho hai cỡ máy.
+Cần chạy lại `supabase/GUNNY-ALL.sql` hoặc `supabase/GUNNY-ALL.sql` rồi cập nhật server. Đã cập nhật cả `GUNNY-ALL.sql`; không tạo một file SQL phiên bản trùng. Chưa chạy trên Supabase thật trong phiên này. `QuestGiftsCheck`, `QuestSystemCheck`, `QuestSqlCheck` và `UiQuestStyleCheck` kiểm tra khoảng quà, chuyển sổ cũ, tách chế độ, tạo nhiệm vụ, nhận đồng thời và dữ liệu truyền cho hai cỡ máy.
 
 ## Hướng dẫn có mũi tên và quà trong Túi
 

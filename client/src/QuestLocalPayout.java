@@ -12,10 +12,10 @@ final class QuestLocalPayout {
  static void write(String name,byte[] data)throws Exception{RecordStore rs=RecordStore.openRecordStore(name,true);try{if(rs.getNumRecords()==0)rs.addRecord(data,0,data.length);else rs.setRecord(1,data,0,data.length);}finally{rs.closeRecordStore();}}
  int current(int type){return type==0?c.coins:type==1?c.experience:type==2?c.economy.offlineStones:type<=8?c.economy.offlineMaterials[type-3]:type==9?c.offlineVip.cards[0]:type==10?c.gifts.bags:c.shoppingMoney;}
  byte[] base(int group)throws IOException{ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(bytes);
-  if(group==0){out.writeByte(c.owned>>8);out.writeByte(0);out.writeShort(c.wins);out.writeInt(c.coins);out.writeByte(c.owned);out.writeByte(c.equipped);}
+  if(group==0){out.writeByte(c.owned>>8);out.writeByte(c.owned>>16);out.writeShort(c.wins);out.writeInt(c.coins);out.writeByte(c.owned);out.writeByte(c.equipped);}
   else if(group==1){out.writeInt(c.experience);out.writeInt(c.wins);out.writeInt(ExperienceRecord.CURVE);}
-  else if(group==2){out.writeInt(784);out.writeInt(c.economy.offlineStones);out.writeBoolean(c.economy.offlineClear);for(int i=0;i<130;i++)out.writeByte(c.economy.offlineRanks[i]);for(int i=0;i<130;i++)out.writeShort(c.economy.offlineProgress[i]);for(int i=0;i<6;i++)out.writeInt(c.economy.offlineMaterials[i]);}
-  else if(group==3){for(int i=0;i<12;i++)out.writeShort(c.inventory.offline[i]);out.writeInt(c.shoppingMoney);out.writeByte(c.wornMask);}
+  else if(group==2){out.writeInt(784);out.writeInt(c.economy.offlineStones);out.writeBoolean(c.economy.offlineClear);for(int i=0;i<130;i++)out.writeByte(c.economy.offlineRanks[i]);for(int i=0;i<130;i++)out.writeShort(c.economy.offlineProgress[i]);for(int i=0;i<6;i++)out.writeInt(c.economy.offlineMaterials[i]);c.economy.writeExtra(out);}
+  else if(group==3){for(int i=0;i<12;i++)out.writeShort(c.inventory.offline[i]);out.writeInt(c.shoppingMoney);out.writeByte(c.wornMask);c.inventory.writeExtra(out);}
   else if(group==4){out.writeInt(1);out.writeInt(c.offlineVip.exp);for(int i=0;i<13;i++)out.writeInt(c.offlineVip.cards[i]);}
   else {out.writeInt(c.gifts.level);out.writeInt(c.gifts.bags);out.writeInt(c.gifts.tickets);out.writeLong(c.gifts.until);}
   return bytes.toByteArray();

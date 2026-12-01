@@ -11,10 +11,10 @@ final class Ranking793 {
     final String[] names = new String[128];
     final int[] sex = new int[128], skin = new int[128], mask = new int[128];
     final boolean[] custom = new boolean[128];
-    final int[][] look = new int[128][5];
+    final int[][] look = new int[128][6];
 
     Image frame, title, close;
-    final Image[] heads = new Image[128], levels = new Image[128], weapons = new Image[10];
+    final Image[] heads = new Image[128], levels = new Image[128], weapons = new Image[WeaponCatalog.COUNT];
 
     Ranking793(PhoneCanvas c) {
         this.c = c;
@@ -29,7 +29,7 @@ final class Ranking793 {
     void open() {
         if (!c.onlineAccount()) {
             opened=true;selected=0;releaseArt();count=BotRoster.COUNT+1;
-            for(int i=0;i<count;i++){int b=i-1;id[i]=-i-1;names[i]=i==0?c.playerName:BotRoster.NAMES[b];xp[i]=i==0?c.experience:Progression.botExperience(b);sex[i]=i==0?c.gender:BotRoster.SEX[b];skin[i]=i==0?c.skin:BotRoster.SKIN[b];weapon[i]=i==0?c.equipped:BotRoster.WEAPON[b];wins[i]=i==0?c.wins:0;damage[i]=0;custom[i]=i==0?c.customLook:true;mask[i]=i==0?c.wornMask:BotRoster.MASK;int[] l=i==0?c.look:BotRoster.look(b);System.arraycopy(l,0,look[i],0,5);}
+            for(int i=0;i<count;i++){int b=i-1;id[i]=-i-1;names[i]=i==0?c.playerName:BotRoster.NAMES[b];xp[i]=i==0?c.experience:Progression.botExperience(b);sex[i]=i==0?c.gender:BotRoster.SEX[b];skin[i]=i==0?c.skin:BotRoster.SKIN[b];weapon[i]=i==0?c.equipped:BotRoster.WEAPON[b];wins[i]=i==0?c.wins:0;damage[i]=0;custom[i]=i==0?c.customLook:true;mask[i]=i==0?c.wornMask:BotRoster.MASK;int[] l=i==0?c.look:BotRoster.look(b);System.arraycopy(MaleFaceCatalog.parts(l),0,look[i],0,6);}
             for(int i=0;i<count-1;i++)for(int j=i+1;j<count;j++)if(xp[j]>xp[i]){swap(id,i,j);swap(xp,i,j);swap(weapon,i,j);swap(damage,i,j);swap(wins,i,j);swap(sex,i,j);swap(skin,i,j);swap(mask,i,j);String nm=names[i];names[i]=names[j];names[j]=nm;boolean cu=custom[i];custom[i]=custom[j];custom[j]=cu;int[] l=look[i];look[i]=look[j];look[j]=l;}
             return;
         }
@@ -58,7 +58,7 @@ final class Ranking793 {
                 skin[i] = in.readUnsignedByte();
                 custom[i] = in.readBoolean();
                 mask[i] = in.readUnsignedByte();
-                for (int k = 0; k < 5; k++) look[i][k] = in.readUnsignedByte();
+                for (int k = 0; k < 6; k++) look[i][k] = in.readUnsignedByte();
                 if (sex[i] > 1 || skin[i] > 9) throw new IOException("Sai nhân vật");
             }
         }
@@ -129,9 +129,9 @@ final class Ranking793 {
     Image head(int i) throws IOException {
         int[] pixels = new int[80 * 100 * c.s * c.s];
         if (custom[i]) {
-            int[] order = { 0, 3, 2, 1, 4 };
-            for (int k = 0; k < 5; k++) {
-                String layer = c.layerName(sex[i], order[k], look[i][order[k]], mask[i], "cutin");
+            int[] order = PhoneCanvas.LOOK_ORDER;
+            for (int k = 0; k < 6; k++) {
+                String layer = c.layerName(sex[i], order[k], look[i][order[k]], mask[i], "cutin",look[i][1]);
                 if (layer != null) c.blendCutin(pixels, c.load(layer));
             }
         } else {

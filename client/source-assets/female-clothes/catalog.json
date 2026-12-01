@@ -1,0 +1,424 @@
+{
+  "price_stats": {
+    "300": 10,
+    "150": 8,
+    "270": 9,
+    "200": 7,
+    "90": 3,
+    "50": 2,
+    "100": 4,
+    "159": 8,
+    "600": 15
+  },
+  "items": [
+    {
+      "id": 0,
+      "pic": "cloth1",
+      "name": "Lễ phục",
+      "price": 0,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "cloth2",
+      "name": "Nắng xuân",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 2,
+      "pic": "cloth3",
+      "name": "Ngọn lửa",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 3,
+      "pic": "cloth4",
+      "name": "Dễ thương",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "cloth5",
+      "name": "Hello Hawaii",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "cloth6",
+      "name": "Thiếu nữ",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "cloth7",
+      "name": "Tinh nghịch",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 7,
+      "pic": "cloth8",
+      "name": "Đồng phục",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 8,
+      "pic": "cloth9",
+      "name": "Ánh dương",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "cloth10",
+      "name": "Đơn giản",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "cloth125",
+      "name": "Nữ hiệp súng nước",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "cloth162",
+      "name": "Đầm tiểu thư hồng",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "cloth163",
+      "name": "Đầu bếp vui vẻ",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "cloth153",
+      "name": "Người đẹp hot trend",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "cloth144",
+      "name": "Thợ săn kho báu",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "cloth115",
+      "name": "Quý phái",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "cloth137",
+      "name": "học sinh giỏi",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "cloth155",
+      "name": "Aloha",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "cloth158",
+      "name": "Biển xanh vẫy gọi (nữ)",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "cloth159",
+      "name": "Nàng thủy thủ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "cloth160",
+      "name": "Bóng chuyền bãi biển (nữ)",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "cloth154",
+      "name": "Kỷ niệm mùa hè",
+      "price": 100,
+      "base": 4,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "cloth171",
+      "name": "Tuổi trẻ ngọt ngào-nữ(S)",
+      "price": 50,
+      "base": 2,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "cloth152",
+      "name": "Du lịch vui vẻ",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "cloth161",
+      "name": "Mê hoặc ngọt ngào",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "cloth149",
+      "name": "Công chúa vui vẻ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "cloth150",
+      "name": "Ngày hè vui vẻ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "cloth151",
+      "name": "Tình yêu hoa mặt trời",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "cloth64",
+      "name": "Kỉ niệm trường học",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "cloth123",
+      "name": "Váy hồng cổ điển",
+      "price": 159,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 30,
+      "pic": "cloth148",
+      "name": "Bức thư tình",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 31,
+      "pic": "cloth61",
+      "name": "Mùa hè",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 32,
+      "pic": "cloth146",
+      "name": "Ngôi sao hy vọng",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 33,
+      "pic": "cloth147",
+      "name": "Mùa hè vẫy gọi",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 34,
+      "pic": "cloth145",
+      "name": "Gió mùa nhiệt đới",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 35,
+      "pic": "cloth127",
+      "name": "Cá mập dễ thương",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 36,
+      "pic": "cloth118",
+      "name": "Trang phục câu cá",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 37,
+      "pic": "cloth119",
+      "name": "Nữ dũng sĩ diệt gà",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 38,
+      "pic": "cloth34",
+      "name": "Áo gấu",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 39,
+      "pic": "cloth11",
+      "name": "Hẹn ước",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 40,
+      "pic": "cloth36",
+      "name": "Đồng phục",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 41,
+      "pic": "cloth82",
+      "name": "Miêu Cơ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 42,
+      "pic": "cloth75",
+      "name": "Thiên nga Ballet",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 43,
+      "pic": "cloth65",
+      "name": "Thanh xuân",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 44,
+      "pic": "cloth71",
+      "name": "Gấu nhỏ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 45,
+      "pic": "cloth57",
+      "name": "Ngôi sao lung linh",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 46,
+      "pic": "cloth63",
+      "name": "Bước nhảy",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 47,
+      "pic": "cloth62",
+      "name": "Trẻ trung",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 48,
+      "pic": "cloth87",
+      "name": "Octopus",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 49,
+      "pic": "cloth69",
+      "name": "Nhí nhảnh",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 50,
+      "pic": "cloth56",
+      "name": "Công chúa váy ngắn",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    }
+  ],
+  "matched": 41
+}

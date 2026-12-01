@@ -100,7 +100,7 @@ public final class UiWeaponCombatCheck {
         long elapsed=System.nanoTime()-start;
         ok(c.combatWeapons.loads==loads,"Flight/impact paint performs no asset decoding");
         System.out.println("MIDP weapon draw benchmark: scale="+scale+", frames=400, total_ms="+elapsed/1000000+", avg_us="+elapsed/400000);
-        wireRoundTrip(c);
+        wireRoundTrip(c,false);wireRoundTrip(c,true);wireRoundTrip(c,true,true);wireRoundTrip(c,false,true);
         var visuals=new OnlineVisuals();var visualBattle=new Battle(c);
         var normal=new Battle.Blast();normal.weapon=4;normal.x=normal.y=100;
         visualBattle.blasts[0]=normal;visualBattle.blastCount=1;visuals.age(visualBattle,1000);
@@ -111,24 +111,47 @@ public final class UiWeaponCombatCheck {
         c.releaseBattleArt();for(var pack:c.combatWeapons.weapons)ok(pack==null,"Leaving battle releases native packs");
         c.net.stop();c.stop();System.out.println("PASS UiWeaponCombatCheck "+checks+" checks at "+(320*scale)+"x"+(240*scale));System.exit(0);
     }
-    static void wireRoundTrip(PhoneCanvas c)throws Exception{
+    static void wireRoundTrip(PhoneCanvas c,boolean male)throws Exception{wireRoundTrip(c,male,false);}
+    static void wireRoundTrip(PhoneCanvas c,boolean male,boolean fullSuit)throws Exception{
         // End the all-nine-weapon stress fixture before co-hosting the desktop server.
         c.releaseBattleArt();System.gc();
         var store=new CloudStore.Memory();var host=Expansion780Check.session(store,"WeaponCombat",40);
+        host.profile.gender=1;host.profile.look[0]=50;host.profile.look[1]=36;host.profile.look[4]=31;host.profile.wornMask=77;host.profile.custom=true;
+        GarmentCatalog.grant(host.profile.femaleClothes,50);HatCatalog.grant(host.profile.femaleHats,36);
+        GlassCatalog.grant(host.profile.femaleGlasses,31);host.profile.forgeLevels[229]=11;
+        host.profile.forgeLevels[180]=9;host.profile.forgeLevels[207]=12;
+        if(male){host.profile.gender=0;host.profile.look[0]=51;host.profile.look[1]=host.profile.look[4]=0;host.profile.wornMask=5;MaleGarmentCatalog.grant(host.profile.maleClothes,51);host.profile.forgeLevels[271]=9;}
+        if(male){host.profile.look[1]=22;host.profile.wornMask=13;MaleHatCatalog.grant(host.profile.maleHats,22);host.profile.forgeLevels[ForgeRules.index(0,3,22)]=12;}
+        if(male){host.profile.look[4]=14;host.profile.wornMask=77;MaleGlassCatalog.grant(host.profile.maleGlasses,14);host.profile.forgeLevels[ForgeRules.index(0,6,14)]=11;}
+        if(male){host.profile.look[2]=31;host.profile.wornMask=93;MaleHairCatalog.grant(host.profile.maleHair,31);}
+        if(male){host.profile.look[3]=30;host.profile.wornMask=125;MaleEyesCatalog.grant(host.profile.maleEyes,30);}
+        if(male){host.profile.look[5]=14;host.profile.wornMask=253;MaleFaceCatalog.grant(host.profile.maleFace,14);}
+        if(!male){host.profile.look[5]=22;FemaleFaceCatalog.grant(host.profile.femaleFace,22);host.profile.look[2]=26;host.profile.look[3]=27;host.profile.wornMask=253;FemaleHairCatalog.grant(host.profile.femaleHair,26);FemaleEyesCatalog.grant(host.profile.femaleEyes,27);}
+        if(fullSuit){host.profile.skin=15;host.profile.wornMask=3;host.profile.custom=false;MaleSuitCatalog.grant(host.profile.maleSuits,15);}
         host.sulan7912=host.tribal797=host.clock793=host.vip=host.delta=host.tribal=host.playerUi=host.prefetch=host.expansion=host.campaign=host.flock=host.actors=host.itemFx=host.items=host.equipment=host.arsenal=host.modern=host.async=host.events=host.progress=host.bagLayout=host.social=host.matchmaking=host.roomFix=host.waitBot=host.emptyKit=true;host.itemVersion=2;host.live=false;
         try(var server=new GunnyServer(new java.net.InetSocketAddress("127.0.0.1",0),Path.of("backend/assets"),store)){
             server.clock.shutdownNow();var room=server.new Room(host,0,0,0);room.selectedBots[1]=0;room.refreshWaiting();room.start();
             var n=c.net;n.worker=Thread.currentThread();n.logged=true;n.capabilities(GunnyServer.capabilities(false,true));
             var lobby=new ByteArrayOutputStream();server.lobby(new DataOutputStream(lobby),room,host);
             n.inBattle=false;n.readLobby(new DataInputStream(new ByteArrayInputStream(lobby.toByteArray())));n.prepareBattle();
+            ok(n.skin[0]==(fullSuit?15:0),"Lobby supports extended full costume ID and loads correct actor");
+            var social=new SocialServer(server);var query=new ByteArrayOutputStream();var queryOut=new DataOutputStream(query);queryOut.writeInt(host.profile.publicId);queryOut.writeByte(1);var profileBytes=new ByteArrayOutputStream();social.handle("playerinfo",host,new DataInputStream(new ByteArrayInputStream(query.toByteArray())),new DataOutputStream(profileBytes));var profileIn=new DataInputStream(new ByteArrayInputStream(profileBytes.toByteArray()));n.social.readInfo(profileIn);ok(profileIn.available()==0&&n.social.infoLook[5]==(male?14:22),"Profile popup consumes independent decoration layer");
+            var people=new ByteArrayOutputStream();var peopleOut=new DataOutputStream(people);peopleOut.writeInt(host.profile.publicId);peopleOut.writeShort(1);social.person(peopleOut,host.profile,true,true);var peopleIn=new DataInputStream(new ByteArrayInputStream(people.toByteArray()));n.social.read(peopleIn);ok(peopleIn.available()==0&&n.social.looks[0][5]==(male?14:22)&&n.social.masks[0]==host.profile.wornMask,"Friends list preserves actual cosmetic mask and six layers");
+            var profileWire=new ByteArrayOutputStream();GunnyServer.profile(new DataOutputStream(profileWire),host.profile);var profileWireIn=new DataInputStream(new ByteArrayInputStream(profileWire.toByteArray()));n.readProfile(profileWireIn);ok(profileWireIn.available()==0&&c.look[5]==(male?14:22),"Account profile appearance remains aligned");
             for(int i=0;i<2;i++){
-                room.battle.pow=i==1;room.battle.units[0].weapon=8;
+                room.battle.pow=i==1;ItemRules.weapon(room.battle.units[0],8);
                 var ball=room.battle.make(45,60);ball.x=(180+i*35)*256;ball.y=160*256;room.battle.impact(ball);
             }
             for(int pass=0;pass<2;pass++){
                 if(pass==1){room.battle.blasts[0].powered=true;room.battle.blasts[1].powered=false;}
                 var bytes=new ByteArrayOutputStream();server.snapshot(new DataOutputStream(bytes),room,0,host);
                 var input=new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));n.readSnapshot(input);
+                ok(c.game.units[0].hatDefense==HatCatalog.base(male?0:1,male?22:36)&&c.game.units[0].clothBase==GarmentCatalog.base(male?0:1,male?51:50),"Online snapshot restores native bases for either gender");
+                ok(c.game.units[0].glassLuck==GlassCatalog.base(male?0:1,male?14:31),"Online snapshot restores native glasses luck for the selected gender");
+                ok(n.look[0][2]==(male?31:26),"Online lobby preserves independent hair IDs for either gender");
+                ok(n.look[0][3]==(male?30:27),"Online lobby preserves independent expression IDs for either gender");
+                ok(n.look[0][5]==(male?14:22),"Online lobby preserves independent face decoration");
+                ok(c.game.units[0].defense==room.battle.units[0].defense&&c.game.units[0].luck==room.battle.units[0].luck,"Online player stats agree with authoritative hat defense and unchanged luck");
                 ok(input.available()==0,"Normal/POW snapshot keeps existing packet layout");
                 ok(c.game.blastCount==2&&c.game.blasts[0].powered==(pass==1)&&c.game.blasts[1].powered==(pass==0),"Online playback preserves and resets each impact mode independently");
                 ok(c.game.blasts[0].radius==room.battle.blasts[0].radius,"Online radius remains unchanged");

@@ -1,5 +1,7 @@
 # Nhiệm vụ và NPC hướng dẫn
 
+> SQL hiện tại chỉ dùng [supabase/GUNNY-ALL.sql](../supabase/GUNNY-ALL.sql), cho cả cài mới và cập nhật. Không chạy chuỗi migration cũ. Kiểm tra hiện tại: SingleSqlCheck và CatalogSqlCheck. Các ghi chú phiên bản bên dưới được giữ để tra cứu.
+
 Ba NPC dùng ảnh gốc người chơi chọn: D2 Sứ giả (`core.swf`, `asset.trainer.welcome.npc`), D1 Huấn luyện viên (`trainer.swf`, `asset.trainer.welcome.girl`) và D3 Chỉ huy (`core.swf`, `asset.trainer.question.npc`). Giữ nguyên chân dung tĩnh; lời thoại hiện dần. Mũi tên xanh B1 là `trainer.swf/asset.trainer.TrainerArrowAsset`, 19 khung, 25 FPS. Viền bảng lấy 9 mảnh `task.swf/asset.task.mainScale9CornerImage*`; cuộn giấy lấy `ddthallicon.swf/asset.hall.consortia.task.btn`. Không tạo ảnh NPC thay thế.
 
 ## Sử dụng
@@ -26,7 +28,7 @@ Web Admin thêm mục **Nhiệm vụ chiến binh**: sửa tên, mô tả, yêu 
 
 ## Triển khai và kiểm tra
 
-Chạy `supabase/UPDATE-CURRENT.sql` (đã chứa `202611290001_quests.sql`) hoặc riêng migration mới nếu cơ sở dữ liệu đã cập nhật đầy đủ trước đó, rồi cập nhật server và hai bộ cài chuẩn. Migration chỉ thêm bảng/hàm nhiệm vụ và quyền service_role, không reset tài khoản. Chưa chạy SQL trên Supabase từ phiên làm việc này. Không triển khai server mới trước khi cài migration.
+Chạy `supabase/GUNNY-ALL.sql` (đã chứa `GUNNY-ALL.sql`) hoặc riêng migration mới nếu cơ sở dữ liệu đã cập nhật đầy đủ trước đó, rồi cập nhật server và hai bộ cài chuẩn. Migration chỉ thêm bảng/hàm nhiệm vụ và quyền service_role, không reset tài khoản. Chưa chạy SQL trên Supabase từ phiên làm việc này. Không triển khai server mới trước khi cài migration.
 
 Tài nguyên đã thu gọn theo hai cỡ E72/E6 ở `client/assets1` và `assets2`; atlas, chân dung và khung nạp trước sân tập. `client/tools/quest_assets.py --source <thư mục xuất gốc>` có thể đóng gói lại ảnh xuất từ JPEXS. Build kiểm tra đủ lớp và ảnh, kích thước atlas; ghi đè đúng hai tên JAR/JAD và một file SHA256, không tạo biến thể tên bộ cài.
 

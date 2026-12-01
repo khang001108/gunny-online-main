@@ -1,6 +1,9 @@
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY backend/src src
+COPY public/ /app/public/
+COPY deploy/PrepareDownloads.java /app/PrepareDownloads.java
+RUN java /app/PrepareDownloads.java /app/public/downloads
 RUN mkdir classes && javac --release 17 -encoding UTF-8 -d classes src/*.java
 
 FROM eclipse-temurin:21-jre
@@ -12,7 +15,7 @@ ENV GUNNY_BALANCE_FILE=/app/data/balance.properties
 COPY --from=build /app/classes /app/classes
 COPY backend/assets/ /app/assets1/
 COPY backend/tribal.properties /app/tribal.properties
-COPY public/ /app/public/
+COPY --from=build /app/public/ /app/public/
 # Never publish an old/missing Java ME build under a new backend version.
 RUN cd /app/public/downloads \
  && test -s Gunny-E72-2009-Online-7922.jar \

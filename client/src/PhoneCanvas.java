@@ -74,6 +74,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     int s = 1, ox, oy, cameraX, cameraY, map, selectedMap, menuSelection, propSelection;
     boolean freeCamera, cameraReturning, cameraOnPlayer;
     int cameraHeld, cameraActor = -1;
+    int cameraTurn=-1,cameraShotSerial=-1,impactCameraX,impactCameraY;
+    boolean shotCameraHeld,shotCameraFlying,shotCameraWaiting;
     int mode = 0; // 0 lobby, 1 battle, 2 pause, 3 tools, 4 help, 5 result
     int muzzleTicks;
     volatile int loadTicks;
@@ -81,7 +83,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     boolean loadingRequested, randomMap = true;
     static final String[] BOT_NAMES=BotRoster.NAMES;
     static final int[] BOT_SKINS=BotRoster.SKIN, BOT_WEAPONS=BotRoster.WEAPON;
-    static final int[] LOOK_ORDER={0,3,2,1,4};
+    static final int[] LOOK_ORDER={0,3,2,1,4,5};
     final OfflineLobby offlineLobby=new OfflineLobby(this);
     final int[] localBotIds={-1,-1,-1,-1,-1,-1};
     int botSex(int id){return BotRoster.SEX[id];}
@@ -256,8 +258,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     String layerName(int sex, int k, int item, int mask, String prefix) {
+        return layerName(sex,k,item,mask,prefix,0);
+    }
+
+    String layerName(int sex, int k, int item, int mask, String prefix,int hat) {
+        if(k==5&&item==0)return null;
         if ((mask & (1 << (k + 2))) != 0)
-            return prefix + sex + "_" + (k + 1) + "_" + item;
+            return prefix + sex + "_" + (k + 1) + "_" + item + (k==2&&HairArt.trimmed(sex,mask,hat)?"-hat":"");
         if (k == 0 || k == 3)
             return (prefix.equals("look") ? "base" : prefix.equals("stand") ? "base-stand" : "base-cutin") + sex + "-"
                     + (k == 0 ? "cloth" : "face");
@@ -269,9 +276,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         int[] source = new int[80 * 100 * s * s];
         if (custom) {
             int[] order = LOOK_ORDER;
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < order.length; i++) {
                 int k = order[i];
-                String name = layerName(sex, k, parts[k], mask, "cutin");
+                String name = layerName(sex, k, k<parts.length?parts[k]:0, mask, "cutin",parts[1]);
                 if (name != null)
                     blendCutin(source, load(name));
             }
@@ -499,9 +506,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[powCutinActor]), blend);
                 else {
                     int[] order = LOOK_ORDER;
-                    for (int i = 0; i < 5; i++) {
+                    for (int i = 0; i < order.length; i++) {
                         int k = order[i];
-                        String layer = layerName(sex, k, net.look[powCutinActor][k], mask, "cutin");
+                        String layer = layerName(sex, k, net.look[powCutinActor][k], mask, "cutin",net.look[powCutinActor][1]);
                         if (layer != null)
                             blendCutin(pixels, load(layer), blend);
                     }
@@ -511,14 +518,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
                 else {
                     int[] order = LOOK_ORDER;
-                    for (int i = 0; i < 5; i++) {
+                    for (int i = 0; i < order.length; i++) {
                         int k = order[i];
-                        String layer = layerName(gender, k, look[k], wornMask, "cutin");
+                        String layer = layerName(gender, k, look[k], wornMask, "cutin",look[1]);
                         if (layer != null)
                             blendCutin(pixels, load(layer), blend);
                     }
                 }
-            } else if(powCutinActor<6&&localBotIds[powCutinActor]>=0){int id=localBotIds[powCutinActor];int[] l=BotRoster.look(id);for(int k=0;k<5;k++){int i=LOOK_ORDER[k];blendCutin(pixels,load(layerName(botSex(id),i,l[i],BotRoster.MASK,"cutin")),blend);}}
+            } else if(powCutinActor<6&&localBotIds[powCutinActor]>=0){int id=localBotIds[powCutinActor];int[] l=BotRoster.look(id);for(int k=0;k<5;k++){int i=LOOK_ORDER[k];blendCutin(pixels,load(layerName(botSex(id),i,l[i],BotRoster.MASK,"cutin",l[1])),blend);}}
             else if(powCutinActor<6)blendCutin(pixels, load("cutin" + actorSex[powCutinActor] + "_0_" + actorSkin[powCutinActor]), blend);
             powCutin = Image.createRGBImage(pixels, 80 * s, 100 * s, true);
             powCutinTicks = POW_CUTIN_TIME;
@@ -633,7 +640,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             hudMapSettings, hudMapClose, hudPortraitHP, miniTerrain;
     boolean miniDirty = true;
     Image hudYourTurn, hudSelectGlow, hudResultWin, hudResultLose, hudResultTie, standingSuit;
-    final Image[] standingLayers = new Image[5];
+    final Image[] standingLayers = new Image[6];
     final Image[] slopeBody = new Image[Battle.MAX_UNITS];
     final int[] slopeKeys = new int[Battle.MAX_UNITS];
     int[] slopePixels, slopeRotated, slopeLayer;
@@ -647,7 +654,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     String toast = "";
     int toastTicks, wins, buffFlash;
     Image background, font, title, fireImage, powImage, stickImage;
-    final Image[] hero = new Image[2], portrait = new Image[2], thumbs = new Image[12], weapons = new Image[10];
+    final Image[] hero = new Image[2], portrait = new Image[2], thumbs = new Image[12], weapons = new Image[WeaponCatalog.COUNT];
     final Image[] tiles = new Image[Battle.W/60];
     final boolean[] dirty = new boolean[Battle.W/60];
     int coins = 800, owned = 1, equipped, shopSelection;
@@ -663,9 +670,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     final BattleEmotes emotions = new BattleEmotes(this);
     int bagTab, bagItem, skin, cheatSelection, returnMode;
     boolean customLook;
-    final int[] look = { 0, 0, 0, 0, 0 };
-    final Image[] lookLayers = new Image[5], bagIcons = new Image[10];
-    static final String[] BAG_TABS = { "Vũ khí", "Nguyên bộ", "Quần áo", "Mũ", "Tóc", "Mặt", "Kính" };
+    final int[] look = { 0, 0, 0, 0, 0, 0 };
+    final Image[] lookLayers = new Image[6], bagIcons = new Image[10];
+    static final String[] BAG_TABS = { "Vũ khí", "Nguyên bộ", "Quần áo", "Mũ", "Tóc", "Mắt", "Kính", "Mặt" };
     int gender, createFocus, lastTurn;
     boolean hasProfile, training, tutorialDone;
     String playerName = "Gunner";
@@ -674,19 +681,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     Image onlineHover, onlineLabel;
     Image lobbyBackground, smallTitle;
-    final Image[] carry = new Image[10], backCarry = new Image[10], bullets = new Image[10], trailArt = new Image[10],
-            shopArt = new Image[10], propArt = new Image[6];
-    final Image[] impactArt = new Image[10];
+    final Image[] carry = new Image[WeaponCatalog.COUNT], backCarry = new Image[WeaponCatalog.COUNT], bullets = new Image[WeaponCatalog.COUNT], trailArt = new Image[WeaponCatalog.COUNT],
+            shopArt = new Image[WeaponCatalog.COUNT], propArt = new Image[6];
+    final Image[] impactArt = new Image[WeaponCatalog.COUNT];
     final WeaponCombatArt combatWeapons=new WeaponCombatArt(this);
     final CombatTitles combatTitles=new CombatTitles(this);
-    static final int[] ACTIVE_WEAPONS = { 0, 3, 5, 9, 2, 4, 7, 1 };
-    static final String[] WEAPON_NAMES = { "Lựu đạn", "Pháo", "Tủ thuốc", "Lu gạch", "Tủ lạnh", "Phi tiêu", "Cung",
-            "Giỏ đồ", "VIP Thương Cổ", "Sấm sét" };
+    static final int[] ACTIVE_WEAPONS = WeaponCatalog.ACTIVE;
+    static final String[] WEAPON_NAMES = WeaponCatalog.NAMES;
     static final String[] WEAPON_DESC = { "Lựu đạn: nổ và đào đất", "Pháo: ném ống pháo, nổ tập trung",
             "Tủ thuốc: ném viên thuốc, nhạy gió", "Lu gạch: ném viên gạch", "Tủ lạnh: đạn nặng, đào đất rộng",
             "Phi tiêu: đạn phi tiêu", "Cung: bắn mũi tên", "Giỏ đồ: ném cà chua xoay", "VIP Thương Cổ: nhiệm vụ Tà Thần Siêu khó",
-            "Sấm sét: luồng điện" };
-    static final int[] PRICES = { 0, 650, 950, 450, 550, 800, 1100, 700, 600, 1200 };
+            "Sấm sét: luồng điện","Búa phá đá: ném búa","Tên nỏ: mũi tên","AK-48: đạn xuyên gió","Túi vũ khí: ném dụng cụ","Túc cầu: bóng và khung thành","Boomerang: thưởng bắn ngược","Kiếm Thánh: thưởng kỹ thuật","Bazooka: thưởng BPOW","Ná Thần: thưởng diệt địch","Búa Minotaure: thưởng hạt nhân" };
+    static final int[] PRICES = WeaponCatalog.PRICES;
     int[] pixels, scratch;
     int terrainWidth, terrainHeight;
     char[] glyphs;
@@ -740,10 +746,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             hero[i] = load("hero" + i);
         for (int i = 0; i < MAPS.length; i++)
             thumbs[i] = load("thumb" + i);
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < WeaponCatalog.COUNT; i++)
             if (enabledWeapon(i))
                 weapons[i] = load("weapon" + i);
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < WeaponCatalog.COUNT; i++)
             if (enabledWeapon(i)) {
                 bullets[i] = load("bullet" + i);
                 trailArt[i] = load("trail" + i);
@@ -788,6 +794,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         loadExperience();
         loadProfile();
         loadBag();
+        owned|=quests.local.book.unlockedWeapons();
         loadLook();
         if (!hasProfile) {
             mode = 7;
@@ -803,7 +810,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     Image load(String name) throws IOException {
-        return Image.createImage("/" + name + ".png");
+        return Image.createImage("/" + MaleSuitCatalog.resource(name) + ".png");
     }
 
     void loadPortraits() {
@@ -887,18 +894,19 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 wins = ((b[2] & 255) << 8) | (b[3] & 255);
                 if (b.length >= 10) {
                     coins = ((b[4] & 255) << 24) | ((b[5] & 255) << 16) | ((b[6] & 255) << 8) | (b[7] & 255);
-                    owned = (b[8] & 255) | ((b[0]&3)<<8) | 1;
-                    if(quests.local.book.spearClaimed())owned|=256;
-                    equipped = b[9] & 15;
-                    if (equipped > 9 || (owned & (1 << equipped)) == 0)
+                    owned = (b[8] & 255) | ((b[0]&255)<<8) | ((b[1]&255)<<16) | 1;
+                    owned|=quests.local.book.unlockedWeapons();
+                    equipped = b[9] & 255;
+                    if (!enabledWeapon(equipped) || (owned & (1 << equipped)) == 0)
                         equipped = 0;
                 }
             }
             rs.closeRecordStore();
         } catch (Exception ignored) {
         }
-        if(quests.local.book.spearClaimed())owned|=256;
+        owned|=quests.local.book.unlockedWeapons();
         loadBag();
+        owned|=quests.local.book.unlockedWeapons();
     }
 
     void saveSettings() {
@@ -908,7 +916,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         saveBag();
         try {
             RecordStore rs = RecordStore.openRecordStore("gunny-v2", true);
-            byte[] b = { (byte) (owned>>8), (byte) 0, (byte) (wins >> 8), (byte) wins, (byte) (coins >> 24),
+            byte[] b = { (byte) (owned>>8), (byte) (owned>>16), (byte) (wins >> 8), (byte) wins, (byte) (coins >> 24),
                     (byte) (coins >> 16), (byte) (coins >> 8), (byte) coins, (byte) owned, (byte) equipped };
             if (rs.getNumRecords() == 0)
                 rs.addRecord(b, 0, b.length);
@@ -941,6 +949,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 customLook = in.readBoolean();
                 for (int i = 0; i < 5; i++)
                     look[i] = in.readUnsignedByte();
+                if(in.available()>=4)owned=in.readInt()|1;
+                look[5]=in.available()>0?in.readUnsignedByte():0;
                 in.close();
             }
             rs.closeRecordStore();
@@ -964,6 +974,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             out.writeBoolean(customLook);
             for (int i = 0; i < 5; i++)
                 out.writeByte(look[i]);
+            out.writeInt(owned);
+            out.writeByte(look[5]);
             out.close();
             RecordStore rs = RecordStore.openRecordStore("gunny-bag", true);
             byte[] data = bytes.toByteArray();
@@ -977,11 +989,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void loadLook() {
+        for(int i=0;i<slopeBody.length;i++)slopeBody[i]=null;
         roomSelf = roomMate = null;
         try {
             if (hero[1 - gender] == null)
                 hero[1 - gender] = load("hero" + (1 - gender));
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 6; i++) {
                 lookLayers[i] = null;
                 standingLayers[i] = null;
             }
@@ -989,9 +1002,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             hero[gender] = null;
             System.gc();
             if (customLook) {
-                for (int i = 0; i < 5; i++) {
-                    String name = layerName(gender, i, look[i], wornMask, "look"),
-                            stand = layerName(gender, i, look[i], wornMask, "stand");
+                for (int i = 0; i < 6; i++) {
+                    String name = layerName(gender, i, look[i], wornMask, "look",look[1]),
+                            stand = layerName(gender, i, look[i], wornMask, "stand",look[1]);
                     if (name != null)
                         lookLayers[i] = load(name);
                     if (stand != null)
@@ -1014,7 +1027,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void appearance(int sex, int anim, int x, int y, boolean flip) {
         if (sex == gender && customLook) {
             int[] order = LOOK_ORDER;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < order.length; i++)
                 part(lookLayers[order[i]],
                         actorCell(anim,true) * 32,
                         0, 32, 40, x, y, flip);
@@ -1025,7 +1038,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void standingAppearance(int x, int y) {
         if (customLook) {
             int[] order = LOOK_ORDER;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < order.length; i++)
                 img(standingLayers[order[i]], x, y);
         } else
             img(standingSuit, x, y);
@@ -1122,7 +1135,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     // Offline test switches never use the server's account flags.
     boolean offlineGod;
     final OfflineVip offlineVip = new OfflineVip();
-    static final int CHEAT_TOP=47, CHEAT_STEP=27, CHEAT_HEIGHT=24;
+    static final int CHEAT_TOP=44, CHEAT_STEP=24, CHEAT_HEIGHT=21;
     boolean cheatAllowed(){return !offlineTest&&!quests.practice.active&&(onlineAccount()?economy.testCheats:entry.offline&&hasProfile);}
     void openCheats() {
         if(!cheatAllowed()){message(onlineAccount()?"Admin chưa bật cheat hoặc đang luyện tập":"Vào nhân vật Offline trước khi dùng cheat");return;}
@@ -1149,7 +1162,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if(!offlineVip.save()){message("Chưa lưu được thẻ VIP Offline");return;}bag.list();break;
         case 1:
             experience=Progression.experienceForLevel(70);
-            for(int kind=0;kind<=6;kind++)if(ForgeRules.allowed(kind))for(int item=0;item<10;item++)if(inventory.owns(kind,item)){
+            for(int kind=0;kind<=6;kind++)if(ForgeRules.allowed(kind))for(int item=0;item<GarmentCatalog.count(gender,kind);item++)if(inventory.owns(kind,item)){
                 int at=ForgeRules.index(gender,kind,item);economy.offlineRanks[at]=15;economy.offlineProgress[at]=0;
             }
             economy.save();saveExperience();
@@ -1162,14 +1175,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         case 4:
             if(returnMode!=1||game.active!=0||!game.input()||game.pow){message("Chỉ nạp BPOW khi đến lượt của bạn");return;}
             game.units[0].rage=100;break;
+        case 6:for(int i=0;i<WeaponCatalog.COUNT;i++)if(WeaponCatalog.valid(i))owned|=1<<i;saveSettings();bag.list();break;
         default:return;
         }
         message("Đã áp dụng cheat Offline");
     }
-    int cheatOptions(){return 6;}
+    int cheatOptions(){return 7;}
     void drawCheats(){
         panel(30,24,260,208);center(onlineAccount()?"CHEAT ONLINE • ADMIN":"CHEAT OFFLINE",160,32);
-        String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+((onlineAccount()?economy.testGod:offlineGod)?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW","TEST NPC • BỎ QUA TIẾN TRÌNH"};
+        String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+((onlineAccount()?economy.testGod:offlineGod)?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW","TEST NPC • BỎ QUA TIẾN TRÌNH","MỞ KHÓA TOÀN BỘ VŨ KHÍ"};
         for(int i=0;i<names.length;i++)button(names[i],40,CHEAT_TOP+i*CHEAT_STEP,240,CHEAT_HEIGHT,cheatSelection==i);
         pcCenter("OK: áp dụng • Phím phải: đóng",160,216);
     }
@@ -1354,6 +1368,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void stop() {
+        quests.guide.tour.skipOnExit();
         presentation.silence();
         if (net != null)
             net.stop();
@@ -1555,7 +1570,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         for(int i=0;i<game.unitCount;i++){
             Battle.Unit u=game.units[i];int weapon=u.weapon;
             if(onlineBattle()&&i<net.count&&net.present[i]&&u.npc==0)weapon=net.weapon[i];
-            if(weapon>=0&&weapon<10)mask|=1<<weapon;
+            if(WeaponCatalog.valid(weapon))mask|=1<<weapon;
             if(i<6&&u.npc==0)try{levelIcon(actorExp(i));}catch(OutOfMemoryError low){}
         }
         try{combatWeapons.prepare(mask);}catch(IOException e){throw new RuntimeException(e.getMessage());}
@@ -1603,6 +1618,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
     // Only call when leaving the encounter, never when opening a pause/menu overlay.
     void releaseBattleArt(){
+        resetShotCamera();
         hudParticipantMask=0;defeatedPortraitShade=null;
         releaseNpcArt();releaseLoadingArt();vip.release();combatWeapons.release();combatTitles.release();
         background=miniTerrain=opponentStanding=powCutin=aimSector=dialFace=fadeBuffer=null;
@@ -1614,7 +1630,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         for(int i=0;i<fadedUnits.length;i++){fadedUnits[i]=null;slopeBody[i]=null;}
         for(int i=0;i<actors.length;i++)actors[i]=actorStand[i]=null;
         for(int i=0;i<impactArt.length;i++)impactArt[i]=null;
-        if(net!=null){for(int i=0;i<net.layers.length;i++)for(int j=0;j<5;j++)net.layers[i][j]=null;}
+        if(net!=null){for(int i=0;i<net.layers.length;i++)for(int j=0;j<6;j++)net.layers[i][j]=null;}
         if(lite){for(int i=0;i<carry.length;i++)carry[i]=backCarry[i]=null;for(int i=0;i<grayProps.length;i++)grayProps[i]=null;fxLanding=fxBuff=iceDirections=null;}
     }
     void beginMatch(int battleMap) throws IOException {
@@ -1825,7 +1841,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void openLobby() {
         releaseBattleArt();
         if(!lite)quests.preload();
-        if(net!=null&&!net.inBattle)for(int i=0;i<net.layers.length;i++)for(int j=0;j<5;j++)net.layers[i][j]=null;
+        if(net!=null&&!net.inBattle)for(int i=0;i<net.layers.length;i++)for(int j=0;j<6;j++)net.layers[i][j]=null;
         offlineLobby.close();offlineLobby.match=false;
         offlineDungeon.active=false;forge.running=false;
         toastTicks = 0;
@@ -1866,8 +1882,33 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
     }
 
+    void resetShotCamera(){cameraTurn=-1;cameraShotSerial=-1;shotCameraHeld=shotCameraFlying=shotCameraWaiting=false;}
+    int fastCamera(int from,int to){int d=to-from;if(d==0)return from;int step=Math.min(Math.abs(d),Math.max(2,Math.min(48,(Math.abs(d)+1)/2)));return from+(d<0?-step:step);}
+    void aimShotCamera(int x,int y){impactCameraX=Battle.clamp(x-160,0,Battle.W-320);impactCameraY=Battle.clamp(y-100,0,Battle.H-240);}
+    boolean followShotCamera(){
+        if(game.ballCount>0){
+            Battle.Ball b=game.balls[0];int x=b.x/256,y=b.y/256;
+            if(!shotCameraFlying||cameraShotSerial!=game.shotSerial){shotCameraWaiting=shotCameraHeld;cameraShotSerial=game.shotSerial;}
+            shotCameraFlying=true;shotCameraHeld=true;
+            // On a chained shot, hold the previous landing area instead of moving back to the shooter.
+            // Pick up the incoming projectile when it enters the view, or catch up if it flies elsewhere.
+            if(shotCameraWaiting&&(x>=cameraX-16&&x<=cameraX+336&&y>=cameraY-24&&y<=cameraY+264||b.age>=64))shotCameraWaiting=false;
+            if(!shotCameraWaiting){aimShotCamera(x,y+18);cameraX=fastCamera(cameraX,impactCameraX);cameraY=fastCamera(cameraY,impactCameraY);}
+            return true;
+        }
+        if(!shotCameraHeld&&game.blastCount==0&&game.damagePopupCount==0)return false;
+        if(shotCameraFlying||!shotCameraHeld){
+            int best=-1,age=9999;for(int i=0;i<game.damagePopupCount;i++)if(game.damagePopups[i].age<=age){best=i;age=game.damagePopups[i].age;}
+            if(best>=0&&age<=12){Battle.DamagePopup d=game.damagePopups[best];aimShotCamera(d.x,d.y+24);}
+            else{best=-1;age=9999;for(int i=0;i<game.blastCount;i++)if(game.blasts[i].time<=age){best=i;age=game.blasts[i].time;}if(best>=0&&age<=12){Battle.Blast d=game.blasts[best];aimShotCamera(d.x,d.y);}}
+        }
+        shotCameraFlying=shotCameraWaiting=false;shotCameraHeld=true;
+        cameraX=fastCamera(cameraX,impactCameraX);cameraY=fastCamera(cameraY,impactCameraY);
+        return true;
+    }
     void followCamera() {
-        if (cameraActor != game.active) {
+        if (cameraActor != game.active||cameraTurn!=game.turn) {
+            cameraTurn=game.turn;cameraShotSerial=-1;shotCameraHeld=shotCameraFlying=shotCameraWaiting=false;impactCameraX=cameraX;impactCameraY=cameraY;
             cameraActor = game.active;
             freeCamera = cameraReturning = cameraOnPlayer = false;
             cameraHeld = 0;
@@ -1894,6 +1935,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 cameraReturning = false;
             return;
         }
+        if(!SulanRules.stomping(game)&&!SulanRules.cinematic(game)&&!(TribalRules.active(game)&&game.tribalState==TribalRules.OPENING&&game.tribalFx>0)&&!AntCaveRules.dying(game)&&followShotCamera())return;
         int tx, ty;
         boolean queenDialogue = !TribalRules.active(game)&&(AntCaveRules.introducing(game) && game.botPhase < AntCaveRules.GUARD_ENTRY
                 || AntCaveRules.dying(game) || AntCaveRules.summoning(game) && game.botPhase<AntCaveRules.REINFORCEMENTS+45
@@ -2243,6 +2285,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void part(Image im, int x, int y, int w, int h, int px, int py, boolean flip) {
+        if(im!=null&&w==32&&h==40&&im.getHeight()==48*s){x=x/32*48;w=h=48;px-=8;py-=4;}
         if (im != null)
             g.drawRegion(im, x * s, y * s, w * s, h * s, flip ? Sprite.TRANS_MIRROR : Sprite.TRANS_NONE, ox + px * s,
                     oy + py * s, Graphics.TOP | Graphics.LEFT);
@@ -2257,8 +2300,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         return 31;
     }
 
-    int textWidth(String value) { return army.width(value,ArmyFont.LARGE); }
-    void text(String value, int x, int y) { army.draw(value,x,y,ArmyFont.LARGE,army.image(ArmyFont.LARGE,ArmyFont.INK)); }
+    boolean smallBattleText(){return mode>=1&&mode<=4;}
+    int textWidth(String value) { return army.width(value,smallBattleText()?ArmyFont.SMALL:ArmyFont.LARGE); }
+    void text(String value, int x, int y) {
+        if(smallBattleText())pcText(value,x,y+1);
+        else army.draw(value,x,y,ArmyFont.LARGE,army.image(ArmyFont.LARGE,ArmyFont.INK));
+    }
 
     void center(String value, int x, int y) {
         text(value, x - textWidth(value) / 2, y);
@@ -2320,7 +2367,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         g.fillRoundRect(ox + x * s, oy + y * s, width * s, height * s, 4 * s, 4 * s);
         g.setColor(0xb19a63);
         g.drawRoundRect(ox + x * s, oy + y * s, (width - 1) * s, (height - 1) * s, 4 * s, 4 * s);
-        text(label, x + 6, y + 4);
+        army.draw(label,x+6,y+4,ArmyFont.LARGE,army.outlinedWhite(ArmyFont.LARGE));
     }
 
     void drawTooltip(String label, int centerX, int y) {
@@ -2329,7 +2376,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         g.fillRoundRect(ox + x * s, oy + y * s, width * s, height * s, 4 * s, 4 * s);
         g.setColor(0xb19a63);
         g.drawRoundRect(ox + x * s, oy + y * s, (width - 1) * s, (height - 1) * s, 4 * s, 4 * s);
-        text(label, x + 6, y + 4);
+        army.draw(label,x+6,y+4,ArmyFont.LARGE,army.outlinedWhite(ArmyFont.LARGE));
     }
 
     int lobbyHit(int x,int y){return home.hit(x,y);}
@@ -2574,6 +2621,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         int id = shopSelection;
+        if(!WeaponCatalog.sold(id)){message("Vũ khí chỉ nhận qua thành tựu");return;}
         if ((owned & (1 << id)) == 0) {
             if (coins < PRICES[id]) {
                 message("Chưa đủ vàng • thắng trận +300");
@@ -3304,7 +3352,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (slopePixels == null) {
                 slopePixels = new int[side * side];
                 slopeRotated = new int[side * side];
-                slopeLayer = new int[32 * 40 * s * s];
+                slopeLayer = new int[48 * 48 * s * s];
             }
             for (int i = 0; i < slopePixels.length; i++)
                 slopePixels[i] = 0;
@@ -3313,12 +3361,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (onlineBattle() && net.custom[index]) {
                 int[] order = LOOK_ORDER;
                 int cell = actorCell(anim,true);
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < order.length; i++)
                     stampSlopeLayer(net.layers[index][order[i]], cell, u.face < 0);
             } else if (!onlineBattle() && index == 0 && customLook) {
                 int[] order = LOOK_ORDER;
                 int cell = actorCell(anim,true);
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < order.length; i++)
                     stampSlopeLayer(lookLayers[order[i]], cell, u.face < 0);
             } else
                 stampSlopeLayer((onlineBattle() || index > 0) && actors[index] != null ? actors[index] : hero[sex],
@@ -3341,7 +3389,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void stampSlopeLayer(Image art, int cell, boolean flip) {
         if (art == null)
             return;
-        int width = 32 * s, height = 40 * s, side = 88 * s, left = 28 * s, top = 22 * s;
+        boolean hair=art.getHeight()==48*s;
+        int width = (hair?48:32) * s, height = (hair?48:40) * s, side = 88 * s, left = (hair?20:28) * s, top = (hair?18:22) * s;
         art.getRGB(slopeLayer, 0, width, cell * width, 0, width, height);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++) {
@@ -3416,9 +3465,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         final int limit = 132;
         if(teamNameCached==null||!teamNameCached.equals(name)){
             teamNameCached=name;
-            teamNameSmall=textWidth(name)>limit-9;
-            teamNameShown=teamNameSmall?pcShort(name,limit-9):name;
-            teamNameWidth=Math.max(9,Math.min(limit,(teamNameSmall?pcWidth(teamNameShown):textWidth(teamNameShown))+9));
+            teamNameSmall=true;
+            teamNameShown=pcShort(name,limit-9);
+            teamNameWidth=Math.max(9,Math.min(limit,pcWidth(teamNameShown)+9));
         }
         int w=teamNameWidth;
         if (teamNameBackground[side] == null || teamNameBackground[side].getWidth() != w * s) {
@@ -4053,6 +4102,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         if(mode==1&&(key=='n'||key=='N')&&!quests.guide.opened&&!quests.opened&&!presentation.settings&&!net.chat.opened&&!emotions.opened){
             popup.openRange(false);repaint();return;
         }
+        if(key==-7||key=='0'||key==27){
+            if(quests.guide.opened&&!quests.guide.preview&&quests.features.feature>=0){quests.features.finish();quests.guide.close();return;}
+            if(quests.guide.tour.onboardingPending()&&(quests.guide.opened||quests.guide.tour.active()||quests.practice.active)){quests.guide.tour.skip();return;}
+        }
         if(quests.guide.tour.key(key,ok))return;
         if(quests.practice.acceptTargetOK(ok))return;
         if(!quests.practice.allowedKey(key,dir,ok))return;
@@ -4156,6 +4209,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             if (freeCamera && key != -7 && key != '0')
                 return;
         }
+        if(mode==0&&(rawKey=='a'||rawKey=='A'||key=='a'||key=='A')){quests.openAchievements();return;}
         if (mode == 0 && (rawKey == 'c' || rawKey == 'C' || key == 'c' || key == 'C')) {
             entry.toggle();
             return;
@@ -4589,6 +4643,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
         if(mode==0&&ranking.opened){ranking.pointer(x,y);return;}
         if(!onlineAccount()&&!offlineTest&&!quests.practice.active&&!entry.offline&&mode!=16){net.loginForm(false);return;}
+        if(mode==0&&!net.chat.opened&&home.achievementHit(x,y)){quests.openAchievements();return;}
         if(mode==0&&!net.chat.opened&&home.modeSwitchHit(x,y)){entry.toggle();return;}
         if (net.chat.roomSpeech.pointer(x,y)) return;
         if (net.chat.pointer(x, y)) return;

@@ -17,9 +17,11 @@ from swf_bitmap import library, bitmap_refs, bitmap
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = {0: (101, 111), 1: (161, 171), 2: (341, 351), 3: (381, 391),
-         4: (321, 331), 5: (121, 131), 7: (401, 411), 8: (482, 492), 9: (141, 151)}
+         4: (321, 331), 5: (121, 131), 7: (401, 411), 8: (482, 492), 9: (141, 151),
+         10: (20, 21), 11: (18, 19), 12: (22, 23), 13: (361, 371), 14: (261, 271),
+         15: (461, 471), 16: (221, 231), 17: (241, 251), 18: (281, 291), 19: (661, 671)}
 # Appearance variants reuse the base impact movie in BallList.xml.
-IMPACT_PAIRS = {8: (481, 491)}
+IMPACT_PAIRS = {8: (481, 491), 10: (20, 20), 11: (18, 18), 18: (282, 291)}
 
 
 def native_projectiles(resource, number):
@@ -31,6 +33,26 @@ def native_projectiles(resource, number):
     assert frames and all(im is not None for im in frames)
     return frames, {'source': str(path.relative_to(resource)),
         'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'symbol': f'bullet{number}', 'bitmap_ids': refs}
+
+
+def render_projectile(resource, ffdec, java, number):
+    """Render the complete bullet MovieClip, including child bitmaps/transforms."""
+    path=next(p for p in (resource/'image/bomb/blastout').glob('*.swf') if p.stem.lower()==f'blastout{number}')
+    definitions,symbols=library(path);sid=symbols[f'bullet{number}'];kind,body=definitions[sid]
+    assert kind==39
+    count=struct.unpack_from('<H',body,2)[0]
+    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    dest=ROOT/f'build/weapon-projectile-native/{number}/{digest[:12]}'
+    files=sorted(dest.rglob('*.png'),key=lambda p:int(p.stem)) if dest.exists() else []
+    if len(files)!=count:
+        result=subprocess.run([java,'-Djava.awt.headless=true','-jar',str(ffdec),'-onerror','abort','-selectid',str(sid),'-zoom','1','-ignorebackground','-format','sprite:png','-export','sprite',str(dest),str(path)],capture_output=True,text=True,timeout=90)
+        if result.returncode:raise RuntimeError(result.stdout+result.stderr)
+        files=sorted(dest.rglob('*.png'),key=lambda p:int(p.stem))
+    assert len(files)==count
+    frames=[Image.open(p).convert('RGBA') for p in files]
+    chosen=list(range(count)) if count<=16 else [round(i*(count-1)/15) for i in range(16)]
+    assert any(frames[i].getbbox() for i in chosen)
+    return [frames[i] for i in chosen],dict(source=str(path.relative_to(resource)),sha256=digest,symbol=f'bullet{number}',source_frames=count,sampled_source_frames=[i+1 for i in chosen],renderer='Complete native MovieClip, child composition preserved')
 
 
 def render_impact(resource, ffdec, java, number):
@@ -185,8 +207,8 @@ def main():
                      'normal held', 'POW held', 'normal impact', 'POW impact'], 'weapons': []}
     for weapon, (normal, powered) in selected.items():
         normal_hit, pow_hit = IMPACT_PAIRS.get(weapon, (normal, powered))
-        normal_shots, normal_meta = native_projectiles(args.resource, normal)
-        pow_shots, pow_meta = native_projectiles(args.resource, powered)
+        normal_shots, normal_meta = render_projectile(args.resource,args.ffdec,args.java,normal) if weapon>=10 else native_projectiles(args.resource, normal)
+        pow_shots, pow_meta = render_projectile(args.resource,args.ffdec,args.java,powered) if weapon>=10 else native_projectiles(args.resource, powered)
         entry = {'weapon': weapon, 'normal': normal_meta, 'bpow': pow_meta,
             'normal_impact': hits[normal_hit][1], 'bpow_impact': hits[pow_hit][1], 'scales': {}}
         if weapon == 8:

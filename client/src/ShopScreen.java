@@ -1,20 +1,20 @@
 import javax.microedition.lcdui.*;
 
 final class ShopScreen {
-    void releaseArt(){frame=card=cartArt=buyArt=previous=next=money=coin=close=curtain=subTab=activeSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
+    void releaseArt(){frame=card=cartArt=buyArt=previous=next=money=coin=close=curtain=subTab=activeSubTab=narrowSubTab=narrowActiveSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
 
     final PhoneCanvas c;
     int tab, kind, page, selected, focus, trialMask, trialSkin, trialWeapon;
-    boolean trialCustom;
-    final int[] cart = new int[7], sentCart = new int[7], trialLook = new int[5];
+    boolean trialCustom;int extraCloth=-1,sentCloth=-1,extraHat=-1,sentHat=-1,extraGlass=-1,sentGlass=-1,extraHair=-1,sentHair=-1,extraEyes=-1,sentEyes=-1,extraFace=-1,sentFace=-1,extraSuit=-1,sentSuit=-1;
+    final int[] cart = new int[7], sentCart = new int[7], trialLook = new int[6];
     Image frame, card, cartArt, buyArt, previous, next, money, coin, close;
-    Image curtain, subTab, activeSubTab, goldBuy;
+    Image curtain, subTab, activeSubTab, narrowSubTab,narrowActiveSubTab,goldBuy;
     final Image[][] mainTabs = new Image[4][2];
 
     final Command exchangeOK = new Command("Đổi", Command.OK, 1), exchangeBack = new Command("Hủy", Command.BACK, 2);
     static final int[] TAB_VALUES={0,1,3,2},TAB_IDS={6,7,19,18};
     boolean headerFocus(){return focus==6||focus==7||focus==19||focus==18;}
-    static final int[] EQUIPMENT = { 0, 2, 3, 6 }, BEAUTY = { 4, 5, 1, 7 };
+    static final int[] EQUIPMENT = { 0, 2, 3, 6 }, BEAUTY = { 4, 5, 7, 1, 8 }, FEMALE_BEAUTY={4,5,1,8};
 
     ShopScreen(PhoneCanvas owner) {
         c = owner;
@@ -34,16 +34,16 @@ final class ShopScreen {
         trialSkin = c.skin;
         trialWeapon = c.equipped;
         trialCustom = c.customLook;
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
             trialLook[i] = c.look[i];
         rebuildCart();
     }
 
     int[] categories() {
-        return tab == 0 ? EQUIPMENT : BEAUTY;
+        return tab==0?EQUIPMENT:BEAUTY;
     }
 
-    boolean wingCategory() { return tab == 1 && kind == 7; }
+    boolean wingCategory() { return tab == 1 && kind == 8; }
 
     // -2: giữ cánh đang đeo, -1: tháo cánh chỉ trong phòng thử.
     int previewWing() {
@@ -55,11 +55,11 @@ final class ShopScreen {
 
 
     int count() {
-        return wingCategory() ? 5 : kind == 0 ? PhoneCanvas.ACTIVE_WEAPONS.length : 10;
+        return wingCategory() ? 5 : kind == 0 ? WeaponCatalog.SHOP.length : kind==7?GarmentCatalog.count(c.gender,7)-1:GarmentCatalog.count(c.gender,kind);
     }
 
     int item(int index) {
-        return kind == 0 ? PhoneCanvas.ACTIVE_WEAPONS[index] : index;
+        return kind==7?index+1:kind == 0 ? WeaponCatalog.SHOP[index] : index;
     }
 
     void load() {
@@ -78,6 +78,7 @@ final class ShopScreen {
         curtain = c.combatRoomArt("shop-curtain");
         subTab = c.combatRoomArt("shop-sub-normal");
         activeSubTab = c.combatRoomArt("shop-sub-active");
+        narrowSubTab=NativeUi.fit(subTab,32*c.s,20*c.s,3*c.s);narrowActiveSubTab=NativeUi.fit(activeSubTab,32*c.s,20*c.s,3*c.s);
         String[] names = {"equipment", "beauty", "props", "exchange"};
         for (int i = 0; i < names.length; i++) {
             mainTabs[i][0] = NativeUi.fit(c.combatRoomArt("shop-tab-" + names[i]),39*c.s,20*c.s,0);
@@ -98,9 +99,11 @@ final class ShopScreen {
     }
 
     void rebuildCart() {
+        extraCloth=extraHat=extraGlass=extraHair=extraEyes=extraFace=extraSuit=-1;
+        if((trialMask&128)!=0&&!c.inventory.owns(7,trialLook[5]))extraFace=trialLook[5];
         for (int k = 0; k < 7; k++) {
             int i = trialItem(k);
-            cart[k] = (trialMask & (1 << k)) != 0 && !c.inventory.owns(k, i) ? 1 << i : 0;
+            if(k==1&&i>=10){cart[k]=0;if((trialMask&2)!=0&&!c.inventory.owns(k,i))extraSuit=i;}else if(k==2&&i>=10){cart[k]=0;if((trialMask&4)!=0&&!c.inventory.owns(k,i))extraCloth=i;}else if(k==3&&i>=10){cart[k]=0;if((trialMask&8)!=0&&!c.inventory.owns(k,i))extraHat=i;}else if(k==6&&i>=10){cart[k]=0;if((trialMask&64)!=0&&!c.inventory.owns(k,i))extraGlass=i;}else if(k==4&&i>=10){cart[k]=0;if((trialMask&16)!=0&&!c.inventory.owns(k,i))extraHair=i;}else if(k==5&&i>=10){cart[k]=0;if((trialMask&32)!=0&&!c.inventory.owns(k,i))extraEyes=i;}else cart[k] = (trialMask & (1 << k)) != 0 && !c.inventory.owns(k, i) ? 1 << i : 0;
         }
     }
 
@@ -123,17 +126,21 @@ final class ShopScreen {
     }
 
     int total() {
-        return ready() ? c.inventory.total(cart) : 0;
+        return ready() ? c.inventory.total(cart,extraCloth,extraHat,extraGlass,extraHair,extraEyes,extraFace,extraSuit) : 0;
     }
 
     int amount() {
-        int n = 0;
+        int n = (extraSuit<0?0:1)+(extraFace<0?0:1)+(extraCloth<0?0:1)+(extraHat<0?0:1)+(extraGlass<0?0:1)+(extraHair<0?0:1)+(extraEyes<0?0:1);
         for (int k = 0; k < 7; k++)
             if (cart[k] != 0)
                 n++;
         return n;
     }
 
+    boolean category(int id){return id>=8&&id<=11||id==28;}
+    int categoryIndex(int id){return id==28?4:id-8;}
+    int categoryId(int index){return index==4?28:8+index;}
+    int categoryWidth(){return categories().length==5?32:40;}
     void draw() {
         load();
         rebuildCart();
@@ -159,13 +166,13 @@ final class ShopScreen {
         } else {
             int[] cats = categories();
             for (int i = 0; i < cats.length; i++) {
-                int x = 151 + i * 40;
-                c.img(kind == cats[i] || focus == 8 + i ? activeSubTab : subTab, x, 63);
+                int x = 151 + i * categoryWidth();
+                c.img(kind == cats[i] || focus == categoryId(i) ? (cats.length==5?narrowActiveSubTab:activeSubTab) : (cats.length==5?narrowSubTab:subTab), x, 63);
                 c.pcCenter(
-                        cats[i] == 7 ? "Cánh" : cats[i] == 0 ? "Vũ khí"
+                        cats[i] == 8 ? "Cánh" : cats[i] == 0 ? "Vũ khí"
                                 : cats[i] == 1 ? "Bộ"
                                         : cats[i] == 2 ? "Áo" : cats[i] == 3 ? "Nón" : PhoneCanvas.BAG_TABS[cats[i]],
-                        x + 19, 68);
+                        x + categoryWidth()/2, 68);
             }
             if (wingCategory()) c.vip.drawShop();
             else {
@@ -180,7 +187,7 @@ final class ShopScreen {
                 if (c.inventory.owns(kind, i))
                     c.pcText("Đã có", x + 29, y + 15);
                 c.img(money, x + 29, y + 27);
-                c.pcText("" + ShopCatalog.price(kind, i), x + 43, y + 27);
+                c.pcText("" + ShopCatalog.price(c.gender,kind, i), x + 43, y + 27);
             }
             c.img(previous, 151, 213);
             c.pcCenter((page + 1) + "/" + ((count() + 5) / 6), 229, 217);
@@ -202,7 +209,7 @@ final class ShopScreen {
         }
         int[] b = box(focus);
         boolean tabFocus = headerFocus()
-                || focus >= 8 && focus <= 11;
+                || category(focus);
         if (!tabFocus && (tab != 3 || focus >= 6) && (tab != 2 || focus != 17))
             c.drawItemSelection(b[0], b[1], b[2], b[3], true);
         if(wingCategory()&&c.vip.info)c.vip.drawInfo();
@@ -218,13 +225,14 @@ final class ShopScreen {
     }
 
     int[] box(int id) {
+        if(id==29)return new int[]{113,137,25,27};
         if (id == WING_FOCUS)
             return new int[] { 16, 164, 25, 27 };
         if (id < 6)
             return new int[] { 151 + id % 2 * 80, 87 + id / 2 * 41, 76, 40 };
         for(int i=0;i<TAB_IDS.length;i++)if(id==TAB_IDS[i])return new int[]{151+i*40,38,39,20};
-        if (id >= 8 && id <= 11)
-            return new int[] { 151 + (id - 8) * 40, 63, 38, 20 };
+        if (category(id))
+            return new int[] { 151 + categoryIndex(id) * categoryWidth(), 63, categoryWidth()-2, 20 };
         if (id == 12 || id == 13)
             return new int[] { id == 12 ? 151 : 284, 213, 22, 16 };
         if (id == 14)
@@ -242,14 +250,16 @@ final class ShopScreen {
             return false;
         if (id == 19)
             return true;
+        if(id==28)return tab<2&&categories().length==5;
+        if(id==29)return tab<2;
         if (id >= 20)
-            return id <= WING_FOCUS;
+            return id <= 27;
         if (id == 17)
             return tab == 2;
         if (id < 6)
             return tab == 3 ? c.stoneShop.focus/6*6+id<7 : tab != 2 && page * 6 + id < count();
-        if (id >= 8 && id <= 11)
-            return tab < 2 && id - 8 < categories().length;
+        if (category(id))
+            return tab < 2 && categoryIndex(id) < categories().length;
         if (id == 12 || id == 13)
             return tab != 2 && !wingCategory();
         return true;
@@ -264,8 +274,8 @@ final class ShopScreen {
             int value = focus == 19 ? 3 : focus == 18 ? 2 : focus - 6;
             if (tab != value)
                 selectTab(value);
-        } else if (focus >= 8 && focus <= 11 && tab < 2) {
-            int value = categories()[focus - 8];
+        } else if (category(focus) && tab < 2) {
+            int value = categories()[categoryIndex(focus)];
             if (kind != value)
                 chooseCategory(value);
         } else if (focus < 6) {
@@ -278,7 +288,7 @@ final class ShopScreen {
         int[] cats = categories();
         for (int i = 0; i < cats.length; i++)
             if (cats[i] == kind)
-                return 8 + i;
+                return categoryId(i);
         return 8;
     }
 
@@ -288,14 +298,14 @@ final class ShopScreen {
             else if(dir==8){focus=tab==3?c.stoneShop.focus%6:tab==2?17:categoryFocus();}
             return;
         }
-        if (focus >= 8 && focus <= 11) {
+        if (category(focus)) {
             if (dir == 4)
                 focus = header();
             else if (dir == 8) {
                 focus = 0;
                 hover();
             } else if (dir == 1 || dir == 2) {
-                focus = 8 + Battle.clamp(focus - 8 + (dir == 1 ? -1 : 1), 0, categories().length - 1);
+                focus = categoryId(Battle.clamp(categoryIndex(focus) + (dir == 1 ? -1 : 1), 0, categories().length - 1));
                 hover();
             }
             return;
@@ -332,7 +342,7 @@ final class ShopScreen {
         }
         int[] f = box(focus);
         int x = f[0] * 2 + f[2], y = f[1] * 2 + f[3], best = focus, score = 999999;
-        for (int id = 0; id <= WING_FOCUS; id++)
+        for (int id = 0; id <= 29; id++)
             if (valid(id) && id != focus) {
                 int[] b = box(id);
                 int dx = b[0] * 2 + b[2] - x, dy = b[1] * 2 + b[3] - y,
@@ -352,7 +362,7 @@ final class ShopScreen {
 
     int nearestShopWorn(int[] anchor) {
         int best = 20, score = 999999;
-        for (int id = 20; id <= WING_FOCUS; id++) {
+        for (int id = 20; id <= 29; id++) {
             int[] b = box(id);
             int cost = Math.abs(b[1] * 2 + b[3] - anchor[1] * 2 - anchor[3]) * 7
                     + Math.abs(b[0] - anchor[0]);
@@ -402,8 +412,9 @@ final class ShopScreen {
             }
             for (int k = 0; k < 7; k++)
                 sentCart[k] = cart[k];
+            sentCloth=extraCloth;sentHat=extraHat;sentGlass=extraGlass;sentHair=extraHair;sentEyes=extraEyes;sentFace=extraFace;sentSuit=extraSuit;
             c.net.request("checkout");
-        } else if (c.inventory.buy(cart))
+        } else if (c.inventory.buy(cart,extraCloth,extraHat,extraGlass,extraHair,extraEyes,extraFace,extraSuit))
             bought();
     }
 
@@ -444,8 +455,8 @@ final class ShopScreen {
         }
         else if (headerFocus())
             selectTab(focus == 19 ? 3 : focus == 18 ? 2 : focus - 6);
-        else if (focus >= 8 && focus <= 11)
-            chooseCategory(categories()[focus - 8]);
+        else if (category(focus))
+            chooseCategory(categories()[categoryIndex(focus)]);
         else if (focus == 12 || focus == 13) {
             page = Battle.clamp(page + (focus == 12 ? -1 : 1), 0, (count() - 1) / 6);
             selected = page * 6;
@@ -461,7 +472,8 @@ final class ShopScreen {
             c.bag.info = false;
             c.vip.info = false;
         }
-        else if (focus >= 20) {
+        else if(focus==29){trialMask&=~128;rebuildCart();}
+        else if (focus >= 20&&focus<=26) {
             int k = BagScreen.WORN[focus - 20];
             trialMask = ItemRules.maskAfter(trialMask, k, true);
             trialCustom = (trialMask & 2) == 0;
@@ -481,6 +493,7 @@ final class ShopScreen {
         }
         if(wingCategory()){c.vip.info=true;return;}
         int k = kind, i = -1;
+        if(focus==29&&(trialMask&128)!=0){c.bag.infoKind=7;c.bag.infoItem=trialLook[5];c.bag.info=true;return;}
         if (focus < 6 && tab != 2)
             i = item(page * 6 + focus);
         else if (focus >= 20 && focus <= 26) {
@@ -546,7 +559,7 @@ final class ShopScreen {
             c.bag.info = false;
             return;
         }
-        for (int id = WING_FOCUS; id >= 0; id--)
+        for (int id = 29; id >= 0; id--)
             if (valid(id)) {
                 int[] b = box(id);
                 if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {

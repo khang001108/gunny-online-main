@@ -1,18 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {PGlite} = require(path.resolve(process.argv[2]));
+const {PGlite} = require(path.resolve(process.argv[2]||process.env.PGLITE_MODULE));
 
 (async () => {
     const db = new PGlite();
-    await db.exec(`
-        create role anon; create role authenticated; create role service_role;
-        create table profiles(id uuid primary key, display_name text, stones integer default 0,
-            coins integer default 0, shopping_money integer default 0);
-        create table gunny_admin_audit(action text,target text,detail jsonb);
-        insert into profiles(id,display_name) values('11111111-1111-4111-8111-111111111111','Gunner');
-    `);
-    await db.exec(fs.readFileSync('supabase/migrations/202611160001_support.sql', 'utf8'));
+    const {masterSql,supabaseFixture}=await import('./sql-harness.mjs');await supabaseFixture(db);await db.exec(masterSql());
+    await db.query("insert into auth.users(id,email)values('11111111-1111-4111-8111-111111111111','support@local.test')");
+    await db.exec('update profiles set coins=0,shopping_money=0,stones=0');
     const call = async (op, data = {}) => (await db.query(
         'select gunny_support_admin($1,$2::jsonb) as result', [op, JSON.stringify(data)]
     )).rows[0].result;

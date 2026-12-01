@@ -12,6 +12,7 @@
 public/review-*.png
 public/downloads/*.jar
 public/downloads/*.jad
-!public/downloads/Gunny-*-Online-7922.jar
-!public/downloads/Gunny-*-Online-7922.jad
 public/downloads/*-CaiDat-*.zip
+
+!deploy/
+!deploy/PrepareDownloads.java

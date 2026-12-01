@@ -1,0 +1,402 @@
+[
+  {
+    "id": 1,
+    "name": "Ấn mê hồn",
+    "price": 25,
+    "pic": "eff3",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff3\\1\\game.png",
+        "sha256": "b7f5f53c6580679324e4e6b05563861b59881eb304ce591fdabf151a6d138989"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff3\\1\\show.png",
+        "sha256": "d341032d2cf587e481606b2a4e4f4446e9a6373e5ba9328a8f989ed314eed1d3"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff3\\icon_1.png",
+        "sha256": "8f64c4ea2ece69ce50175cb8075c4b29d1d8c2294bec5c0df5110a51d3af4ccc"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Vòng ngọc xanh biếc",
+    "price": 15,
+    "pic": "eff75",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff75\\1\\game.png",
+        "sha256": "886ec605d409cd971107f203ed9ff4bcafd28b6efa2bd01652fd8abc4496497c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff75\\1\\show.png",
+        "sha256": "7821b54fad4b25be2989f37d976d1ee4077a951e72bb498195b892aed325f3c3"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff75\\icon_1.png",
+        "sha256": "5399dff937c922e94bf610c710ea6aed6fdba83aec8a598e8458cafd148ac98b"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Cầu sắt lạnh buốt",
+    "price": 15,
+    "pic": "eff79",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff79\\1\\game.png",
+        "sha256": "816822e24d6d24deb5c65f99eac9868ae8119fca4e0963b1eb72a60d5b7df565"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff79\\1\\show.png",
+        "sha256": "c35623320b9220010fb57a669d5582133f1a8d26947549d9aa5b1ddfab322dce"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff79\\icon_1.png",
+        "sha256": "d83b7b6447b4935b03c5c4e8f71b9cbe356761845b0c695586a98f24430b52bd"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Cá heo xanh",
+    "price": 15,
+    "pic": "eff81",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff81\\1\\game.png",
+        "sha256": "71f124ef8c6ea1370d4806d269dfe42e1f7a8b529431d003c8d4b7f6c6bfa92d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff81\\1\\show.png",
+        "sha256": "910d23e7cd0b4fe323c10f382bc5f92b8268495aea352caf2d8cd636270917c7"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff81\\icon_1.png",
+        "sha256": "944d5c9b615f4cae8894fdeb6a0dec96c8cedc4db79fc3c15b4ab58520fca95a"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Hoa văn lạnh giá",
+    "price": 15,
+    "pic": "eff80",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff80\\1\\game.png",
+        "sha256": "b72334bede035a48ab384fca1202d02df0a0a2c644cad3999792a961779d04d4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff80\\1\\show.png",
+        "sha256": "ae02dca8bd9c1be95df4dac762dfdae09ea812e0369c82a31b12cf4421a51b2f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff80\\icon_1.png",
+        "sha256": "050415a9ca391e0eb08bddec16154ef6cf7ecd77fda5afa22d4f289ed2f701d4"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Hoa văn đỏ rực",
+    "price": 15,
+    "pic": "eff78",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff78\\1\\game.png",
+        "sha256": "2b687b5fdf38ada7baf7b0aa16a59491a5b766eb7759e539d15d80cdaa28ffe9"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff78\\1\\show.png",
+        "sha256": "3a013106d83cd5788e6bd6f29b922838df67424374356d0c04d5e78ff2dc5834"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff78\\icon_1.png",
+        "sha256": "86530957872b7cd8410176472254b6231488ed899f2e2018a59f2323fcb845e4"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Fan cuồng nhiệt",
+    "price": 35,
+    "pic": "eff71",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff71\\1\\game.png",
+        "sha256": "93f8c4cf7c966f94155a8cc7126908ccf0939c5693f03590322a9d9819a1834d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff71\\1\\show.png",
+        "sha256": "8fa25baff1317474485c668a3d534a5b4a97448c42ade869a83185cab1c8322a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff71\\icon_1.png",
+        "sha256": "f797bfac5c0134b9e2aee6dca84155ecdc5ae3540a4784df9faaab527ed45585"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Bong bóng",
+    "price": 30,
+    "pic": "eff62",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff62\\1\\game.png",
+        "sha256": "b4e49e6d3abcbe7e3dbfd8867a0c237e724036be5d0247f65d1c0f56e01c4e67"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff62\\1\\show.png",
+        "sha256": "1a0e22da986d516a421e55a0bf0ee1c3796f8ae44b8e4d01f731c1efd490bfbc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff62\\icon_1.png",
+        "sha256": "91b7dcd55eb52be84c88754fbb8278196d83bfdd5c7cd1c8668ee0aa24f57340"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Tổng đài viên",
+    "price": 30,
+    "pic": "eff50",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff50\\1\\game.png",
+        "sha256": "d161a178a498e3bf305699c7b5f3a0a96745f85072d921c73ae7fbe38f1871c5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff50\\1\\show.png",
+        "sha256": "1d7d523aebcf9e41afe45915d8d6b3136512d3670e0b7dc1af84a970e0c0a58e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff50\\icon_1.png",
+        "sha256": "f00de47aa304addfb61f368005ca5a33bbfd66dcf1939b7389a1b6bb515fcc2a"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Dấu môi son",
+    "price": 30,
+    "pic": "eff51",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff51\\1\\game.png",
+        "sha256": "0531a1cf1d2e6fc6d33197c717c6e06e6a9539d76dba47abf5b8012a0199d150"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff51\\1\\show.png",
+        "sha256": "597aca214ed3578cdf1f7e65c5e61481125c2db31c9e239ea077ba29824bc17e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff51\\icon_1.png",
+        "sha256": "7f3a0d779e2e95c49820e84f1c7b5ae2073f81474f8a56cc5431f7ef392ddc09"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Dấu ấn Ai Cập",
+    "price": 30,
+    "pic": "eff52",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff52\\1\\game.png",
+        "sha256": "306497fc4265fa8064bd368ed460e39e6693b89b61c81ca22fb09fb6e84c65c5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff52\\1\\show.png",
+        "sha256": "ea40579485d593911fa4bb68c69974f75861fe756426b59587b0f0c2192b6811"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff52\\icon_1.png",
+        "sha256": "0a77cf53f08e49bb985dec712c29c7cd8c73bbe9c1dc21da74300f420c2b0d27"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Nhân gian nhạc gia",
+    "price": 30,
+    "pic": "eff48",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff48\\1\\game.png",
+        "sha256": "942677e5807975cb980cc6bd642c5abb97b888b7dee49108ae1f097b6a1ed3bc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff48\\1\\show.png",
+        "sha256": "0f61c0134f99bd7d836479d4fd086d3d7b9b1754cf4d4393f4960af59dda1234"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff48\\icon_1.png",
+        "sha256": "6072d7743b6827bf1961915a7cea26819c9ea01586d25958059bcd829d9d3f2a"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Nhất Tiễn Mai",
+    "price": 30,
+    "pic": "eff47",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff47\\1\\game.png",
+        "sha256": "1067958903fe72e084a9ab2af5cb6e2b0bcf8f98aa5f51f46f0752dc0daeca49"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff47\\1\\show.png",
+        "sha256": "ca5bec86828061cd1475b93fdec2b7cca6cdd1172307dc3963942eccd6e8207e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff47\\icon_1.png",
+        "sha256": "af515dc1a9da7d982f6af2b3f343f97993a716048d923dbe042196aa3700b532"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Khẩu trang MT",
+    "price": 30,
+    "pic": "eff38",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff38\\1\\game.png",
+        "sha256": "4e94bfdc6f3835dd23b5eca20fba6866b33d103d9f70dc2a20d7e98e56e9f0c2"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff38\\1\\show.png",
+        "sha256": "3768b892807ee21582ede21da4cf87dc93445818d23abf2fa751a2a1d5fdfb3e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff38\\icon_1.png",
+        "sha256": "0fc63cfcac67ed83f59297224c96d9f821b9c374a1d4ce8491358ebe185d7a99"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Nam tử hán",
+    "price": 30,
+    "pic": "eff40",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff40\\1\\game.png",
+        "sha256": "13b85a9b7d8a99cd1a34b2206333093edb111153fd6e737da0499ab299128fa6"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff40\\1\\show.png",
+        "sha256": "df97bf4f16de3551bb8358c50e65914c02b90714ee1cfb0c8bf66a0a1b4eae83"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff40\\icon_1.png",
+        "sha256": "dfaee42a0538104a620fc7f71b32dc0e588277183fd8b9110f3bc8f73486c707"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Thánh giá",
+    "price": 30,
+    "pic": "eff4",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff4\\1\\game.png",
+        "sha256": "a6521c01d5f173064a8a74fc8554ac4fc05f79130591f596fe05a7947dc2115e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff4\\1\\show.png",
+        "sha256": "3b40bd54d0c9aeb8aa4205daddf94742a82d4c2cd039d8a43e38fbf63e0eb993"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff4\\icon_1.png",
+        "sha256": "0d5e0c9fc1765385d286b22d2dfa5e96e0fc8ba55a21b84359460c6792dda9c4"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Thẹn thùng",
+    "price": 30,
+    "pic": "eff8",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff8\\1\\game.png",
+        "sha256": "8b3cdd9931ecf6ac83f8fc01cc206c069f2f29f8d5651f6b50e9cc45bd2a380b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff8\\1\\show.png",
+        "sha256": "771ca655e1aa89f1e853df76aa1e8349197e8af80c0806a206ca03d1b0393fce"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff8\\icon_1.png",
+        "sha256": "c789e84e21e09d29f18abd40fcc1c5e2671f4339a6a2599448dac803e18b93a3"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Bập bồng",
+    "price": 30,
+    "pic": "eff31",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff31\\1\\game.png",
+        "sha256": "a506bd71b21695cad8b567c446a155ab554e52687372bd36562dace7fa1dc189"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff31\\1\\show.png",
+        "sha256": "574d08036379edf9d82c8619336bbe4746bb6f46d0717d2c79a7295998671ccf"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff31\\icon_1.png",
+        "sha256": "fdd6ec5b216e96b5adfa8c37714b1a922dcfff35718a53e9b6a222e5a38067e1"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Nghịch ngợm",
+    "price": 30,
+    "pic": "eff10",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff10\\1\\game.png",
+        "sha256": "6fc8f155d82b54cbcd2dc06ea3a18472153f7f2f9430c7961d3f86096c1f808a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff10\\1\\show.png",
+        "sha256": "04793e615b049287c23a14de3f9cafdd8247f92aa8d8dad21a7716d15ca118f4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff10\\icon_1.png",
+        "sha256": "f6cf2ea26f2cef005f0fabe296854b366e5ae74ca693f217e314475880efa3df"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Tròn trịa",
+    "price": 30,
+    "pic": "eff17",
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff17\\1\\game.png",
+        "sha256": "00581d7af3e5eca5a4fad8395283091d9160fd98655c5fb00c8a291351506e69"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff17\\1\\show.png",
+        "sha256": "17e2440b93f9536b9a55d8bc29eb527f0e05e59849e73a593ccef72d0669ab55"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\eff\\eff17\\icon_1.png",
+        "sha256": "4d86e2cfc28f2aea9823082fad87962bdb6a376cbacd07343acf69a303c166ba"
+      }
+    ]
+  }
+]

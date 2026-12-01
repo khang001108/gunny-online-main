@@ -1,0 +1,455 @@
+[
+  {
+    "image": 1,
+    "name": "Sương Sa",
+    "price": 270,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Triệu Vân",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Trời Xanh",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Đội Tuyển Nga (Nam)",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Brazil (Nam)",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Bồ Đào Nha (Nam)",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Argentina (Nam)",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 1,
+    "name": "Ung Dung Tự Tại",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Xanh Bồng Bềnh",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Trùng lâu đỏ",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Hoàng tử buồn",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Tóc vàng mái ngố",
+    "price": 150,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Đuôi nhỏ",
+    "price": 50,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Tóc bím lữ nhân",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Đại bối đầu",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 2,
+    "name": "Tình yêu thời thượng",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Tóc mảnh ráng chiều",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Thời đại hoàng kim",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Tài năng lắm",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Siêu tinh nghịch",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Mê phong",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Hồi ức trống rỗng",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Tóc làn gió mới",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 3,
+    "name": "Mộng tưởng tím",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Lý tưởng xanh",
+    "price": 75,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Tóc tím bồng bềnh",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Cam đỏ",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Sắc tím quý tộc",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Mohicans",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Năng động",
+    "price": 45,
+    "status": "unmatched"
+  },
+  {
+    "image": 4,
+    "name": "Tóc 2 mái giản dị",
+    "price": 45,
+    "status": "matched",
+    "id": 10,
+    "pic": "hair89"
+  },
+  {
+    "image": 4,
+    "name": "Tóc rực lửa",
+    "price": 45,
+    "status": "matched",
+    "id": 11,
+    "pic": "hair90"
+  },
+  {
+    "image": 5,
+    "name": "Lý tưởng xanh",
+    "price": 75,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Tóc tím bồng bềnh",
+    "price": 45,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Cam đỏ",
+    "price": 45,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Sắc tím quý tộc",
+    "price": 45,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Mohicans",
+    "price": 45,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Năng động",
+    "price": 45,
+    "status": "unmatched",
+    "duplicate_of_image": 4
+  },
+  {
+    "image": 5,
+    "name": "Tóc 2 mái giản dị",
+    "price": 45,
+    "status": "matched",
+    "duplicate_of_image": 4,
+    "id": 10,
+    "pic": "hair89"
+  },
+  {
+    "image": 5,
+    "name": "Tóc rực lửa",
+    "price": 45,
+    "status": "matched",
+    "duplicate_of_image": 4,
+    "id": 11,
+    "pic": "hair90"
+  },
+  {
+    "image": 6,
+    "name": "Tóc bím vàng óng",
+    "price": 45,
+    "status": "matched",
+    "id": 12,
+    "pic": "hair85"
+  },
+  {
+    "image": 6,
+    "name": "Tiểu tư sản",
+    "price": 45,
+    "status": "matched",
+    "id": 13,
+    "pic": "hair88"
+  },
+  {
+    "image": 6,
+    "name": "Tóc Tím Rủ Mái",
+    "price": 90,
+    "status": "unmatched"
+  },
+  {
+    "image": 6,
+    "name": "Tóc Bồng Bềnh",
+    "price": 90,
+    "status": "unmatched"
+  },
+  {
+    "image": 6,
+    "name": "Phong cách độc thân-nam(S)",
+    "price": 50,
+    "status": "unmatched",
+    "price_note": "Giá bị chồng chữ trong ảnh, đọc là 50; chưa khớp SRC nên chưa áp dụng."
+  },
+  {
+    "image": 6,
+    "name": "Phong ba",
+    "price": 130,
+    "status": "unmatched"
+  },
+  {
+    "image": 6,
+    "name": "Mái xéo phong cách",
+    "price": 130,
+    "status": "unmatched"
+  },
+  {
+    "image": 6,
+    "name": "Tóc mây bồng bềnh",
+    "price": 45,
+    "status": "matched",
+    "id": 14,
+    "pic": "hair91"
+  },
+  {
+    "image": 7,
+    "name": "Tóc vàng bồng bềnh",
+    "price": 130,
+    "status": "matched",
+    "id": 15,
+    "pic": "hair86"
+  },
+  {
+    "image": 7,
+    "name": "Tóc xanh chải ngược",
+    "price": 130,
+    "status": "matched",
+    "id": 16,
+    "pic": "hair84"
+  },
+  {
+    "image": 7,
+    "name": "Rocker",
+    "price": 130,
+    "status": "matched",
+    "id": 17,
+    "pic": "hair83"
+  },
+  {
+    "image": 7,
+    "name": "Phong lưu",
+    "price": 135,
+    "status": "matched",
+    "id": 18,
+    "pic": "hair74"
+  },
+  {
+    "image": 7,
+    "name": "Xoăn sành điệu",
+    "price": 130,
+    "status": "matched",
+    "id": 19,
+    "pic": "hair73"
+  },
+  {
+    "image": 7,
+    "name": "Nấm tứ sắc",
+    "price": 130,
+    "status": "matched",
+    "id": 20,
+    "pic": "hair81"
+  },
+  {
+    "image": 7,
+    "name": "Thần tượng",
+    "price": 130,
+    "status": "matched",
+    "id": 21,
+    "pic": "hair82"
+  },
+  {
+    "image": 7,
+    "name": "Sắc màu",
+    "price": 130,
+    "status": "matched",
+    "id": 22,
+    "pic": "hair78"
+  },
+  {
+    "image": 8,
+    "name": "Đẳng cấp",
+    "price": 130,
+    "status": "matched",
+    "id": 23,
+    "pic": "hair77"
+  },
+  {
+    "image": 8,
+    "name": "Dưa tây",
+    "price": 130,
+    "status": "matched",
+    "id": 24,
+    "pic": "hair79"
+  },
+  {
+    "image": 8,
+    "name": "Tóc sành điệu",
+    "price": 130,
+    "status": "matched",
+    "id": 25,
+    "pic": "hair71"
+  },
+  {
+    "image": 8,
+    "name": "Phi Luân Khải",
+    "price": 130,
+    "status": "matched",
+    "id": 26,
+    "pic": "hair69"
+  },
+  {
+    "image": 8,
+    "name": "Hiệp sĩ trẻ",
+    "price": 130,
+    "status": "matched",
+    "id": 27,
+    "pic": "hair70"
+  },
+  {
+    "image": 8,
+    "name": "Tóc che mặt",
+    "price": 130,
+    "status": "matched",
+    "id": 28,
+    "pic": "hair67"
+  },
+  {
+    "image": 8,
+    "name": "Bồng bềnh",
+    "price": 130,
+    "status": "matched",
+    "id": 29,
+    "pic": "hair68"
+  },
+  {
+    "image": 8,
+    "name": "Quả táo",
+    "price": 130,
+    "status": "matched",
+    "id": 30,
+    "pic": "hair66"
+  },
+  {
+    "image": 9,
+    "name": "Giận dữ",
+    "price": 130,
+    "status": "matched",
+    "id": 31,
+    "pic": "hair60"
+  },
+  {
+    "image": 9,
+    "name": "Tịnh Thần Kỵ Sĩ",
+    "price": 150,
+    "status": "unmatched"
+  }
+]

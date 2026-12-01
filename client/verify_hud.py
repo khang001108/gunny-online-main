@@ -5,8 +5,8 @@ import zipfile
 import sys
 root=Path(__file__).resolve().parent
 source=root/'src/PhoneCanvas.java'
-# Army2 bitmap-font merge; the merged HUD positions and speech anchors are unchanged.
-expected='bc5b2c829c66aff0f585b60de77c91d974c9e1b417870a4079d08e757300a8c9'
+# HF67 visual patch: native full/hat hair and padded actor layers; reviewed asset-only diffs, HUD anchors unchanged.
+expected='4062a703f235edb3c6f603f1c5760f7821a9d0526e8c6599f0b60841d73c1d35'
 try:
     actual=hashlib.sha256(source.read_text(encoding='utf-8-sig').encode('utf-8')).hexdigest()
     if actual!=expected:

@@ -1,0 +1,376 @@
+{
+  "reference_count": 47,
+  "matched": 20,
+  "unmatched": 27,
+  "items": [
+    {
+      "image": 1,
+      "cell": 1,
+      "name": "Sao Mặt Trời",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 2,
+      "name": "Xăm Chữ A",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 3,
+      "name": "Cậu bé bú sữa",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 4,
+      "name": "Hình xăm đỏ",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 5,
+      "name": "Môi đỏ",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 6,
+      "name": "Cơ Bích",
+      "price": 50,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 7,
+      "name": "Ninja Gunny",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 1,
+      "cell": 8,
+      "name": "Đội trưởng Gunny",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 1,
+      "name": "Ấn mê hồn",
+      "price": 25,
+      "status": "added",
+      "id": 1,
+      "pic": "eff3"
+    },
+    {
+      "image": 2,
+      "cell": 2,
+      "name": "Lông vũ điệu",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 3,
+      "name": "Gai ngọc bích",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 4,
+      "name": "Gai rắn mối",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 5,
+      "name": "Đậu tròn",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 6,
+      "name": "Ngôi sao bạch ngân",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 7,
+      "name": "Hoa văn độc đáo",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 2,
+      "cell": 8,
+      "name": "Răng Nhọn",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 1,
+      "name": "Nụ hôn xanh",
+      "price": 25,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 2,
+      "name": "Dấu ấn bộ lạc",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 3,
+      "name": "Bông tai sắc sảo",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 4,
+      "name": "Xanh ngọc bích",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 5,
+      "name": "Bông tai ngôi sao",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 6,
+      "name": "Ngọc xanh biếc",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 7,
+      "name": "Phấn sắc trào ấn",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 3,
+      "cell": 8,
+      "name": "Vòng ngọc xanh biếc",
+      "price": 15,
+      "status": "added",
+      "id": 2,
+      "pic": "eff75"
+    },
+    {
+      "image": 4,
+      "cell": 1,
+      "name": "Cầu sắt lạnh buốt",
+      "price": 15,
+      "status": "added",
+      "id": 3,
+      "pic": "eff79"
+    },
+    {
+      "image": 4,
+      "cell": 2,
+      "name": "Đeo Bông Dâu Tây",
+      "price": 20,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 3,
+      "name": "Mộng tương tư",
+      "price": 20,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 4,
+      "name": "Bông tai cam",
+      "price": 15,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 5,
+      "name": "Cá heo xanh",
+      "price": 15,
+      "status": "added",
+      "id": 4,
+      "pic": "eff81"
+    },
+    {
+      "image": 4,
+      "cell": 6,
+      "name": "Love",
+      "price": 30,
+      "status": "unmatched"
+    },
+    {
+      "image": 4,
+      "cell": 7,
+      "name": "Hoa văn lạnh giá",
+      "price": 15,
+      "status": "added",
+      "id": 5,
+      "pic": "eff80"
+    },
+    {
+      "image": 4,
+      "cell": 8,
+      "name": "Hoa văn đỏ rực",
+      "price": 15,
+      "status": "added",
+      "id": 6,
+      "pic": "eff78"
+    },
+    {
+      "image": 5,
+      "cell": 1,
+      "name": "Fan cuồng nhiệt",
+      "price": 35,
+      "status": "added",
+      "id": 7,
+      "pic": "eff71"
+    },
+    {
+      "image": 5,
+      "cell": 2,
+      "name": "Bong bóng",
+      "price": 30,
+      "status": "added",
+      "id": 8,
+      "pic": "eff62"
+    },
+    {
+      "image": 5,
+      "cell": 3,
+      "name": "Tổng đài viên",
+      "price": 30,
+      "status": "added",
+      "id": 9,
+      "pic": "eff50"
+    },
+    {
+      "image": 5,
+      "cell": 4,
+      "name": "Dấu môi son",
+      "price": 30,
+      "status": "added",
+      "id": 10,
+      "pic": "eff51"
+    },
+    {
+      "image": 5,
+      "cell": 5,
+      "name": "Dấu ấn Ai Cập",
+      "price": 30,
+      "status": "added",
+      "id": 11,
+      "pic": "eff52"
+    },
+    {
+      "image": 5,
+      "cell": 6,
+      "name": "Nhân gian nhạc gia",
+      "price": 30,
+      "status": "added",
+      "id": 12,
+      "pic": "eff48"
+    },
+    {
+      "image": 5,
+      "cell": 7,
+      "name": "Nhất Tiễn Mai",
+      "price": 30,
+      "status": "added",
+      "id": 13,
+      "pic": "eff47"
+    },
+    {
+      "image": 5,
+      "cell": 8,
+      "name": "Khẩu trang MT",
+      "price": 30,
+      "status": "added",
+      "id": 14,
+      "pic": "eff38"
+    },
+    {
+      "image": 6,
+      "cell": 1,
+      "name": "Nam tử hán",
+      "price": 30,
+      "status": "added",
+      "id": 15,
+      "pic": "eff40"
+    },
+    {
+      "image": 6,
+      "cell": 2,
+      "name": "Thánh giá",
+      "price": 30,
+      "status": "added",
+      "id": 16,
+      "pic": "eff4"
+    },
+    {
+      "image": 6,
+      "cell": 3,
+      "name": "Thẹn thùng",
+      "price": 30,
+      "status": "added",
+      "id": 17,
+      "pic": "eff8"
+    },
+    {
+      "image": 6,
+      "cell": 4,
+      "name": "Bập bồng",
+      "price": 30,
+      "status": "added",
+      "id": 18,
+      "pic": "eff31"
+    },
+    {
+      "image": 6,
+      "cell": 5,
+      "name": "Nghịch ngợm",
+      "price": 30,
+      "status": "added",
+      "id": 19,
+      "pic": "eff10"
+    },
+    {
+      "image": 6,
+      "cell": 6,
+      "name": "Tròn trịa",
+      "price": 30,
+      "status": "added",
+      "id": 20,
+      "pic": "eff17"
+    },
+    {
+      "image": 6,
+      "cell": 7,
+      "name": "2 Móc",
+      "price": 50,
+      "status": "unmatched"
+    }
+  ]
+}

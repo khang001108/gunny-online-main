@@ -87,4 +87,4 @@ Game dùng nền sảnh hiện tại, hiện popup **Offline / Online**, mặc �
 
 Offline khôi phục túi, shop, rèn, sảnh đánh Bot, tổ đội local và hai ải Hang Kiến. Cần Lv15 để vào Hang Kiến; Bộ Lạc Tà Thần dùng chế độ Online. Tiền/EXP/trang bị Offline lưu trên máy và không được chuyển vào tài khoản Online. Từ sảnh Offline nhấn **O** để mở popup đăng nhập cũ. Đóng popup đăng nhập sẽ trở lại chọn chế độ; nút Offline trên popup cũng vào được chế độ local đầy đủ.
 
-Kiểm tra luồng khởi động và Offline bằng `UiEntryCheck` ở hai cỡ E72/E6. SQL nhiệm vụ dùng `backend/tests/QuestSqlCheck.mjs` với PGlite; có thể chỉ định thư mục gói qua biến `PGLITE_MODULE`. File migration `supabase/migrations/202611290001_quests.sql` đã sửa điều kiện CASE có ngoặc và có thể chạy lại mà không mất tiến độ.
+Kiểm tra luồng khởi động và Offline bằng `UiEntryCheck` ở hai cỡ E72/E6. SQL nhiệm vụ dùng `backend/tests/QuestSqlCheck.mjs` với PGlite; có thể chỉ định thư mục gói qua biến `PGLITE_MODULE`. File migration `supabase/GUNNY-ALL.sql` đã sửa điều kiện CASE có ngoặc và có thể chạy lại mà không mất tiến độ.

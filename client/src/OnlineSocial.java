@@ -15,8 +15,8 @@ final class OnlineSocial implements CommandListener {
     int tab, page, selected, myId, target, action, bot, inviteSeen;
     long poll;
     int count;
-    final int[] ids = new int[128], sex = new int[128], skin = new int[128], experience = new int[128];
-    final int[][] looks = new int[128][5];
+    final int[] ids = new int[128], sex = new int[128], skin = new int[128], experience = new int[128], masks=new int[128];
+    final int[][] looks = new int[128][6];
     final boolean[] custom = new boolean[128], online = new boolean[128];
     final String[] names = new String[128];
     Image close;
@@ -36,10 +36,10 @@ final class OnlineSocial implements CommandListener {
     String infoName;
     int infoVip,infoWing=-1;
     int infoSex, infoSkin, infoMask, infoWeapon, infoExp, infoWins, infoRank;
-    final int[] infoForge=new int[3],infoRanks=new int[130];
-    final int[] infoLook = new int[5];
+    final int[] infoForge=new int[3],infoRanks=new int[ForgeRules.SLOTS];
+    final int[] infoLook = new int[6];
     final int[] profileSkin = new int[2], profileMask = new int[2];
-    final int[][] profileLook = new int[2][5];
+    final int[][] profileLook = new int[2][6];
     final boolean[] profileAvailable = new boolean[2];
     final int[][] profileForge = new int[2][3];
 
@@ -51,24 +51,24 @@ final class OnlineSocial implements CommandListener {
         infoSex = in.readUnsignedByte();
         infoSkin = in.readUnsignedByte();
         infoMask = in.readUnsignedByte();
-        for (int k = 0; k < 5; k++)
+        for (int k = 0; k < 6; k++)
             infoLook[k] = in.readUnsignedByte();
         infoWeapon = in.readUnsignedByte();
         infoExp = in.readInt();
         infoWins = in.readInt();
         infoRank = in.readInt();
         if(net.expansionCap)for(int i=0;i<3;i++)infoForge[i]=in.readUnsignedShort();
-        for(int i=0;i<130;i++)infoRanks[i]=0;
-        if(in.available()>=130)for(int i=0;i<130;i++)infoRanks[i]=in.readUnsignedByte();
+        for(int i=0;i<infoRanks.length;i++)infoRanks[i]=0;
+        if(in.available()>=130)for(int i=0,n=in.available()>=ForgeRules.SLOTS?ForgeRules.SLOTS:130;i<n;i++)infoRanks[i]=in.readUnsignedByte();
         if(net.vipCap){infoVip=in.readInt();infoWing=in.readByte();}
         profileAvailable[0]=profileAvailable[1]=false;
         savePreview(infoSex,infoSkin,infoMask,infoLook);
         System.arraycopy(infoForge,0,profileForge[infoSex],0,3);
         if(in.available()>=9&&in.readUnsignedByte()==0x12){
-            int other=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[5];
-            for(int k=0;k<5;k++)look[k]=in.readUnsignedByte();
-            boolean valid=other>=0&&other<2&&other!=infoSex&&skin<=9&&ItemRules.validMask(mask);
-            for(int k=0;k<5;k++)if(look[k]>9)valid=false;
+            int other=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[6];
+            for(int k=0;k<6;k++)look[k]=in.readUnsignedByte();
+            boolean valid=other>=0&&other<2&&other!=infoSex&&GarmentCatalog.valid(other,1,skin)&&ItemRules.validMask(mask);
+            for(int k=0;k<6;k++)if(!GarmentCatalog.valid(other,k+2,look[k]))valid=false;
             if(valid){savePreview(other,skin,mask,look);int[] forge=ForgeRules.equipped(infoRanks,other,mask,infoWeapon,skin,look);System.arraycopy(forge,0,profileForge[other],0,3);}
         }
         previewGender(infoSex);
@@ -84,7 +84,7 @@ final class OnlineSocial implements CommandListener {
     }
 
     void savePreview(int sex,int skin,int mask,int[] look){
-        profileSkin[sex]=skin;profileMask[sex]=mask;System.arraycopy(look,0,profileLook[sex],0,5);profileAvailable[sex]=true;
+        profileSkin[sex]=skin;profileMask[sex]=mask;System.arraycopy(look,0,profileLook[sex],0,6);profileAvailable[sex]=true;
     }
     void previewGender(int sex)throws IOException{
         int skin=profileSkin[sex],mask=profileMask[sex];int[] look=profileLook[sex];
@@ -92,7 +92,7 @@ final class OnlineSocial implements CommandListener {
         Image[] icons=new Image[7];
         for(int k=0;k<7;k++)if((mask&(1<<k))!=0)icons[k]=k==0?c.weapons[infoWeapon]:c.load("item"+sex+"_"+(k-1)+"_"+(k==1?skin:look[k-2]));
         infoSex=sex;infoSkin=skin;infoMask=mask;infoHero=hero;
-        System.arraycopy(look,0,infoLook,0,5);System.arraycopy(icons,0,infoIcons,0,7);System.arraycopy(profileForge[sex],0,infoForge,0,3);
+        System.arraycopy(look,0,infoLook,0,6);System.arraycopy(icons,0,infoIcons,0,7);System.arraycopy(profileForge[sex],0,infoForge,0,3);
         itemInfo=false;
     }
     void selectInfoGender(int sex){
@@ -162,7 +162,7 @@ final class OnlineSocial implements CommandListener {
         c.vip.badge(infoVip,172,54);c.pcCenter(VipRules.need(infoVip)==0?"MAX":VipRules.within(infoVip)+"/"+VipRules.need(infoVip),182,69);
         c.drawLevel(infoExp,128,130);c.pcText(Progression.level(infoExp)==70?"EXP MAX":"EXP "+Progression.within(infoExp)+"/"+Progression.limit(infoExp),156,140);
         if(infoStats==null)infoStats=NativeUi.fit(c.combatRoomArt("item752-tooltip"),99*c.s,42*c.s,4*c.s);
-        c.img(infoStats,125,152);int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge);String[] labels={"Công","Thủ","May"};for(int i=0;i<3;i++)c.pcText(labels[i]+" "+Progression.growth(infoExp,i)+" (+"+gear[i]+")",132,156+i*11);
+        c.img(infoStats,125,152);int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);String[] labels={"Công","Thủ","May"};for(int i=0;i<3;i++)c.pcText(labels[i]+" "+Progression.growth(infoExp,i)+" (+"+gear[i]+")",132,156+i*11);
         c.img(c.bag.female,101,203);c.img(c.bag.male,127,203);
         int hp=Progression.baseHp(infoExp)+gear[1]+VipRules.hp(infoWing),energy=240+Progression.growth(infoExp,2)+gear[2];
         for(int i=0;i<2;i++){int y=203+i*8;c.rect(154,y,65,7,0x35271d);c.rect(155,y+1,63,5,i==0?0xd63832:0x3bba53);c.pcText((i==0?"HP "+hp:"TL "+energy),156,y);}
@@ -305,7 +305,8 @@ final class OnlineSocial implements CommandListener {
             sex[i] = in.readUnsignedByte();
             skin[i] = in.readUnsignedByte();
             custom[i] = in.readBoolean();
-            for (int k = 0; k < 5; k++)
+            masks[i]=in.readUnsignedByte();
+            for (int k = 0; k < 6; k++)
                 looks[i][k] = in.readUnsignedByte();
             experience[i] = net.actorsCap ? in.readInt() : 0;
         }
@@ -718,8 +719,8 @@ final class OnlineSocial implements CommandListener {
         inviteSeen = room;
         Image portrait=null;String name=from;int level=1;
         if(net.playerUiCap&&in.readBoolean()){
-            name=in.readUTF();int sex=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[5];
-            for(int i=0;i<5;i++)look[i]=in.readUnsignedByte();level=Progression.level(in.readInt());
+            name=in.readUTF();int sex=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[6];
+            for(int i=0;i<6;i++)look[i]=in.readUnsignedByte();level=Progression.level(in.readInt());
             portrait=c.equipmentPreview(sex,skin,(mask&2)==0,look,mask,48,60);
         }
         c.popup.playerNotice("Mời vào đội",(portrait==null?from+" mời bạn vào phòng #":"Mời bạn vào phòng #")+room,portrait,name,level,new String[]{"Vào đội","Từ chối"},NativePopup.INVITE_TEAM);
@@ -729,7 +730,7 @@ final class OnlineSocial implements CommandListener {
     void invited(String message){
         String heading=net.operation.equals("friend")?"Bạn bè":"Mời bạn bè";
         for(int i=0;i<count;i++)if(ids[i]==target){
-            try{Image hero=c.equipmentPreview(sex[i],skin[i],custom[i],looks[i],custom[i]?125:3,48,60);
+            try{Image hero=c.equipmentPreview(sex[i],skin[i],custom[i],looks[i],masks[i],48,60);
                 c.popup.playerNotice(heading,message,hero,names[i],Progression.level(experience[i]),new String[]{"Đóng"},0);return;
             }catch(IOException ignored){}
         }

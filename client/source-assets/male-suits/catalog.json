@@ -1,0 +1,122 @@
+{
+  "stats": [
+    5,
+    5,
+    5
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "name": "Nguyên bộ 1",
+      "price": 0,
+      "pic": "suits54",
+      "reference": false
+    },
+    {
+      "id": 1,
+      "name": "Nguyên bộ 2",
+      "price": 350,
+      "pic": "suits0",
+      "reference": false
+    },
+    {
+      "id": 2,
+      "name": "Nguyên bộ 3",
+      "price": 350,
+      "pic": "suits1",
+      "reference": false
+    },
+    {
+      "id": 3,
+      "name": "Nguyên bộ 4",
+      "price": 350,
+      "pic": "suits2",
+      "reference": false
+    },
+    {
+      "id": 4,
+      "name": "Nguyên bộ 5",
+      "price": 350,
+      "pic": "suits3",
+      "reference": false
+    },
+    {
+      "id": 5,
+      "name": "Nguyên bộ 6",
+      "price": 350,
+      "pic": "suits4",
+      "reference": false
+    },
+    {
+      "id": 6,
+      "name": "Nguyên bộ 7",
+      "price": 350,
+      "pic": "suits5",
+      "reference": false
+    },
+    {
+      "id": 7,
+      "name": "Nguyên bộ 8",
+      "price": 350,
+      "pic": "suits6",
+      "reference": false
+    },
+    {
+      "id": 8,
+      "name": "Nguyên bộ 9",
+      "price": 350,
+      "pic": "suits7",
+      "reference": false
+    },
+    {
+      "id": 9,
+      "name": "Nguyên bộ 10",
+      "price": 350,
+      "pic": "suits8",
+      "reference": false
+    },
+    {
+      "id": 10,
+      "name": "Thợ săn",
+      "price": 300,
+      "pic": "suits112",
+      "reference": true
+    },
+    {
+      "id": 11,
+      "name": "Thuyền trưởng Jack",
+      "price": 300,
+      "pic": "suits132",
+      "reference": true
+    },
+    {
+      "id": 12,
+      "name": "Bumble Bee",
+      "price": 300,
+      "pic": "suits111",
+      "reference": true
+    },
+    {
+      "id": 13,
+      "name": "Siêu nhân điện quang",
+      "price": 300,
+      "pic": "suits118",
+      "reference": true
+    },
+    {
+      "id": 14,
+      "name": "Naruto",
+      "price": 300,
+      "pic": "suits84",
+      "reference": true
+    },
+    {
+      "id": 15,
+      "name": "Shin_Cậu Bé Bút Chì",
+      "price": 300,
+      "pic": "suits10",
+      "reference": true
+    }
+  ]
+}

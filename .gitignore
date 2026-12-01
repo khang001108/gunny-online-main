@@ -16,12 +16,14 @@ __pycache__/
 /docs/docker-*-readiness.json
 /public/review-*.png
 
-# Keep only the current release in Git.
-/public/downloads/*-Online-*.jar
-/public/downloads/*-Online-*.jad
-!/public/downloads/*-Online-7922.jar
-!/public/downloads/*-Online-7922.jad
-/public/downloads/*-CaiDat-*.zip
+# Publish canonical compressed releases only. Raw installers remain local.
+*.jar
+*.jad
+/public/downloads/*
+!/public/downloads/e6.zip
+!/public/downloads/e72.zip
+!/public/downloads/asha.zip
+!/public/downloads/SHA256SUMS.txt
 /deploy/backups/
 
 /client/build/

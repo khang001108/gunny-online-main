@@ -1,0 +1,128 @@
+[
+  {
+    "id": 10,
+    "name": "Thợ săn",
+    "price": 300,
+    "pic": "suits112",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits112\\1\\game.png",
+        "sha256": "b5c12d960c0a6ac739f6268ba3d287f7b33f999b9489ece2377ed9ebf79c6bd8"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits112\\1\\show.png",
+        "sha256": "662e9c38d9521055365e0a25890798f73c032b020dcbad03e93a432a9dd3e278"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits112\\icon_1.png",
+        "sha256": "ed05d31bb054bca5b13e2140d342829597a0b5b5cd728beb557d26092de75739"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Thuyền trưởng Jack",
+    "price": 300,
+    "pic": "suits132",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits132\\1\\game.png",
+        "sha256": "7ec38e927a371e5b1c6c8cad3f994a80dfd18ad6dd508829d8d63d74c80222f5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits132\\1\\show.png",
+        "sha256": "81d508d8b0f5571eca8fd6f50aa693b1cd4cd9c41d58bb5c1ff6f4ff8248c656"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits132\\icon_1.png",
+        "sha256": "c55692c7cbf5603be46b9a5dc7f1ba308928677acedf7b20d0057dc2e89ae927"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Bumble Bee",
+    "price": 300,
+    "pic": "suits111",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits111\\1\\game.png",
+        "sha256": "a41c4ec8c57f03a89dd6a2a040de00d8337320a29654070efb58b9eb6745f306"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits111\\1\\show.png",
+        "sha256": "bcea08827be6aad6c7ea6ae137d13ff47e467501b16418ed01b9e2032202b451"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits111\\icon_1.png",
+        "sha256": "f622e729c1a293612a8f8b5ed3d407c121e4ca3743bef5d21be974fdcb701209"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Siêu nhân điện quang",
+    "price": 300,
+    "pic": "suits118",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits118\\1\\game.png",
+        "sha256": "a895299a309126a3ef64652b8d50f4180779c95f25f0bec86aede4856e1ed55e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits118\\1\\show.png",
+        "sha256": "02f525d462e82d32072f664b26f10e2889813d50cc4c5108f220075aa53538d7"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits118\\icon_1.png",
+        "sha256": "9782793e4b83c4ec5a780580745b6ee61afa54c30725d9273b13353f6bc98e06"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Naruto",
+    "price": 300,
+    "pic": "suits84",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits84\\1\\game.png",
+        "sha256": "f9d251725f967414dc8457ebafe11d7d2de5c889f46173960c20ac8b37f371d8"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits84\\1\\show.png",
+        "sha256": "de76a30ffdca12744462fbc62711cee650dd552775a436cdd5307dbb03e46f5f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits84\\icon_1.png",
+        "sha256": "49a282c2bdf88eb5537ff958387a99975028b5fc29d7f50e612ffbc7431bc773"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Shin_Cậu Bé Bút Chì",
+    "price": 300,
+    "pic": "suits10",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits10\\1\\game.png",
+        "sha256": "0122ed85234f75724a6fd9121db9256e4a6e405f27396769703c23070cdeb215"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits10\\1\\show.png",
+        "sha256": "ed042eb205742afc646694e42a359f5777b3adc3b28e9b91541f6142ec76aa07"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\suits\\suits10\\icon_1.png",
+        "sha256": "9ea975b621f5faf7c039f5ceebeaea4db1ef29b00bbecc333b8bb98bd97896ac"
+      }
+    ]
+  }
+]

@@ -1,0 +1,359 @@
+[
+  {
+    "id": 10,
+    "name": "Tóc uốn xanh biếc",
+    "price": 45,
+    "pic": "hair93",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\A\\game.png",
+        "sha256": "908bf988ffd7398ae571ed35aa54562b2fc037a10df8eb16d74fef46b90caf58"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\1\\A\\show.png",
+        "sha256": "3a07fd96f51e7c3f5f38eb8890fdc1f68b956fe9a44fed886d60c8c868837741"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair93\\icon_1.png",
+        "sha256": "6189af8882fcfc9fd7496817e73b22f2b718ac87019c8ad2add2020c40f4c23d"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Tóc quý phái thướt tha",
+    "price": 45,
+    "pic": "hair94",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\A\\game.png",
+        "sha256": "d3724a8cf4e1344a9212ab0376ed15e3fe26e8e9ba233ddc855e598aeb514ddf"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\1\\A\\show.png",
+        "sha256": "180989cacc7ee25c3f2b6fd20a68bc94433d8566382428767459102910d848dd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair94\\icon_1.png",
+        "sha256": "f7aeb71573f991cbcdec782ecfe1ca0b75c26f13138b4d6d5048a054b60b0ae6"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Tóc cuộn hoa hồng",
+    "price": 45,
+    "pic": "hair91",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\A\\game.png",
+        "sha256": "b19a0284b27a7ab4246b7bcd9d486a61139013553b5dadbb9d00447e852e230a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\1\\A\\show.png",
+        "sha256": "50eb00e91b21c3582fdf7634c1f8961997f4399b3094b34621d1b774e933213a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair91\\icon_1.png",
+        "sha256": "3e46213cd159d711a9adb0b12e986a86d7399723f95ad33f48d7efdb28e2525a"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Tóc công chúa đỏ mận",
+    "price": 45,
+    "pic": "hair92",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\A\\game.png",
+        "sha256": "bd96a64a6a44ce784c0a766dca4622336f6a261f3e8eaa563e487187322fa62b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\1\\A\\show.png",
+        "sha256": "64ab997df805cfb448882609563cb35d77a11b8cc2f7ed65c78f664ad7ae2605"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair92\\icon_1.png",
+        "sha256": "da0f050b2ed80a1f33d73a2054cd3cd3132f9a13bf798d9cd4e155286af843ab"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Tóc búi sang trọng",
+    "price": 130,
+    "pic": "hair89",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\A\\game.png",
+        "sha256": "bfab37f85361e3edd5ff4111ccc5975ada1fed99d65b754ae21e4f33beff9012"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\1\\A\\show.png",
+        "sha256": "96ad1f1cedd619389238d4680c51e5bda236d3c453cada236cfe03eb40cc02cc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair89\\icon_1.png",
+        "sha256": "b8f1e91f540811c2b90d9ca8643fd73b3bc4f105f3a546a3b9ad41c3cf2dbc66"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Tóc nơ xinh xắn",
+    "price": 130,
+    "pic": "hair90",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\A\\game.png",
+        "sha256": "fa050b10d90b2f80d8736f0c25db4a1f1e7b1320c886cb8c2804e9828da8e4ff"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\1\\A\\show.png",
+        "sha256": "8b9afc5b4a16423f0ada8e18d10e987e81d5519aae0be4762bc2b40e7ddd41e4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair90\\icon_1.png",
+        "sha256": "81ed1741ddd998ff0aba337aaa6bd5278935cfece9b5fdb23f5ac3c3f0534d5c"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Mái ngố",
+    "price": 130,
+    "pic": "hair88",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\A\\game.png",
+        "sha256": "47c1a5e083cd2a2717cd1b6a30262ac36bcc5fe945f002ceb10b8eacb9848f22"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\1\\A\\show.png",
+        "sha256": "081928708631f4e0c9f776650d8320131ee3484e34f82aac3a6aaf5f70c7163e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair88\\icon_1.png",
+        "sha256": "cc5cde9539c02fd89d2608e23c7fff595ce9cac149cb1ebe7dbb3ed2dfe1af8a"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Tóc vàng óng",
+    "price": 135,
+    "pic": "hair87",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\A\\game.png",
+        "sha256": "50d1885849c96838088152fe2d34fa5d56fe93fd329c8c5c03ad1121fe30b79f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\1\\A\\show.png",
+        "sha256": "dfbeb61ac9ab250779dfcd99564720257e061a58d38ebd417a2de0315aa1285c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair87\\icon_1.png",
+        "sha256": "c88946a34fcbe8a830a737f9d52bff06cac9ee22d4e196b735d354a4b376e753"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Bươm bướm",
+    "price": 130,
+    "pic": "hair80",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\A\\game.png",
+        "sha256": "46fe983f5e64d478b4b8bb3581f85b9a20c0a3949be8ce6c05fca06547da04be"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\1\\A\\show.png",
+        "sha256": "a331ca970adf1599be41b36a7ae83a66a5d78061cf72b5273e2c50e0c0c3e866"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair80\\icon_1.png",
+        "sha256": "6491c444bf8df90882386e5ce92e71083b2fd73ab67f500a2c3391108d7e1d96"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Rực rỡ",
+    "price": 130,
+    "pic": "hair81",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\A\\game.png",
+        "sha256": "2e4175a33d90a4400167768f08c32aa695e5d19449aaee280b8e522cc84f6a26"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\1\\A\\show.png",
+        "sha256": "c0aeabe34738c3622e77c14ed9307003e502240c1e5316c183e071d358595e75"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair81\\icon_1.png",
+        "sha256": "7e87198830e020f5ad521c4a2aec57942a661ef1b272ecfb520005ac66df639d"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Công chúa tóc vàng",
+    "price": 130,
+    "pic": "hair83",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\A\\game.png",
+        "sha256": "6db7b1b80617239d607f72a59e849666cba07831c666312d74a25794eef635bd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\1\\A\\show.png",
+        "sha256": "5cf9034e807b2811ef3055fafc15710ef8fc94289d991822dd076e0a7900690f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair83\\icon_1.png",
+        "sha256": "839f2d47cd0debb61c67ab6f119e048a6c8a657a01451e0dd09a5b4707815e16"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Rực lửa",
+    "price": 130,
+    "pic": "hair86",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\A\\game.png",
+        "sha256": "8dc3b8798c5fb369ac05f3c3452a6c1f85de19a12171da220e2c101a6b84c59c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\1\\A\\show.png",
+        "sha256": "0d863561cbb5fdaaa79c2e0b32d3106501d594dfe797d7c2027aa9908651b65c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair86\\icon_1.png",
+        "sha256": "b9be56d0ba0a0d1a777055018690ea7d61b8032646e5c14ca88a00e633062b8b"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Tóc ngắn dễ thương",
+    "price": 130,
+    "pic": "hair77",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\A\\game.png",
+        "sha256": "4cc9c044a59ff445e8ed2010dc93fe753ef5c672f1c57fc08d3aadc053706198"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\1\\A\\show.png",
+        "sha256": "8610d289ad772a5f8c7f48ba8e18745fa818aa4f42ad37162e9005208dc01d97"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair77\\icon_1.png",
+        "sha256": "2aa3bc33f1254444f355277966ea8e77624cbad16d53f394c9872c89e391de6a"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Thảm cỏ xanh",
+    "price": 130,
+    "pic": "hair74",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\A\\game.png",
+        "sha256": "71bdc9f6db1b4861ee4bfd86ae2aaa0a44f0ec1ff680b73343e824f38a84e8db"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\1\\A\\show.png",
+        "sha256": "ae936422815b7870b5a21f10a2304ebb163ba3cfca71b866bbb1e1b7892981cb"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair74\\icon_1.png",
+        "sha256": "9078936d51cd40a620d72f8df258376093bc35721ac040206bfce260810edc6f"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Trái tim hồng",
+    "price": 130,
+    "pic": "hair71",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\A\\game.png",
+        "sha256": "a7219e35fe8688da3f354f2dd5780232e30760ffb99508b9194e8c4f1fc04e49"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\1\\A\\show.png",
+        "sha256": "8ac4194faf41fd775f18531db26a9f043ef1ea5a0549c48f09790aec51abad23"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair71\\icon_1.png",
+        "sha256": "0a735c97d9f5261a82a4a801620b28bc161bfb58b57e9d73e36d815c149583e1"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Tóc kẹp nơ",
+    "price": 130,
+    "pic": "hair65",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\A\\game.png",
+        "sha256": "2e1d1a85c68a91e312a5dca817e7ec1a68f7a1b49781300d67d1f910842018b6"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\1\\A\\show.png",
+        "sha256": "c69720b5e0509492a0dc8e84748f56aea3b96e02166c0867aee5559af5db3bfd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair65\\icon_1.png",
+        "sha256": "b3771f35683c3bc8bea5b3d4f41fbfb3f243a770d80b11d663ee947f15d5f8e4"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "BOBO",
+    "price": 130,
+    "pic": "hair66",
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\A\\game.png",
+        "sha256": "f3369be94c22e392c4149614f80b1af062e1da16acab9ebc76082f126cf5fa8b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\1\\A\\show.png",
+        "sha256": "be55f2a04df4e9b58c946562fbb6fba20ebb834b59b07adfd7d6829111cf1dd2"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\f\\hair\\hair66\\icon_1.png",
+        "sha256": "d0d81cd34dbdd60443364a825a378563972dbb68771000f6fad0cb8b6a2e3b1d"
+      }
+    ]
+  }
+]

@@ -1,0 +1,431 @@
+{
+  "price_base": {
+    "50": 2,
+    "90": 3,
+    "100": 4,
+    "150": 8,
+    "159": 8,
+    "200": 7,
+    "270": 9,
+    "300": 10,
+    "600": 15
+  },
+  "items": [
+    {
+      "id": 0,
+      "pic": "cloth1",
+      "name": "Thể thao",
+      "price": 0,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "cloth2",
+      "name": "Hip-hop",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 2,
+      "pic": "cloth3",
+      "name": "Phong trần",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 3,
+      "pic": "cloth4",
+      "name": "Taekwondo",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "cloth5",
+      "name": "Sành điệu",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "cloth6",
+      "name": "Hỏa diệm sơn",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "cloth7",
+      "name": "Nghệ sỹ",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 7,
+      "pic": "cloth8",
+      "name": "Pha trộn",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 8,
+      "pic": "cloth9",
+      "name": "Nhẹ nhàng",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "cloth10",
+      "name": "Cướp biển",
+      "price": 200,
+      "base": -1,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "cloth119",
+      "name": "Dũng sĩ súng nước",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "cloth160",
+      "name": "Áo trắng khoác đen",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "cloth161",
+      "name": "Áo hiệp nghĩa",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "cloth158",
+      "name": "Xiu đẹp chai",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "cloth159",
+      "name": "Áo trắng năng động",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "cloth143",
+      "name": "Thợ săn kho báu",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "cloth92",
+      "name": "học sinh giỏi",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "cloth140",
+      "name": "Một lòng một dạ",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "cloth153",
+      "name": "Biển xanh vẫy gọi (nam)",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "cloth154",
+      "name": "Bóng chuyền bãi biển (nam)",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "cloth155",
+      "name": "Siêu cầu thủ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "cloth157",
+      "name": "Hè đến rồi",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "cloth110",
+      "name": "Áo Thuật Gia",
+      "price": 100,
+      "base": 4,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "cloth156",
+      "name": "Làn sóng xanh",
+      "price": 100,
+      "base": 4,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "cloth114",
+      "name": "Chiến binh robot",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "cloth171",
+      "name": "Tuổi trẻ ngọt ngào-nam(S)",
+      "price": 50,
+      "base": 2,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "cloth152",
+      "name": "Du lịch vui vẻ",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "cloth148",
+      "name": "Bức thư tình",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "cloth142",
+      "name": "Người đưa thư nhiệt tình",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "cloth149",
+      "name": "Hoàng tử kim cương",
+      "price": 90,
+      "base": 3,
+      "reference": true
+    },
+    {
+      "id": 30,
+      "pic": "cloth150",
+      "name": "Ngày hè vui vẻ",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 31,
+      "pic": "cloth151",
+      "name": "Tình yêu hoa mặt trời",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 32,
+      "pic": "cloth116",
+      "name": "Khách du lịch",
+      "price": 159,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 33,
+      "pic": "cloth124",
+      "name": "Vòng quanh thế giới",
+      "price": 159,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 34,
+      "pic": "cloth128",
+      "name": "Tay trượt ván",
+      "price": 159,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 35,
+      "pic": "cloth146",
+      "name": "Ngôi sao hy vọng",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 36,
+      "pic": "cloth147",
+      "name": "Mùa hè vẫy gọi",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 37,
+      "pic": "cloth145",
+      "name": "Gió mùa nhiệt đới",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 38,
+      "pic": "cloth129",
+      "name": "Xe đạp yêu thương",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 39,
+      "pic": "cloth62",
+      "name": "Parkour",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 40,
+      "pic": "cloth111",
+      "name": "Lãng tử",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 41,
+      "pic": "cloth105",
+      "name": "Thiên vương",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 42,
+      "pic": "cloth30",
+      "name": "Angel Memories",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 43,
+      "pic": "cloth45",
+      "name": "Quán quân bóng nước",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 44,
+      "pic": "cloth13",
+      "name": "Thám tử",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 45,
+      "pic": "cloth11",
+      "name": "Thong dong",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 46,
+      "pic": "cloth57",
+      "name": "Ngôi sao lung linh",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 47,
+      "pic": "cloth73",
+      "name": "Chàng hàng xóm",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 48,
+      "pic": "cloth79",
+      "name": "Che chở",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 49,
+      "pic": "cloth85",
+      "name": "Octopus",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 50,
+      "pic": "cloth70",
+      "name": "Yêu Pet",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    },
+    {
+      "id": 51,
+      "pic": "cloth77",
+      "name": "Trinh thám trong đêm",
+      "price": 150,
+      "base": 8,
+      "reference": true
+    }
+  ]
+}

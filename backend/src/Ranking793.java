@@ -35,7 +35,7 @@ final class Ranking793 {
             out.writeByte(p.skin);
             out.writeBoolean(p.custom);
             out.writeByte(p.wornMask);
-            for (int k = 0; k < 5; k++) out.writeByte(p.look[k]);
+            for (int k = 0; k < 6; k++) out.writeByte(p.look[k]);
         }
     }
 }

@@ -1,0 +1,136 @@
+{
+  "stats": [
+    0,
+    0,
+    0
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "name": "Không trang trí",
+      "price": 0,
+      "pic": "default"
+    },
+    {
+      "id": 1,
+      "name": "Ấn mê hồn",
+      "price": 25,
+      "pic": "eff3"
+    },
+    {
+      "id": 2,
+      "name": "Vòng ngọc xanh biếc",
+      "price": 15,
+      "pic": "eff75"
+    },
+    {
+      "id": 3,
+      "name": "Cầu sắt lạnh buốt",
+      "price": 15,
+      "pic": "eff79"
+    },
+    {
+      "id": 4,
+      "name": "Cá heo xanh",
+      "price": 15,
+      "pic": "eff81"
+    },
+    {
+      "id": 5,
+      "name": "Hoa văn lạnh giá",
+      "price": 15,
+      "pic": "eff80"
+    },
+    {
+      "id": 6,
+      "name": "Hoa văn đỏ rực",
+      "price": 15,
+      "pic": "eff78"
+    },
+    {
+      "id": 7,
+      "name": "Fan cuồng nhiệt",
+      "price": 35,
+      "pic": "eff71"
+    },
+    {
+      "id": 8,
+      "name": "Bong bóng",
+      "price": 30,
+      "pic": "eff62"
+    },
+    {
+      "id": 9,
+      "name": "Tổng đài viên",
+      "price": 30,
+      "pic": "eff50"
+    },
+    {
+      "id": 10,
+      "name": "Dấu môi son",
+      "price": 30,
+      "pic": "eff51"
+    },
+    {
+      "id": 11,
+      "name": "Dấu ấn Ai Cập",
+      "price": 30,
+      "pic": "eff52"
+    },
+    {
+      "id": 12,
+      "name": "Nhân gian nhạc gia",
+      "price": 30,
+      "pic": "eff48"
+    },
+    {
+      "id": 13,
+      "name": "Nhất Tiễn Mai",
+      "price": 30,
+      "pic": "eff47"
+    },
+    {
+      "id": 14,
+      "name": "Khẩu trang MT",
+      "price": 30,
+      "pic": "eff38"
+    },
+    {
+      "id": 15,
+      "name": "Nam tử hán",
+      "price": 30,
+      "pic": "eff40"
+    },
+    {
+      "id": 16,
+      "name": "Thánh giá",
+      "price": 30,
+      "pic": "eff4"
+    },
+    {
+      "id": 17,
+      "name": "Thẹn thùng",
+      "price": 30,
+      "pic": "eff8"
+    },
+    {
+      "id": 18,
+      "name": "Bập bồng",
+      "price": 30,
+      "pic": "eff31"
+    },
+    {
+      "id": 19,
+      "name": "Nghịch ngợm",
+      "price": 30,
+      "pic": "eff10"
+    },
+    {
+      "id": 20,
+      "name": "Tròn trịa",
+      "price": 30,
+      "pic": "eff17"
+    }
+  ]
+}

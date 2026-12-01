@@ -7,7 +7,7 @@ import javax.microedition.lcdui.game.Sprite;
 final class WeaponCombatArt {
     static final int PROJECTILE=0,TRAIL=2,HELD=4,IMPACT=6;
     final PhoneCanvas c;
-    final Pack[] weapons=new Pack[10];
+    final Pack[] weapons=new Pack[WeaponCatalog.COUNT];
     int loads;
     WeaponCombatArt(PhoneCanvas canvas){c=canvas;}
     static final class Pack {
@@ -18,7 +18,7 @@ final class WeaponCombatArt {
     void prepare(int mask)throws IOException {
         // Asha JAR contains compact one-frame packs of the same normal/POW artwork.
         // Decode participant weapons while Loading; weapon switches are prepared before applying input/snapshots.
-        for(int weapon=0;weapon<10;weapon++)if((mask&(1<<weapon))!=0&&Battle.nativeWeapon(weapon)&&weapons[weapon]==null){
+        for(int weapon=0;weapon<WeaponCatalog.COUNT;weapon++)if((mask&(1<<weapon))!=0&&Battle.nativeWeapon(weapon)&&weapons[weapon]==null){
             InputStream stream=getClass().getResourceAsStream("/weapon-combat-"+weapon+".dat");
             if(stream==null)throw new IOException("Thiếu ảnh vũ khí "+weapon);
             DataInputStream in=new DataInputStream(stream);
@@ -40,7 +40,7 @@ final class WeaponCombatArt {
         }
     }
     void release(){for(int i=0;i<weapons.length;i++)weapons[i]=null;}
-    boolean ready(int weapon){return weapon>=0&&weapon<10&&weapons[weapon]!=null;}
+    boolean ready(int weapon){return weapon>=0&&weapon<WeaponCatalog.COUNT&&weapons[weapon]!=null;}
     boolean draw(int weapon,boolean powered,int section,int frame,int x,int y,int transform){
         if(!ready(weapon))return false;
         Pack p=weapons[weapon];short[] frames=p.frames[section+(powered?1:0)];

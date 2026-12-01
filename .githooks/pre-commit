@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+if command -v py >/dev/null 2>&1 && py -3 -c 'import sys' >/dev/null 2>&1; then
+  py -3 -B deploy/check_repository.py
+elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then
+  python3 -B deploy/check_repository.py
+else
+  python -B deploy/check_repository.py
+fi

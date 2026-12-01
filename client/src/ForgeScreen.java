@@ -10,7 +10,7 @@ final class ForgeScreen {
     Image resultSuccess,resultFailure,glow,star;int resultKind;long resultUntil;
     final PhoneCanvas c;
     int page, selection, count, kind, item, expected, expectedProgress, focus, confirm, animFrom, animTo, riseRank;
-    final int[] kinds = new int[130], items = new int[130];
+    final int[] kinds = new int[ForgeRules.SLOTS], items = new int[ForgeRules.SLOTS];
     final Image[] strength = new Image[16];
     String requestKey = "";
     Image closeButton,luckyIcon,protectIcon,titleLabel;
@@ -43,7 +43,7 @@ final class ForgeScreen {
         count = 0;
         for (int k = 0; k < 7; k++)
             if (ForgeRules.allowed(k))
-                for (int i = 0; i < 10; i++)
+                for (int i = 0; i < GarmentCatalog.count(c.gender,k); i++)
                     if (c.inventory.owns(k, i) && !(k == 0 && !ShopCatalog.weapon(i))) {
                         kinds[count] = k;
                         items[count++] = i;

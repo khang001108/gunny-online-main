@@ -1,0 +1,262 @@
+{
+  "price_luck": {
+    "45": 2,
+    "50": 2,
+    "60": 2,
+    "75": 3,
+    "85": 3,
+    "90": 3,
+    "100": 4,
+    "125": 6,
+    "130": 7,
+    "150": 8,
+    "159": 8,
+    "200": 7,
+    "270": 9,
+    "300": 10,
+    "400": 12,
+    "600": 15
+  },
+  "items": [
+    {
+      "id": 0,
+      "pic": "glass1",
+      "name": "Kính Hacker",
+      "price": 0,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "glass2",
+      "name": "Kính quân dụng",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 2,
+      "pic": "glass3",
+      "name": "Mặt nạ báo",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 3,
+      "pic": "glass4",
+      "name": "Kính gọng thép",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "glass5",
+      "name": "Kính màu trà",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "glass6",
+      "name": "Kính 6",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "glass7",
+      "name": "Kính Radar",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 7,
+      "pic": "glass8",
+      "name": "Kính Laser",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 8,
+      "pic": "glass9",
+      "name": "Kính tròn",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "glass10",
+      "name": "Kính Xayda",
+      "price": 100,
+      "luck": -1,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "glass62",
+      "name": "Tigress",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "glass66",
+      "name": "Kính chống bức xạ",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "glass43",
+      "name": "Bông hồng",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "glass61",
+      "name": "Hầu vương",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "glass57",
+      "name": "Kính mắt gọng đỏ",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "glass67",
+      "name": "Mắt bướm",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "glass68",
+      "name": "San hô",
+      "price": 45,
+      "luck": 2,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "glass45",
+      "name": "Vải băng",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "glass64",
+      "name": "Kính bốn mắt",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "glass63",
+      "name": "Chấm xanh lấp lánh",
+      "price": 130,
+      "luck": 7,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "glass19",
+      "name": "Mặt trời",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "glass55",
+      "name": "Kính marathon",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "glass60",
+      "name": "Kính trái tim",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "glass59",
+      "name": "Kính cánh hoa",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "glass54",
+      "name": "Kính bơi hồng",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "glass52",
+      "name": "Kính 7 màu",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "glass46",
+      "name": "Viền đen",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "glass65",
+      "name": "Mắt khói quyến rũ",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "glass56",
+      "name": "Kính màu trà",
+      "price": 130,
+      "luck": 7,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "glass37",
+      "name": "Kính lặn",
+      "price": 125,
+      "luck": 6,
+      "reference": true
+    }
+  ]
+}

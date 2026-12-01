@@ -7,7 +7,7 @@ final class BagScreen {
     final PhoneCanvas c;
     int tab, filter, page, focus, selected, count;
     final int[] kinds = new int[256], items = new int[256];
-    final Image[] icons = new Image[60], worn = new Image[7];
+    final Image[] icons = new Image[60+Math.max(GarmentCatalog.COUNT,MaleGarmentCatalog.COUNT)-10+HatCatalog.COUNT-10+GlassCatalog.COUNT-10+MaleHairCatalog.COUNT-10+MaleEyesCatalog.COUNT-10+Math.max(MaleFaceCatalog.COUNT,FemaleFaceCatalog.COUNT)-1+MaleSuitCatalog.COUNT-10], worn = new Image[8];
     Image frame, cell, slot, equipOn, equipOff, fashionOn, fashionOff, arrow, input, close, preview;
     String previewKey = "";
     int iconSex = -1;
@@ -48,14 +48,14 @@ final class BagScreen {
         page = Math.min(page, lastPage());
         selected = Math.min(selected, Math.max(0, count - 1));
         if (iconSex != c.gender) {
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < icons.length; i++)
                 icons[i] = null;
             iconSex = c.gender;
         }
     }
 
     int lastPage() {
-        return heldSource >= 0 ? (tab == 0 ? 0 : 2) : Math.max(0, (count - 1) / PAGE);
+        return heldSource >= 0 ? (c.bagLayout.capacity(tab)-1)/PAGE : Math.max(0, (count - 1) / PAGE);
     }
 
     void load() {
@@ -78,7 +78,7 @@ final class BagScreen {
     Image itemIcon(int kind, int item) {
         if (kind == 0)
             return c.weapons[item];
-        int id = (kind - 1) * 10 + item;
+        int id = kind==1&&item>=10?194+Math.max(MaleFaceCatalog.COUNT,FemaleFaceCatalog.COUNT)-1+item-10:kind==7?194+item-1:kind==5&&item>=10?60+Math.max(GarmentCatalog.COUNT,MaleGarmentCatalog.COUNT)-10+HatCatalog.COUNT-10+GlassCatalog.COUNT-10+MaleHairCatalog.COUNT-10+item-10:kind==4&&item>=10?60+Math.max(GarmentCatalog.COUNT,MaleGarmentCatalog.COUNT)-10+HatCatalog.COUNT-10+GlassCatalog.COUNT-10+item-10:kind==6&&item>=10?60+Math.max(GarmentCatalog.COUNT,MaleGarmentCatalog.COUNT)-10+HatCatalog.COUNT-10+item-10:kind==3&&item>=10?60+Math.max(GarmentCatalog.COUNT,MaleGarmentCatalog.COUNT)-10+item-10:kind==2&&item>=10?60+item-10:(kind - 1) * 10 + item;
         try {
             if (icons[id] == null)
                 icons[id] = c.load("item" + c.gender + "_" + (kind - 1) + "_" + item);
@@ -89,7 +89,7 @@ final class BagScreen {
 
     String itemName(int kind, int item) {
         if(kind==QUEST_GIFT_KIND)return c.quests.gifts.name(item);if(kind==STONE_KIND)return StoneShop.NAMES[item];if(kind==GIFT_KIND)return c.gifts.name(item);
-        return kind == 0 ? PhoneCanvas.WEAPON_NAMES[item] : PhoneCanvas.BAG_TABS[kind] + " " + (item + 1);
+        return (MaleSuitCatalog.male(c.gender,kind)||MaleSuitCatalog.shared(kind,item))?MaleSuitCatalog.NAMES[item]:kind==7?(c.gender==0?MaleFaceCatalog.NAMES[item]:FemaleFaceCatalog.NAMES[item]):kind == 0 ? PhoneCanvas.WEAPON_NAMES[item] : FemaleEyesCatalog.female(c.gender,kind)?FemaleEyesCatalog.NAMES[item]:MaleEyesCatalog.male(c.gender,kind)?MaleEyesCatalog.NAMES[item]:FemaleHairCatalog.female(c.gender,kind)?FemaleHairCatalog.NAMES[item]:MaleHairCatalog.male(c.gender,kind)?MaleHairCatalog.NAMES[item]:MaleGlassCatalog.male(c.gender,kind)?MaleGlassCatalog.NAMES[item]:MaleHatCatalog.male(c.gender,kind)?MaleHatCatalog.NAMES[item]:MaleGarmentCatalog.male(c.gender,kind)?MaleGarmentCatalog.NAMES[item]:GlassCatalog.female(c.gender,kind)?GlassCatalog.NAMES[item]:HatCatalog.female(c.gender,kind)?HatCatalog.NAMES[item]:GarmentCatalog.female(c.gender,kind)?GarmentCatalog.NAMES[item]:PhoneCanvas.BAG_TABS[kind] + " " + (item + 1);
     }
 
     String entryName(int id){if(kinds[id]==QUEST_GIFT_KIND)return c.quests.gifts.name(items[id]);if(kinds[id]==VIP_KIND)return VipRules.cardName(items[id]);if(kinds[id]==WING_KIND)return c.vip.wingName(items[id]);return kinds[id]==STONE_KIND?StoneShop.NAMES[items[id]]:kinds[id]==GIFT_KIND?c.gifts.name(items[id]):kinds[id]>=0?itemName(kinds[id],items[id]):"Vật phẩm";}
@@ -108,7 +108,7 @@ final class BagScreen {
     void characterFor(int mask, boolean custom, int skin, int[] parts, int weapon) {
         load();
         String key = c.gender + ":" + mask + ":" + skin + ":" + custom;
-        for (int k = 0; k < 5; k++)
+        for (int k = 0; k < 6; k++)
             key += ":" + parts[k];
         if (!key.equals(previewKey)) {
             previewKey = key;
@@ -132,9 +132,10 @@ final class BagScreen {
                         kind == 0 ? "Vũ khí"
                                 : kind == 1 ? "Bộ"
                                         : kind == 2 ? "Áo"
-                                                : kind == 3 ? "Nón" : kind == 4 ? "Tóc" : kind == 5 ? "Mặt" : "Kính",
+                                                : kind == 3 ? "Nón" : kind == 4 ? "Tóc" : kind == 5 ? "Mắt" : "Kính",
                         b[0] + 12, b[1] + 10);
         }
+        {c.img(slot,113,137);if((mask&128)!=0&&parts.length>5&&parts[5]>0)c.img(itemIcon(7,parts[5]),114,138);else c.pcCenter("Mặt",125,146);}
     }
 
     void draw() {
@@ -168,6 +169,7 @@ final class BagScreen {
                 c.img(itemIcon(kinds[id], items[id]), x + 1, y + 1);
         }
         c.img(slot,16,168);if(c.vip.wing()>=0)c.img(c.vip.wingIcon(c.vip.wing()),17,169);else c.pcCenter("Cánh",28,177);
+        
         c.vip.progress();drawStats();
         drawTabs();
         c.img(female, 17, 203); // cao thấp thanh chọn giới tính
@@ -181,9 +183,9 @@ final class BagScreen {
         c.drawItemSelection(b[0], b[1], b[2], b[3], info);
         drawMove();
         if (heldSource >= 0 && focus < PAGE && page * PAGE + focus != heldSource) {
-            int value = c.bagLayout.current()[c.bagLayout.start(tab) + heldSource];
-            if (value >= 0 && c.bagLayout.current()[c.bagLayout.start(tab) + page * PAGE + focus] < 0)
-                c.img(itemIcon(value / 10, value % 10), b[0] + 1, b[1] + 1);
+            int value = c.bagLayout.current()[c.bagLayout.position(tab,heldSource)];
+            if (value >= 0 && c.bagLayout.current()[c.bagLayout.position(tab,page * PAGE + focus)] < 0)
+                c.img(itemIcon(WeaponCatalog.bagKind(value), WeaponCatalog.bagItem(value)), b[0] + 1, b[1] + 1);
         }
         if (info)
             drawInfo();
@@ -197,7 +199,7 @@ final class BagScreen {
         c.pcText("EXP " + c.pcShort(c.expProgress(), 58), 72, 140); // cao thấp thanh exp
         c.img(statsPanel, 41, 152); // cao thấp thanh công thủ may
         int base = Progression.bonus(c.experience);
-        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses());
+        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
         String[] labels = { "Công", "Thủ", "May" };
         for (int i = 0; i < 3; i++)
             c.pcText(labels[i] + " " + Progression.growth(c.experience,i) + " (+" + gear[i] + ")", 48, 156 + i * 11); // cao thấp thanh công thủ may
@@ -206,7 +208,7 @@ final class BagScreen {
 
     void drawBars() {
         int base = Progression.bonus(c.experience);
-        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses());
+        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
         int hp = Progression.baseHp(c.experience) + gear[1]+c.vip.hp(), energy = 240 + Progression.growth(c.experience,2) + gear[2];
         int[] colors = { 0xd63832, 0x3bba53 };
         String[] labels = { "HP " + hp, "TL " + energy };
@@ -233,6 +235,7 @@ final class BagScreen {
         if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]<-1){infoKind=kinds[page*PAGE+focus];infoItem=items[page*PAGE+focus];info=true;return;}
         if(focus==41){if(c.vip.wing()>=0){infoKind=WING_KIND;infoItem=c.vip.wing();info=true;}return;}
         int kind = -1, item = 0;
+        if(focus==42){if((c.wornMask&128)!=0){infoKind=7;infoItem=c.look[5];info=true;}return;}
         if (focus < PAGE && page * PAGE + focus < count && kinds[page * PAGE + focus] >= 0
                 && !isWorn(page * PAGE + focus)) {
             int id = page * PAGE + focus;
@@ -270,6 +273,7 @@ final class BagScreen {
     }
 
     int[] box(int id) {
+        if(id==42)return new int[]{113,137,25,27};
         if(id==41)return new int[]{16,168,25,27};
         if (id == 39 || id == 40)
             return new int[] { id == 39 ? 17 : 43, 203, 23, 16 }; // cao thấp thanh chọn giới tính
@@ -288,9 +292,10 @@ final class BagScreen {
     }
 
     boolean valid(int id) {
+        if(id==42)return true;
         if (id == 29)
             return false;
-        return id >= 0 && id <= 41;
+        return id >= 0 && id <= 42;
     }
 
     void choose(int id) {
@@ -370,7 +375,7 @@ final class BagScreen {
         }
         int[] f = box(focus);
         int x = f[0] * 2 + f[2], y = f[1] * 2 + f[3], best = focus, score = 999999;
-        for (int id = 0; id <= 41; id++)
+        for (int id = 0; id <= 42; id++)
             if (valid(id) && id != focus) {
                 int[] b = box(id);
                 int dx = b[0] * 2 + b[2] - x, dy = b[1] * 2 + b[3] - y,
@@ -434,7 +439,7 @@ final class BagScreen {
             moving = null;
             return;
         }
-        int slotId = 37;
+        int slotId = pendingKind==7?42:37;
         for (int i = 0; i < 7; i++)
             if (WORN[i] == pendingKind)
                 slotId = 31 + i;
@@ -485,6 +490,7 @@ final class BagScreen {
     }
 
     void activate() {
+        if(focus==42){if((c.wornMask&128)!=0)change(7,c.look[5],true);return;}
         if(focus==41){if(c.vip.wing()>=0)c.vip.submit("vipequip",-1);return;}
         if(focus<PAGE&&page*PAGE+focus<count){int id=page*PAGE+focus;if(kinds[id]==VIP_KIND){c.vip.submit("vipuse",items[id]);return;}if(kinds[id]==WING_KIND){if(wingHeld!=id){wingHeld=id;selected=id;c.message("OK: mặc/tháo cánh • Mềm trái: thông tin");return;}wingHeld=-1;c.vip.submit("vipequip",c.vip.wing()==items[id]?-1:items[id]);return;}}
 
@@ -521,7 +527,7 @@ final class BagScreen {
         else if (focus == 27 || focus == 28)
             turnPage(focus == 27 ? -1 : 1);
         else if (focus == 30) {
-            filter = filter == 0 ? 1 : filter == 6 ? 0 : filter + 1;
+            filter = filter == 0 ? 1 : filter == 7 ? 0 : filter + 1;
             page = selected = 0;
             list();
         } else if (focus == 39 || focus == 40)
@@ -557,14 +563,15 @@ final class BagScreen {
             c.gender = sex;
             if (!c.inventory.owns(1, c.skin))
                 c.skin = 0;
-            for (int k = 0; k < 5; k++)
+            for (int k = 0; k < 6; k++)
                 if (!c.inventory.owns(k + 2, c.look[k]))
                     c.look[k] = 0;
             if (!c.inventory.owns(1, c.skin))
                 c.wornMask &= ~2;
-            for (int k = 0; k < 5; k++)
+            for (int k = 0; k < 6; k++)
                 if (!c.inventory.owns(k + 2, c.look[k]))
                     c.wornMask &= ~(1 << (k + 2));
+            if(c.look[5]==0)c.wornMask&=~128;
             c.customLook = (c.wornMask & 2) == 0;
             c.loadLook();
             c.saveProfile();
@@ -587,7 +594,7 @@ final class BagScreen {
         frame = cell = slot = equipOn = equipOff = fashionOn = fashionOff = arrow = input = close = preview = moving = female = male = null;
         previewKey = "";
         info = false;
-        for (int i = 0; i < 60; i++)
+        for (int i = 0; i < icons.length; i++)
             icons[i] = null;
     }
 
@@ -653,7 +660,7 @@ final class BagScreen {
             info = false;
             return;
         }
-        for (int id = 41; id >= 0; id--)
+        for (int id = 42; id >= 0; id--)
             if (valid(id)) {
                 int[] b = box(id);
                 if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {

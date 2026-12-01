@@ -1,0 +1,13 @@
+name: Repository release guard
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Block loose installers and require LFS ZIP releases
+        run: python3 -B deploy/check_repository.py --tree HEAD

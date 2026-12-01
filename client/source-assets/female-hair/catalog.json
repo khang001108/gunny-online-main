@@ -1,0 +1,199 @@
+{
+  "stats": [
+    5,
+    5,
+    5
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "name": "Đuôi ngựa",
+      "price": 0,
+      "pic": "hair1",
+      "reference": false
+    },
+    {
+      "id": 1,
+      "name": "Công chúa",
+      "price": 100,
+      "pic": "hair2",
+      "reference": false
+    },
+    {
+      "id": 2,
+      "name": "Chun-li",
+      "price": 100,
+      "pic": "hair3",
+      "reference": false
+    },
+    {
+      "id": 3,
+      "name": "Nét cổ điển",
+      "price": 100,
+      "pic": "hair4",
+      "reference": false
+    },
+    {
+      "id": 4,
+      "name": "Thảo nguyên",
+      "price": 100,
+      "pic": "hair5",
+      "reference": false
+    },
+    {
+      "id": 5,
+      "name": "Phong cách Ý",
+      "price": 100,
+      "pic": "hair6",
+      "reference": false
+    },
+    {
+      "id": 6,
+      "name": "Nhí nhảnh",
+      "price": 100,
+      "pic": "hair7",
+      "reference": false
+    },
+    {
+      "id": 7,
+      "name": "Medusa",
+      "price": 100,
+      "pic": "hair8",
+      "reference": false
+    },
+    {
+      "id": 8,
+      "name": "Mỹ nhân",
+      "price": 100,
+      "pic": "hair9",
+      "reference": false
+    },
+    {
+      "id": 9,
+      "name": "Đáng yêu",
+      "price": 100,
+      "pic": "hair10",
+      "reference": false
+    },
+    {
+      "id": 10,
+      "name": "Tóc uốn xanh biếc",
+      "price": 45,
+      "pic": "hair93",
+      "reference": true
+    },
+    {
+      "id": 11,
+      "name": "Tóc quý phái thướt tha",
+      "price": 45,
+      "pic": "hair94",
+      "reference": true
+    },
+    {
+      "id": 12,
+      "name": "Tóc cuộn hoa hồng",
+      "price": 45,
+      "pic": "hair91",
+      "reference": true
+    },
+    {
+      "id": 13,
+      "name": "Tóc công chúa đỏ mận",
+      "price": 45,
+      "pic": "hair92",
+      "reference": true
+    },
+    {
+      "id": 14,
+      "name": "Tóc búi sang trọng",
+      "price": 130,
+      "pic": "hair89",
+      "reference": true
+    },
+    {
+      "id": 15,
+      "name": "Tóc nơ xinh xắn",
+      "price": 130,
+      "pic": "hair90",
+      "reference": true
+    },
+    {
+      "id": 16,
+      "name": "Mái ngố",
+      "price": 130,
+      "pic": "hair88",
+      "reference": true
+    },
+    {
+      "id": 17,
+      "name": "Tóc vàng óng",
+      "price": 135,
+      "pic": "hair87",
+      "reference": true
+    },
+    {
+      "id": 18,
+      "name": "Bươm bướm",
+      "price": 130,
+      "pic": "hair80",
+      "reference": true
+    },
+    {
+      "id": 19,
+      "name": "Rực rỡ",
+      "price": 130,
+      "pic": "hair81",
+      "reference": true
+    },
+    {
+      "id": 20,
+      "name": "Công chúa tóc vàng",
+      "price": 130,
+      "pic": "hair83",
+      "reference": true
+    },
+    {
+      "id": 21,
+      "name": "Rực lửa",
+      "price": 130,
+      "pic": "hair86",
+      "reference": true
+    },
+    {
+      "id": 22,
+      "name": "Tóc ngắn dễ thương",
+      "price": 130,
+      "pic": "hair77",
+      "reference": true
+    },
+    {
+      "id": 23,
+      "name": "Thảm cỏ xanh",
+      "price": 130,
+      "pic": "hair74",
+      "reference": true
+    },
+    {
+      "id": 24,
+      "name": "Trái tim hồng",
+      "price": 130,
+      "pic": "hair71",
+      "reference": true
+    },
+    {
+      "id": 25,
+      "name": "Tóc kẹp nơ",
+      "price": 130,
+      "pic": "hair65",
+      "reference": true
+    },
+    {
+      "id": 26,
+      "name": "BOBO",
+      "price": 130,
+      "pic": "hair66",
+      "reference": true
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "stats": [
+    5,
+    5,
+    5
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "pic": "hair1",
+      "name": "Mái xéo",
+      "price": 0,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "hair2",
+      "name": "Công tử đa tình",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 2,
+      "pic": "hair3",
+      "name": "Kinh điển",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 3,
+      "pic": "hair4",
+      "name": "Trẻ trung",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "hair5",
+      "name": "Điển trai",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "hair6",
+      "name": "Đầu trọc",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "hair7",
+      "name": "La Mã",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 7,
+      "pic": "hair8",
+      "name": "Kiểu Teen",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 8,
+      "pic": "hair9",
+      "name": "Kiểu râu bắp",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "hair10",
+      "name": "Năng động",
+      "price": 100,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "hair89",
+      "name": "Tóc 2 mái giản dị",
+      "price": 45,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "hair90",
+      "name": "Tóc rực lửa",
+      "price": 45,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "hair85",
+      "name": "Tóc bím vàng óng",
+      "price": 45,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "hair88",
+      "name": "Tiểu tư sản",
+      "price": 45,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "hair91",
+      "name": "Tóc mây bồng bềnh",
+      "price": 45,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "hair86",
+      "name": "Tóc vàng bồng bềnh",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "hair84",
+      "name": "Tóc xanh chải ngược",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "hair83",
+      "name": "Rocker",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "hair74",
+      "name": "Phong lưu",
+      "price": 135,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "hair73",
+      "name": "Xoăn sành điệu",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "hair81",
+      "name": "Nấm tứ sắc",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "hair82",
+      "name": "Thần tượng",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "hair78",
+      "name": "Sắc màu",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "hair77",
+      "name": "Đẳng cấp",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "hair79",
+      "name": "Dưa tây",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "hair71",
+      "name": "Tóc sành điệu",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "hair69",
+      "name": "Phi Luân Khải",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "hair70",
+      "name": "Hiệp sĩ trẻ",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "hair67",
+      "name": "Tóc che mặt",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "hair68",
+      "name": "Bồng bềnh",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 30,
+      "pic": "hair66",
+      "name": "Quả táo",
+      "price": 130,
+      "reference": true
+    },
+    {
+      "id": 31,
+      "pic": "hair60",
+      "name": "Giận dữ",
+      "price": 130,
+      "reference": true
+    }
+  ]
+}

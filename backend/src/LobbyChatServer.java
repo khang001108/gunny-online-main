@@ -172,7 +172,7 @@ final class LobbyChatServer {
             var names=new ArrayList<String>();for(String name:missing)names.add("\""+name.replace("\\","\\\\").replace("\"","\\\"")+"\"");
             String filter=java.net.URLEncoder.encode("("+String.join(",",names)+")",java.nio.charset.StandardCharsets.UTF_8);
             var found=(List<?>)server.store.request("/rest/v1/profiles?display_name=in."+filter+"&select=display_name,gender,skin,custom_look,worn_mask,look&limit=17","GET",null,true);
-            for(Object row:found){var m=Json.obj(row);String name=Json.str(m,"display_name");if(!missing.contains(name))continue;int[] look=new int[5];if(m.get("look") instanceof List<?> values)for(int i=0;i<Math.min(5,values.size());i++)if(values.get(i) instanceof Number n)look[i]=n.intValue();boolean custom=Boolean.TRUE.equals(m.get("custom_look"));portraits.put(name,new Portrait(Json.num(m,"gender",0),Json.num(m,"skin",0),custom,Json.num(m,"worn_mask",custom?125:3),look));}
+            for(Object row:found){var m=Json.obj(row);String name=Json.str(m,"display_name");if(!missing.contains(name))continue;int[] look=new int[6];if(m.get("look") instanceof List<?> values)for(int i=0;i<Math.min(6,values.size());i++)if(values.get(i) instanceof Number n)look[i]=n.intValue();boolean custom=Boolean.TRUE.equals(m.get("custom_look"));portraits.put(name,new Portrait(Json.num(m,"gender",0),Json.num(m,"skin",0),custom,Json.num(m,"worn_mask",custom?125:3),look));}
         }catch(Exception ignored){} // Chat remains usable if cosmetics cannot be loaded.
         if(portraitCache.size()>512)portraitCache.clear();
         for(String name:missing)portraitCache.put(name,new CachedPortrait(portraits.get(name),now+60000));

@@ -10,20 +10,20 @@ final class Battle {
     // Preserve substep cadence, collision, damage and render timing.
     static final int PVP_FLIGHT_SUBSTEPS=FLIGHT_SUBSTEPS;
     int flightSubsteps(){return dungeonStage==0?PVP_FLIGHT_SUBSTEPS:FLIGHT_SUBSTEPS;}
-    static boolean isThrown(int weapon){return weapon==1||weapon==2||weapon==3||weapon==4||weapon==5||weapon==7||weapon==8;}
+    static boolean isThrown(int weapon){return weapon==1||weapon==2||weapon==3||weapon==4||weapon==5||weapon==7||weapon==8||weapon==10||weapon==13||weapon==14||weapon==15||weapon==18||weapon==19;}
     // Provisional Java ME tuning, not recovered original-client weapon data.
     static int weaponMinAngle(int weapon){return weapon==5?0:weapon==4?15:weapon==2?20:weapon==7?10:weapon==1?15:weapon==3?10:weapon==9?15:20;}
     static int weaponMaxAngle(int weapon){return weapon==3||weapon==5||weapon==8||weapon==9?90:weapon==4?70:weapon==2?75:weapon==7?80:weapon==1?60:65;}
     static int projectileSize(int weapon){return weapon==4||weapon==5?32:16;}
-    static boolean nativeWeapon(int weapon){return weapon>=0&&weapon<10&&weapon!=6;}
+    static boolean nativeWeapon(int weapon){return WeaponCatalog.valid(weapon);}
     // Visual-only: age counts physics substeps, not rendered frames.
     // Keep the atlas' 16 directions and the original animation rows/physics.
     static boolean directionalProjectile(int weapon,boolean powered){
-        return weapon==9||weapon==2||weapon==8&&!powered||powered&&weapon==0;
+        return weapon==11||weapon==12||weapon==16||weapon==17||weapon==19&&powered||weapon==9||weapon==2||weapon==8&&!powered||powered&&weapon==0;
     }
     static int projectileSpinStep(int weapon,boolean powered){
         // Pháo and Giỏ đồ (both modes); POW Lu gạch, Tủ lạnh and Thương Cổ.
-        return weapon==1||weapon==7||powered&&(weapon==3||weapon==4||weapon==8)?10:2;
+        return weapon==1||weapon==7||weapon==13||weapon==14||weapon==15||powered&&(weapon==3||weapon==4||weapon==8)?10:2;
     }
     static int visualFrame(Ball b){
         if(!nativeWeapon(b.weapon))return ballFrame(b);
@@ -69,7 +69,7 @@ final class Battle {
     // Integer-only lookup; no allocations, floating point or extra network data.
     static final int[] PC_SPEED={120,120,120,138,184,230,276,323,369,415,461,507,553,599,645,697,745,790,833,874,912,960,1005,1048,1089,1131,1176,1220,1262,1304,1347,1390,1431,1472,1513,1553,1593,1635,1675,1715,1755,1794,1833,1871,1909,1947,1985,2022,2059,2096,2132,2169,2206,2242,2279,2315,2350,2384,2417,2453,2488,2523,2557,2589,2615,2642,2673,2716,2754,2786,2819,2850,2882,2900,2917,2933,2950,2966,2982,2999,3015,3031,3047,3062,3078,3094,3109,3125,3140,3156,3171,3186,3201,3216,3231,3246,3281,3315,3349,3382,3415};
     static final int TRIPLE_SPREAD=2;
-    boolean pcProjectile(Ball b){return b.weapon>=0&&b.weapon<10&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
+    boolean pcProjectile(Ball b){return WeaponCatalog.valid(b.weapon)&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
     static int pcSpeed(int power,int g){
         int v=PC_SPEED[clamp(power,0,100)];
         // Preserve each weapon's gravity while matching its reference range.
@@ -89,8 +89,8 @@ final class Battle {
     void advanceAimSample(Ball b){int delta=windDelta(b,b.age,b.age+4),g=gravity(b);b.x+=b.vx+delta*5/8;b.y+=b.vy+g*5/2;b.vx+=delta;b.vy+=g*4;b.age+=4;}
     static int baseDamage(int weapon){return weapon==0?290:weapon==1?390:weapon==2?300:weapon==4?370:weapon==8?410:weapon==7?315:330;}
     static int baseRadius(int weapon){return weapon==0?15:weapon==1?10:weapon==2?10:weapon==4?17:weapon==7?14:12;}
-    void configureTeam(int ally){teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<10;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,4);u.y=ground.surface(u.x,35);u.face=u.team==0?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
-    void configureOnlineTeam(){configureTeam(1);unitCount=6;for(int i=0;i<6;i++){Unit u=units[i];for(int k=0;k<10;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.wingHp=0;u.npc=0;u.team=i%2;u.human=true;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,6);u.y=ground.surface(u.x,35);u.face=i%2==0?1:-1;refreshAim(u);}}
+    void configureTeam(int ally){teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,4);u.y=ground.surface(u.x,35);u.face=u.team==0?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
+    void configureOnlineTeam(){configureTeam(1);unitCount=6;for(int i=0;i<6;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=true;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,6);u.y=ground.surface(u.x,35);u.face=i%2==0?1:-1;refreshAim(u);}}
     void completeTurn(){pendingNext=false;boolean deferred=deferNext;deferNext=false;next();deferNext=deferred;}
     final Ball[] balls=new Ball[20];
     final Blast[] blasts=new Blast[16];
@@ -143,7 +143,7 @@ final class Battle {
     static boolean validKit(int a,int b,int c){return a>=0&&a<=EMPTY_ITEM&&b>=0&&b<=EMPTY_ITEM&&c>=0&&c<=EMPTY_ITEM&&(a==EMPTY_ITEM||a!=b&&a!=c)&&(b==EMPTY_ITEM||b!=c);}
     static boolean validKit(int[] kit){return kit!=null&&kit.length==3&&validKit(kit[0],kit[1],kit[2]);}
     static final class Unit {
-        int wingHp;final int[] weaponForge=new int[10];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
+        int clothBase=-1,hatDefense=-1,glassLuck=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
     static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;boolean guided,freeze,fly,homing,powered;int titleAction,titleRay=-1,titleHits,titleLaunchVx;boolean titleResolved;}
     static final class Blast {boolean freeze,powered;int x,y,radius,time,damage,owner,weapon;}
     Battle(Ground ground){this.ground=ground;for(int i=0;i<units.length;i++)units[i]=new Unit();}
@@ -155,7 +155,7 @@ final class Battle {
         explicitHumans=false;deferNext=pendingNext=false;teams=false;unitCount=2;active=0;turn=1;over=false;hotseat=two;winner=-1;ballCount=blastCount=bursts=settle=trailCount=0;
         dungeonStage=queenShots=0;dungeonParty=1;lastDungeonAlly=4;
         for(int i=0;i<units.length;i++){damage[i]=kills[i]=pvpTurnDamage[i]=0;Unit u=units[i];u.itemUsed=u.frozen=u.freezeTurns=u.invisible=u.flyCooldown=u.hp=u.npc=0;u.dead=false;u.god=false;u.assist=false;u.kit[0]=0;u.kit[1]=1;u.kit[2]=2;}damagePopupCount=0;for(int i=0;i<damagePopups.length;i++)damagePopups[i]=null;shotSerial=hitSerial=winSerial=0;wind=rollWind();lastWind=0;countdown=turnLimit;botWait=0;selectedWeapon=0;
-        for(int i=0;i<unitCount;i++){Unit u=units[i];for(int k=0;k<10;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.wingHp=0;u.npc=0;u.botStyle=-1;u.x=spawnX(i,2);u.y=ground.surface(u.x,35);u.vy=0;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.face=i==0?1:-1;u.walk=0;u.attackTicks=0;u.slope=0;u.heals=5;u.flashTicks=u.landingTicks=0;u.dead=false;u.deathX=u.deathY=0;refreshAim(u);}
+        for(int i=0;i<unitCount;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.botStyle=-1;u.x=spawnX(i,2);u.y=ground.surface(u.x,35);u.vy=0;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.face=i==0?1:-1;u.walk=0;u.attackTicks=0;u.slope=0;u.heals=5;u.flashTicks=u.landingTicks=0;u.dead=false;u.deathX=u.deathY=0;refreshAim(u);}
         clear();if(combatObserver!=null)combatObserver.reset();
     }
     int spawnX(int actor,int count){
@@ -302,7 +302,7 @@ final class Battle {
             if(hit){impact(b);removeBall(i);}
             else if((sequentialAttack&&b.weapon!=AntCaveRules.QUEEN_ARROW&&(x<viewX||x>=viewX+viewWidth||y<viewY||y>=viewY+viewHeight))||x< -25||x>W+25||y>H+35||b.age>1600){if(b.sulanVictim>=0)impact(b);removeBall(i);}
         }
-        if(wasBusy&&ballCount==0&&bursts==0&&settle<=0)settle=24;
+        if(wasBusy&&ballCount==0&&bursts==0&&settle<=0){settle=24;for(int i=0;i<damagePopupCount;i++)settle=Math.max(settle,43-damagePopups[i].age);}
         if(wasBusy)check();
         if(settle>0){if(--settle==0){check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(!SulanRules.npcTurn(this)){next();return;}}if(!SulanRules.npcTurn(this))return;}
         if(busy()){if(SulanRules.npcTurn(this))SulanRules.tickAI(this);return;}check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;

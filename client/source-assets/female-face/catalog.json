@@ -1,0 +1,148 @@
+{
+  "stats": [
+    0,
+    0,
+    0
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "name": "Không trang trí",
+      "price": 0,
+      "pic": "default"
+    },
+    {
+      "id": 1,
+      "name": "Vòng ngọc xanh biếc",
+      "price": 15,
+      "pic": "eff75"
+    },
+    {
+      "id": 2,
+      "name": "Cầu sắt lạnh buốt",
+      "price": 15,
+      "pic": "eff79"
+    },
+    {
+      "id": 3,
+      "name": "Hoa văn đỏ rực",
+      "price": 15,
+      "pic": "eff78"
+    },
+    {
+      "id": 4,
+      "name": "Hoa văn lạnh giá",
+      "price": 15,
+      "pic": "eff80"
+    },
+    {
+      "id": 5,
+      "name": "Bông tai bướm",
+      "price": 15,
+      "pic": "eff67"
+    },
+    {
+      "id": 6,
+      "name": "Bông tai thiên sứ",
+      "price": 15,
+      "pic": "eff68"
+    },
+    {
+      "id": 7,
+      "name": "Cá heo xanh",
+      "price": 15,
+      "pic": "eff81"
+    },
+    {
+      "id": 8,
+      "name": "Dấu ấn trái tim",
+      "price": 30,
+      "pic": "eff69"
+    },
+    {
+      "id": 9,
+      "name": "Trân châu xanh",
+      "price": 30,
+      "pic": "eff73"
+    },
+    {
+      "id": 10,
+      "name": "Anh đào vui vẻ",
+      "price": 30,
+      "pic": "eff76"
+    },
+    {
+      "id": 11,
+      "name": "Fan cuồng nhiệt",
+      "price": 35,
+      "pic": "eff71"
+    },
+    {
+      "id": 12,
+      "name": "Bánh đậu đỏ",
+      "price": 30,
+      "pic": "eff61"
+    },
+    {
+      "id": 13,
+      "name": "Bong bóng",
+      "price": 30,
+      "pic": "eff62"
+    },
+    {
+      "id": 14,
+      "name": "E thẹn",
+      "price": 30,
+      "pic": "eff3"
+    },
+    {
+      "id": 15,
+      "name": "Tủi tỉ",
+      "price": 30,
+      "pic": "eff66"
+    },
+    {
+      "id": 16,
+      "name": "Fan dâu tây",
+      "price": 30,
+      "pic": "eff56"
+    },
+    {
+      "id": 17,
+      "name": "Tổng đài viên",
+      "price": 30,
+      "pic": "eff50"
+    },
+    {
+      "id": 18,
+      "name": "Dấu môi son",
+      "price": 30,
+      "pic": "eff51"
+    },
+    {
+      "id": 19,
+      "name": "Dấu ấn Ai Cập",
+      "price": 30,
+      "pic": "eff52"
+    },
+    {
+      "id": 20,
+      "name": "cô gái ngỗ ngược",
+      "price": 30,
+      "pic": "eff40"
+    },
+    {
+      "id": 21,
+      "name": "Thẹn thùng",
+      "price": 30,
+      "pic": "eff8"
+    },
+    {
+      "id": 22,
+      "name": "Tròn trịa",
+      "price": 30,
+      "pic": "eff17"
+    }
+  ]
+}

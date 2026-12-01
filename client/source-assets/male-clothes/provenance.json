@@ -1,0 +1,926 @@
+[
+  {
+    "id": 10,
+    "pic": "cloth119",
+    "name": "Dũng sĩ súng nước",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth119\\1\\game.png",
+        "sha256": "992053e443826e5f9593740051eadf87a100944bb196b0bba8b463f98483d90a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth119\\1\\show.png",
+        "sha256": "0ea122d618ef4c04f73adc8faf7caca8ab11b211f365db493fe98256e08583b6"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth119\\icon_1.png",
+        "sha256": "b218966771e494313d04ee86c4fa00d142d6c962e6167c1dfe5c9b3c2d8d8a82"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "pic": "cloth160",
+    "name": "Áo trắng khoác đen",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth160\\1\\game.png",
+        "sha256": "a7dfcfb6b75bf45f48ac12cb770d3f60a00226d4b6b198e1176388ea39a210a4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth160\\1\\show.png",
+        "sha256": "0854769b6a49f3efc3ed102033c67997d35444641eb0051db40892acbef0f570"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth160\\icon_1.png",
+        "sha256": "319f6f2d3a36bf1af2e4314ed55cffe88219c7ec9f346cf051bb2e11dd78590b"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "pic": "cloth161",
+    "name": "Áo hiệp nghĩa",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth161\\1\\game.png",
+        "sha256": "7add5cbbb2528c1833cf1b4cf5f66fd579d73e135e5d824b54325cf0f4858d92"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth161\\1\\show.png",
+        "sha256": "6eea2f18abb310bb97b4da78d8b179c864928eea55cde5574f8151f03ad6588f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth161\\icon_1.png",
+        "sha256": "f6f91ea86f7f92a532f675559cdaddf1c86448956b479a36a9633aa4c7e1285e"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "pic": "cloth158",
+    "name": "Xiu đẹp chai",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth158\\1\\game.png",
+        "sha256": "9260529bace635c61d86ee175e84959dbdcec3c1a6ff23dc2279cb25c196d3f9"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth158\\1\\show.png",
+        "sha256": "ad515573118067ae6fbb936a5e748eb81d80bf7f67709edc29b15042ddef3a5a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth158\\icon_1.png",
+        "sha256": "7a67e01004d9832a3f2cfef543630e9bd0931a997e71cb177e08c86c47a24cc4"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "pic": "cloth159",
+    "name": "Áo trắng năng động",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth159\\1\\game.png",
+        "sha256": "df964986787fc7eae7ea610020381679b10ee5bbfad0a679cf2342f45866d848"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth159\\1\\show.png",
+        "sha256": "952a23b46748490904bacf8ae6a19e898834c39557bc21d0d0f1726b8ababb08"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth159\\icon_1.png",
+        "sha256": "aeadc41740df4df7de68febb92a6a4d4ecfff6f4272689f502a3841d6e9b2e63"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "pic": "cloth143",
+    "name": "Thợ săn kho báu",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth143\\1\\game.png",
+        "sha256": "56b6906c081498d78baa5dc99645a1a8d5633c92402f030d4c5fd70b2c7d58d0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth143\\1\\show.png",
+        "sha256": "5fc9e64d0be2310f9e33c3279beae84b993edbf277101fe352ba11c4708811ee"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth143\\icon_1.png",
+        "sha256": "c75c3d65efcf6861f0916f3dd6d01d82d9c71951f7886b573eb29b7dd3fb4c6c"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "pic": "cloth92",
+    "name": "học sinh giỏi",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth92\\1\\game.png",
+        "sha256": "b8841e9346b5b9bc11e37bc5d922c55ae9395d0c63d41b6c148d4f2530ac4763"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth92\\1\\show.png",
+        "sha256": "d628bb23e2b6bae5981df1623efa405e6d0986d4d1090dbd77795f5e13eae49f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth92\\icon_1.png",
+        "sha256": "e1f69ff990bd65be71dbf24c3224e22d21957d801cd13b62264d08f844225f1a"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "pic": "cloth140",
+    "name": "Một lòng một dạ",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth140\\1\\game.png",
+        "sha256": "b3963eb15d1c1ae7d1c4242648cb53623a078c32ca575db30f0409edcdb155d0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth140\\1\\show.png",
+        "sha256": "524994f92830f926008fd6ae17baab2c382ecb0837ec08fde00e14ee8ebb538a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth140\\icon_1.png",
+        "sha256": "08d17cac44d0176aa4d6dacc39a0ed268e9fac9e7ef4a664a45b0ae26aa0c4a4"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "pic": "cloth153",
+    "name": "Biển xanh vẫy gọi (nam)",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth153\\1\\game.png",
+        "sha256": "509d099006e6bef089a33b6794ecab50baf65809086f0d001330babeeb17d907"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth153\\1\\show.png",
+        "sha256": "59be2c9604223de5365e0b51a248b1cdf9a30cfe99731fdd27e220174c31f375"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth153\\icon_1.png",
+        "sha256": "13b40e60af3867096688af047a38950b046959c02ea577d7abc4da6bc61ba27e"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "pic": "cloth154",
+    "name": "Bóng chuyền bãi biển (nam)",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth154\\1\\game.png",
+        "sha256": "3906ccd863ecc81e1bb03e7576fdfd32c469d25c0f6c813f97ac7d57206679c4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth154\\1\\show.png",
+        "sha256": "8c2eaa0e0236173673a3d658ccace0c8425099c796281c6d15027c5f50180f68"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth154\\icon_1.png",
+        "sha256": "9285116f5c8c38de857181f4b00746f5a4236ea8e8d41e78d93f3ed451c0174d"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "pic": "cloth155",
+    "name": "Siêu cầu thủ",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth155\\1\\game.png",
+        "sha256": "167349cf0ee764a5ff6fd4c99318c1ee8b74465203f6f2724e0c08aac0032caf"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth155\\1\\show.png",
+        "sha256": "183e355f5edb543258aa978fe86c3c5f6fd40f79d8113ca3ea993cf540633163"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth155\\icon_1.png",
+        "sha256": "a67022f7377b2fe1051a08c783bd03efee3e0374b32e0804d3c1522e47ebca1c"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "pic": "cloth157",
+    "name": "Hè đến rồi",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth157\\1\\game.png",
+        "sha256": "2e2e75f70284beccabdde35a4682770477e1a4e7b1f121916f391ec1b48991d7"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth157\\1\\show.png",
+        "sha256": "8b205aaa43ff68a48d9c104a2fca45ca18d1d00365526e063e91695c496ca5cc"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth157\\icon_1.png",
+        "sha256": "f1c583094eee18bc4b78d78904967a4ea22646a22ef7eb26c424d1b44f4c9e45"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "pic": "cloth110",
+    "name": "Áo Thuật Gia",
+    "price": 100,
+    "base": 4,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth110\\1\\game.png",
+        "sha256": "e5ad459355efde2aba6b154f1fc9229355a2b44e66e99dbda4b72f80fa9d72b0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth110\\1\\show.png",
+        "sha256": "be058339e799a5993bf558fcf78da4ae1f2d72b9e09b303bf1fa92ab29bf85c3"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth110\\icon_1.png",
+        "sha256": "f7269faa5fcfd24c01e29d95ccea14a9fdbcd2bf19ffe8c0325579054010ea9c"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "pic": "cloth156",
+    "name": "Làn sóng xanh",
+    "price": 100,
+    "base": 4,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth156\\1\\game.png",
+        "sha256": "47db892d4245cfb50f31e30de058ad7366ea781964a7767924e412ada039f337"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth156\\1\\show.png",
+        "sha256": "9c56280b6c2aa7c590666eabb1e4bfa8daefe2067ac6db41d63a149edde03d22"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth156\\icon_1.png",
+        "sha256": "9d59db73b853b8677eea4c30cd75b4dcb25f5304fc510ed35710bedbbd89c5be"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "pic": "cloth114",
+    "name": "Chiến binh robot",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth114\\1\\game.png",
+        "sha256": "6c1b24f9d0871e95cdbe116b354f0583ff5bc47342d12f2dd507f9c59c3c754c"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth114\\1\\show.png",
+        "sha256": "2422c18f02eb1d44e0ea0a3b1c20644fb6527834badab8c5f441093fea2e06c0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth114\\icon_1.png",
+        "sha256": "4d0a363461c1a7df663025628fd2e616a49750d2fd93d3a262bab50cc1bfd2f9"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "pic": "cloth171",
+    "name": "Tuổi trẻ ngọt ngào-nam(S)",
+    "price": 50,
+    "base": 2,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth171\\1\\game.png",
+        "sha256": "34cbb3d707c0217bbfa911c4e087d2b2fe0e4ea6a6bdb56f65def2d68cc73a88"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth171\\1\\show.png",
+        "sha256": "c2ed0939822a55f7229dd0fec2a4252720821c3ae4a212b12b5bc869972203f3"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth171\\icon_1.png",
+        "sha256": "7fd66ffa5836c110e84282ae150c33a4adc078ca89765e08c8345592d64fee9c"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "pic": "cloth152",
+    "name": "Du lịch vui vẻ",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth152\\1\\game.png",
+        "sha256": "22c4b9ca0fd0f68a62a69a7d490ebd99116cd1d92ecc4e96c3e2392bb40522da"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth152\\1\\show.png",
+        "sha256": "7732a9269a35494f26fe1adc600d88d7173586f340c9f15920588071658e75d0"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth152\\icon_1.png",
+        "sha256": "4cda546a0d198a70931fc841e3c98103a4ea582b2d816965401a0e8626fb3a79"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "pic": "cloth148",
+    "name": "Bức thư tình",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth148\\1\\game.png",
+        "sha256": "57c36f5f487b98d72af70391845dd84d27ca1a19003036cd2c880f8382017107"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth148\\1\\show.png",
+        "sha256": "526b77f668cad9f3d5e687bf94c5bd4eab61a595101f1d5ab3db1ed2ac5479ac"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth148\\icon_1.png",
+        "sha256": "b8dbc32e5307b2c83636a5e3655c00e7db188fa3a0217a69434bb1867dfe5a92"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "pic": "cloth142",
+    "name": "Người đưa thư nhiệt tình",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth142\\1\\game.png",
+        "sha256": "eafe3b8359e889c4e38f1e150c8f7b158e7d9a1165b40a2fb391d5e6cb036424"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth142\\1\\show.png",
+        "sha256": "301d9ccdf0766f106bcd33dd09bf3502faa4af2b69f44278e9027b2fd67e053d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth142\\icon_1.png",
+        "sha256": "b36a14c2370a2959e4cdb90a82b3d816ce73ebfa7dc8d131f61da6c9d462717b"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "pic": "cloth149",
+    "name": "Hoàng tử kim cương",
+    "price": 90,
+    "base": 3,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth149\\1\\game.png",
+        "sha256": "4bd97d9004a5efdb7c80d3375c498e1242fae9317d641ccc05ee7d13afa8773d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth149\\1\\show.png",
+        "sha256": "ca5522b397aad1cca5dee0762fd179b5dff923ad04c4bffdff0b949ba5ceee1b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth149\\icon_1.png",
+        "sha256": "0812e04f58dc19eda4ec698841d243f0857f7ab8aba1bb720190e7a41e1d47d5"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "pic": "cloth150",
+    "name": "Ngày hè vui vẻ",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth150\\1\\game.png",
+        "sha256": "13507a61bfcdc6070b3b2190ddff0770e6d249b911c646fd070f165dc27006be"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth150\\1\\show.png",
+        "sha256": "278b847096fc220f3aa467876361c7454a58df47edd8b07e29af011ff6fc3215"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth150\\icon_1.png",
+        "sha256": "88c9c3062beda0757f4baded5b8dc3ef5e0af10e1b436c36d27a60027e371e9e"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "pic": "cloth151",
+    "name": "Tình yêu hoa mặt trời",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth151\\1\\game.png",
+        "sha256": "2afc14ce70d762806694615de94e3de2674ae47427b84fd55f1b44607705c8ed"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth151\\1\\show.png",
+        "sha256": "ef3b633d62c83d55b0cb8f26b09cf958ebda8ff7b08a8e9ca4501e840ed3ba08"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth151\\icon_1.png",
+        "sha256": "4ac8e89f0b8247e6384c00a1209ea5e3a9a0867d67cd4b91a148432a18915e83"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "pic": "cloth116",
+    "name": "Khách du lịch",
+    "price": 159,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth116\\1\\game.png",
+        "sha256": "9c741677e4d55195695d6244b963be514eebd10c7643104b04097f4b456701c4"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth116\\1\\show.png",
+        "sha256": "a4a2d2a1b3c1a40f0663cb362ae51f5f09b53a400c92354cd37dbf2b46fa7ad2"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth116\\icon_1.png",
+        "sha256": "ebcbc5298d1539b9896c7613e017fc5aa35ca380d7dd6dbc7f93ee1b5afac3c7"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "pic": "cloth124",
+    "name": "Vòng quanh thế giới",
+    "price": 159,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth124\\1\\game.png",
+        "sha256": "3993bcf37d491b0753108afdd8abcefbc83faed081e0b8b9059ad6844980c98a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth124\\1\\show.png",
+        "sha256": "b1354a744689ac7ac79abb9acc5296132aab0f791aa8e57e6b60f0722c7a1920"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth124\\icon_1.png",
+        "sha256": "2f772b0a3f8cfba8dea178e2c81428cf8e2bfcd7f5be7ffa4a5442961e4f9645"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "pic": "cloth128",
+    "name": "Tay trượt ván",
+    "price": 159,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth128\\1\\game.png",
+        "sha256": "d0b4ef629a5be831f0333442cf5b43b1ed76ec937bf0670c859a47ec12324336"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth128\\1\\show.png",
+        "sha256": "a71d515a5f60157c93974098c159e486fd1e89790866814232a1c55781eb0578"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth128\\icon_1.png",
+        "sha256": "80f51fb1d3cb9a63c50d9c0e849e3d493c611d7c436199f77229a77edbe72546"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "pic": "cloth146",
+    "name": "Ngôi sao hy vọng",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth146\\1\\game.png",
+        "sha256": "979348667f85d36ec234db27a24a630eda5d5fb114114f7d00fc6970c925f2aa"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth146\\1\\show.png",
+        "sha256": "1d27eb100987ee7a0cefee875d402cfd4cccabdd685cf20adc4c14a462262fab"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth146\\icon_1.png",
+        "sha256": "0808e5566b11924abaa10330dc0b3864068576110173f1dab4cd07dcb3e76594"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "pic": "cloth147",
+    "name": "Mùa hè vẫy gọi",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth147\\1\\game.png",
+        "sha256": "edb94e20b38e41fe7187425d2c2dc0ae1b6f145a44f4e10a79f6d281bb662218"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth147\\1\\show.png",
+        "sha256": "2a2e3d0256522d266fec77620cbff9f9727f95c325320da7df5fb5f64f19312d"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth147\\icon_1.png",
+        "sha256": "be8b7adf8846fc5ca472fbeb82dea640eb921b4e448ba306d4cbb5ee7b9af64d"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "pic": "cloth145",
+    "name": "Gió mùa nhiệt đới",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth145\\1\\game.png",
+        "sha256": "89a6d332bec77efccd9fdc84079733b760244552cd507b556339aa0c53f78cb5"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth145\\1\\show.png",
+        "sha256": "354d234f9c18a39a88e5f14ebb5f0313012c70a5422f4ddb0a638c34ab5917da"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth145\\icon_1.png",
+        "sha256": "9d9415b5b13ce2dd35e26f26422dfe23e80afe8769557bfe1624ca8528e9e848"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "pic": "cloth129",
+    "name": "Xe đạp yêu thương",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth129\\1\\game.png",
+        "sha256": "ead11410c243a369f027956cb832aeabfdf7056fe055f27296e3bb2058a84797"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth129\\1\\show.png",
+        "sha256": "085302cc41daf2e801722eeace4dce1404d5c61180a5c77dbf57eed0dff6cc2e"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth129\\icon_1.png",
+        "sha256": "4af22527fd2100ce3e4cd6b6f22ae1c068d79175cebe1fcf3cb35a7cc28c0eb2"
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "pic": "cloth62",
+    "name": "Parkour",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth62\\1\\game.png",
+        "sha256": "3ea42dbc5a7dc5e93cfc3ddf5edec61099dc28cc756cf2823132eadd91208bf2"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth62\\1\\show.png",
+        "sha256": "ff0fcd78df31f784025292a8f10ca876c7fd3c12b0de732ef0a792b26774d70a"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth62\\icon_1.png",
+        "sha256": "d13533c40e658e37557722d01d36461cd4edda6247b7f786a78f9910551ace7f"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "pic": "cloth111",
+    "name": "Lãng tử",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth111\\1\\game.png",
+        "sha256": "3535eb6e007ab80a4b6320d9ea840cdd26afadb3c9b45e2999f10b3c1195fbcd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth111\\1\\show.png",
+        "sha256": "1abf474b12f22d1c3865481ee1811cc7b239c0d0c28ce6d81d0e52c3a349aaaf"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth111\\icon_1.png",
+        "sha256": "fcf81bb5e0016211549a40f6e33e901628a8f217d0da01519241c95d6bb9a84b"
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "pic": "cloth105",
+    "name": "Thiên vương",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth105\\1\\game.png",
+        "sha256": "b88ded7627616ee5c4a211e061761e2cf686f79bdfd99a7cb2b270b5fc6d39d1"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth105\\1\\show.png",
+        "sha256": "c41ff46e08dd4623440b94d12d5a9a59f59919c60c6b82bc6940db4cc788614f"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth105\\icon_1.png",
+        "sha256": "b6dd11b152607ab10423248766f55845baec1d0e36c48b31b19bbfbc5bf08187"
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "pic": "cloth30",
+    "name": "Angel Memories",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth30\\1\\game.png",
+        "sha256": "aa7566427284eba8d621dfa26339abad2d5c1b3a1912d10a8b3b9673c788b2f2"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth30\\1\\show.png",
+        "sha256": "af437abe8febe0e0641568d96bbeee49811da5a4910321068561c785ebae4431"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth30\\icon_1.png",
+        "sha256": "f55ec6c3175bcc1d8e84460890a9270e8e291a086605721696b593842f224780"
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "pic": "cloth45",
+    "name": "Quán quân bóng nước",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth45\\1\\game.png",
+        "sha256": "df086f5c5595baae083f7ceb2c032dfc6ce7163183c6e9dc1ee53492b1520986"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth45\\1\\show.png",
+        "sha256": "c24cb6d848957896ca1ced2d183206bf8da21f25edce69cd8d7fa6ede27fdbfb"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth45\\icon_1.png",
+        "sha256": "906e5c96660add4baaeef1a2cfac94dd263deba904a758ea9b67f5b997a5a928"
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "pic": "cloth13",
+    "name": "Thám tử",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth13\\1\\game.png",
+        "sha256": "5ff4151b6002d056bf408b9d428269c94ee96dc2b9f765c9b673639f69b9d315"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth13\\1\\show.png",
+        "sha256": "5074240e849281ca8991e56dab3ea54afe6700623019d1f5acbad80bee9c08a8"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth13\\icon_1.png",
+        "sha256": "77a7b03394e659e42658e53bb7505e0172294ec2e70172e8ece88e9d1329ec9e"
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "pic": "cloth11",
+    "name": "Thong dong",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth11\\1\\game.png",
+        "sha256": "e87c8600472425d081838711c9ab71da478a6c3ea45520d1adfdee5060f20569"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth11\\1\\show.png",
+        "sha256": "f7d318d85fd6643c21202629b50d12356dfce6c431c0a2d831da8f770ce5ae2b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth11\\icon_1.png",
+        "sha256": "94a36532dcee6f55aa2e4261d25e0817b6ace47829de709b88eb6ef74a559918"
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "pic": "cloth57",
+    "name": "Ngôi sao lung linh",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth57\\1\\game.png",
+        "sha256": "7b3cd2705263ffe3713bd115dc63a489173ec4a3a4ff662ece90aa935e6ba0be"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth57\\1\\show.png",
+        "sha256": "f841bc4897607057c3a86c042cd7762dcfb8eaf9d45ab24d1a90a2550cb8e7e1"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth57\\icon_1.png",
+        "sha256": "510d9fd1cf8bb67a9091d5cfc8cb0a51e25569211694c7f51c0d070c52ece6b0"
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "pic": "cloth73",
+    "name": "Chàng hàng xóm",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth73\\1\\game.png",
+        "sha256": "58a049d4606b8a5937bc9be9cf347d0b8b18af156bab22a95e430c864925a9cd"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth73\\1\\show.png",
+        "sha256": "af0d3e5d2dc88f4bc7c114f2ede51c4bd0bc73439a1aaf87f37d607f05f6be55"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth73\\icon_1.png",
+        "sha256": "593e92e052f3f3f41047986c24364e770fea6071d43ec8512b626a80de74b931"
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "pic": "cloth79",
+    "name": "Che chở",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth79\\1\\game.png",
+        "sha256": "d32876dc2ecbea16942803f36cd76b23b94bcc2509057706fd40c69a45ee6315"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth79\\1\\show.png",
+        "sha256": "ee02de9024169f86b6c62cf59e9d65feea6f0882df00cea96d0222a16de8e021"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth79\\icon_1.png",
+        "sha256": "8a38c4fa17e0c3684827a6088261e1e9a7e7b17722fe6e6900c43ae180f64fa2"
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "pic": "cloth85",
+    "name": "Octopus",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth85\\1\\game.png",
+        "sha256": "9a83304471ec897b45df6840d9a00572bc419fca485faceb3cd93665d51b9f96"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth85\\1\\show.png",
+        "sha256": "e7b085514794b76b6445541bbcb7c9c92c877125e21cc48578f3938359583db6"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth85\\icon_1.png",
+        "sha256": "5e8a1b0de33d359b362fcf4c6f05356172007f2766552c07ec4f58386feb21d3"
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "pic": "cloth70",
+    "name": "Yêu Pet",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth70\\1\\game.png",
+        "sha256": "f4ca47cad995afbfebd7b46b0ffbbf92d89e77ef64b7b82cc2f2192334a3ade8"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth70\\1\\show.png",
+        "sha256": "044a7f6e0d20cb47f1cfa8d0be14c3dff3ad38c94a740ffc62bb8d3983f2629b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth70\\icon_1.png",
+        "sha256": "28a6aaff6bcb7624138c00dc51daf42db6df58e18cac84f0cdd264c86cd8cd0d"
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "pic": "cloth77",
+    "name": "Trinh thám trong đêm",
+    "price": 150,
+    "base": 8,
+    "reference": true,
+    "sources": [
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth77\\1\\game.png",
+        "sha256": "89930797db1537cdbdd0edce610f074d01b826f5c5a15e0bc815cf84a1308549"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth77\\1\\show.png",
+        "sha256": "7f1ec17ffa2d5453aef3693e87decabd91d8f0828e93350a4b45638b2f16561b"
+      },
+      {
+        "path": "D:\\gunny\\Resource\\image\\equip\\m\\cloth\\cloth77\\icon_1.png",
+        "sha256": "d8060d37dac96cca0e3105758ec6169586a344949421f107f07a10a6309d5e2a"
+      }
+    ]
+  }
+]

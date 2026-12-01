@@ -1,0 +1,227 @@
+{
+  "stats": [
+    5,
+    5,
+    5
+  ],
+  "forgeable": false,
+  "items": [
+    {
+      "id": 0,
+      "pic": "face1",
+      "name": "Trung thực",
+      "price": 0,
+      "reference": false
+    },
+    {
+      "id": 1,
+      "pic": "face2",
+      "name": "Kiên cường",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 2,
+      "pic": "face3",
+      "name": "Trầm tư",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 3,
+      "pic": "face4",
+      "name": "Lương thiện",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 4,
+      "pic": "face5",
+      "name": "Tự tin",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 5,
+      "pic": "face6",
+      "name": "Buồn rầu",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 6,
+      "pic": "face7",
+      "name": "Ngầu",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 7,
+      "pic": "face8",
+      "name": "Ngây thơ",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 8,
+      "pic": "face9",
+      "name": "Đau thương",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 9,
+      "pic": "face10",
+      "name": "Lạc lõng",
+      "price": 35,
+      "reference": false
+    },
+    {
+      "id": 10,
+      "pic": "face36",
+      "name": "Không vừa lòng",
+      "price": 30,
+      "reference": true
+    },
+    {
+      "id": 11,
+      "pic": "face53",
+      "name": "Mắt rực lửa",
+      "price": 30,
+      "reference": true
+    },
+    {
+      "id": 12,
+      "pic": "face50",
+      "name": "Hết cách",
+      "price": 30,
+      "reference": true
+    },
+    {
+      "id": 13,
+      "pic": "face51",
+      "name": "Chau mày trợn mắt",
+      "price": 30,
+      "reference": true
+    },
+    {
+      "id": 14,
+      "pic": "face22",
+      "name": "Cười gian",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 15,
+      "pic": "face52",
+      "name": "Vô cảm",
+      "price": 30,
+      "reference": true
+    },
+    {
+      "id": 16,
+      "pic": "face47",
+      "name": "Nhếch mép",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 17,
+      "pic": "face43",
+      "name": "Cười mỉm",
+      "price": 79,
+      "reference": true
+    },
+    {
+      "id": 18,
+      "pic": "face41",
+      "name": "Vòi vĩnh",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 19,
+      "pic": "face46",
+      "name": "Vui mừng",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 20,
+      "pic": "face42",
+      "name": "Nụ cười đắc thắng",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 21,
+      "pic": "face39",
+      "name": "Sầu não",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 22,
+      "pic": "face34",
+      "name": "Mắt xanh",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 23,
+      "pic": "face30",
+      "name": "Hớn hở",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 24,
+      "pic": "face31",
+      "name": "Đạm định đề",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 25,
+      "pic": "face27",
+      "name": "Nhẫn nhịn",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 26,
+      "pic": "face16",
+      "name": "Thư giãn",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 27,
+      "pic": "face13",
+      "name": "Bông tai",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 28,
+      "pic": "face23",
+      "name": "Xuất thần",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 29,
+      "pic": "face15",
+      "name": "Cương trực",
+      "price": 75,
+      "reference": true
+    },
+    {
+      "id": 30,
+      "pic": "face14",
+      "name": "Thư thái",
+      "price": 75,
+      "reference": true
+    }
+  ]
+}

@@ -15,7 +15,7 @@ final class OnlineWaitingRoom {
     Image previewScaled;
     int previewIndex = -1;
     final Image[] portraits = new Image[6];
-    final Image[] teamWeaponIcons = new Image[10];
+    final Image[] teamWeaponIcons = new Image[WeaponCatalog.COUNT];
     final String[] portraitKeys = new String[6];
 
     OnlineWaitingRoom(OnlineClient n) {

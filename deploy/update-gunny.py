@@ -21,8 +21,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "7.9.22"
 PROJECT = "mnquwasxacifkktmckdv"
-MIGRATION = ROOT / "supabase/migrations/202611120001_virtual_accounts_retention.sql"
-EXPANSION = ROOT / "supabase/migrations/202611130001_forge_dungeon.sql"
+MIGRATION = ROOT / "supabase/GUNNY-ALL.sql"
 
 
 class UpdateError(RuntimeError):
@@ -434,7 +433,7 @@ def main():
         if args.action is None:
             raise UpdateError("Lựa chọn không hợp lệ.")
         if args.action == "update":
-            print("Tự chạy các file này trong SQL Editor của project " + PROJECT + ":\n" + str(MIGRATION) + "\n" + str(EXPANSION))
+            print("Tự chạy file SQL duy nhất trong SQL Editor của project " + PROJECT + ":\n" + str(MIGRATION))
             print("Tool không chạy SQL. Cập nhật sẽ ngắt trận đang chơi; cấu hình và bản cũ sẽ được giữ.")
             if input("Nếu đã chạy SQL và muốn cập nhật, gõ DA CHAY SQL: ").strip() != "DA CHAY SQL":
                 print("Chưa cập nhật.")
