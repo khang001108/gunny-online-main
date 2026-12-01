@@ -1393,6 +1393,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     previousLoop=began;loopClockReady=true;
                     frame++;
                     presentation.tick();
+                    // Do not update the lobby or quests behind the startup popup.
+                    if(presentation.boot==2){
                     quests.tick();
                     offlineLobby.tick();
                     forge.tick();
@@ -1490,6 +1492,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     if (buffFlash > 0)
                         buffFlash--;
                     tickPeriod=BattlePlaybackPacer.period(projectilePacing());
+                    }
                 }
                 if(presentation.showFps)updateMs=(updateMs*3+(int)Math.min(1000L,BattlePlaybackPacer.elapsed(System.currentTimeMillis(),began))+2)/4;
                 long renderNow=System.currentTimeMillis();
@@ -2039,11 +2042,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
     void paintGame(Graphics graphics) {
         g = graphics;
-        net.chat.roomSpeech.beginFrame();
         ox = portraitViewport?0:(getWidth() - 320 * s) / 2;
         oy = portraitViewport?0:(getHeight() - 240 * s) / 2;
         g.setColor(0x10182a);
         g.fillRect(0, 0, getWidth(), getHeight());
+        // Startup owns the whole screen: no lobby/quest/toast overlays.
+        if(presentation.boot<2){presentation.draw();return;}
+        net.chat.roomSpeech.beginFrame();
         if(mode==19){offlineDungeon.draw();}else if(mode==18){forge.draw();}else if (mode == 17) {
             maps.draw();
         } else if (mode == 16) {
@@ -3981,6 +3986,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void keyPressed(int key) {
+        if(presentation.boot<2){int mapped=keyBindings.map(key);presentation.key(mapped,direction(mapped),fire(mapped));repaint();return;}
         if(net.soloSearching()){int mapped=keyBindings.map(key);if(key==-7||mapped==-7||key==27||key=='0'||key=='o'||key=='O')net.cancelSolo();else if(key=='h'||key=='H'||mapped=='h'||mapped=='H')net.soloBot();return;}
         if (typing.key(key)) { repaint(); return; }
         if(mode==1&&!popup.opened&&game.dungeonStage>0&&(key=='m'||key=='M')){conditions.toggle();repaint();return;}
@@ -4391,6 +4397,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void keyReleased(int key) {
+        if(presentation.boot<2)return;
         if (keyBindings.capture >= 0) return;
         key = keyBindings.map(key);
         if (freeCamera) {
@@ -4419,6 +4426,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void keyRepeated(int key) {
+        if(presentation.boot<2)return;
         if (typing.active()) { if (key == 8 || key == -8 || key == 127) keyPressed(key); return; }
         if ((mode == 17 || mode == 16 && net.social.opened || mode == 0 && net.social.opened
                 || net.chat.opened && net.chat.lobby())
@@ -4498,6 +4506,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     boolean roomKitContext(){return !presentation.settings&&!net.social.opened&&!net.create.opened&&!net.chat.opened&&!net.inBattle&&(mode==10||mode==19||mode==16&&net.logged&&net.roomId>0&&net.phase==0&&!dungeon.picker&&!dungeon.rewardsOpen);}
     protected synchronized void pointerPressed(int px, int py) {
         int mappedX=pointerX(px,py),mappedY=pointerY(px,py);px=mappedX;py=mappedY;
+        if(presentation.boot<2){presentation.pointer((px-ox)/s,(py-oy)/s);repaint();return;}
         if(net.soloSearching()){int sx=(px-ox)/s,sy=(py-oy)/s;if(sx>=5&&sx<149){if(sy>=200&&sy<212)net.soloBot();else if(sy>=212&&sy<229)net.cancelSolo();}return;}
         if (typing.pointer((px-ox)/s,(py-oy)/s)) { repaint(); return; }
         if (mode == 1 && powShotPending)
@@ -4748,6 +4757,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void pointerDragged(int x, int y) {
+        if(presentation.boot<2)return;
         if(popup.rangeOpen())return;
         if(quests.opened||quests.guide.opened||quests.guide.tour.locked()){pressTouch=-1;held=cameraHeld=fireKey=0;return;}
         int mappedX=pointerX(x,y),mappedY=pointerY(x,y);x=mappedX;y=mappedY;
@@ -4776,6 +4786,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     protected synchronized void pointerReleased(int x, int y) {
+        if(presentation.boot<2)return;
         if(popup.rangeOpen()){pressTouch=-1;held=cameraHeld=0;return;}
         if(quests.opened||quests.guide.opened||quests.guide.tour.locked()){pressTouch=-1;held=cameraHeld=fireKey=0;return;}
         int mappedX=pointerX(x,y),mappedY=pointerY(x,y);x=mappedX;y=mappedY;
