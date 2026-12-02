@@ -17,7 +17,7 @@ final class RoomMatchmaker {
  // Called under rooms + participating room locks. Solo always owns the battle state.
  void pairSolo(GunnyServer.Room solo,GunnyServer.Session opponent){
   solo.members[1]=opponent;opponent.room=solo.id;opponent.held=0;opponent.armed=true;solo.host.armed=true;
-  solo.requestedMap=-1;solo.map=-1;solo.mapLimit=6;solo.seconds=12;solo.refreshWaiting();solo.start();
+  solo.requestedMap=-1;solo.map=-1;solo.mapLimit=MapCatalog.PVP_COUNT;solo.seconds=12;solo.refreshWaiting();solo.start();
  }
  GunnyServer.Room quickSolo(GunnyServer.Session s){
   synchronized(server.rooms){
@@ -32,7 +32,7 @@ final class RoomMatchmaker {
   }
  }
  GunnyServer.Room newSolo(GunnyServer.Session s){
-  var r=server.new Room(s,-1,0,-1);r.kind=1;r.strict=true;r.mapLimit=6;r.seconds=12;r.refreshWaiting();r.queued=true;r.queueSince=System.currentTimeMillis();s.room=r.id;s.armed=true;s.held=0;return r;
+  var r=server.new Room(s,-1,0,-1);r.kind=1;r.strict=true;r.mapLimit=MapCatalog.PVP_COUNT;r.seconds=12;r.refreshWaiting();r.queued=true;r.queueSince=System.currentTimeMillis();s.room=r.id;s.armed=true;s.held=0;return r;
  }
  void takePrivate(GunnyServer.Room solo,GunnyServer.Room party){
   var opponent=party.host;pairSolo(solo,opponent);party.members[party.slot(opponent)]=null;party.queued=false;server.rooms.remove(party.id);

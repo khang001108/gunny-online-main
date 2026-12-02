@@ -11,8 +11,9 @@ class CombatTracker implements Battle.CombatObserver {
     boolean turnClosed,turnShot,turnHit,turnMiss;
     final Battle.Ball melee=new Battle.Ball();
     static final class Action {
-        int version,turn,owner,x,face,hp,maxHp,pending,rays,resolved,angle,wind;
-        final int[] enemyHp=new int[Battle.MAX_UNITS],enemyX=new int[Battle.MAX_UNITS],rayHits=new int[3];
+        int version,turn,owner,x,face,hp,maxHp,pending,volleyCount,angle,wind;
+        final int[] enemyHp=new int[Battle.MAX_UNITS],enemyX=new int[Battle.MAX_UNITS];
+        final int[] volleyResolved=new int[20],volleyCommon=new int[20];
         int hits,kills;boolean open,normalTriple,nuclear,excluded;
     }
     CombatTracker(Battle battle){b=battle;for(int i=0;i<actions.length;i++)actions[i]=new Action();clearState();}
@@ -31,7 +32,7 @@ class CombatTracker implements Battle.CombatObserver {
     private Action begin(int owner,boolean fired){
         Action a=actions[owner];Battle.Unit u=b.units[owner];
         a.angle=Battle.aimAngle(u);a.wind=b.wind;a.version++;a.turn=b.turn;a.owner=owner;a.x=u.x;a.face=u.face;a.hp=u.hp;a.maxHp=u.maxHp;
-        a.pending=a.rays=a.resolved=a.hits=a.kills=0;a.open=true;
+        a.pending=a.volleyCount=a.hits=a.kills=0;a.open=true;
         a.excluded=fired&&(b.fly||b.freezeShot);
         a.normalTriple=fired&&b.triple&&!b.pow&&!a.excluded;
         int extraUses=0,boostUses=0;
@@ -49,11 +50,13 @@ class CombatTracker implements Battle.CombatObserver {
     }
     public void volley(int first,int size){
         Action a=actions[b.active];if(!a.open||a.turn!=b.turn)a=begin(b.active,true);
-        a.rays=size;a.resolved=0;for(int i=0;i<3;i++)a.rayHits[i]=0;
-        for(int i=0;i<size;i++){Battle.Ball ball=b.balls[first+i];stamp(a,ball);ball.titleRay=size==3?i:-1;}
+        // Separate three-ray groups even when several are airborne together.
+        int group=-1;
+        if(size==3&&a.volleyCount<a.volleyResolved.length){group=a.volleyCount++;a.volleyResolved[group]=0;a.volleyCommon[group]=-1;}
+        for(int i=0;i<size;i++){Battle.Ball ball=b.balls[first+i];stamp(a,ball);ball.titleRay=group>=0?i:-1;ball.titleVolley=group;}
     }
     private void stamp(Action a,Battle.Ball ball){
-        ball.titleAction=a.version;ball.titleRay=-1;ball.titleHits=0;ball.titleResolved=false;
+        ball.titleAction=a.version;ball.titleRay=ball.titleVolley=-1;ball.titleHits=0;ball.titleResolved=false;
         ball.titleLaunchVx=ball.vx;a.pending++;
     }
     public void direct(Battle.Ball ball){
@@ -81,9 +84,10 @@ class CombatTracker implements Battle.CombatObserver {
         if(ball.titleAction!=a.version)return;
         if(a.pending>0)a.pending--;
         if(ball.titleHits==0&&ball.owner==turnActor)turnMiss=true;
-        if(ball.titleRay>=0&&ball.titleRay<3){
-            a.rayHits[ball.titleRay]=ball.titleHits;a.resolved|=1<<ball.titleRay;
-            if(a.rays==3&&a.resolved==7&&(a.rayHits[0]&a.rayHits[1]&a.rayHits[2])!=0){
+        int group=ball.titleVolley;
+        if(group>=0&&group<a.volleyCount&&ball.titleRay>=0&&ball.titleRay<3){
+            a.volleyCommon[group]&=ball.titleHits;a.volleyResolved[group]|=1<<ball.titleRay;
+            if(a.volleyResolved[group]==7&&a.volleyCommon[group]!=0){
                 tripleHits[ball.owner]++;
                 if(a.normalTriple)award(ball.owner,PRECISION,a.turn);
                 if(a.nuclear)award(ball.owner,NUCLEAR,a.turn);

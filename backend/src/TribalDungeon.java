@@ -21,7 +21,7 @@ final class TribalDungeon {
    if(i%2==1){a.name=r.battle==null?"Bộ Lạc Tà Thần":TribalRules.name(r.battle.units[i].npc);a.bot=true;a.owner=null;}
    else if(r.members[i]==null){
     int id=r.selectedBots[i];a.owner=null;
-    if(id>=0){a.bot=true;a.name=GunnyServer.BOT_NAMES[id];a.sex=BotRoster.SEX[id];a.skin=BotRoster.SKIN[id];a.weapon=BotRoster.WEAPON[id];a.custom=true;a.wornMask=BotRoster.MASK;a.look=BotRoster.look(id);a.experience=Progression.botExperience(id);}
+    if(id>=0){a.bot=true;a.name=GunnyServer.BOT_NAMES[id];a.sex=BotRoster.SEX[id];a.skin=BotRoster.SKIN[id];a.weapon=BotRoster.WEAPON[id];a.botId=id;a.custom=BotRoster.custom(id);a.wornMask=BotRoster.mask(id);a.look=BotRoster.look(id);a.experience=Progression.botExperience(id);}
     else{a.name="Đang chờ";a.bot=false;a.experience=0;}
    }
   }
@@ -31,7 +31,7 @@ final class TribalDungeon {
   for(int i=0;i<6;i+=2){
    var u=r.battle.units[i];
    if(!allyPresent(r,i)){u.hp=u.maxHp=0;u.energy=0;u.dead=true;u.human=false;}
-   else if(r.members[i]==null){var a=r.avatars[i];u.human=false;u.dead=false;u.weapon=a.weapon;u.experience=a.experience;u.botStyle=r.selectedBots[i]%4;ItemRules.apply(u,a.wornMask);}
+   else if(r.members[i]==null){var a=r.avatars[i];u.human=false;u.dead=false;u.weapon=a.weapon;u.experience=a.experience;u.botStyle=BotRoster.style(r.selectedBots[i]);ItemRules.apply(u,a.wornMask);}
   }
   TribalRules.setup(r.battle,r.dungeonStage-2,r.difficulty,r.beanSaved);waiting(r);checkpoint(r);
  }

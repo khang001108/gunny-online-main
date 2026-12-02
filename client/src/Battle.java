@@ -5,6 +5,8 @@ final class Battle {
     static final int AIM_RADIUS=60;
     static final int AIM_RAY_LENGTH=78;
     static final int THROW_WINDUP=6;
+    // 45 simulation ticks at 33 ms: 1485 ms between successive volleys.
+    static final int BURST_INTERVAL_TICKS=45;
     static final int FLIGHT_SUBSTEPS=5;
     // PvP uses the same collision-checked physics cadence as dungeons.
     // Preserve substep cadence, collision, damage and render timing.
@@ -144,7 +146,7 @@ final class Battle {
     static boolean validKit(int[] kit){return kit!=null&&kit.length==3&&validKit(kit[0],kit[1],kit[2]);}
     static final class Unit {
         int clothBase=-1,hatDefense=-1,glassLuck=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
-    static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;boolean guided,freeze,fly,homing,powered;int titleAction,titleRay=-1,titleHits,titleLaunchVx;boolean titleResolved;}
+    static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;boolean guided,freeze,fly,homing,powered;int titleAction,titleRay=-1,titleVolley=-1,titleHits,titleLaunchVx,launchSerial=-1;boolean titleResolved;}
     static final class Blast {boolean freeze,powered;int x,y,radius,time,damage,owner,weapon;}
     Battle(Ground ground){this.ground=ground;for(int i=0;i<units.length;i++)units[i]=new Unit();}
     int rand(int n){seed=seed*1103515245+12345;return (seed>>>1)%n;}
@@ -167,6 +169,17 @@ final class Battle {
             if(floor< H-12 && floor>12 && !ground.solid(x,floor-20)){
                 chosen=x;
                 break;
+            }
+        }
+        // Floating PC maps may have no ground in a team's initial random lane.
+        // Keep successful rolls unchanged; search inward only when that lane fails.
+        int floor=ground.surface(chosen,35);
+        if(floor<=12||floor>=H-12||ground.solid(chosen,floor-20)){
+            for(int step=1;step<W;step++){
+                int x=chosen+(actor%2==0?step:-step);
+                if(x<12||x>=W-12)continue;
+                floor=ground.surface(x,35);
+                if(floor>12&&floor<H-12&&!ground.solid(x,floor-20))return x;
             }
         }
         return chosen;
@@ -294,7 +307,11 @@ final class Battle {
             refreshAim(u);
         }
         boolean wasBusy=busy();
-        if(bursts>0&&ballCount==0&&--burstDelay<=0){emit();bursts--;burstDelay=isThrown(units[active].weapon)?THROW_WINDUP:2;}
+        if(bursts>0&&--burstDelay<=0){
+            // Reserve space for the complete volley, never silently lose a ray.
+            if(ballCount+(triple?3:1)<=balls.length){emit();bursts--;burstDelay=BURST_INTERVAL_TICKS;}
+            else burstDelay=1;
+        }
         for(int sub=0,steps=flightSubsteps();sub<steps;sub++)for(int i=ballCount-1;i>=0;i--){
             Ball b=balls[i];if(sub==0&&!b.fly&&!b.freeze)stampTrail(b);b.age++;if(b.homing&& (units[enemyOf(b.owner)].hp<=0||ally(b.owner,enemyOf(b.owner))))b.homing=false;if(b.homing){Unit target=units[enemyOf(b.owner)];int dx=target.x*256-b.x,dy=targetY(target)*256-b.y;int len=Math.max(1,(int)Math.sqrt((double)dx*dx+(double)dy*dy));b.vx=dx*1800/len;b.vy=dy*1800/len;}else{accelerateBall(b);if(b.guided)guide(b);}b.x+=b.vx/4;b.y+=b.vy/4;
             int x=b.x/256,y=b.y/256;boolean hit=!b.homing&&ground.solid(x,y);
@@ -370,6 +387,7 @@ final class Battle {
     }
     void emit(){
         int first=ballCount;Unit u=units[active];refreshAim(u);u.attackTicks=8;for(int n=triple?-1:0;n<=(triple?1:0);n++)if(ballCount<balls.length)balls[ballCount++]=(u.npc==0&&!fly&&!freezeShot?make(u.angle,u.power,n*TRIPLE_SPREAD):make(u.angle+n*7,u.power));
+        for(int i=first;i<ballCount;i++)balls[i].launchSerial=shotSerial+1;
         if(combatObserver!=null)combatObserver.volley(first,ballCount-first);
         shotSerial++;
     }
@@ -388,8 +406,8 @@ final class Battle {
             Unit u=units[i];int dx=x-u.x,dy=y-targetY(u),dist=dx*dx+dy*dy,r=b.radius+(u.npc==3?45:23);
             if(u.hp>0&&(assigned>=0?i==assigned:dist<r*r)&&!(TribalRules.active(this)&&units[b.owner].npc>0&&u.team==units[b.owner].team)){
                 int damage=assigned>=0?b.damage:b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;
-                boolean special=CombatBalance.special(this,b.owner,i,damage,b.x,b.y,b.age);
-                damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age);
+                boolean special=CombatBalance.special(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial);
+                damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial);
                 if(SulanRules.active(this))damage=SulanRules.damage(this,b,i,damage);
                 if(u.god)damage=0;
                 if(lightBotDamage(b.owner,i))damage=Math.min(60,Math.max(1,damage/10));
@@ -550,7 +568,32 @@ final class Battle {
         if(y>=H||y-ant.y>8)return;
         ant.x=x;ant.y=y;ant.walk++;refreshAim(ant);
     }
-    static void botKit(Unit u,int id){u.kit[0]=id%2==0?0:3;u.kit[1]=id%3==0?1:4;u.kit[2]=id%2==0?2:5;}
+    static void botKit(Unit u,int id){for(int k=0;k<3;k++)u.kit[k]=BotRoster.item(id,k);}
+    static int botDifficulty(Unit u){return clamp((Progression.level(u.experience)-1)/15,0,4);}
+    boolean botItem(int id,int reserve){Unit u=units[active];if(u.energy<ITEM_COST[id]+reserve)return false;for(int k=0;k<3;k++)if(u.kit[k]==id&&item(k))return true;return false;}
+    void botSupport(){
+        Unit u=units[active],enemy=units[enemyOf(active)];int rank=botDifficulty(u),style=Math.max(0,u.botStyle);
+        boolean hurt=false;for(int i=0;i<unitCount;i++)if(ally(active,i)&&units[i].hp>0&&units[i].hp<units[i].maxHp*2/3)hurt=true;
+        if(hurt&&botItem(2,30))return;
+        if(u.rage>=100){prop(5);return;}
+        if(u.rage>=50&&rank>0&&botItem(5,90))return;
+        if(rank>0&&!pow&&enemy.hp>enemy.maxHp/3&&(turn+active+style)%4==1)botItem(1,40);
+    }
+    void botAttackItems(){
+        Unit u=units[active],enemy=units[enemyOf(active)];int rank=botDifficulty(u),style=Math.max(0,u.botStyle);
+        if(u.rage>=100&&!pow)prop(5);
+        if(!freezeShot&&!pow){
+            boolean danger=u.hp<u.maxHp/2||Math.abs(u.x-enemy.x)<120;
+            boolean stealth=danger&&(turn+active+style)%4==0;
+            if(stealth&&u.invisible==0){if(!botItem(0,90)&&teams)botItem(3,90);}
+            else if(rank>0&&(turn+active+style)%3==1)botItem(4,90);
+        }
+        if(freezeShot)return;
+        int tactic=enemy.hp<450?2:(turn+active+style)%3;
+        if(tactic==0){prop(0);if(rank>0)prop(2);}
+        else if(tactic==1){prop(1);if(rank>0)prop(2);}
+        else{prop(2);if(rank>=2)prop(2);}
+    }
     void botTurn(){if(units[active].npc>0){npcTurn();return;}
         if(botPowQueued)return;
         botActing=true;
@@ -558,12 +601,7 @@ final class Battle {
             Unit u=units[active],enemy=units[enemyOf(active)];botWait++;
             if(botWait==1){botBlocked=0;if(u.hp<=(dungeonStage==0?u.maxHp*2/5:u.maxHp-DungeonBalance.heal10(u))&&u.heals>0)prop(3);}
             if(botWait==13&&dungeonStage==0){
-                // Prefer healing equipped team items when there is meaningful damage.
-                boolean hurt=false;for(int i=0;i<unitCount;i++)if(ally(active,i)&&units[i].hp>0&&units[i].hp<units[i].maxHp*3/4)hurt=true;
-                for(int k=0;k<3;k++)if(u.kit[k]==2&&hurt&&u.energy>=ITEM_COST[2]+90)item(k);
-                for(int k=0;k<3;k++)if(u.kit[k]==5&&u.rage>=50&&u.rage<100&&u.energy>=ITEM_COST[5]+90)item(k);
-                if(u.rage>=100)prop(5);
-                if(!pow&&u.botStyle==2&&enemy.hp>enemy.maxHp/2&&u.energy>=ITEM_COST[1]+90)for(int k=0;k<3;k++)if(u.kit[k]==1){item(k);break;}
+                botSupport();
             }
             if(botWait<=12&&u.energy>=(dungeonStage==0?112:92)){
                 int distance=Math.abs(u.x-enemy.x),toward=enemy.x<u.x?-1:1,near=u.botStyle==1?65:u.botStyle==0?145:95,far=u.botStyle==1?160:u.botStyle==0?260:220,direction=distance<near?-toward:distance>far?toward:0;
@@ -574,15 +612,11 @@ final class Battle {
                 int oldAngle=u.angle;aim();if(dungeonStage>0&&error(u.angle,u.power)>3600){next();return;}boolean badPosition=Math.abs(u.x-enemy.x)<85||u.y-enemy.y>35||botBlocked>=6||error(u.angle,u.power)>1600;
                 if(badPosition&&dungeonStage==0&&!pow&&!freezeShot)botFlight();
                 botTargetAngle=u.angle;botTargetPower=u.power;u.angle=clamp(oldAngle,minLocalAngle(u),maxLocalAngle(u));u.power=0;
-                if(!fly&&dungeonStage==0){botTargetAngle=clamp(botTargetAngle+(u.botStyle==0?rand(3)-1:rand(5)-2),minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+(u.botStyle==0?rand(3)-1:rand(5)-2),1,100);}
+                if(!fly&&dungeonStage==0){int spread=7-botDifficulty(u)*3/2;botTargetAngle=clamp(botTargetAngle+rand(spread*2+1)-spread,minLocalAngle(u),maxLocalAngle(u));botTargetPower=clamp(botTargetPower+rand(spread*2+1)-spread,1,100);}
             }
             if(botWait==21&&!fly&&dungeonStage==0){
-                if(u.rage>=100&&!pow)prop(5);
-                // All actions use the same energy, item and combo limits as players.
-                if(enemy.hp<450)prop(2);else if(u.botStyle==1)prop(1);else prop(0);
-                prop(2);prop(0);prop(2);prop(1);
-                for(int k=0;k<3;k++)if(u.kit[k]==0||u.kit[k]==3||u.kit[k]==4||u.kit[k]==5)item(k);
-                if(u.rage>=100&&!pow)prop(5);
+                // All tactics obey the same equipped-item and energy rules as players.
+                botAttackItems();
             }
             if(botWait>=22){
                 if(botPhase==0){botPhase=1;charging=true;}

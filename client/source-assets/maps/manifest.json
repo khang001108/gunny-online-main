@@ -36,9 +36,32 @@
     },
     {
       "map": 4,
-      "native_sha256": "18676bb05be22dcaab926ab10b683dac6b5445cd83f92ee9ec09f89d19b3e189",
-      "scaled_sha256": "3ad5cc0ccb2606c72aa4b09c9b8650dc7a9a953af29e12714b03e371bd4c9821",
-      "collision_sha256": "f9180ae8fedce23b0638d971de44aaae700c81c523f0d20d6524d05f3bb73390"
+      "pc_id": 1053,
+      "name": "Mộc Diệp Trấn",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1400,
+        755
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "e9e55284ad1d1d3a45adff034217f172e10019b6fd31184ed86856deb7bf7d47",
+          "physics_sha256": "803e81968b85f68528eb9cc85ef170b5800f877b3cfec1998a654f4238070e47"
+        },
+        "fore": {
+          "image_sha256": "11640637150a91d0e31805285f4746b7559061cc3bfeef622e892252b13351c4",
+          "physics_sha256": "a8391eaa977232a4216a748689011a37e10c6967328aaae045510cf613fddba5"
+        }
+      },
+      "source_background_sha256": "67daf58e15dd8b180bfabd6b2210f7ec032368eb698d4bd0ca258fa20effc713",
+      "collision_sha256": "e71938e72be844024fb6a00667121ee79762421c871ff6772c6587285d01d75f",
+      "hard_sha256": "bd5ca60f28b552d6dc60ff63d4fe0ed840efeccd48fdade9c905b3a5a1ec4a3d",
+      "scaled_sha256": "82ed3a85ac730222005c5e9fcb6342a9796bb85947218f13cb064dc6bf93ab5b"
     },
     {
       "map": 5,
@@ -81,6 +104,718 @@
       "native_sha256": "7d89e8883594e1eefbd46b12ceca288bc84a1a1e693c8eea14b26726eb60de7e",
       "scaled_sha256": "1368edbf283bc88b978eab298225eb2b5087a9024c72336c3e5cf96e4d9d710d",
       "collision_sha256": "ba5b03446c6a8bed7af3c86b371a36645c839d4e3850375819c2eebfcaaad2c8"
+    },
+    {
+      "map": 12,
+      "pc_id": 1002,
+      "name": "Đường bay ma quái",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1500,
+        1000
+      ],
+      "diggable": true,
+      "source_fore_sha256": "1ddc679c28018a1843b06f2a18b751671f7ea7fe7383a5795c850eca732fa38d",
+      "source_physics_sha256": "bdc3b51249e95f9954dbc67e1f41e89bc97fb37d88919a20827017af59dad245",
+      "source_background_sha256": "fc91fb4174fcc6d5f287c7a80d8f7a57a6be5049d9229b0b378cb18c3d9edf42",
+      "collision_sha256": "5ba0a2d6482905537d917c7706f2df44d0efc86e4dfd929a99f85a34ad53116e",
+      "scaled_sha256": "1eaadaf8ec61f101668e5ac7d53fa796f8a26ab3bc28de0fa7584848409713ea"
+    },
+    {
+      "map": 13,
+      "pc_id": 1007,
+      "name": "Olympus",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2000,
+        900
+      ],
+      "diggable": true,
+      "source_fore_sha256": "4f2401dbf3b3e83f8bc9e9d677e52cf0b11da09c87b46f43b64563a7c52c843b",
+      "source_physics_sha256": "4729bd9842d70d6b93bd766a64e9dc8f6fbe158b2b93c2520f7ac9782a284305",
+      "source_background_sha256": "3c04a98e944b67e79aaf3d176b4acb24b3b70f86e61d39b64d7fb5fe43c521ef",
+      "collision_sha256": "8b0d5c3240b807ce1985961246635e6a06789f988459fb073d2cbded8f3bcf0c",
+      "scaled_sha256": "9a8fb4d863cf4c0b3feed867aa85201c0f4942634de710bd9d20f9039ab9de22"
+    },
+    {
+      "map": 14,
+      "pc_id": 1009,
+      "name": "Ba Tư huyền bí",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2300,
+        1142
+      ],
+      "diggable": true,
+      "source_fore_sha256": "d6fc1646d5a5d711915d5412cea91eb06b2f6c63f113b8f40fd5087749d0d29f",
+      "source_physics_sha256": "bc2eef5ce04162627348dbd1fb3f5a3370c616ab81113faa869ecf2b4552fb2a",
+      "source_background_sha256": "3455201317e76e626a435a52829e71071d2cab05a961dae77a6f3025ac1d7c9a",
+      "collision_sha256": "2c7285e1106529563e938f2b0adaa311fa576b7199a226146fb89f5726e69d00",
+      "scaled_sha256": "d4c65dc0b5191b316836705eaed8d565e55df04c71fbb5f6d06aef7fc0d3b82d"
+    },
+    {
+      "map": 15,
+      "pc_id": 1010,
+      "name": "Dạ đàm",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2800,
+        1072
+      ],
+      "diggable": true,
+      "source_fore_sha256": "b55461f1f02caa3a2c8479764e21520669fe7dbb1efb0d9528939597378a310a",
+      "source_physics_sha256": "847aa129dfac029a22ea40d9aa0be7f1bf501b280d562565ff017583b150aa9b",
+      "source_background_sha256": "f759bd5e1652a1fd3986dca64aa64919ba548bb51c546148043f32bd9e410ce2",
+      "collision_sha256": "180789596258ba9120918c78ed2e70522c5ffd99e914a8b4087da47e9b64d3f9",
+      "scaled_sha256": "50a1a478ae974661e2c5b8d131f8834ced794dd67737f68fa86293bad1cb7e25"
+    },
+    {
+      "map": 16,
+      "pc_id": 1012,
+      "name": "Đèn lồng vàng",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2692,
+        1477
+      ],
+      "diggable": true,
+      "source_fore_sha256": "581760091e327d3bc637672f47c2e790f29ca47986200f09d4b2b3f91d264f96",
+      "source_physics_sha256": "74c2515f9dc4c1628f1d3f165bc674b5fd14721aaa09caf7225d7afe7723cf1f",
+      "source_background_sha256": "c56256d37eac54514940c9ff5a468055d39bd79a4f5ffee41eda8692ab58432d",
+      "collision_sha256": "b5e5f744007675b436e9da853fb37889f8da1cf54449a03b515d558b4f4ec0b6",
+      "scaled_sha256": "7b746e82bb99f41379183afa596477c28656dd7e58daff314b8bbf46b4086b66"
+    },
+    {
+      "map": 17,
+      "pc_id": 1030,
+      "name": "U tịch trấn",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1100,
+        1334
+      ],
+      "diggable": true,
+      "source_fore_sha256": "c9264a840ab44c81cff1aa4aaba547ade33b8493afd07cec378aee646d430f43",
+      "source_physics_sha256": "ada0af3ff295071b6bacf6080a4599ff96c3ea9c878416f577cb39a16783956a",
+      "source_background_sha256": "9074e63a28f685a239c8a43bdb5086dda68df51481b8799dd39774cb81a02114",
+      "collision_sha256": "b03bbc03ac05f248fab494183106e3c64fa118a819cc0fd0fcc8b7d0d5dee808",
+      "scaled_sha256": "e8cf6549ba838a067f54f8a37e5bc1644dac562b76c8cb19c208698fe76783d0"
+    },
+    {
+      "map": 18,
+      "pc_id": 1029,
+      "name": "Halloween",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2406,
+        800
+      ],
+      "diggable": true,
+      "source_fore_sha256": "5255069de29dc505a7ae9a39d28276239ec0a9c3b341a896080f94aa7af5671b",
+      "source_physics_sha256": "e25d94f301fbf6f6a44b3d81b403f09efc9edf93f1acd0cb66df9a17dddd32fc",
+      "source_background_sha256": "e0334907d1efa81dfd490f0a02accc4f4178c90e86fd64ff05ba101d1e75c666",
+      "collision_sha256": "80b496658b6d89f24781190ce4a8c310732943b386599ec62dc650f34384f1a4",
+      "scaled_sha256": "fed93bdc23c051f951ca33c6ebc047753c1031f01ed9d83cc4e338cf5813b5b3"
+    },
+    {
+      "map": 19,
+      "pc_id": 1023,
+      "name": "Lễ đường",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1577,
+        947
+      ],
+      "diggable": true,
+      "source_fore_sha256": "065970a26a8981d4d61e926d48860825e71d0b4655c3735ed39ed2c597f0594e",
+      "source_physics_sha256": "e2f05f116e8b566bbfe1cb0a975c95e792bc73130119588e3b04f94adbf858aa",
+      "source_background_sha256": "ca52ee7971fac05d4dbe4f384ddcf5bfb805e217f7cbce7ad2b9227657e03c68",
+      "collision_sha256": "ccef1a01bc78cf1b04c0849f973651749faad16bb0441629691fb3e335c288f6",
+      "scaled_sha256": "54246ab14f862a104263caee915d0e0048091846dc1f3fcc081cd58e6b818171"
+    },
+    {
+      "map": 20,
+      "pc_id": 1028,
+      "name": "Động Huyền Vũ",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2192,
+        1651
+      ],
+      "diggable": true,
+      "source_fore_sha256": "6bbb4c9ea79fbb1e1023f417c39fe36dcbe290bbd11abe0f885ea4407ca8c9de",
+      "source_physics_sha256": "4e684ae76fbb325d26baa50051a278041521046773594096b4626a1844ed68c9",
+      "source_background_sha256": "1c97a8635b592e2675adf2e700ae3a9e7dd54ed914beb6a1065857f984e27771",
+      "collision_sha256": "695823a91ee10046155736ca63d224fcd931b778dcabf6cb5d032f3a4a815573",
+      "scaled_sha256": "2740bffd18ce996b46d105cfbfe5bbd2ee3ca9e0831978bdbf6775f3531be9c5"
+    },
+    {
+      "map": 21,
+      "pc_id": 1031,
+      "name": "Thành hải tặc",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2428,
+        1253
+      ],
+      "diggable": true,
+      "source_fore_sha256": "a279583a1feb647f23229dbe2ae077d1d152443dc3c6a47920f21f04f94373d0",
+      "source_physics_sha256": "28a68e49a929030b362cfe6f10ea20202afc603d34604a1796eefdb9845ae434",
+      "source_background_sha256": "399599b74d3474805aca1012c29a465ea05788a0c0b86a6bbbbde809606a0ecf",
+      "collision_sha256": "d1fe3312c780649c6e0f32ff9e45c1f3fd93bb63125e471048004e95102881ec",
+      "scaled_sha256": "cd0231276875681faaef9b3ce9685b2cd66b0c7b31ff5d1bd4f382c43bdaf3cc"
+    },
+    {
+      "map": 22,
+      "pc_id": 1032,
+      "name": "Thành Cổ",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2499,
+        1239
+      ],
+      "diggable": true,
+      "source_fore_sha256": "49b19cd00f8a185d9d869a803b3d31ac40ca322e27e3a16b2966f2d8c2bf81ac",
+      "source_physics_sha256": "143976bbc71c8c79a17bce9e447659ee687287df729aac9d579dd62d2e02da81",
+      "source_background_sha256": "27f6f8d50fd5487ef45c8ff8a52edadcf5556e6b4c8dec71477629c90fb5273b",
+      "collision_sha256": "7f54fef6d404f020ad7c044acca26ea854a46ccccc937e22b130a795eb327b3b",
+      "scaled_sha256": "52eab1b89a8204fbc3e67b4dd1a823f94d99fba09abc3fee7682bfcfadca1b19"
+    },
+    {
+      "map": 23,
+      "pc_id": 1034,
+      "name": "Maya hoang tàn",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1400,
+        1800
+      ],
+      "diggable": true,
+      "source_fore_sha256": "1e92e668309b9d44fd1d39689a50576b9b24fbc7261a4b5fdfb8b77a8692efb9",
+      "source_physics_sha256": "9d3c565febe914543b00878d20186778e997c357750c49e184afbb988bc0cf0c",
+      "source_background_sha256": "cafa4964595d41541b82569ec696a438bb2fddb050b112a258e49e7f1c64b030",
+      "collision_sha256": "5d848f8b2db5af3590ed60c5375cc76ecc380d4e0a366b88f8bb3714fdb7aee8",
+      "scaled_sha256": "257dfdf32acac2a49b182780e78865e6f21fae8503c10f6b6302e5d7ca508886"
+    },
+    {
+      "map": 24,
+      "pc_id": 1038,
+      "name": "Ưu linh quỷ thành",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2100,
+        1515
+      ],
+      "diggable": true,
+      "source_fore_sha256": "0d3fe7f3275de00fe48182cedf5dbed6140019029caa843e3df5d4610f1f4e06",
+      "source_physics_sha256": "816bde89a4407a6bd3c72befa0e73a07368a18e937bb0e90083bc6c0455aa23f",
+      "source_background_sha256": "4571de4c45467cb1fe48b5399bfbeec931d0e8c59fded6fb50d6f7716b3a966a",
+      "collision_sha256": "37fa7cc8c1a2e31c832f6124ccfaf61eb64c06b99805e27993cb02e1e666b53e",
+      "scaled_sha256": "72e2f8c46bd22b47ccfbb4db62a9fe40bd0d78c94449970041c201d80509bb8d"
+    },
+    {
+      "map": 25,
+      "pc_id": 1037,
+      "name": "Cầu vận hà",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2050,
+        1100
+      ],
+      "diggable": true,
+      "source_fore_sha256": "6e31b3718dbdf8489e1e49977250e87989463741b207a469da78b10936f98b92",
+      "source_physics_sha256": "fdb13236e6e5866f72ff4599bb04178b1ecb80f5ac8ee55c9ffafe9e3c201201",
+      "source_background_sha256": "b4ffce8445cfd24c54e9931d24e55fbeb82c2668233577214a80326bc0c59c2c",
+      "collision_sha256": "3064ffa67f2b272211a0ccb1849f1ca544c0adfc407041f0dd19b73c982e1fd2",
+      "scaled_sha256": "0e5dfbfd2bb72f32ab97b71e9abd37afaf9bd99dcd34701691dcf07d8db71e95"
+    },
+    {
+      "map": 26,
+      "pc_id": 1036,
+      "name": "Cầu không gian",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2000,
+        1023
+      ],
+      "diggable": true,
+      "source_fore_sha256": "e4b8a60848beb553514e3b6f1e5def623c854e804c60ce7bbe3d03b6e561a0aa",
+      "source_physics_sha256": "a44462509a65be948ebb157308b0fa39c2c41098ffd2533caba33b548abd6a9c",
+      "source_background_sha256": "8b49454a6f3f1b5976af9c04f73d073a31741f1f82cf7444d5d57d784dababb8",
+      "collision_sha256": "92551114bf0e1eae6a6ee210f172ecb0d6ba8c7fceedc16f93e403ac88dd66c8",
+      "scaled_sha256": "326bb087b301da6b8e6436dec31288e3be0f374c6ae8f61deaa7f0749d2e9338"
+    },
+    {
+      "map": 27,
+      "pc_id": 1039,
+      "name": "Côn Luân tiên cảnh",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2460,
+        1128
+      ],
+      "diggable": true,
+      "source_fore_sha256": "33496806343cafe1d436db19c2bd9dbb1bc829d8962bb860fa57502948f650d6",
+      "source_physics_sha256": "7efe9e465815d5357645ed6679ef15975ca8aade26f0dddbe2efdcd3461c9642",
+      "source_background_sha256": "d9870a163f072c05e4f366f910040de7def125380761a7044e64bd81cc2eb3fa",
+      "collision_sha256": "e7ab6f79cedc31f2d201ff5ca67e399ee4455c124edbdf0d7cac8706be0e0238",
+      "scaled_sha256": "0caf4b0835bc55a344f3cb1ee5bbe1449d448da807cfede9ff1e497360e21444"
+    },
+    {
+      "map": 28,
+      "pc_id": 1048,
+      "name": "U tịch trấn (nhỏ)",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1100,
+        1334
+      ],
+      "diggable": true,
+      "source_fore_sha256": "c210e4f427cd5118b441392808219165a86fb65324e1e8d36149ae2fd89ab39d",
+      "source_physics_sha256": "2ed62f1af5e3e8d7236a930073695111bf4a579e64013bc3821600591f1a6149",
+      "source_background_sha256": "67e9bf6c6d7d75a016fc517fc5aebbdcc39161c469d64854d7bcf835e132aca2",
+      "collision_sha256": "aa2cd767354b6aa46b082140ce4798aa3f9174b303b2a23e24b5445816a8ab43",
+      "scaled_sha256": "186be7eb0da7c620d154ae03f6175d6d017471cadacd46cb1378650e60477816"
+    },
+    {
+      "map": 29,
+      "pc_id": 1040,
+      "name": "Cối xay gió",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1317,
+        992
+      ],
+      "diggable": true,
+      "source_fore_sha256": "6ff5a00db4ba867906355a5aba307c4c756f81ab0bf8fd3fe27ab3ec3d17ef06",
+      "source_physics_sha256": "84e6d1cba611cb460e34c18fcdb2e7b6e9524490539d532776aa4ce90072f97c",
+      "source_background_sha256": "31c9db37d241245db30bf309d630122d100ee9c3936a96cda31285efef9acc73",
+      "collision_sha256": "ec8f647e53a6ff40cdfa63fb9a047bc840d4d860897089c4e316b0924aa907fd",
+      "scaled_sha256": "013b3096d71a9d8591e9d073600fd981e309e4a57eb1cf1449385a6a6362daca"
+    },
+    {
+      "map": 30,
+      "pc_id": 1059,
+      "name": "Vườn yêu",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2100,
+        1281
+      ],
+      "diggable": true,
+      "source_fore_sha256": "44d786ccb37f03c18a1b5886f8e8d2ac6afc993652adef482d6e3c9667aa7cf4",
+      "source_physics_sha256": "6b2da54bbcd09dd59ebd20dadca2fcfd0b3bb65b133ad5715b51869642d4f56d",
+      "source_background_sha256": "6ecfb78f5e1f78430359835ba9ba629f0cc7cd3d27e3bba4f6415b68c2341877",
+      "collision_sha256": "3b0ae5991600dc4993fb59ef0995c66f8bc924316216386bf54d41630e789f90",
+      "scaled_sha256": "78979e2afe5577e16e9753e694f5830e21dd7e52bf8467ae10c4cdb7f8f2ff0c"
+    },
+    {
+      "map": 31,
+      "pc_id": 1060,
+      "name": "Vườn hoa",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1728,
+        1205
+      ],
+      "diggable": true,
+      "source_fore_sha256": "8faaae7ed0784fefd131ccb5d6c7483068ca04ceed87b2a1375cd413cf8aa407",
+      "source_physics_sha256": "ff60d56049a1407e59fcc0acc78b707d5d5d28497ed1ae882a27c4c46e6a1381",
+      "source_background_sha256": "ea0b31b7e897e07eedc17c696d36b84003704eff587df75a11f74491971df726",
+      "collision_sha256": "de8679b2cbaa2a993e7f41ba2db8b7035d1afc93bdf70000b9a15305cd95c0bc",
+      "scaled_sha256": "5975fea5369d140368012332573d338b5ca888636935ed1c31ef383094b0fe59"
+    },
+    {
+      "map": 32,
+      "pc_id": 1061,
+      "name": "Vườn linh thú",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1872,
+        1256
+      ],
+      "diggable": true,
+      "source_fore_sha256": "5acb8ebbdee25b31341d61ca4125f6b43c5d31c8fe05caaa7d16f6705beb5df6",
+      "source_physics_sha256": "c1c7355b9d5af9c686da530e678fb7d2a897ad6cf72ff1e4805899d8ca01229b",
+      "source_background_sha256": "ee09c6955a165218969f1d6e50de4db41657b5ab0c1b72029094f6719de77d60",
+      "collision_sha256": "2b2ddcdd97a7e18fbcb52b8910cacfe0e8e1f94d4fb48338678e38aee2ba4dab",
+      "scaled_sha256": "e9c31f454bd23985ad827135d9c66cbff5bfb1f8a643be8c807a9404c9eb6aed"
+    },
+    {
+      "map": 33,
+      "pc_id": 1064,
+      "name": "Chợ Bến Thành",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1995,
+        1278
+      ],
+      "diggable": true,
+      "source_fore_sha256": "3334050b683e5e52de16fbc976e692850c0d8ee35c62064a3f978bef1d2c00b7",
+      "source_physics_sha256": "938cb615d89c2ab2b679a3c59ac1fc5984ade1d380d2d35dc776763af4a59639",
+      "source_background_sha256": "759370b98f981def25f570bb09399fdc518fcb0af7704e807f36710838c4b43e",
+      "collision_sha256": "f42c0a8aadb931144edd45e4be8fbe9c35d71c7824259eea8328ef803a35201c",
+      "scaled_sha256": "1dd950b07788117baffeaae1163e50f6b30e65ceb3f55932f80aeb397aa16f60"
+    },
+    {
+      "map": 34,
+      "pc_id": 1063,
+      "name": "Hồ Hoàn Kiếm",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2268,
+        1350
+      ],
+      "diggable": true,
+      "source_fore_sha256": "2412d98c4baa4bbc96accac56ca4546ebfd4b2fa9930ec37a87636bf9fb69621",
+      "source_physics_sha256": "1a419a40ae207ec15d2bd067cab9374dc286dc2a606ea5bfb0b58627070f40e0",
+      "source_background_sha256": "314d38ea0fcfa12e0f454ee53fd31d138de464675c13bd4d71cdc7d360345080",
+      "collision_sha256": "45d16ced917ca23fbb0c4a4d00e410ae5b1d29e54c249ffd55765f17bf02d656",
+      "scaled_sha256": "2ea1cb9282dc6baa13a7a0ade7dd68c7a7508fcb37132bade7221056bec38454"
+    },
+    {
+      "map": 35,
+      "pc_id": 1062,
+      "name": "Vũ trụ",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1928,
+        1200
+      ],
+      "diggable": true,
+      "source_fore_sha256": "a426ca77e35fbacb5853d026eb9c0293769822b16c2125e3280759855dcc42d7",
+      "source_physics_sha256": "85ca59cfbc55c54f0ef7c66d7deb303747c4605a71ebefdda18c346d5bc01ef7",
+      "source_background_sha256": "7413aca1a75199c30eb56d0cac72c2f425e44eea2f655c0173d9116258f013c4",
+      "collision_sha256": "4cb41e73448ca1053f732a35e89ff51ac4befcf037a67087f10d20e4d39ab413",
+      "scaled_sha256": "d291659b0e788dde419685262a3980f7378a4d1bdbfc827cf8da2301b9f321f5"
+    },
+    {
+      "map": 36,
+      "pc_id": 1065,
+      "name": "Ngưu lang chức nữ",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2268,
+        1276
+      ],
+      "diggable": true,
+      "source_fore_sha256": "e6786a0f11af38987dc1a9a2df03ee28eef9e3dade42dd0d644452e91f609f93",
+      "source_physics_sha256": "74d31f81810dd47c55d7f26802784ce3ae129f5532d264f460d77966311f9cf4",
+      "source_background_sha256": "fc74239c051a1ce66d5a00ecee12cb94ebdf129fe6bffa30317888a24e8aff5f",
+      "collision_sha256": "715b16729b3f52568a3cf31a482d9d80e91762605052ec259a5f254f1865abe8",
+      "scaled_sha256": "b271b6c9860bee09c68c5a928f2f3f380ae286e3d6eb7c0aa71a034a17d0d578"
+    },
+    {
+      "map": 37,
+      "pc_id": 1066,
+      "name": "Hang động ngàn năm",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2268,
+        1286
+      ],
+      "diggable": true,
+      "source_fore_sha256": "5a519b5e695773cdcf6c61f4102f295aee9c58ca49dab49ec9b80f6d86ae89d9",
+      "source_physics_sha256": "a728cc2fd9b2640df30274fb01c936a6883b5dfe65e9b704e7faf981d102c161",
+      "source_background_sha256": "e3072285d345a5c012e58fbdd4c188d8e3396d380e53a0d0e6aa290cf9c9d3d5",
+      "collision_sha256": "a2e7e1c5b708490a50623f319fe1a8ff9235e897c1b033133bb8e5a90007a7ea",
+      "scaled_sha256": "a4cc78f972ffea50b5a276441be6e5db77a17dbdb79caaebb3f5095a3fe2f308"
+    },
+    {
+      "map": 38,
+      "pc_id": 1067,
+      "name": "Đại hiệp cốc",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2084,
+        1769
+      ],
+      "diggable": true,
+      "source_fore_sha256": "dcea661bdf021ff12fde9a9503e03310a16cadf6e727c81d484262659954444b",
+      "source_physics_sha256": "7cf474e5c7b614b4a6ac9b33c0bb7b1ad0cac2e1d881b74ea5531fd9e02a738e",
+      "source_background_sha256": "ba5f932f27609237c5520f59d9ebbf7c4ea9daa09486fe51b0890e32eedc7fa6",
+      "collision_sha256": "90d3c5c523a6bba6fd69e1e848d67834c692c0a7fc537d941720052be65a9d7c",
+      "scaled_sha256": "4fb587dd1d5ba0ef753d58ea01882399a8752caadc92fda357731c7d0a42db0e"
+    },
+    {
+      "map": 39,
+      "pc_id": 1072,
+      "name": "Boong tàu",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1500,
+        811
+      ],
+      "destruction": "no_dig",
+      "diggable": false,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "617ca4fdc8841b9801231d333523d6196692a5c575e60087a5bfba9265595e8e",
+          "physics_sha256": "cbc6803e695195556bd947c6fee429fb8516a0d7fcded5b83ee57eed2a9a03aa"
+        }
+      },
+      "source_background_sha256": "86ee1963941eb7b7490d178840d627e1f5fec62ad1aa51b8ed6ac664bf610b06",
+      "collision_sha256": "c9fa038ab1100f3aaf65bdcb4d8e6a912ea31f9a5fa0d327ebe6bfef8fbbd627",
+      "hard_sha256": "c9fa038ab1100f3aaf65bdcb4d8e6a912ea31f9a5fa0d327ebe6bfef8fbbd627",
+      "scaled_sha256": "1701b687afa790abb3f302daa3a6937c994bbe4cf38d73ddd80fbe989beea1c4"
+    },
+    {
+      "map": 40,
+      "pc_id": 1003,
+      "name": "Công trường",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1272,
+        950
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "ff098fd20d088b307de7776608ca97a6f76cef738a877e8b3bb46e6e0f8c0b0b",
+          "physics_sha256": "c797eb34c269a2dc8bd01c7b52fe48bcef17882b6cc50c00ee04e9e45fe82852"
+        },
+        "fore": {
+          "image_sha256": "717fd9f2110c93e8fee448863ce895a3c3cf80dd3ab05005409d1bd2d318cca8",
+          "physics_sha256": "5d517d7e5ce81018dcb9dce390e7a05950336b6ac6f14924e90d982a21766d04"
+        }
+      },
+      "source_background_sha256": "87439f0e9f396008120eaf2ec31358de204816e161400484dca9baaf4b73f385",
+      "collision_sha256": "0a93ec221924df597386161f18cefa144cf2e62eb6d90b9baf1eaf377284f0a7",
+      "hard_sha256": "f3f756f78899fd294527baa08b5d7ed163e9f28a2a1a2acab8de2c53618e380a",
+      "scaled_sha256": "ee5a9429007d4948806c501d3d70f834f9e5f588cd57d03ebb90200f28f7ae2e"
+    },
+    {
+      "map": 41,
+      "pc_id": 1050,
+      "name": "Xương rồng viễn tây",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        1400,
+        647
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "b265f1a0b06f652510eb84d0cf4bb10cfd1ac9e46d9bbc23a71884073558a3f8",
+          "physics_sha256": "68bfbe09caf11064554bcbedb880a56915ebcf82610fbe18f31de9c6b505fc7d"
+        },
+        "fore": {
+          "image_sha256": "3ee304eb3de00b2900c9030aa1361dc56cf95179d05f1b0547153424cc6ad911",
+          "physics_sha256": "deb7c66e9e17cc0bed4016b1aa516c675e0d86ff0f7d8e7531a7a535beee67b2"
+        }
+      },
+      "source_background_sha256": "72abeb75ba1f219e7fbf13949fc2000a4939396b3b570a6feb3781d0aad27f1b",
+      "collision_sha256": "161a1dc00d1bf98479c6a9775e5817d6ca849b8b48a61e3fe447c81745aa0ce7",
+      "hard_sha256": "46bf8abc8898ee84dfcb3602afaba45211f78cce9c37c7e2f19e2740bff0a690",
+      "scaled_sha256": "8f47e03beadb4e7650cb231aef6451001a66f400a3a71445fbc56667100dab22"
+    },
+    {
+      "map": 42,
+      "pc_id": 1014,
+      "name": "Bờ biển ngà",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2106,
+        1500
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "457dbd684e667e7fed1ab039fb157e7b07943334c49a89df70ee011f2a65115f",
+          "physics_sha256": "00e10800ef20d6756527e63902259b21a7a03516f994720b3209060864d3c5e7"
+        },
+        "fore": {
+          "image_sha256": "52b97f039f3a4b334970d4c15fda54f67e7993e613c83bbaccad0c97b44b823c",
+          "physics_sha256": "028c71c2f2dd1cb28852b06c0c546d305c06ed0a7cf07e960677f315f568d56a"
+        }
+      },
+      "source_background_sha256": "36bad872cbb7a3fdcbc135a0e73ab2dea5affd2ec81c0acb162abf94e4c5a682",
+      "collision_sha256": "3ccf22768dd25d84e3c663ab720432f9e07f1f49dc8112b456abb62d9eb1ba8a",
+      "hard_sha256": "c7b2208ddc8b99da7deaf8a400dadd7c922dcb9fbbf74a01558adf2bee2a02a9",
+      "scaled_sha256": "efc0c040f3a7309037c95bef021fb5c86fe5246651ba4232454fc82b80c9d27a"
+    },
+    {
+      "map": 43,
+      "pc_id": 1026,
+      "name": "Xe lửa",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2430,
+        1134
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "8633ff4de85f6c9ea955ac3e2c103c74179f8b1a72bc550039b2e1518f37bb86",
+          "physics_sha256": "ba9d2c59dab9cab19c30912837b9158967ecf0e20ccde947052c90866226950b"
+        },
+        "fore": {
+          "image_sha256": "1926f8df31b695da4e046bcec26d5f9f1f31a0ace39e16f143a1d93b3c3d55e2",
+          "physics_sha256": "7d783afed4575dda3d7c2183494bb4c33d669907fe4dd368a8ef6984ee1e51c5"
+        }
+      },
+      "source_background_sha256": "a22cd4df0952486a78c24cffcf2917575054bbf38c3a1645bd3ff83dc3f88bd3",
+      "collision_sha256": "1d88fc65219a075b90a9299d8136339e04fdce12d8c61f49af4616ad7c6d5304",
+      "hard_sha256": "4a538fea90d0cd85b0ce54c87a94e9941e5e704e201461cb96ec54d80acedce2",
+      "scaled_sha256": "e7fdb05b985f3b27dbe274bcfc92191e3e4e486254b228f0f8e4d4f8af265dd4"
+    },
+    {
+      "map": 44,
+      "pc_id": 1027,
+      "name": "Thần miếu",
+      "world_size": [
+        600,
+        330
+      ],
+      "pc_size": [
+        2259,
+        1000
+      ],
+      "destruction": "mixed",
+      "diggable": true,
+      "source_layers": {
+        "dead": {
+          "image_sha256": "1890f160853105b8005b0f1cb965fdc4dd3f01ea092968fdf27ee124077b7c63",
+          "physics_sha256": "41d60927ed0d94f451c29ff89d7979955c7c57ddb251dd61a3a0a52058b74684"
+        },
+        "fore": {
+          "image_sha256": "c89c3ca7837507f25192edafe870379e8a2cbade608001729e5e03588eb404b5",
+          "physics_sha256": "e0752df31b559a040d83ebccaa129cbe217c8e4eb75fed6e33f3afadd0255b02"
+        }
+      },
+      "source_background_sha256": "a0553cf6f93d813ca1614c232dd5bc92244eba5f37f2fdd21314ecd89fdb2ab5",
+      "collision_sha256": "883a62d652957c185950e35b6aee1bafd35b5b30dce07c7ed65b4b4e0ce29aac",
+      "hard_sha256": "805818804dc65a5b5ac2e3e95a22c5ab94fa3e9ef2f9fe31edc35d54e78841ec",
+      "scaled_sha256": "0470df74f8bbde528aab6a8408d7bf5285b4a15a23e73578930177bd0c4acfcb"
     }
+  ],
+  "selected_pc_maps": [
+    1002,
+    1007,
+    1009,
+    1010,
+    1012,
+    1030,
+    1029,
+    1023,
+    1028,
+    1031,
+    1032,
+    1034,
+    1038,
+    1037,
+    1036,
+    1039,
+    1048,
+    1040,
+    1059,
+    1060,
+    1061,
+    1064,
+    1063,
+    1062,
+    1065,
+    1066,
+    1067
   ]
 }

@@ -8,9 +8,15 @@ public final class RoomSettingsCheck {
             ServerCheck.base="http://127.0.0.1:"+server.port();ServerCheck.MODERN=true;
             String host=ServerCheck.account("settings-host@example.test","Chủ phòng"),guest=ServerCheck.account("settings-guest@example.test","Bạn bè");
             int id=ServerCheck.call(host,"create2",out->{out.writeByte(-1);out.writeByte(0);out.writeByte(-1);out.writeByte(12);}).readInt();GunnyServer.Room room=server.rooms.get(id);
-            ServerCheck.ok(room.strict&&room.mapLimit==6&&room.map==-1,"Modern room waits without revealing a random map");
+            ServerCheck.ok(room.strict&&room.mapLimit==MapCatalog.PVP_COUNT&&room.map==-1,"Modern room waits without revealing a random map");
             ServerCheck.failure(host,"start",null,"A modern room cannot start without a human opponent");
-            ServerCheck.call(guest,"join",out->{out.writeInt(id);out.writeByte(2);});ServerCheck.ok(room.map>=0&&room.map<6,"Joining resolves one shared map from all six maps");
+            ServerCheck.call(guest,"join",out->{out.writeInt(id);out.writeByte(2);});ServerCheck.ok(MapCatalog.pvp(room.map),"Joining resolves one shared PvP map");
+            for(int i=0;i<MapCatalog.PVP_COUNT;i++){
+                final int selected=MapCatalog.pvpId(i);
+                ServerCheck.call(host,"roomsettings",out->{out.writeByte(selected);out.writeByte(12);});
+                ServerCheck.ok(room.map==selected&&room.requestedMap==selected,"Room uses stable map ID "+selected);
+            }
+            ServerCheck.failure(host,"roomsettings",out->{out.writeByte(MapCatalog.COUNT);out.writeByte(12);},"Out-of-range map rejected");
             ServerCheck.call(host,"roomsettings",out->{out.writeByte(5);out.writeByte(8);});ServerCheck.ok(room.map==5&&room.seconds==8,"Host can choose the new sixth map and eight-second turns");
             ServerCheck.failure(guest,"roomsettings",out->{out.writeByte(3);out.writeByte(15);},"A guest cannot change room settings");
             ServerCheck.failure(host,"roomsettings",out->{out.writeByte(6);out.writeByte(12);},"Invalid map index is rejected");

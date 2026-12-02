@@ -221,7 +221,7 @@ final class LobbyChat {
         Message m=new Message();m.id=++localSequence;m.body=body;m.emoji=emoji;m.localChannel=target;m.roomLink=link;
         m.localMine=bot<0;m.author=m.localMine?c.playerName:BotRoster.NAMES[bot];
         m.sex=m.localMine?c.gender:BotRoster.SEX[bot];m.skin=m.localMine?c.skin:BotRoster.SKIN[bot];
-        m.custom=m.localMine?c.customLook:true;m.mask=m.localMine?c.wornMask:BotRoster.MASK;
+        m.custom=m.localMine?c.customLook:BotRoster.custom(bot);m.mask=m.localMine?c.wornMask:BotRoster.mask(bot);
         m.look=new int[6];int[] look=MaleFaceCatalog.parts(m.localMine?c.look:BotRoster.look(bot));
         m.portraitKey=m.sex+":"+m.skin+":"+m.mask+":"+m.custom;
         for(int i=0;i<6;i++){m.look[i]=look[i];m.portraitKey+=":"+m.look[i];}

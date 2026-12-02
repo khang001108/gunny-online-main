@@ -24,10 +24,17 @@ def mask(data):
 
 manifest = {'scale_percent': 125, 'native_size': [480, 264], 'world_size': [WIDTH, HEIGHT],
             'characters': 'Unchanged sizes; original sprites and HUD.', 'maps': []}
+manifest_path = NATIVE.parent / 'manifest.json'
+overrides = {}
+if manifest_path.exists():
+    overrides = {m['map']:m for m in json.loads(manifest_path.read_text(encoding='utf-8'))['maps'] if m['map']<12 and 'source_layers' in m}
 archives = [zipfile.ZipFile(ROOT.parent / 'public/downloads' / name) for name in
             ('Gunny-E72-2009-Online-7922.jar', 'Gunny-E6-Online-7922.jar')]
 try:
     for number in range(12):
+        if number in overrides:
+            manifest['maps'].append(overrides[number])
+            continue
         for scale, archive in enumerate(archives, 1):
             for kind in ('land', 'bg'):
                 path = NATIVE / f'{kind}{number}-{scale}.png'
@@ -67,5 +74,10 @@ try:
 finally:
     for archive in archives:
         archive.close()
+manifest_path = NATIVE.parent / 'manifest.json'
+if manifest_path.exists():
+    previous = json.loads(manifest_path.read_text(encoding='utf-8'))
+    manifest['maps'] += [m for m in previous['maps'] if m['map'] >= 12]
+    if 'selected_pc_maps' in previous: manifest['selected_pc_maps'] = previous['selected_pc_maps']
 (NATIVE.parent / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 print('Prepared all twelve 600x330 maps; characters, projectiles and HUD unchanged.')

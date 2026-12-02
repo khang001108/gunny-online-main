@@ -88,14 +88,14 @@ final class OfflineDungeon {
   c.actors[slot] = c.load("bot-look-"+ally);
   c.actorStand[slot] = c.load("bot-stand-"+ally);
   c.versusPortrait[slot] = null;
-  bot.botStyle = ally % 4;Battle.botKit(bot,ally);
+  bot.botStyle = BotRoster.style(ally);Battle.botKit(bot,ally);
   AntCaveRules.placeAlly(battle,slot);
   bot.dead = false;
   bot.hp = bot.maxHp;
   bot.weapon = c.botWeapon(ally);
   bot.experience = Progression.botExperience(ally);
   int[] ranks=new int[ForgeRules.SLOTS];int rank=Progression.botForgeRank(bot.experience);for(int i=0;i<ranks.length;i++)ranks[i]=rank;
-  ForgeRules.apply(bot,ForgeRules.equipped(ranks,c.actorSex[slot],BotRoster.MASK,bot.weapon,c.actorSkin[slot],BotRoster.look(ally)),ranks);ItemRules.apply(bot,BotRoster.MASK);bot.hp=bot.maxHp;bot.energy=bot.maxEnergy;
+  ForgeRules.apply(bot,ForgeRules.equipped(ranks,c.actorSex[slot],BotRoster.mask(ally),bot.weapon,c.actorSkin[slot],BotRoster.look(ally)),ranks);ItemRules.apply(bot,BotRoster.mask(ally));bot.hp=bot.maxHp;bot.energy=bot.maxEnergy;
   battle.refreshAim(bot);
  }
  void progress(){

@@ -29,7 +29,7 @@ final class Ranking793 {
     void open() {
         if (!c.onlineAccount()) {
             opened=true;selected=0;releaseArt();count=BotRoster.COUNT+1;
-            for(int i=0;i<count;i++){int b=i-1;id[i]=-i-1;names[i]=i==0?c.playerName:BotRoster.NAMES[b];xp[i]=i==0?c.experience:Progression.botExperience(b);sex[i]=i==0?c.gender:BotRoster.SEX[b];skin[i]=i==0?c.skin:BotRoster.SKIN[b];weapon[i]=i==0?c.equipped:BotRoster.WEAPON[b];wins[i]=i==0?c.wins:0;damage[i]=0;custom[i]=i==0?c.customLook:true;mask[i]=i==0?c.wornMask:BotRoster.MASK;int[] l=i==0?c.look:BotRoster.look(b);System.arraycopy(MaleFaceCatalog.parts(l),0,look[i],0,6);}
+            for(int i=0;i<count;i++){int b=i-1;id[i]=-i-1;names[i]=i==0?c.playerName:BotRoster.NAMES[b];xp[i]=i==0?c.experience:Progression.botExperience(b);sex[i]=i==0?c.gender:BotRoster.SEX[b];skin[i]=i==0?c.skin:BotRoster.SKIN[b];weapon[i]=i==0?c.equipped:BotRoster.WEAPON[b];wins[i]=i==0?c.wins:0;damage[i]=0;custom[i]=i==0?c.customLook:BotRoster.custom(b);mask[i]=i==0?c.wornMask:BotRoster.mask(b);int[] l=i==0?c.look:BotRoster.look(b);System.arraycopy(MaleFaceCatalog.parts(l),0,look[i],0,6);}
             for(int i=0;i<count-1;i++)for(int j=i+1;j<count;j++)if(xp[j]>xp[i]){swap(id,i,j);swap(xp,i,j);swap(weapon,i,j);swap(damage,i,j);swap(wins,i,j);swap(sex,i,j);swap(skin,i,j);swap(mask,i,j);String nm=names[i];names[i]=names[j];names[j]=nm;boolean cu=custom[i];custom[i]=custom[j];custom[j]=cu;int[] l=look[i];look[i]=look[j];look[j]=l;}
             return;
         }

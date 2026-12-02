@@ -1,12 +1,14 @@
 # Khôi phục ảnh vũ khí phóng to từ SRC
 
-Áp dụng trực tiếp cho E6/E72. Bảy món có chỉnh scale trong cấu hình Weapon Studio hiện tại: Tủ thuốc (2), Sấm sét (9), Búa phá đá (10), Tên nỏ (11), Túi vũ khí (13), Bazooka (17), Búa Minotaure (19).
+E72 dùng ảnh dựng trực tiếp từ SRC cho toàn bộ 19 vũ khí đang hoạt động: đạn thường, BPOW, vệt bay và ảnh cầm ở cả hai chế độ. Kích thước đã zoom, góc xoay, frame và điểm đặt ảnh của Weapon Studio được giữ nguyên. E6 giữ bộ ảnh hiện tại, gồm ảnh cầm gốc của bảy món đã chỉnh scale: Tủ thuốc (2), Sấm sét (9), Búa phá đá (10), Tên nỏ (11), Túi vũ khí (13), Bazooka (17), Búa Minotaure (19).
 
-Ảnh cầm được dựng lại từ bitmap gốc của SWF hoặc `image/arm/*/1/0/show.png`. Xoay ở độ phân giải nguồn, sau đó thu về kích thước đích một lần. Không phóng lại ảnh nhỏ đã xử lý. Giữ đủ các tư thế, kích thước logic, vị trí tay và phạm vi ảnh đã căn trong repo. Các khung bay, vệt và nổ ngoài phần BPOW Minotaure giữ nguyên pixel.
+Nguồn là MovieClip/bitmap của SWF hoặc `image/arm/*/1/0/show.png`. E72 lấy mẫu affine trực tiếp từ nguồn với alpha nhân trước, thu về kích thước vật lý cuối và làm rõ chi tiết nhỏ. Không phóng ảnh đạn 14px đã thu nhỏ thành đạn 25–50px. Vùng atlas và mọi bảng frame/offset GWC1 giữ nguyên byte, nên kích thước ảnh giải mã/RAM không tăng. Hiệu ứng nổ và giáo thường 32 hướng giữ nguyên pixel.
 
 Sửa vùng vẽ lớp bàn tay ở lần đầu: dùng đúng bounds nhỏ như các lần lấy từ cache, tránh vùng rỗng toàn thân thành mảng đen che nhân vật/vũ khí trên bộ vẽ MIDP.
 
 `client/config/Weapon-Native-Held.json` lưu phép biến đổi từ SRC cho từng tư thế, bao gồm hash nguồn. Chạy lại không cần suy đoán hoặc căn tay lại. Lần nhập đầu có đối chiếu hình ảnh để tìm hướng nguồn; các ảnh trước/sau đã được kiểm tra trực quan.
+
+`client/config/Weapon-E72-Native.json` lưu riêng phép biến đổi E72 theo vùng atlas cho đạn/vệt/ảnh cầm, kèm hash SRC và bảng hình học đã căn. Script E72 kiểm tra hình học trước khi ghi; nếu đã thay đổi bố cục trong Studio, nhập lại bằng `--calibrate` trên bộ ảnh đã căn và kiểm tra ảnh trước/sau. Không dùng script cũ ghi đè lại phần E72 đã hoàn thiện.
 
 ## BPOW Minotaure
 
@@ -23,8 +25,7 @@ Quả cầu hồng là đạn BPOW thật trong SRC; không thay thành một ch
 Từ gốc repo, dùng Python có Pillow và Java/FFDec hiện có:
 
 ```powershell
-python -B client/tools/weapon_native_held.py --resource D:/gunny/Resource
-python -B client/tools/weapon_minotaure_assets.py --resource D:/gunny/Resource --ffdec D:/gunny/GunnyNokia/tools/ffdec/ffdec.jar
+python -B client/tools/weapon_e72_native.py --resource D:/gunny/Resource --ffdec D:/gunny/GunnyNokia/tools/ffdec/ffdec.jar
 python -B client/build.py --tools D:/gunny/GunnyNokia/tools
 ```
 
@@ -32,7 +33,8 @@ Build thường dùng ảnh đã dựng sẵn, không cần SRC trên máy ngư�
 
 ## Kiểm tra
 
-- Chạy trên JAR cuối: UiWeaponNativeArtCheck đạt 5.037 kiểm tra ở mỗi E72 32 MB/E6 128 MB; mọi vùng atlas, tư thế, lật hướng, ba khung đạn BPOW, vệt chém, kích hoạt theo metadata và cache đều đạt. Khung bàn tay đầu giống hệt khung lấy từ cache.
-- UiHairWeaponArtCheck đạt 6.911 kiểm tra E72 và 7.855 E6, giữ các sửa tóc trước đó.
-- Đối chiếu từng pixel: các section ngoài phạm vi sửa không đổi; mọi khung cầm giữ nguyên kích thước và offset. Tái tạo ảnh lần hai cho kết quả byte giống hệt.
+- JAR E72 cuối: UiWeaponNativeArtCheck đạt 5.037 kiểm tra và UiHairWeaponArtCheck đạt 6.911 kiểm tra với heap 32 MB; mọi vùng atlas, tư thế, lật hướng, ba khung đạn BPOW, vệt chém và cache đều đạt.
+- Chạy lặp bốn lần vào/rời trận, 3.200 khung vẽ trong các cảnh hai người, sáu vũ khí lớn và boss Sulan ở heap 32 MB. Tài nguyên trận cũ được thu hồi; không phát sinh tải lại pack vũ khí trong vòng vẽ.
+- Bảng GWC1 và kích thước atlas của cả 19 pack E72 giữ nguyên; nổ và giáo thường giữ nguyên pixel. Tái tạo ảnh lần hai cho kết quả byte giống hệt.
+- Bộ cài E72 chỉ thay 19 pack hình ảnh. Mọi class và tài nguyên khác trong JAR E72 giữ nguyên; JAR/JAD/ZIP E6 giữ nguyên byte. Không gộp hay ghi đè các chỉnh sửa gameplay đang có trong working tree.
 - Kiểm tra trên bộ vẽ MIDP/giả lập, chưa đo trên điện thoại thật. Ảnh kiểm tra sinh lại trong `client/build/weapon-native-review`; báo cáo nguồn tại `client/source-assets/weapon-combat/`.

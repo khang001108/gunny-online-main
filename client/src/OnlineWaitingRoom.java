@@ -170,7 +170,7 @@ final class OnlineWaitingRoom {
             int pos=hostFirst&&slot<2?1-slot:rank;
             int width=count==1?76:count==2?51:35,height=count==1?92:count==2?70:54;
             int center=(count==1?75:count==2?42+pos*65:26+pos*49)+(!dungeonSearch&&l.kind==1&&l.localSide==1?169:0);
-            if(!searchTried[slot]){searchTried[slot]=true;try{searchParty[slot]=bot<0?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,width,height):c.equipmentPreview(BotRoster.SEX[bot],BotRoster.SKIN[bot],true,BotRoster.look(bot),BotRoster.MASK,width,height);}catch(Exception ignored){}catch(OutOfMemoryError ignored){}}
+            if(!searchTried[slot]){searchTried[slot]=true;try{searchParty[slot]=bot<0?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,width,height):c.equipmentPreview(BotRoster.SEX[bot],BotRoster.SKIN[bot],BotRoster.custom(bot),BotRoster.look(bot),BotRoster.mask(bot),width,height);}catch(Exception ignored){}catch(OutOfMemoryError ignored){}}
             if(bot<0)c.vip.backStatic(c.vip.exp(),c.vip.wing(),center,145,count==1?0:1);
             if(searchParty[slot]!=null)c.img(searchParty[slot],center-width/2,145-height);
             int weapon=bot<0?c.equipped:BotRoster.WEAPON[bot];if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],center+width/3-7,127);
@@ -250,7 +250,7 @@ final class OnlineWaitingRoom {
         String key=player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b;
         try{
             if(portraits[actor]==null||!key.equals(portraitKeys[actor])){
-                portraits[actor]=player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,w,h):c.equipmentPreview(BotRoster.SEX[b],BotRoster.SKIN[b],true,BotRoster.look(b),BotRoster.MASK,w,h);
+                portraits[actor]=player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,w,h):c.equipmentPreview(BotRoster.SEX[b],BotRoster.SKIN[b],BotRoster.custom(b),BotRoster.look(b),BotRoster.mask(b),w,h);
                 portraitKeys[actor]=key;
             }
             if(player)c.vip.back(c.vip.exp(),c.vip.wing(),x+(team?14:26),y+h,team?1:0,false);

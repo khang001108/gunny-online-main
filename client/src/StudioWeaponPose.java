@@ -1,6 +1,8 @@
 /** HF78: offline-baked V7 held frames, shared between both actor genders. */
 final class StudioWeaponPose {
     static final int[] ARM={15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,0,0,15,15,15,15,0,0,4,4,0,0,0,0,0,15,0,0,0,0};
+    // The original V7 calibration uses 45 degrees; aiming changes physics only.
+    static final int FIXED_HELD_ANGLE=45;
     static int phase(int anim,boolean thrown){return thrown?Math.max(0,Math.min(3,anim-18)):anim<=10?0:anim<=12?1:anim<=14?2:3;}
     static boolean gun(int w){return w==0||w==9||w==11||w==12||w==17;}
     static boolean overlay(int w,boolean pow,int phase){return w>=0&&w<20&&(ARM[w*2+(pow?1:0)]&(1<<phase))!=0;}

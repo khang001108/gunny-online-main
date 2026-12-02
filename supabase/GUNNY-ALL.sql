@@ -2024,6 +2024,9 @@ create table if not exists public.gunny_quest_books(
 );
 
 
+alter table public.gunny_quest_books add column if not exists combat_titles bigint[] not null default array_fill(0::bigint,array[6]);
+comment on column public.gunny_quest_books.combat_titles is 'Completed online battles: critical, precision, backward, nuclear, comeback, technique. Updated atomically with the quest receipt.';
+
 create table if not exists public.gunny_quest_receipts(
  user_id uuid not null references public.profiles(id) on delete cascade,
  request_key text not null check(length(request_key) between 1 and 180), created_at timestamptz not null default now(),
@@ -2076,6 +2079,13 @@ begin
  if p_op='load' then return jsonb_build_object('revision',b.revision,'state',b.state);end if;
  if length(k) not between 1 and 180 or length(coalesce(p_data->>'state',''))>140000 then raise exception 'Invalid quest transaction';end if;
  if b.revision<>coalesce((p_data->>'revision')::integer,-1) then return jsonb_build_object('conflict',true);end if;
+ if p_data ? 'combat_titles' then
+  if jsonb_typeof(p_data->'combat_titles')<>'array' or jsonb_array_length(p_data->'combat_titles')<>6 then raise exception 'Invalid combat titles';end if;
+  for i in 1..6 loop
+   if jsonb_typeof(p_data->'combat_titles'->(i-1))<>'number' or (p_data->'combat_titles'->>(i-1)) !~ '^[0-9]+$' then raise exception 'Invalid combat title count';end if;
+   if (p_data->'combat_titles'->>(i-1))::bigint<b.combat_titles[i] or (p_data->'combat_titles'->>(i-1))::bigint>1000000000 then raise exception 'Invalid combat title count';end if;
+  end loop;
+ end if;
  if p_data ? 'reward' then
   if jsonb_typeof(p_data->'reward')<>'array' or jsonb_array_length(p_data->'reward') not in (11,12) then raise exception 'Invalid quest reward';end if;
   r:=array(select value::bigint from jsonb_array_elements_text(p_data->'reward'));
@@ -2108,7 +2118,7 @@ begin
   update public.profiles set owned=owned|unlocks where id=p_user;
   if not found then raise exception 'Missing profile';end if;
  end if;
- update public.gunny_quest_books set revision=revision+1,state=p_data->>'state',updated_at=now() where user_id=p_user returning * into b;
+ update public.gunny_quest_books set revision=revision+1,state=p_data->>'state',combat_titles=case when p_data ? 'combat_titles' then array(select value::bigint from jsonb_array_elements_text(p_data->'combat_titles')) else combat_titles end,updated_at=now() where user_id=p_user returning * into b;
  if k not like 'view:%' then insert into public.gunny_quest_receipts(user_id,request_key) values(p_user,k);end if;
  return jsonb_build_object('revision',b.revision,'state',b.state);
 end $$;

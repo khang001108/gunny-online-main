@@ -431,14 +431,14 @@ final class RoomLoadout {
             drawDungeonMap(online);
         } else {
             int choice = online ? c.net.roomChoice : c.randomMap ? -1 : c.pvpMap();
-            int map = choice >= 0 && choice < PhoneCanvas.PVP_MAP_COUNT ? choice + 1 : 0;
+            int map = MapCatalog.choice(choice);
             if (map == 0) {
                 c.img(randomMap, 220, 147);
                 c.pcCenter((online ? c.net.roomSeconds : c.turnSeconds) + " giây", 266, 181);
             } else {
                 c.img(randomMap, 220, 147);
                 drawMapPreviewImage(map);
-                c.pcCenter(c.pcShort(PhoneCanvas.MAPS[map - 1], 88), 267, 181);
+                c.pcCenter(c.pcShort(PhoneCanvas.MAPS[MapCatalog.fromChoice(map)], 88), 267, 181);
             }
         }
         drawToolbar(online);

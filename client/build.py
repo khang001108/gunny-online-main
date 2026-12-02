@@ -9,6 +9,7 @@ import os
 import time
 import hashlib
 import sys
+import json
 from package_downloads import restore_missing, package
 from retire_asha import retire_asha
 from hall_audio import find_065, find_track, hall_mp3
@@ -37,8 +38,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '67':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF67 (native hair and projectile art patch). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '71':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF71 (four additional male bots). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -53,7 +54,7 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
     intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-required_classes = ('GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+required_classes = ('BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
 subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
 missing = [name for name in required_classes if not (classes/name).is_file()]
 if missing:
@@ -232,6 +233,12 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 if required not in overlays or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale combat title: '+required)
             scale = 2 if 'E6' in name else 1
+            for bot in range(14,len(re.findall(r'"[^"]*"',re.search(r'\bNAMES\s*=\s*\{(.*?)\};',(root/'src/BotRoster.java').read_text(encoding='utf-8'),re.S).group(1)))):
+                for prefix,w,h in [('bot-look-',1296,48),('bot-stand-',40,50)]:
+                    asset = prefix+str(bot)+'.png'
+                    data = overlays.get(asset,b'')
+                    if len(data)<24 or int.from_bytes(data[16:20],'big')!=w*scale or int.from_bytes(data[20:24],'big')!=h*scale or candidate.read(asset)!=data:
+                        raise SystemExit('Missing or stale modular bot outfit: '+asset)
             quest_assets = ['quest-frame.png','quest-dialog.png','quest-arrow.png','quest-scroll.png','quest-book.png']+[f'quest-{kind}{npc}.png' for kind in ('npc','head') for npc in range(3)]
             for required in quest_assets:
                 if required not in overlays or candidate.read(required) != overlays[required]:
@@ -239,7 +246,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
             arrow = overlays['quest-arrow.png']
             if int.from_bytes(arrow[16:20],'big')!=28*19*scale or int.from_bytes(arrow[20:24],'big')!=42*scale:
                 raise SystemExit('Wrong trainer arrow atlas size')
-            for map_id in range(12):
+            for map_id in [m['map'] for m in json.loads((root/'source-assets/maps/manifest.json').read_text(encoding='utf-8'))['maps']]:
                 terrain_name = f'land{map_id}.png'
                 data = overlays.get(terrain_name, b'')
                 if len(data)<24 or int.from_bytes(data[16:20],'big')!=600*scale or int.from_bytes(data[20:24],'big')!=330*scale:
