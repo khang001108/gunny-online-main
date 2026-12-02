@@ -233,15 +233,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         return new int[]{center+(rank==0?-48:48),32,48};
     }
     boolean loadingReady(int actor){
-        if(!onlineBattle())return actor!=0||loadTicks>=60;
-        if(net.controls[actor])return loadTicks>=60;
+        if(!onlineBattle())return actor!=0||localLoadingReady();
+        if(net.controls[actor])return localLoadingReady();
         if(net.bots[actor])return true;
         return net.playerUiCap?(net.loadingMask&(1<<actor))!=0:net.phase==1;
     }
     boolean allLoadingReady(){for(int i=0;i<game.unitCount&&i<6;i++)if(loadingParticipant(i)&&!loadingReady(i))return false;return true;}
-    boolean canFinishLoading(){return loadTicks>=60&&vip.battleReady&&(!onlineBattle()||net.phase==1);}
+    boolean localLoadingReady(){return loadTicks>=60&&vip.battleReady&&(mode!=14||presentation.battleAudioReady());}
+    int loadingPercent(){return Math.min(localLoadingReady()?100:99,loadTicks*100/60);}
+    boolean canFinishLoading(){return localLoadingReady()&&(!onlineBattle()||net.phase==1);}
     void tickLoading() {
         if (mode == 14) {
+            presentation.prepareMap(map);
             if(!onlineBattle()&&popup.pausedOffline)return;
             // Never report ready to the server until local assets have been prepared.
             if(loadTicks==59&&!vip.battleReady){
@@ -366,13 +369,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             img(weapons[game.units[i].weapon],center+width/3-8,127);
             if(loadingReady(i)){
                 if(versusOK!=null)img(versusOK,center-versusOK.getWidth()/(2*s),149);else pcCenter("OK",center,149);
-            }else pcCenter((onlineBattle()&&net.clock793?net.loadingPercent[i]+"%":Math.min(100,loadTicks*100/60)+"%"),center,151);
+            }else pcCenter((onlineBattle()&&net.clock793?net.loadingPercent[i]+"%":loadingPercent()+"%"),center,151);
             pcCenter(pcShort(actorName(i),width+8),center,165);
         }
         pcText(offlineDungeon.active?(offlineDungeon.stage>=3?"Bộ Lạc Tà Thần • Ải "+DungeonRewards.tribalNumber(offlineDungeon.stage):"Huyệt Ma Kiến • Ải "+offlineDungeon.stage):onlineBattle()&&net.roomKind==3?(net.dungeonStage>=3?"Bộ Lạc Tà Thần • Ải "+DungeonRewards.tribalNumber(net.dungeonStage):"Huyệt Ma Kiến • Ải "+net.dungeonStage):game.unitCount == 6 ? "Tổ đội • 3 đấu 3"
                 : game.teams ? "Phòng riêng • 2 đấu 2" : (onlineBattle()&&net.roomKind==1||!onlineBattle()&&offlineLobby.match&&offlineLobby.quickMatch)?"Đấu đơn • 1 đấu 1":"Phòng riêng • 1 đấu 1", 8, 179);
         pcText("Chuẩn bị nhân vật và vũ khí", 8, 190);
-        pcText(loadTicks<60?"Đang tải tài nguyên...":allLoadingReady()?"Tất cả đã OK. Chuẩn bị vào trận...":"Chờ người chơi khác tải xong...",8,201);
+        pcText(!localLoadingReady()?"Đang tải tài nguyên...":allLoadingReady()?"Tất cả đã OK. Chuẩn bị vào trận...":"Chờ người chơi khác tải xong...",8,201);
         if (roomMaps[map] == null) {
             Image original = combatRoomArt("room-map" + map);
 
@@ -1402,7 +1405,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void stop() {
         quests.guide.tour.skipOnExit();
-        presentation.silence();
+        presentation.shutdown();
         if (net != null)
             net.stop();
         alive = running = false;
@@ -1721,6 +1724,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         aimSector = null;
         aimSectorMin = aimSectorMax = -1;
         map = battleMap;
+        presentation.prepareMap(map);
         background = load("bg" + map);
         Image terrain = load("land" + map);
         hardTerrain = new byte[(Battle.W*Battle.H+7)/8];
@@ -4442,6 +4446,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         if (mode == 14) {
+            presentation.prepareMap(map);
             if(!onlineBattle()&&!offlineTest&&!quests.practice.active&&(key=='0'||key==-7||key=='o'||key=='O')){
                 popup.pausedOffline=true;
                 popup.open("Thoát trận","Bạn muốn rời trận đang tải?",new String[]{"Ở lại","Thoát trận"},3);

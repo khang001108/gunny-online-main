@@ -1,0 +1,432 @@
+{
+  "format": "MP3 CBR 24 kbps, mono, 22050 Hz",
+  "tracks": {
+    "053": {
+      "resource": "music-053.mp3",
+      "bytes": 443638,
+      "sha256": "133c6c1b708701e85320fb08effc9bed1868dddea3a8a1dbddd7841a1c589cef",
+      "source": "053.flv",
+      "source_sha256": "ec894b709df755c4dd3b53ed02deaa53742ccae173c7d4d320951578637a7512",
+      "source_bytes": 682126
+    },
+    "054": {
+      "resource": "music-054.mp3",
+      "bytes": 498495,
+      "sha256": "132b5e2c7108ef4cb1975c5d309be7ca828a9b6f4d222df16e7e3f6831fc0e48",
+      "source": "054.flv",
+      "source_sha256": "ed22d87d841565722e07b8c6ba671c0a69bf6e955c720a608eb38bb27bdebe0a",
+      "source_bytes": 766469
+    },
+    "1004": {
+      "resource": "music-1004.mp3",
+      "bytes": 442070,
+      "sha256": "f58063bda0c65ae896c6324bfa01cd360c40a326b7128c74bfc802a790afca51",
+      "source": "1004.flv",
+      "source_sha256": "2a0ee45b053389c9c525a979f7328a4ce9751d45c5cb3574cb7827a8ddbb8ad2",
+      "source_bytes": 679716
+    },
+    "059": {
+      "resource": "music-059.mp3",
+      "bytes": 398106,
+      "sha256": "6b2dbadcc886ec9fa78add6e30815418938c40abd0eb67d4b00f4310be182425",
+      "source": "059.flv",
+      "source_sha256": "c2c08d880de8d3f50c1c8fe5e91131a37242946bfa6683b986792ca11d4a5a12",
+      "source_bytes": 612121
+    },
+    "1035": {
+      "resource": "music-1035.mp3",
+      "bytes": 288000,
+      "sha256": "47e08d138404aab7f74d65e591bce6500f67b5376640358d8bd2a1d7ef96dea4",
+      "source": "1035.flv",
+      "source_sha256": "1d57a34abae53bdf43ab451348c70fc34fdedade80b329688f5fdc95cb2819de",
+      "source_bytes": 442833
+    },
+    "055": {
+      "resource": "music-055.mp3",
+      "bytes": 465737,
+      "sha256": "d296b34cb6bed01c9ba0cadc1b633f614aa757462c505d7924bdfd224a6af960",
+      "source": "055.flv",
+      "source_sha256": "b8b1dcc6cfedb492a5b7fe7a842c2174c5e0f133d32f2017b75087672c011b23",
+      "source_bytes": 716104
+    },
+    "1120": {
+      "resource": "music-1120.mp3",
+      "bytes": 276637,
+      "sha256": "f636388e8067ea176f9f6fc9ea07643866583121b286b2c442208b463bbe873b",
+      "source": "1120.flv",
+      "source_sha256": "d8a17d8d2847ccf49da5caf90a2f6df7cad3d3dd1ee3568a10e4b10dbc2547f5",
+      "source_bytes": 609421
+    },
+    "1121": {
+      "resource": "music-1121.mp3",
+      "bytes": 406727,
+      "sha256": "29566ee47456252b3d429fdf6aee39c4beba9b564a027557bf048ea353b66095",
+      "source": "1121.flv",
+      "source_sha256": "a5dd58dce3736cdef2263aa260bad011caa425571d12af0c4d4c0999d7d7a05f",
+      "source_bytes": 625375
+    },
+    "1124": {
+      "resource": "music-1124.mp3",
+      "bytes": 507585,
+      "sha256": "a478a95260d338488c53f1aca982f284fcef2ec66505db73e9aadba068331ae5",
+      "source": "1124.flv",
+      "source_sha256": "b0392893bd148d1533de1e0e3543ce8f8b4c3d1bc4bbf1365d7be56b63a9067e",
+      "source_bytes": 780184
+    },
+    "1125": {
+      "resource": "music-1125.mp3",
+      "bytes": 377339,
+      "sha256": "ec9696186175aa86d0a6a4c62788cd83cdf5c4e727fadfb1c96f44723d7a75d3",
+      "source": "1125.flv",
+      "source_sha256": "28e131d0c6424d29aa5a4547c7c0238fb33cd52f54c52f6419808c1411c0122a",
+      "source_bytes": 831385
+    },
+    "1126": {
+      "resource": "music-1126.mp3",
+      "bytes": 607190,
+      "sha256": "4d021ec20d64b5189488f12f9e9dbab6b519319f55e2dbe6e3ef24fb3a99415e",
+      "source": "1126.flv",
+      "source_sha256": "5fce03a13069765a6c70bc5869625f42f0193761191c1ed57a565747b5d17aa1",
+      "source_bytes": 933327
+    },
+    "1122": {
+      "resource": "music-1122.mp3",
+      "bytes": 405865,
+      "sha256": "2e6d42273bb407910d7332aa9769fda0d404b937547fe90adaac53ab63c94018",
+      "source": "1122.flv",
+      "source_sha256": "491b3cd319042d440083964b0a82813699ce0b0ad04756868e36c7be55a89187",
+      "source_bytes": 894260
+    },
+    "061": {
+      "resource": "music-061.mp3",
+      "bytes": 421460,
+      "sha256": "fe83d8733cc88dc6a27eca9369bfee4998fa642547574d5c9d7b0348fb2d0dcc",
+      "source": "061.flv",
+      "source_sha256": "4fe273bafe3885669c797ebe9f3d216178ffc921b79ec5168b3289cbe6dcf9c1",
+      "source_bytes": 648027
+    },
+    "1007": {
+      "resource": "music-1007.mp3",
+      "bytes": 502492,
+      "sha256": "13a99a2aa0362fbd1d632611b857642fe6ee5beaa50291b7d30341ddb3a96955",
+      "source": "1007.flv",
+      "source_sha256": "6daffb89f03dc82fd3b754e49a2ef82e271291d38d26b714d9a5f27a92d09911",
+      "source_bytes": 772614
+    },
+    "1009": {
+      "resource": "music-1009.mp3",
+      "bytes": 585012,
+      "sha256": "91031c72ca67e87a25d0f30de5082edfee141b98291b2f4f5a67120c9d600b93",
+      "source": "1009.flv",
+      "source_sha256": "65d1a6bcf45aa8cc288e5d026331b27e72ed1030721c2efac487d627282b7898",
+      "source_bytes": 899489
+    },
+    "1010": {
+      "resource": "music-1010.mp3",
+      "bytes": 485721,
+      "sha256": "0cbc39fcb7fd4b7fb183ff15017877d56fe7835429e3b8f9098bd2197f1f20f9",
+      "source": "1010.flv",
+      "source_sha256": "f0ae22e78859d695da470dfd707f2188a29a20a148981f2c123d82b9f9241494",
+      "source_bytes": 746829
+    },
+    "1012": {
+      "resource": "music-1012.mp3",
+      "bytes": 386978,
+      "sha256": "f2c2d178c357e56a6182fe2875b6c51758d97af873c581746a883d3aa0355d43",
+      "source": "1012.flv",
+      "source_sha256": "20d262156179016da7bb3d096f35db0e6d097b7ccd92ddab30674f7d52c9caa3",
+      "source_bytes": 595012
+    },
+    "1030": {
+      "resource": "music-1030.mp3",
+      "bytes": 485486,
+      "sha256": "34e44954aa5bc2dd49c0965dc094b49dd965124b601206fd3288286d8f563ad3",
+      "source": "1030.flv",
+      "source_sha256": "617e9cc2a7597e80f34dfb9de7ccfe2e1aad329e36aa308131aeaa2ef59a76fe",
+      "source_bytes": 746467
+    },
+    "1029": {
+      "resource": "music-1029.mp3",
+      "bytes": 286041,
+      "sha256": "5c07ed65ae63c4e27f8cdfcdb3202a87aa3ee60c9b24bd1361b1c4b8cddb3892",
+      "source": "1029.flv",
+      "source_sha256": "2552bef9a9e8e1e14ae100373152813b17239a2e8421ff208e73d9d74c12973f",
+      "source_bytes": 439821
+    },
+    "051": {
+      "resource": "music-051.mp3",
+      "bytes": 537365,
+      "sha256": "000e7e84fafd94a82e986e61d82753bee1847653175f9cdd15793fbf0a708825",
+      "source": "051.flv",
+      "source_sha256": "60a98a276435a7eb2328c6189f147e08587b8558b8aa15654f833918d57db8fa",
+      "source_bytes": 826232
+    },
+    "1028": {
+      "resource": "music-1028.mp3",
+      "bytes": 253048,
+      "sha256": "de9b12d32286e04a5e9047d1655b09cdfcab6a53c1ecb885f09beabaf3f49521",
+      "source": "1028.flv",
+      "source_sha256": "c46b56230c53f3555b16f9c5e3bb44609083d1446aa833734fc1c71ebae3d050",
+      "source_bytes": 389095
+    },
+    "1031": {
+      "resource": "music-1031.mp3",
+      "bytes": 250384,
+      "sha256": "b6b303e67827c7ce6576a39ce198ff1598683da53ae30a8fc7e660188d0575b1",
+      "source": "1031.flv",
+      "source_sha256": "d9fa3caec7bf84b019817e0dfcefe71238b82ac3ec5a9cb4b08c0d9138844c7f",
+      "source_bytes": 384998
+    },
+    "1032": {
+      "resource": "music-1032.mp3",
+      "bytes": 291056,
+      "sha256": "198dfae9190e1a580d4e1cc3306064567b9f84d4f6f9a003f7db3889ba68d98f",
+      "source": "1032.flv",
+      "source_sha256": "19bd57785d992225077a4a48642490a08e355f24f4f099d4a43013dcd22c2674",
+      "source_bytes": 447532
+    },
+    "1034": {
+      "resource": "music-1034.mp3",
+      "bytes": 374674,
+      "sha256": "ac31c42692fdfb923dedc9d452bf14c858e55ecabecb8587a1198ae569a9bf04",
+      "source": "1034.flv",
+      "source_sha256": "7454e2e431493c5ed24cc8cbeb3bdced31a32cc68a8855547e57b8fa9638a519",
+      "source_bytes": 576095
+    },
+    "1038": {
+      "resource": "music-1038.mp3",
+      "bytes": 607974,
+      "sha256": "264d29da7d61a07180a821ef3e2fc80b71e1475da572252c628dd792cc3a431f",
+      "source": "1038.flv",
+      "source_sha256": "8a6637205f3b6c609a604221d75a431bd5cf118e662abd9ac6d61e0c719a5a84",
+      "source_bytes": 934793
+    },
+    "1037": {
+      "resource": "music-1037.mp3",
+      "bytes": 344268,
+      "sha256": "43ed1123ac1f3aa151624b7b99b06ccf309515d8cf37156aa29ca65328e310c2",
+      "source": "1037.flv",
+      "source_sha256": "c0673753a8c298ca719a270810f1dfe3ab68d989bb84e09440e3195bf175d0e5",
+      "source_bytes": 529345
+    },
+    "1036": {
+      "resource": "music-1036.mp3",
+      "bytes": 257045,
+      "sha256": "988c9496b5e2d69075531186f1adff66808df91e97674a3800e6a7ba911cb1dc",
+      "source": "1036.flv",
+      "source_sha256": "10bcb7aa1a1ae66dc676761ef826a4e3f3d2537b8a8e163dc4c95db8a7b10032",
+      "source_bytes": 395240
+    },
+    "1039": {
+      "resource": "music-1039.mp3",
+      "bytes": 447164,
+      "sha256": "67c04b4193435e5731b735e6cf6d1e2875681fab41f96004ee97548ee2992aa4",
+      "source": "1039.flv",
+      "source_sha256": "3ef56cf210131d27a270654b4db64285a21799949561b49fe8b3206242f74684",
+      "source_bytes": 687548
+    },
+    "1040": {
+      "resource": "music-1040.mp3",
+      "bytes": 403435,
+      "sha256": "656c97d70338c87a2a0bb3dbaa942853c69f70f78a53120077747093b982bc90",
+      "source": "1040.flv",
+      "source_sha256": "3471494dfa45c1087159fcaaa1784565e508a68cb77ec81a937329d4523a2a4a",
+      "source_bytes": 620314
+    },
+    "1059": {
+      "resource": "music-1059.mp3",
+      "bytes": 400849,
+      "sha256": "a0d6d2c383f6f1f4dba84f21c064e67035726da7373d1378e5b5cd0b41a80fd4",
+      "source": "1059.flv",
+      "source_sha256": "4eaa1baccb38bf0a1a095e936d5ab27fd5cdd6139e2f4bf03112dee91859853b",
+      "source_bytes": 616338
+    },
+    "1060": {
+      "resource": "music-1060.mp3",
+      "bytes": 389643,
+      "sha256": "471194be8d3a85ee90e3697059ede28ef6c907c79792880c2f37de40a6041565",
+      "source": "1060.flv",
+      "source_sha256": "9c23acb2e51a91e8259de0fe5bfb66fb503f022c54cc2c8300a929d968c567ad",
+      "source_bytes": 599108
+    },
+    "1061": {
+      "resource": "music-1061.mp3",
+      "bytes": 341682,
+      "sha256": "26172b73e1895184137b98128089cb1127e6d18eece496255ada5f7a2a90f3d6",
+      "source": "1061.flv",
+      "source_sha256": "bf3283d895fc6dff6e2e19619cc5caac73a29229434ab4b6c6796f9003eafd23",
+      "source_bytes": 525369
+    },
+    "1063": {
+      "resource": "music-1063.mp3",
+      "bytes": 361117,
+      "sha256": "ec1b2de38e437ef676d023afde8f28b8a9b6d2efa4792401992a50af84eff2d0",
+      "source": "1063.flv",
+      "source_sha256": "0cd8c2485b1badd26336120397ea8f8124bdb47d3beea507163ba55d73959cf5",
+      "source_bytes": 555250
+    },
+    "1062": {
+      "resource": "music-1062.mp3",
+      "bytes": 494576,
+      "sha256": "c3f742130f1ee72b31ba286eec980ca74ae35f45f9e02e146d7558f3b26f2779",
+      "source": "1062.flv",
+      "source_sha256": "e7d59da83f9a4fed22c2c967c99cd66da9a9ed1e40e1f127d6fd593864a99163",
+      "source_bytes": 760444
+    },
+    "1065": {
+      "resource": "music-1065.mp3",
+      "bytes": 688927,
+      "sha256": "37087a5a8b0b864edca93baf015ce4ab258624dda97f6c479ed54373bd9d6370",
+      "source": "1065.flv",
+      "source_sha256": "5adeacead14bec0c4cd1868c3d29e2f450e6953bb0203dff3072f2e4114b6774",
+      "source_bytes": 1059259
+    },
+    "1066": {
+      "resource": "music-1066.mp3",
+      "bytes": 458841,
+      "sha256": "6cafc73e3043633e7ef28693fbd0d58ece4e2e82422988c580c4a66b136e4494",
+      "source": "1066.flv",
+      "source_sha256": "105f34da39338ba758b6818db038df11a110deb15ce11ba63bfcdcf4febe9736",
+      "source_bytes": 858134
+    },
+    "1067": {
+      "resource": "music-1067.mp3",
+      "bytes": 299677,
+      "sha256": "8dc43d3413fbd83fbe0d89ea1fd380b9405ebc9ddf7b3fd7084f7cbd55da5723",
+      "source": "1067.flv",
+      "source_sha256": "764c1873cb46ec954b339fe1f4b7422a6796d97c85275edc5f497d731fbb3892",
+      "source_bytes": 460786
+    },
+    "1068": {
+      "resource": "music-1068.mp3",
+      "bytes": 552255,
+      "sha256": "77dc8a03fe9cf53ffb665e1bb7314e66bea109a21859a8db762fcc81d290ae4f",
+      "source": "1068.flv",
+      "source_sha256": "49570be15e8c722ff5f04807a6dea6c4a8f53f451c9b0a8c554bed12172a7142",
+      "source_bytes": 849125
+    },
+    "1003": {
+      "resource": "music-1003.mp3",
+      "bytes": 384470,
+      "sha256": "d60dc1cd8960fd5e2add161d6027071538c6c26257a91f798c83377fe931ec3d",
+      "source": "1003.flv",
+      "source_sha256": "a5b4f791e3779d47fee9dda974cb776bbf4d205de43741340fa9a59637767a27",
+      "source_bytes": 591156
+    },
+    "1033": {
+      "resource": "music-1033.mp3",
+      "bytes": 384392,
+      "sha256": "028ac17c5c22ed31fdf53b6d24bdee670aa96f9c037bb3f3625f1842bbbe7e18",
+      "source": "1033.flv",
+      "source_sha256": "567bf7f54a8a0f22426124e42c61868e14733517613f1e3a563f9940bcf54e93",
+      "source_bytes": 591035
+    },
+    "1014": {
+      "resource": "music-1014.mp3",
+      "bytes": 290508,
+      "sha256": "907804f8eb4d034bf3ccd1f830b4f263ab7264131b4d5248e078076d2d35fdb5",
+      "source": "1014.flv",
+      "source_sha256": "e50c4116d6d802f22178cd3752c3b9a00695dae0c8fafffb7c75d6acfbcfa463",
+      "source_bytes": 446689
+    },
+    "1026": {
+      "resource": "music-1026.mp3",
+      "bytes": 484467,
+      "sha256": "f2abe307d914c82933dbebec3b3e175ca3df774a4631f282c5487fd77197ca07",
+      "source": "1026.flv",
+      "source_sha256": "89248840c492859680550f69ee91a0f897ecf7f81e5029478751bb3617ffa65d",
+      "source_bytes": 744901
+    },
+    "1027": {
+      "resource": "music-1027.mp3",
+      "bytes": 275775,
+      "sha256": "9d0c2a9bf9053908efbef90b1ce12919cb11b8ecf369947f4bd5006c2bfa67e5",
+      "source": "1027.flv",
+      "source_sha256": "9cfb2c7198691b2d1d349906c8c7ec6aac42be81516d5008c26a1696a900502a",
+      "source_bytes": 424037
+    },
+    "062": {
+      "resource": "music-062.mp3",
+      "bytes": 773956,
+      "sha256": "837771134ce2b8baa689e5d72fda4c2d4da798d9916307a4dd52ee8f56ecdeac",
+      "source": "062.flv",
+      "source_sha256": "fb80db832e61db20d3510cb565c2a755c3fe9cfabfe709c82ed3a71d44db9caf",
+      "source_bytes": 2221461
+    },
+    "065": {
+      "resource": "music-065.mp3",
+      "bytes": 419344,
+      "sha256": "17c3bde64ed9843767b5dabaed68ce1742ecf9e937d725b516c2eda438c2df53",
+      "source": "065.flv",
+      "source_sha256": "e334cbba4262aee7cc65c8d02a419b02b08edecfd5533ddc4e5a6d873738e97c",
+      "source_bytes": 644774
+    },
+    "063": {
+      "resource": "music-063.mp3",
+      "bytes": 24607,
+      "sha256": "bbc19b23b641c954ec929dffd6da814eb32e0469436321a7a074832cbfc1a420",
+      "source": "063.flv",
+      "source_sha256": "1dd3baa7004b7e6b099e4e1eb2998962f2ca485fafd7b09a05210bbfa10c47fe",
+      "source_bytes": 37867
+    },
+    "064": {
+      "resource": "music-064.mp3",
+      "bytes": 24372,
+      "sha256": "1713568161e319305f4349b7e1a6faa2ebbe1471d51ff2ac4f2f0acc9451bca5",
+      "source": "064.flv",
+      "source_sha256": "8335b74486ba0b2284602c2db63babe6bf83a8887ddc4c37c4408b38e1cba9d8",
+      "source_bytes": 37505
+    }
+  },
+  "assignments": {
+    "map0": "053",
+    "map1": "054",
+    "map2": "1004",
+    "map3": "059",
+    "map4": "1035",
+    "map5": "055",
+    "map6": "1120",
+    "map7": "1121",
+    "map8": "1124",
+    "map9": "1125",
+    "map10": "1126",
+    "map11": "1122",
+    "map12": "061",
+    "map13": "1007",
+    "map14": "1009",
+    "map15": "1010",
+    "map16": "1012",
+    "map17": "1030",
+    "map18": "1029",
+    "map19": "051",
+    "map20": "1028",
+    "map21": "1031",
+    "map22": "1032",
+    "map23": "1034",
+    "map24": "1038",
+    "map25": "1037",
+    "map26": "1036",
+    "map27": "1039",
+    "map28": "1030",
+    "map29": "1040",
+    "map30": "1059",
+    "map31": "1060",
+    "map32": "1061",
+    "map33": "1061",
+    "map34": "1063",
+    "map35": "1062",
+    "map36": "1065",
+    "map37": "1066",
+    "map38": "1067",
+    "map39": "1068",
+    "map40": "1003",
+    "map41": "1033",
+    "map42": "1014",
+    "map43": "1026",
+    "map44": "1027",
+    "menu": "062",
+    "hall065": "065",
+    "win": "063",
+    "lose": "064"
+  }
+}

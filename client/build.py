@@ -12,16 +12,23 @@ import sys
 import json
 from package_downloads import restore_missing, package
 from retire_asha import retire_asha
-from hall_audio import find_065, find_track, hall_mp3
+from tools.prepare_audio import load_pack
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument('--tools', type=Path, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
-parser.add_argument('--hall-audio', type=Path, help='Exact original 065.flv or its converted MP3; also accepts GUNNY_HALL_AUDIO')
-parser.add_argument('--menu-audio', type=Path, help='Exact 062.flv or converted MP3; also accepts GUNNY_MENU_AUDIO')
+parser.add_argument('--hall-audio', type=Path, help='Retired: use tools/prepare_audio.py --hall instead')
+parser.add_argument('--menu-audio', type=Path, help='Retired: use tools/prepare_audio.py --menu instead')
 parser.add_argument('--code-only', action='store_true', help='Compile and preverify without replacing release installers')
 parser.add_argument('--package-only', action='store_true', help='Package existing JAR/JAD pairs without recompiling')
 args = parser.parse_args()
+# The pack is encoded once from original FLVs. Never transcode an already compressed seed.
+# Updating a track uses tools/prepare_audio.py; normal/manual builds need no ffmpeg.
+audio_assets = load_pack(root)
+if args.hall_audio or args.menu_audio:
+    raise SystemExit('To replace original audio use tools/prepare_audio.py --source <Resource/sound> --hall <file> --menu <file>; then rebuild.')
+print('Verified compressed audio pack: '+str(len(audio_assets))+' songs, '+str(sum(map(len,audio_assets.values())))+' bytes.')
+
 retire_asha(root.parent)
 if (root.parent/'.git').exists():subprocess.run([sys.executable,'-B',str(root.parent/'deploy/setup_git.py')],check=True)
 if args.package_only:
@@ -54,7 +61,7 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
     intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-required_classes = ('BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+required_classes = ('MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
 subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
 missing = [name for name in required_classes if not (classes/name).is_file()]
 if missing:
@@ -156,36 +163,18 @@ def retired_asset(name):
     if name in {'music-hall.mp3', 'auth-logo.png', 'online-button.png', 'online-waiting.png', 'roomlist-font.png', 'auth-background.png', 'teams-room-slot.png', 'online-card.png', 'auth-input.png', 'online-frame.png', 'teams-room-closed.png', 'auth-logo-small.png', 'auth-register-panel.png', 'roomlist-card.png', 'auth-button.png', 'teams-start.png', 'auth-login-panel.png', 'online-classic-frame.png'}:return True
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 
-# Only the original 065 soundtrack is accepted for the lobby/room list.
-hall_source = find_065(root, tools, args.hall_audio)
-hall_data = hall_mp3(hall_source) if hall_source is not None else None
-if hall_source is not None:
-    print('Hall soundtrack 065: '+str(hall_source))
-else:
-    print('[WARNING] 065.flv not found. Put it in client/assets-audio/065.flv or set GUNNY_HALL_AUDIO. Existing verified music-hall065.mp3 in the seed will be retained; otherwise the hall is silent.')
-
-menu_source = find_track(root, tools, '062', 'GUNNY_MENU_AUDIO', args.menu_audio)
-menu_data = hall_mp3(menu_source) if menu_source is not None else None
-if menu_source is not None:
-    print('Menu soundtrack 062: '+str(menu_source))
-else:
-    print('[WARNING] 062.flv not found; retaining the original seed music-menu.mp3 (track number unverified).')
-
 with zipfile.ZipFile(build/'preverified.jar') as code:
     for name in ('Gunny-E6-Online-7922', 'Gunny-E72-2009-Online-7922'):
         jar = downloads/(name+'.jar')
         temp = build/(name+'.jar')
         overlays = {p.name:p.read_bytes() for p in (root/('assets2' if 'E6' in name else 'assets1')).iterdir() if p.is_file() and p.suffix in ('.png','.dat') and p.name!='tribal797-loading-bg.png' and not retired_asset(p.name)}
-        if hall_data is not None:
-            overlays['music-hall065.mp3'] = hall_data
-        if menu_data is not None:
-            overlays['music-menu.mp3'] = menu_data
+        overlays.update(audio_assets)
         seed = next((p for p in (jar, downloads/(name.replace('7922','7921')+'.jar'), downloads/(name.replace('7922','7920')+'.jar'), downloads/(name.replace('7922','7918')+'.jar'), downloads/(name.replace('7922','7917')+'.jar')) if p.is_file()), None)
         if seed is None:
             raise SystemExit('Missing handset asset seed: '+name)
         with zipfile.ZipFile(seed) as original, zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as output:
             for info in original.infolist():
-                if retired_asset(info.filename) or (info.filename=='tribal797-loading-bg.png' or info.filename.startswith(('tribal-npc-', 'tribal-cover-')) or info.filename.startswith(('wing792-','wing793-','wing795-show-')) or re.match(r'vip-wing-[0-5]-(24|44|72)\.png$', info.filename)) or info.filename.startswith('vip-progress') or 'vip-ring-' in info.filename and '-216.png' in info.filename or info.filename.endswith('.class') or info.filename in overlays or info.filename in ('stone780.png','forge780-success.png','forge780-success-slot.png'):
+                if info.filename.lower().endswith((".mp3", ".flv", ".wav", ".amr", ".aac", ".ogg", ".mid")) or retired_asset(info.filename) or (info.filename=='tribal797-loading-bg.png' or info.filename.startswith(('tribal-npc-', 'tribal-cover-')) or info.filename.startswith(('wing792-','wing793-','wing795-show-')) or re.match(r'vip-wing-[0-5]-(24|44|72)\.png$', info.filename)) or info.filename.startswith('vip-progress') or 'vip-ring-' in info.filename and '-216.png' in info.filename or info.filename.endswith('.class') or info.filename in overlays or info.filename in ('stone780.png','forge780-success.png','forge780-success-slot.png'):
                     continue
                 data = original.read(info.filename)
                 if info.filename.upper() == 'META-INF/MANIFEST.MF':
@@ -207,6 +196,9 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     entry.external_attr=0x20
                     output.writestr(entry, code.read(info.filename))
         with zipfile.ZipFile(temp) as candidate:
+            actual_audio = {n for n in candidate.namelist() if n.endswith('.mp3')}
+            if actual_audio != set(audio_assets) or any(candidate.read(n) != b for n,b in audio_assets.items()):
+                raise SystemExit('Missing, stale or duplicate soundtracks in '+str(temp))
             manifest = candidate.read('META-INF/MANIFEST.MF')
             if repair_manifest(manifest) != manifest:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
