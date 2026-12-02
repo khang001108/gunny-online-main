@@ -9,8 +9,8 @@ import os
 import time
 import hashlib
 import sys
-from build_asha import build_asha
 from package_downloads import restore_missing, package
+from retire_asha import retire_asha
 from hall_audio import find_065, find_track, hall_mp3
 
 root = Path(__file__).resolve().parent
@@ -21,6 +21,7 @@ parser.add_argument('--menu-audio', type=Path, help='Exact 062.flv or converted 
 parser.add_argument('--code-only', action='store_true', help='Compile and preverify without replacing release installers')
 parser.add_argument('--package-only', action='store_true', help='Package existing JAR/JAD pairs without recompiling')
 args = parser.parse_args()
+retire_asha(root.parent)
 if (root.parent/'.git').exists():subprocess.run([sys.executable,'-B',str(root.parent/'deploy/setup_git.py')],check=True)
 if args.package_only:
     package(root.parent/'public/downloads')
@@ -46,9 +47,17 @@ if not args.code_only:
 build = root / 'build'
 classes = build / 'classes'
 classes.mkdir(parents=True, exist_ok=True)
+# Always regenerate both intermediate jars. ProGuard 6.2.2 otherwise
+# may reuse an older output when filesystem timestamps compare equal.
+for intermediate in (build/'classes.jar', build/'preverified.jar'):
+    intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java')], check=True)
+required_classes = ('GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
+missing = [name for name in required_classes if not (classes/name).is_file()]
+if missing:
+    raise SystemExit('ECJ missing compiled classes: '+', '.join(missing))
 with zipfile.ZipFile(build/'classes.jar', 'w', zipfile.ZIP_DEFLATED) as archive:
     for path in classes.glob('*.class'):
         archive.write(path, path.name)
@@ -61,6 +70,15 @@ config.write_text('\n'.join([
     '-microedition', '-target 1.2', '-dontshrink', '-dontoptimize', '-dontobfuscate', '-keepattributes Exceptions,InnerClasses',
 ]), encoding='utf-8')
 subprocess.run(['java', '-jar', str(tools/'proguard.jar'), '@'+str(config)], check=True)
+# Verify new preverified output before modifying any release JAR.
+with zipfile.ZipFile(build/'preverified.jar') as verified, zipfile.ZipFile(build/'classes.jar') as compiled:
+    names = set(verified.namelist())
+    missing = sorted(n for n in compiled.namelist() if n.endswith('.class') and n not in names)
+    if missing:
+        raise SystemExit('ProGuard missing compiled classes: '+', '.join(missing))
+    if verified.testzip() is not None:
+        raise SystemExit('ProGuard output CRC error')
+print('Fresh ECJ and ProGuard output verified: '+str(len([n for n in names if n.endswith('.class')]))+' classes.')
 if args.code_only:
     print('Compiled and preverified client classes.')
     raise SystemExit(0)
@@ -193,16 +211,22 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
-            required_classes = ('GameEntry.class','QuestScreen.class','QuestBook.class','QuestData.class','GuideData.class','GuideDialog.class','OfflineQuests.class','QuestPractice.class','CombatTracker.class','GameRelease.class','PvpCardRules.class','CombatTitles.class','WeaponCombatArt.class','WeaponCombatArt$Pack.class','VipSystem.class','WingAttachment.class','WingOneArt.class','WingGroupArt.class','WingBattleArt.class','WingBalancedArt.class','WingPackedArt.class','WingPackedArt$Work.class')
             for required in required_classes:
                 if required not in candidate.namelist():
                     raise SystemExit('Missing wing/release class: '+required)
             if APP_VERSION.encode('ascii') not in candidate.read('GameRelease.class'):
                 raise SystemExit('Wrong GameRelease.class version')
-            for weapon in (0,1,2,3,4,5,7,8,9):
+            for weapon in (w for w in range(20) if w != 6):
                 required = 'weapon-combat-'+str(weapon)+'.dat'
                 if required not in overlays or not overlays[required].startswith(b'GWC1') or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale normal/POW weapon art: '+required)
+            required = 'minotaure-launch.dat'
+            if required not in overlays or not overlays[required].startswith(b'GWC1') or candidate.read(required) != overlays[required]:
+                raise SystemExit('Missing or stale Minotaure launch art: '+required)
+            for sex in range(2):
+                required = f'studio-arm-{sex}.png'
+                if required not in overlays or candidate.read(required) != overlays[required]:
+                    raise SystemExit('Missing or stale arm overlay: '+required)
             for title in range(1,7):
                 required = f'combat-title-{title}.png'
                 if required not in overlays or candidate.read(required) != overlays[required]:
@@ -270,8 +294,6 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         jad.write_text(text, encoding='utf-8')
 if release_errors:
     raise SystemExit('CHUA cap nhat cac ban cai dang bi khoa: '+', '.join(release_errors))
-# Create the separately identified Asha profile from the just-verified E72 JAR.
-build_asha(downloads, APP_VERSION)
 # Both installers have been rebuilt successfully. Check JAD/JAR pairs before
 # removing old release seeds. Never remove unrelated downloads or current files.
 release_suffix = APP_VERSION.replace('.', '')
@@ -303,7 +325,7 @@ for path in sorted(downloads.iterdir()):
         cleanup_errors.append(path.name)
 if cleanup_errors:
     raise SystemExit('Build OK, nhung chua xoa duoc file cu. Dong chuong trinh dang mo file va build lai: ' + ', '.join(cleanup_errors))
-print('Rebuilt and verified E72/E6/Asha302 '+APP_VERSION+' JAR and JAD with canonical filenames.')
+print('Rebuilt and verified E72/E6 '+APP_VERSION+' JAR and JAD with canonical filenames.')
 
 # Release marker checked in Docker. Written only after both builds pass.
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]

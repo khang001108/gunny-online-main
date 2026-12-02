@@ -10,7 +10,7 @@ final class Battle {
     // Preserve substep cadence, collision, damage and render timing.
     static final int PVP_FLIGHT_SUBSTEPS=FLIGHT_SUBSTEPS;
     int flightSubsteps(){return dungeonStage==0?PVP_FLIGHT_SUBSTEPS:FLIGHT_SUBSTEPS;}
-    static boolean isThrown(int weapon){return weapon==1||weapon==2||weapon==3||weapon==4||weapon==5||weapon==7||weapon==8||weapon==10||weapon==13||weapon==14||weapon==15||weapon==18||weapon==19;}
+    static boolean isThrown(int weapon){return weapon==1||weapon==2||weapon==3||weapon==4||weapon==5||weapon==7||weapon==8||weapon==10||weapon==13||weapon==14||weapon==15||weapon==16||weapon==18||weapon==19;}
     // Provisional Java ME tuning, not recovered original-client weapon data.
     static int weaponMinAngle(int weapon){return weapon==5?0:weapon==4?15:weapon==2?20:weapon==7?10:weapon==1?15:weapon==3?10:weapon==9?15:20;}
     static int weaponMaxAngle(int weapon){return weapon==3||weapon==5||weapon==8||weapon==9?90:weapon==4?70:weapon==2?75:weapon==7?80:weapon==1?60:65;}

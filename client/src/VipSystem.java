@@ -9,7 +9,6 @@ import javax.microedition.lcdui.game.Sprite;
  */
 final class VipSystem {
     final PhoneCanvas c;
-    AshaWingArt ashaWings;
     int experience, owned, equipped = -1;
     final int[] cards = new int[13];
     boolean loaded;
@@ -98,7 +97,6 @@ final class VipSystem {
     void clearPackedWings(){
         for(int w=0;w<6;w++)for(int a=0;a<15;a++)packedWings[w][a]=null;
         wingWork=null;
-        if(ashaWings!=null)ashaWings.clear();
     }
     int wingAvailable(boolean essential){
         long free=Runtime.getRuntime().freeMemory()-(c.s==1?(essential?128:512):(essential?1024:3072))*1024L;
@@ -231,18 +229,7 @@ final class VipSystem {
                 battleRings[k][context-1]=preloadSmall("vip796-ring-static-"+k+"-"+size,size*size*4*c.s*c.s,true);
         }
         preparePowRings(ringMask);
-        if(c.lite){
-            // Static native wings for battle and HUD, never decode packed angle atlases.
-            if(ashaWings==null)ashaWings=new AshaWingArt(c);
-            for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0){
-                ashaWings.prepare(w);
-                for(int context=1;context<=2;context++){
-                int size=WING_SIZE[context];
-                wings[w][context]=preloadSmall("wing796-static-"+w+"-"+size,size*WING_HEIGHT[context]*4,true);
-                }
-            }
-            battleReady=true;return;
-        }
+
         preparePackedWings(wingMask);
         for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0)for(int context=1;context<=2;context++){
             int size=WING_SIZE[context];
@@ -346,10 +333,7 @@ final class VipSystem {
 
     void ring(int kind, int context, int frame, int x, int y) {
         int size = SIZE[context];
-        if(c.lite&&context<3&&!battleScreen()){
-            if(staticRings[kind][context]==null)staticRings[kind][context]=c.combatRoomArt("vip796-ring-static-"+kind+"-"+size);
-            c.img(staticRings[kind][context],x-size/2,y-size);return;
-        }
+
         if(context==3){
             // Bpow: fixed full-size frame, behind the cut-in actor.
             // Never load or rotate images while drawing the skill.
@@ -389,14 +373,7 @@ final class VipSystem {
             ring((lv - 1) / 3, context, (int) (System.currentTimeMillis() / 75 % 16), x, feet);
         if (wing >= 0 && wing < 6 && context < 3) {
             int size = WING_SIZE[context], h = WING_HEIGHT[context];
-            if(c.lite){
-                if(battleScreen())c.img(wings[wing][context],x-size/2,feet-h*3/4-wingLift);
-                else{
-                    if(staticWings[wing][context]==null)staticWings[wing][context]=c.combatRoomArt("wing796-static-"+wing+"-"+size);
-                    c.img(staticWings[wing][context],x-size/2,feet-h*3/4-wingLift);
-                }
-                return;
-            }
+
             if (wings[wing][context] == null && !battleScreen())
                 wings[wing][context] = c.combatRoomArt("wing796-show-" + wing + "-" + size);
             c.part(wings[wing][context], (int) (System.currentTimeMillis() / 65 % 20) * size, 0, size, h, x - size / 2,
@@ -435,14 +412,7 @@ final class VipSystem {
         int wing = actorWing(actor);
         if (wing < 0 || wing > 5) return;
         Battle.Unit u = c.game.units[actor];
-        if(c.lite){
-            boolean shooting=c.attackPose(actor)||c.freezeHolding(actor);
-            int slope=shooting?0:u.slope;
-            boolean compact=c.onlineBattle()?c.net.custom[actor]:actor==0&&c.customLook;
-            int pose=WingAttachment.pose(c.unitAnimation(actor),compact);
-            if(ashaWings!=null)ashaWings.draw(wing,outer?1:0,u.face,u.x-c.cameraX+WingAttachment.jointX(wing,pose,u.face,slope),u.y-c.cameraY+WingAttachment.jointY(wing,pose,u.face,slope));
-            return;
-        }
+
         // Match the exact body draw branch in PhoneCanvas: shooting frames are
         // drawn upright, other frames share the terrain rotation about the feet.
         boolean shooting = c.attackPose(actor) || c.freezeHolding(actor);

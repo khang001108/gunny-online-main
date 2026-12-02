@@ -9,7 +9,7 @@ public final class GunnyMIDlet extends MIDlet {
     static final String FALLBACK_VENDOR = "Ronin-Lap";
     static final String FALLBACK_DESCRIPTION = "Gunny Java Online - Tac gia: Ronin-Lap";
     PhoneCanvas game;
-    boolean lite(){return "asha302".equals(getAppProperty("Gunny-Device-Profile"));}
+    boolean lite(){return false;} // Only E72/E6 profiles are supported.
 
 
     String appVersion(){

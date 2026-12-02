@@ -359,43 +359,52 @@
         "1": {
           "atlas_size": [
             512,
-            339
+            341
           ],
-          "decoded_rgba_bytes": 694272,
-          "unique_regions": 246,
+          "decoded_rgba_bytes": 698368,
+          "unique_regions": 238,
           "section_frames": [
             16,
             80,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 252008,
-          "sha256": "0743dc39370839834c62c7a998a9c828b1bd02d6f013808de0cbb92ff816f626"
+          "packed_bytes": 247921,
+          "sha256": "7256ab56bfb5472c8febabcf1639d6193e21cec913e6e71fe8fdd44843affa2f"
         },
         "2": {
           "atlas_size": [
             1024,
-            670
+            674
           ],
-          "decoded_rgba_bytes": 2744320,
-          "unique_regions": 246,
+          "decoded_rgba_bytes": 2760704,
+          "unique_regions": 238,
           "section_frames": [
             16,
             80,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 726717,
-          "sha256": "4c90e9d527c3f998546944afc8cb05644c2b471533dd0279dbc10caab442b300"
+          "packed_bytes": 717805,
+          "sha256": "df949c2bdcbc8176fb49933abc585bb208427187fbd0196a3894656da639266c"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/bomb/blastout/blastout341.swf",
+          "bitmap_id": 28,
+          "sha256": "423d760dcff083adabd49e9d956a2a39781709bd3568fb8cacae7965161d30a9"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -1131,43 +1140,51 @@
         "1": {
           "atlas_size": [
             512,
-            442
+            531
           ],
-          "decoded_rgba_bytes": 905216,
-          "unique_regions": 306,
+          "decoded_rgba_bytes": 1087488,
+          "unique_regions": 315,
           "section_frames": [
             80,
             80,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 458919,
-          "sha256": "554d951e6760880588ede497c3c1cb10ebdbbe6c29a7b6c4d1d414ef80583950"
+          "packed_bytes": 480994,
+          "sha256": "5073ffa1a6bd7f960eb11c2a0fb118b08a5bfeff952c4b915eb5fbcf05928469"
         },
         "2": {
           "atlas_size": [
             1024,
-            870
+            1046
           ],
-          "decoded_rgba_bytes": 3563520,
-          "unique_regions": 306,
+          "decoded_rgba_bytes": 4284416,
+          "unique_regions": 315,
           "section_frames": [
             80,
             80,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 1486929,
-          "sha256": "47577c278e7dca9b9ceee249f395d86cc646707f8d9245f61bb6382464b3d608"
+          "packed_bytes": 1554361,
+          "sha256": "d0782e89e7f8b096d03e2c577b34d1496d54d2b87b628d11a2a93ad41567731f"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/arm/electricbar/1/0/show.png",
+          "sha256": "76ffb57c11d5a26782e0e23708ce5420361da3bcb1d2420f9cfad1a8c31e309e"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -1262,43 +1279,52 @@
         "1": {
           "atlas_size": [
             512,
-            319
+            390
           ],
-          "decoded_rgba_bytes": 653312,
-          "unique_regions": 161,
+          "decoded_rgba_bytes": 798720,
+          "unique_regions": 153,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 258987,
-          "sha256": "21b6b08b235dd1676c241bcadc1dab6464e40c7b75a97e959ed916c4bd790f1d"
+          "packed_bytes": 316665,
+          "sha256": "a2816549e6b98911a93e54e4d86614a1f8fcacef640aa62e3dea653cb1d94c04"
         },
         "2": {
           "atlas_size": [
             1024,
-            634
+            782
           ],
-          "decoded_rgba_bytes": 2596864,
-          "unique_regions": 161,
+          "decoded_rgba_bytes": 3203072,
+          "unique_regions": 153,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 746433,
-          "sha256": "77ecd89de86777bb0811c333929c4a308ebd040780857a3eb932512cf739e6f0"
+          "packed_bytes": 927972,
+          "sha256": "419d890ab608051083d9bd443c9894582218ae217d8fcfec1592a8483a6d9a44"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/bomb/blastout/blastout20.swf",
+          "bitmap_id": 11,
+          "sha256": "d1510f5fb30bc9194d8c69ab25a2c181157b754ab614c4b3ebbd62404216ac3c"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -1393,43 +1419,51 @@
         "1": {
           "atlas_size": [
             512,
-            230
+            349
           ],
-          "decoded_rgba_bytes": 471040,
-          "unique_regions": 162,
+          "decoded_rgba_bytes": 714752,
+          "unique_regions": 171,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 170316,
-          "sha256": "c235d38e0774bbb79f21bdb53522b4afdaaf216acebf295eab429651a98367e4"
+          "packed_bytes": 222781,
+          "sha256": "ca9e2c02aea36a99daa33e233071ba35f34a287f6564ce426d8bb9a59b709fe7"
         },
         "2": {
           "atlas_size": [
             1024,
-            460
+            692
           ],
-          "decoded_rgba_bytes": 1884160,
-          "unique_regions": 162,
+          "decoded_rgba_bytes": 2834432,
+          "unique_regions": 171,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 553099,
-          "sha256": "74e671997f7da76c3400ef56b4981dcd386258eea1c9cf02810640abb34dd2fa"
+          "packed_bytes": 718332,
+          "sha256": "942bb9e62d6643e5935cd2c02feca02b517132454b4cf87abc8a0d4cede0bab8"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/arm/bow/1/0/show.png",
+          "sha256": "5d6c232170e655fb347a135e912bc5d8aea7539fe1697ec5441c164a1081d26b"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -1655,43 +1689,52 @@
         "1": {
           "atlas_size": [
             512,
-            583
+            750
           ],
-          "decoded_rgba_bytes": 1193984,
-          "unique_regions": 187,
+          "decoded_rgba_bytes": 1536000,
+          "unique_regions": 179,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 543788,
-          "sha256": "70e29b5cc28d9449185d55bdcea2020a4e74567a7de53d305a54e8f192280cdb"
+          "packed_bytes": 619211,
+          "sha256": "c87758e41d01b6a8a5fa9a5b4148ff1439477735098cbf4a76eb8aede7f0cf16"
         },
         "2": {
           "atlas_size": [
             1024,
-            1168
+            1458
           ],
-          "decoded_rgba_bytes": 4784128,
-          "unique_regions": 187,
+          "decoded_rgba_bytes": 5971968,
+          "unique_regions": 179,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 1872359,
-          "sha256": "5aaaf104b4c876e51fe90b1c175829d43cca49a6dd31955911594cd3322a932f"
+          "packed_bytes": 2101535,
+          "sha256": "29688682d71c9ad04717d1ce9bd0b2646fc84f39fe04b566d44578d9db2ddec5"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/bomb/blastout/blastout361.swf",
+          "bitmap_id": 28,
+          "sha256": "89b8fd2c12f06980ef34d215175ae9ba3122f329a7067859640107586b05d1c5"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -2179,43 +2222,51 @@
         "1": {
           "atlas_size": [
             512,
-            320
+            467
           ],
-          "decoded_rgba_bytes": 655360,
-          "unique_regions": 178,
+          "decoded_rgba_bytes": 956416,
+          "unique_regions": 187,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 202519,
-          "sha256": "6e2409cacabf057b45216835ea3ddb03f590b92aed36c79f7c56e8b7a593c6d1"
+          "packed_bytes": 254717,
+          "sha256": "8649f20e9a825e4d4efd99f4c24c4e528ccc94d05c513b6fc1e27a5ab1f6636d"
         },
         "2": {
           "atlas_size": [
             1024,
-            622
+            922
           ],
-          "decoded_rgba_bytes": 2547712,
-          "unique_regions": 178,
+          "decoded_rgba_bytes": 3776512,
+          "unique_regions": 187,
           "section_frames": [
             16,
             16,
             48,
             48,
-            8,
-            8,
+            100,
+            100,
             25,
             25
           ],
-          "packed_bytes": 649694,
-          "sha256": "68673117ba3de19afa1587699373cb944723016cce2d72113adf7918afb035c5"
+          "packed_bytes": 802627,
+          "sha256": "c526e4a874c7568990344e8398052311e17fc038ea0fe51b90efd8a723508b4a"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/arm/bazooka/1/0/show.png",
+          "sha256": "115dc9c595c0ecf6bed4e096d17904f9331187034c782e8f2c3dae3a38cb6794"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
       }
     },
     {
@@ -2368,14 +2419,16 @@
         "renderer": "Complete native MovieClip, child composition preserved"
       },
       "bpow": {
-        "source": "image\\bomb\\blastout\\blastout671.swf",
+        "source": "image/bomb/blastout/blastout671.swf",
         "sha256": "ab4c47931a4f9a3debe4448dd83d30421186d842ac1645151e573db3149442d1",
         "symbol": "bullet671",
-        "source_frames": 1,
+        "source_frames": 3,
         "sampled_source_frames": [
-          1
+          1,
+          2,
+          3
         ],
-        "renderer": "Complete native MovieClip, child composition preserved"
+        "renderer": "Complete native timeline, nested animation advanced at SRC resolution"
       },
       "normal_impact": {
         "source": "image\\bomb\\bullet\\bullet661.swf",
@@ -2441,49 +2494,65 @@
           20,
           21,
           22
-        ]
+        ],
+        "render_zoom": 1
       },
       "scales": {
         "1": {
           "atlas_size": [
             512,
-            525
+            868
           ],
-          "decoded_rgba_bytes": 1075200,
-          "unique_regions": 188,
+          "decoded_rgba_bytes": 1777664,
+          "unique_regions": 211,
           "section_frames": [
             16,
-            16,
             48,
             48,
-            8,
-            8,
+            48,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 424015,
-          "sha256": "f1503eebd6164f73c4129db6d57b163ce7eac087ce1119c33f94138e34d7ca22"
+          "packed_bytes": 680046,
+          "sha256": "a1420d124b397944b025a273078807082422a04be06766d6be6f913336dbd729"
         },
         "2": {
           "atlas_size": [
             1024,
-            1052
+            1726
           ],
-          "decoded_rgba_bytes": 4308992,
-          "unique_regions": 188,
+          "decoded_rgba_bytes": 7069696,
+          "unique_regions": 211,
           "section_frames": [
             16,
-            16,
             48,
             48,
-            8,
-            8,
+            48,
+            4,
+            4,
             25,
             25
           ],
-          "packed_bytes": 1380849,
-          "sha256": "d70de02c15a8033c3bb7e332ddcdc112df9292ebd287002a91b5968cd854c216"
+          "packed_bytes": 2281453,
+          "sha256": "5de2a1ba337805bb6ee4d3a8541fba47d71af4f3c8dd9c2bec51c527444539f5"
         }
+      },
+      "held_native": {
+        "config": "client/config/Weapon-Native-Held.json",
+        "source": {
+          "source": "image/bomb/blastout/blastout661.swf",
+          "bitmap_id": 27,
+          "sha256": "f092e1c503d5a329f709c2275abc95d1bfe0bf889e76bad7e1609d5cfb102d80"
+        },
+        "preserves": "Existing logical bounds, grip offsets and all calibrated poses"
+      },
+      "bpow_launch": {
+        "source": "image/bomb/blastout/blastout671.swf",
+        "symbol": "shootMovie671",
+        "frames": 12,
+        "metadata": "client/source-assets/weapon-combat/minotaure-bpow.json"
       }
     }
   ]

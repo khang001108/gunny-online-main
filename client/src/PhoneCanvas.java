@@ -84,6 +84,38 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     static final String[] BOT_NAMES=BotRoster.NAMES;
     static final int[] BOT_SKINS=BotRoster.SKIN, BOT_WEAPONS=BotRoster.WEAPON;
     static final int[] LOOK_ORDER={0,3,2,1,4,5};
+    // HF84: source body-space neck line, derived from the native face cells.
+    static final int[] HAIR_NECK={29,35,35,35,35,35,35,35,35,35,27,27,27,27,27,27,27,26,26,26,27,27,27,27,27,29,34};
+    int hairNeck(int anim){return HAIR_NECK[Math.max(0,Math.min(HAIR_NECK.length-1,anim))];}
+    void hairPart(Image art,int cell,int x,int y,boolean flip,int neck,boolean back){
+        if(art==null)return;
+        boolean wide=art.getHeight()==48*s;int w=wide?48:32,h=wide?48:40;
+        int offset=wide?4:0,cut=Math.max(0,Math.min(h,neck+offset));
+        int from=back?cut:0,to=back?h:cut;
+        if(to<=from)return;
+        g.drawRegion(art,cell*w*s,from*s,w*s,(to-from)*s,flip?Sprite.TRANS_MIRROR:Sprite.TRANS_NONE,
+            ox+(x-(wide?8:0))*s,oy+(y-offset+from)*s,Graphics.TOP|Graphics.LEFT);
+    }
+    void drawLookLayers(Image[] layers,int anim,int x,int y,boolean flip){
+        int cell=actorCell(anim,true),neck=hairNeck(anim);
+        hairPart(layers[2],cell,x,y,flip,neck,true);
+        for(int i=0;i<LOOK_ORDER.length;i++){int k=LOOK_ORDER[i];
+            if(k==2)hairPart(layers[k],cell,x,y,flip,neck,false);
+            else part(layers[k],cell*32,0,32,40,x,y,flip);
+        }
+    }
+    void standHair(Image art,int x,int y,boolean back){
+        if(art==null)return;int w=art.getWidth(),h=art.getHeight(),cut=h*3/5,from=back?cut:0,to=back?h:cut;
+        if(to>from)g.drawRegion(art,0,from,w,to-from,Sprite.TRANS_NONE,ox+x*s,oy+y*s+from,Graphics.TOP|Graphics.LEFT);
+    }
+    void stampLookLayers(Image[] layers,int anim,boolean flip){
+        int cell=actorCell(anim,true),neck=hairNeck(anim);Image hair=layers[2];
+        int cut=neck+(hair!=null&&hair.getHeight()==48*s?4:0);
+        stampSlopeRows(hair,cell,flip,cut,48);
+        for(int i=0;i<LOOK_ORDER.length;i++){int k=LOOK_ORDER[i];
+            if(k==2)stampSlopeRows(hair,cell,flip,0,cut);else stampSlopeLayer(layers[k],cell,flip);
+        }
+    }
     final OfflineLobby offlineLobby=new OfflineLobby(this);
     final int[] localBotIds={-1,-1,-1,-1,-1,-1};
     int botSex(int id){return BotRoster.SEX[id];}
@@ -275,13 +307,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             throws IOException {
         int[] source = new int[80 * 100 * s * s];
         if (custom) {
-            int[] order = LOOK_ORDER;
-            for (int i = 0; i < order.length; i++) {
-                int k = order[i];
-                String name = layerName(sex, k, k<parts.length?parts[k]:0, mask, "cutin",parts[1]);
-                if (name != null)
-                    blendCutin(source, load(name));
-            }
+            blendOutfit(source,sex,parts,mask,new int[source.length]);
         } else
             blendCutin(source, load("cutin" + sex + "_0_" + costume));
         int width = w * s, height = h * s;
@@ -479,8 +505,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void blendCutin(int[] pixels, Image layer, int[] data) {
-        layer.getRGB(data, 0, 80 * s, 0, 0, 80 * s, 100 * s);
-        for (int i = 0; i < data.length; i++) {
+        blendCutinRows(pixels,layer,data,0,100);
+    }
+
+    void blendCutinRows(int[] pixels, Image layer, int[] data,int from,int to) {
+        if(layer==null||to<=from)return;
+        int width=80*s,start=from*s*width,end=to*s*width;
+        layer.getRGB(data,start,width,0,from*s,width,(to-from)*s);
+        for (int i = start; i < end; i++) {
             int fg = data[i], a = fg >>> 24, bg = pixels[i], b = (bg >>> 24) * (255 - a) / 255, out = a + b;
             if (out == 0)
                 continue;
@@ -488,6 +520,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     green = (((fg >> 8) & 255) * a + ((bg >> 8) & 255) * b) / out,
                     blue = ((fg & 255) * a + (bg & 255) * b) / out;
             pixels[i] = (out << 24) | (r << 16) | (green << 8) | blue;
+        }
+    }
+
+    void blendOutfit(int[] pixels,int sex,int[] parts,int mask,int[] data)throws IOException{
+        String hairName=layerName(sex,2,parts[2],mask,"cutin",parts[1]);
+        Image hair=hairName==null?null:load(hairName);
+        blendCutinRows(pixels,hair,data,60,100);
+        for(int i=0;i<LOOK_ORDER.length;i++){
+            int k=LOOK_ORDER[i];
+            if(k==2){blendCutinRows(pixels,hair,data,0,60);continue;}
+            String name=layerName(sex,k,k<parts.length?parts[k]:0,mask,"cutin",parts[1]);
+            if(name!=null)blendCutin(pixels,load(name),data);
         }
     }
 
@@ -505,27 +549,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 if ((mask & 2) != 0)
                     blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[powCutinActor]), blend);
                 else {
-                    int[] order = LOOK_ORDER;
-                    for (int i = 0; i < order.length; i++) {
-                        int k = order[i];
-                        String layer = layerName(sex, k, net.look[powCutinActor][k], mask, "cutin",net.look[powCutinActor][1]);
-                        if (layer != null)
-                            blendCutin(pixels, load(layer), blend);
-                    }
+                    blendOutfit(pixels,sex,net.look[powCutinActor],mask,blend);
                 }
             } else if (powCutinActor == 0) {
                 if ((wornMask & 2) != 0)
                     blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
                 else {
-                    int[] order = LOOK_ORDER;
-                    for (int i = 0; i < order.length; i++) {
-                        int k = order[i];
-                        String layer = layerName(gender, k, look[k], wornMask, "cutin",look[1]);
-                        if (layer != null)
-                            blendCutin(pixels, load(layer), blend);
-                    }
+                    blendOutfit(pixels,gender,look,wornMask,blend);
                 }
-            } else if(powCutinActor<6&&localBotIds[powCutinActor]>=0){int id=localBotIds[powCutinActor];int[] l=BotRoster.look(id);for(int k=0;k<5;k++){int i=LOOK_ORDER[k];blendCutin(pixels,load(layerName(botSex(id),i,l[i],BotRoster.MASK,"cutin",l[1])),blend);}}
+            } else if(powCutinActor<6&&localBotIds[powCutinActor]>=0){int id=localBotIds[powCutinActor];int[] l=BotRoster.look(id);blendOutfit(pixels,botSex(id),l,BotRoster.MASK,blend);}
             else if(powCutinActor<6)blendCutin(pixels, load("cutin" + actorSex[powCutinActor] + "_0_" + actorSkin[powCutinActor]), blend);
             powCutin = Image.createRGBImage(pixels, 80 * s, 100 * s, true);
             powCutinTicks = POW_CUTIN_TIME;
@@ -1019,27 +1051,22 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
     }
 
-    // Nine source poses only in the Asha profile; same IDs for layered and full actors.
     int actorCell(int anim,boolean layered){
-        if(lite){if(anim==0)return 0;if(anim<10)return 1;if(anim<15)return 2;if(anim==15)return 3;if(anim<=18)return 4;if(anim==19)return 5;if(anim==20)return 6;if(anim<26)return 7;return 8;}
         return layered&&s==1?(anim>=16?8+anim-16:anim==0?0:anim<10?1+(anim-1)%5:6+anim%2):anim;
     }
     void appearance(int sex, int anim, int x, int y, boolean flip) {
         if (sex == gender && customLook) {
-            int[] order = LOOK_ORDER;
-            for (int i = 0; i < order.length; i++)
-                part(lookLayers[order[i]],
-                        actorCell(anim,true) * 32,
-                        0, 32, 40, x, y, flip);
+            drawLookLayers(lookLayers,anim,x,y,flip);
         } else
             part(hero[sex], actorCell(anim,false) * 32, 0, 32, 40, x, y, flip);
     }
 
     void standingAppearance(int x, int y) {
         if (customLook) {
-            int[] order = LOOK_ORDER;
-            for (int i = 0; i < order.length; i++)
-                img(standingLayers[order[i]], x, y);
+            standHair(standingLayers[2],x,y,true);
+            for(int i=0;i<LOOK_ORDER.length;i++){
+                int k=LOOK_ORDER[i];if(k==2)standHair(standingLayers[k],x,y,false);else img(standingLayers[k],x,y);
+            }
         } else
             img(standingSuit, x, y);
     }
@@ -1515,7 +1542,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                 }
                 if(presentation.showFps)updateMs=(updateMs*3+(int)Math.min(1000L,BattlePlaybackPacer.elapsed(System.currentTimeMillis(),began))+2)/4;
                 long renderNow=System.currentTimeMillis();
-                // Keep original update/flight periods. Only throttle rendering in Asha profile.
+                // Keep original update/flight periods. Legacy low-power branch disabled in E72/E6 releases.
                 if(!lite||nextRender==0||renderNow>=nextRender||BattlePlaybackPacer.discontinuity(renderNow,previousLoop)){
                     if(lite){
                         if(nextRender==0||renderNow-nextRender>100||renderNow<nextRender-100)nextRender=renderNow;
@@ -1620,8 +1647,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     void releaseBattleArt(){
         resetShotCamera();
         hudParticipantMask=0;defeatedPortraitShade=null;
-        releaseNpcArt();releaseLoadingArt();vip.release();combatWeapons.release();combatTitles.release();
+        releaseNpcArt();releaseLoadingArt();vip.release();combatWeapons.release();studioArm.release();combatTitles.release();
         background=miniTerrain=opponentStanding=powCutin=aimSector=dialFace=fadeBuffer=null;
+        aimPoseBody=aimPoseRear=aimPoseFront=null;aimPoseActor=-1;aimPoseLowMemory=false;studioAimBody=studioAimArm=null;studioAimActor=-1;studioAimLow=false;for(int i=0;i<studioAimSources.length;i++)studioAimSources[i]=null;
         pixels=scratch=slopePixels=slopeRotated=slopeLayer=fadePixels=dialPixels=dialRotated=miniSample=null;
         onlineGround=hardTerrain=null;
         powShotPending=false;powCutinTicks=0;resetPowWorld();
@@ -1688,7 +1716,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         aimSectorMin = aimSectorMax = -1;
         map = battleMap;
         background = load("bg" + map);
-        Image terrain = lite?null:load("land" + map);
+        Image terrain = load("land" + map);
         hardTerrain = new byte[(Battle.W*Battle.H+7)/8];
         DataInputStream hardIn = new DataInputStream(getClass().getResourceAsStream("/hard" + map + ".dat"));
         hardIn.readFully(hardTerrain);
@@ -1699,7 +1727,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         terrainWidth = Battle.W * s;
         terrainHeight = Battle.H * s;
         scratch = new int[60 * s * terrainHeight];
-        if(lite){loadAshaTerrain();}else{
+        {
             pixels = new int[terrainWidth * terrainHeight];
             terrain.getRGB(pixels, 0, terrainWidth, 0, 0, terrainWidth, terrainHeight);
             terrain=null;System.gc();
@@ -1993,7 +2021,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     void resetOnlineTerrain() throws IOException {
         net.revision=0;
-        if(lite)loadAshaTerrain();else{
+        {
             Image terrain = load("land" + map);
             terrain.getRGB(pixels, 0, terrainWidth, 0, 0, terrainWidth, terrainHeight);
         }
@@ -2009,35 +2037,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         miniDirty = true;
     }
 
-    // Asha uses exact original 60x330 PNG tiles. No full ARGB terrain copy.
-    void loadAshaTerrain() throws IOException{
-        for(int i=0;i<tiles.length;i++){tiles[i]=null;tiles[i]=load("asha-land"+map+"-"+i);dirty[i]=false;}
-    }
-    boolean terrainReady(){return lite?tiles[0]!=null:pixels!=null;}
-    void ashaCrater(int cx,int cy,int rr,int outer,int start,int end){
-        int tw=60*s;
-        if(start>end)return;
-        for(int i=start/tw;i<=end/tw&&i<tiles.length;i++){
-            if(tiles[i]==null)continue;
-            tiles[i].getRGB(scratch,0,tw,0,0,tw,terrainHeight);
-            int left=Math.max(start,i*tw),right=Math.min(end,(i+1)*tw-1);
-            for(int py=Math.max(0,cy-outer);py<Math.min(terrainHeight,cy+outer+1);py++)for(int px=left;px<=right;px++){
-                if(!diggable(px/s,py/s))continue;
-                int dx=px-cx,dy=py-cy,d=dx*dx+dy*dy,idx=py*tw+px-i*tw;
-                if(d<=rr*rr)scratch[idx]=0;else if(d<=outer*outer){int p=scratch[idx];scratch[idx]=(p&0xff000000)|((p&0x00fefefe)>>>1);}
-            }
-            tiles[i]=null;tiles[i]=Image.createRGBImage(scratch,tw,terrainHeight,true);dirty[i]=false;
-        }
-    }
-    void sampleAshaTerrain(int[] sample,int width,int height){
-        int tw=60*s;
-        for(int i=0;i<tiles.length;i++){
-            if(tiles[i]==null)continue;
-            tiles[i].getRGB(scratch,0,tw,0,0,tw,terrainHeight);
-            for(int x=0;x<width;x++){int sx=x*terrainWidth/width;if(sx/tw!=i)continue;
-                for(int y=0;y<height;y++)sample[y*width+x]=scratch[(y*terrainHeight/height)*tw+sx%tw];}
-        }
-    }
+
+    boolean terrainReady(){return pixels!=null;}
+
+
     byte[] onlineGround;
 
     public boolean solid(int x, int y) {
@@ -2075,7 +2078,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         miniDirty = true;
         int cx = x * s, cy = y * s, rr = r * s, outer = rr + 2 * s;
         int start = Math.max(0, cx - outer), end = Math.min(terrainWidth - 1, cx + outer);
-        if(lite){ashaCrater(cx,cy,rr,outer,start,end);return;}
+        
         for (int py = Math.max(0, cy - outer); py < Math.min(terrainHeight, cy + outer + 1); py++)
             for (int px = start; px <= end; px++) {
                 if (!diggable(px / s, py / s))
@@ -2244,8 +2247,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             all();
             rect(0,0,Math.min(180,Math.max(48,pcWidth(fpsText)+6)),14,0x21170e);
             pcText(fpsText,3,2);
-            if(lite){Runtime rt=Runtime.getRuntime();String heap="Asha heap "+((rt.totalMemory()-rt.freeMemory())/1024)+"/"+(rt.totalMemory()/1024)+"K";
-                rect(0,226,Math.min(320,pcWidth(heap)+6),14,0x21170e);pcText(heap,3,228);}
+
             if(onlineBattle()&&netText.length()>0&&!(mode==1&&SulanRules.active(game))){rect(0,14,240,26,0x21170e);pcText(netText,3,15);pcText(netText2,3,28);}
             if((onlineBattle()||offlineTest)&&mode==1&&gapText.length()>0&&!(onlineBattle()&&SulanRules.active(game))){int y=onlineBattle()?40:14;rect(0,y,Math.min(240,pcWidth(gapText)+6),13,0x21170e);pcText(gapText,3,y+1);}
             drawSulanDiagnostic(now);
@@ -2692,6 +2694,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     continue;
                 }
                 if(combatWeapons.trail(game.trailWeapon[i],game.trailPowered[i],game.trailFrame[i],game.trailAge[i],game.trailLife[i],game.trailX[i]/256-cameraX,game.trailY[i]/256-cameraY))continue;
+                if(!WeaponCatalog.valid(game.trailWeapon[i])||game.trailPowered[i])continue;
                 int fade = game.trailAge[i] * 6 / game.trailLife[i];
                 int size = projectileArtSize(game.trailWeapon[i]);
                 if(!worldVisible(game.trailX[i]/256-cameraX-size/2,game.trailY[i]/256-cameraY-size/2,size,size))continue;
@@ -2716,7 +2719,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     // Preserve the normal 32-direction spear; powered shots use the cached pike2 totem.
                 } else if(combatWeapons.ready(b.weapon)){
                     if(worldVisible(x-24,y-24,48,48))combatWeapons.projectile(b,x,y);
-                } else if(worldVisible(x-size/2,y-size/2,size,size))
+                } else if(WeaponCatalog.valid(b.weapon)&&!b.powered&&worldVisible(x-size/2,y-size/2,size,size))
                     part(bullets[b.weapon], lite?0:projectileFrame(b) * size, !lite&&b.weapon == 9 ? (b.age / 4 % 5) * size : 0, size,
                             size, x - size / 2, y - size / 2, false);
             }
@@ -2728,8 +2731,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
                     loadout.impact(b.time, x, y);
                     continue;
                 }
-                if(!worldVisible(x-48,y-48,96,96))continue;
+                int impactHalf=b.weapon==19&&b.powered?64:48;
+                if(!worldVisible(x-impactHalf,y-impactHalf,impactHalf*2,impactHalf*2))continue;
                 if(combatWeapons.impact(b,x,y))continue;
+                if(!WeaponCatalog.valid(b.weapon)||b.powered)continue;
                 int ef = Math.min(11, b.time * 12 / 25);
                 part(impactArt(b.weapon), lite?0:ef % 4 * 96, lite?0:ef / 4 * 96, 96, 96, x - 48, y - 48, false);
             }
@@ -2787,12 +2792,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         Battle.Unit u = game.units[game.active];
         int distance = game.guideDistance(u);
+        boolean gun=studioGun(game.active)&&handVisible(game.active)&&combatWeapons.ready(u.weapon);
+        int shiftX=gun?u.x+studioRayOffset(game.active,true)-Battle.guideOriginX(u):0;
+        int shiftY=gun?u.y+studioRayOffset(game.active,false)-Battle.guideOriginY(u):0;
         for (int d = 4; d < distance; d += 5) {
-            int x = Battle.aimPointX(u, d) - cameraX, y = Battle.aimPointY(u, d) - cameraY;
+            int x = Battle.aimPointX(u, d) - cameraX+shiftX, y = Battle.aimPointY(u, d) - cameraY+shiftY;
             oval(x - 1, y - 1, 3, 3, 0xb58412);
             oval(x, y - 1, 2, 2, 0xffe74d);
         }
-        int x = Battle.aimPointX(u, distance) - cameraX, y = Battle.aimPointY(u, distance) - cameraY;
+        int x = Battle.aimPointX(u, distance) - cameraX+shiftX, y = Battle.aimPointY(u, distance) - cameraY+shiftY;
         oval(x - 1, y - 1, 3, 3, 0xffe74d);
         int labelX = Battle.guideOriginX(u) - cameraX + (u.face > 0 ? -65 : 12),
                 labelY = Battle.guideOriginY(u) - cameraY - 15;
@@ -2913,24 +2921,39 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
 
     int handOffsetX(int index) {
         int anim = unitAnimation(index);
-        return throwingActor(index) ? THROW_HAND_X[anim - 16] : 7;
+        return throwingActor(index) ? THROW_HAND_X[Battle.clamp(anim - 16,0,THROW_HAND_X.length-1)] : StudioWeaponPose.gun(game.units[index].weapon)?StudioWeaponPose.handX(game.units[index].weapon):twoHandAim(game.units[index].weapon)?-2:7;
     }
 
     int handOffsetY(int index) {
         int anim = unitAnimation(index);
-        return throwingActor(index) ? THROW_HAND_Y[anim - 16] : -12;
+        return throwingActor(index) ? THROW_HAND_Y[Battle.clamp(anim - 16,0,THROW_HAND_Y.length-1)] : StudioWeaponPose.gun(game.units[index].weapon)?StudioWeaponPose.handY(game.units[index].weapon):twoHandAim(game.units[index].weapon)?-9:-12;
     }
 
     static int handSize(int weapon) {
         return throwingWeapon(weapon) ? 32 : 24;
     }
 
+    // HF70: only actual non-throwing two-handed weapons use the calibrated grip atlas.
+    static boolean twoHandAim(int weapon) {
+        return false; // HF78: original standing / attack poses, no rotated body
+    }
+
     int heldFrame(int index) {
         Battle.Unit u = game.units[index];
         if (throwingActor(index))
-            return THROW_HELD_FRAMES[Math.min(3, unitAnimation(index) - 18)];
-        int angle = Math.abs(Battle.aimAngle(u));
-        return (angle > 90 ? 180 - angle : angle) * 7 / 90;
+            return THROW_HELD_FRAMES[Math.min(3, Math.max(0,unitAnimation(index) - 18))];
+        int angle = Math.min(180,Math.abs(Battle.aimAngle(u)));
+        int acute = angle > 90 ? 180-angle : angle;
+        // 13 pre-rotated frames, in ascending 7.5-degree order around the actual grip.
+        return twoHandAim(u.weapon) ? (acute*12+45)/90 : acute*7/90;
+    }
+
+    void restoreHandClip(int index,int anim,int x,int y,int hx,int hy,int w,int h) {
+        Battle.Unit u=game.units[index];
+        int cx=g.getClipX(),cy=g.getClipY(),cw=g.getClipWidth(),ch=g.getClipHeight();
+        g.clipRect(ox+(x+u.face*hx-w/2)*s,oy+(y+hy-h/2)*s,w*s,h*s);
+        actorAppearance(index,anim,x-16,y-38,u.face<0);
+        g.setClip(cx,cy,cw,ch);
     }
 
     int heldTransform(int index) {
@@ -2961,10 +2984,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             drawUnitRaw(index);
             return;
         }
-        int fadeKey = unitAnimation(index) + u.weapon * 31 + u.hp * 101 + u.face * 137 + u.slope * 173
+        int fadeKey = unitAnimation(index) + (handVisible(index)?Battle.aimAngle(u)*1109:0) + u.weapon * 31 + u.hp * 101 + u.face * 137 + u.slope * 173
                 + frame / 3 % 8 * 251 + u.freezeTurns * 300001 + u.rage * 503 + u.flashTicks * 601
                 + u.landingTicks * 701 + u.lastBuff * 1901 + (index == game.active && game.freezeShot ? 1234567 : 0)
                 + (index == game.active && game.fly ? 234567 : 0);
+        if(StudioWeaponPose.gun(u.weapon)&&handVisible(index))fadeKey=fadeKey*181+Battle.aimAngle(u)+(index==game.active&&game.pow?10007:0);
         if (fadedUnits[index] != null && fadedKeys[index] == fadeKey) {
             img(fadedUnits[index], u.x - cameraX - 40, u.y - cameraY - 70);
             return;
@@ -2998,6 +3022,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         img(fadedUnits[index], u.x - cameraX - 40, u.y - cameraY - 70);
     }
 
+    final StudioArmOverlay studioArm=new StudioArmOverlay(this);
     final TribalArt tribalArt=new TribalArt(this);
     final Image[] npc780=new Image[4];
     final Image[][] antPoses = new Image[2][5];
@@ -3270,7 +3295,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         boolean shooting = attackPose(index) || freezeHolding(index);
         int anim = unitAnimation(index);
         oval(x - 10, y - 3, 22, 5, 0x453b35);
-        if (!shooting && u.slope != 0)
+        if (shooting && handVisible(index) && studioGun(index) && drawStudioGun(index,anim,x,y)) {
+            // Body and hands were composed around the feet and actual grip.
+            if (u.attackTicks >= 6) {
+                int cs=Battle.aimCos(u),sn=Battle.aimSin(u);
+                oval(x+cs*17/1024-3,y-12-sn*17/1024-3,6,6,u.weapon==9?0x8ceaff:0xffdb85);
+            }
+        } else if (!shooting && u.slope != 0)
             drawSlopedBody(index, anim, x, y);
         else {
             // Original back and body sprites share their origin, animation and mirror.
@@ -3283,18 +3314,17 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             // Rendering rear-hand weapons underneath the full avatar hides small items.
             if (carrying)
                 drawHeldItem(index, x, y);
-            if (carrying && throwingActor(index)) {
-                // Restore the original glove over the grip so the fingers hold it.
-                int cx = g.getClipX(), cy = g.getClipY(), cw = g.getClipWidth(), ch = g.getClipHeight();
-                g.clipRect(ox + (x + u.face * handOffsetX(index) - 2) * s, oy + (y + handOffsetY(index) - 2) * s, 4 * s,
-                        4 * s);
-                actorAppearance(index, anim, x - 16, y - 38, u.face < 0);
-                g.setClip(cx, cy, cw, ch);
+            if (carrying && !flightActor(index) && !(index==game.active&&game.freezeShot)
+                    && StudioWeaponPose.overlay(u.weapon,index==game.active&&game.pow,StudioWeaponPose.phase(anim,throwingActor(index)))) {
+                studioArm.draw(index,anim,x,y,throwingActor(index));
+            } else if (carrying && throwingActor(index)) {
+                if(u.weapon!=14||flightActor(index)||freezeHolding(index)) restoreHandClip(index,anim,x,y,handOffsetX(index),handOffsetY(index),4,4);
             }
             if (!throwingActor(index) && u.attackTicks >= 6) {
                 oval(x + cs * 17 / 1024 - 3, y - 12 - sn * 17 / 1024 - 3, 6, 6, u.weapon == 9 ? 0x8ceaff : 0xffdb85);
             }
         }
+        if(presentation.effects)combatWeapons.launch(index,x,y);
         if(lite||!(showingPowCutin()&&powCutinActor==index))vip.battleWing(index,true);
         if (u.freezeTurns > 0)
             loadout.frost(x, y);
@@ -3343,6 +3373,137 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
         }
     }
 
+    // One cached active pose, sharing the existing terrain-slope work buffers.
+    // The hands are extracted from the original outfit, not invented sprites.
+    Image aimPoseBody,aimPoseRear,aimPoseFront;
+    int aimPoseActor=-1,aimPoseAnim,aimPoseFace,aimPoseLean;boolean aimPoseLowMemory;
+    static final int AIM_BODY_W=80,AIM_BODY_H=60,AIM_BODY_X=40,AIM_BODY_Y=54;
+    void ensureSlopeWorkspace() {
+        int side=88*s;
+        if(slopePixels==null||slopeRotated==null||slopeLayer==null){
+            int[] source=new int[side*side],rotated=new int[side*side],layer=new int[48*48*s*s];
+            slopePixels=source;slopeRotated=rotated;slopeLayer=layer;
+        }
+    }
+    void stampAimActor(int index,int anim,boolean flip){
+        if(onlineBattle()&&net.custom[index]){
+            stampLookLayers(net.layers[index],anim,flip);
+        }else if(!onlineBattle()&&index==0&&customLook){
+            stampLookLayers(lookLayers,anim,flip);
+        }else{
+            int sex=index==0?gender:1-gender;
+            stampSlopeLayer((onlineBattle()||index>0)&&actors[index]!=null?actors[index]:hero[sex],actorCell(anim,false),flip);
+        }
+    }
+    Image aimHand(int face,int hx,int hy,boolean remove){
+        // Five logical pixels across the palm, six high. Mirror source rectangle exactly.
+        int w=5*s,h=6*s,side=88*s;
+        int left=(44+(face>0?hx-2:-hx-3))*s,top=(60+hy-3)*s;
+        for(int row=0;row<h;row++)for(int col=0;col<w;col++){
+            int at=(top+row)*side+left+col;
+            slopeLayer[row*w+col]=slopePixels[at];
+            if(remove)slopePixels[at]=0;
+        }
+        return Image.createRGBImage(slopeLayer,w,h,true);
+    }
+    boolean prepareAimPose(int index,int anim,int face,int lean){
+        if(aimPoseLowMemory)return false;
+        if(aimPoseBody!=null&&aimPoseActor==index&&aimPoseAnim==anim&&aimPoseFace==face&&aimPoseLean==lean)return true;
+        aimPoseBody=aimPoseRear=aimPoseFront=null;aimPoseActor=-1;
+        boolean hadWorkspace=slopePixels!=null&&slopeRotated!=null&&slopeLayer!=null;
+        try{
+            ensureSlopeWorkspace();
+            for(int i=0;i<slopePixels.length;i++)slopePixels[i]=0;
+            stampAimActor(index,anim,face<0);
+            aimPoseRear=aimHand(face,-2,-7,false);
+            // Remove the old supporting palm; it will be placed on the angled barrel.
+            aimPoseFront=aimHand(face,4,-8,true);
+            int side=88*s,w=AIM_BODY_W*s,h=AIM_BODY_H*s,ax=AIM_BODY_X*s,ay=AIM_BODY_Y*s;
+            int cs=Battle.cos(lean),sn=Battle.sin(lean),pos=0;
+            int rowX=-cs*ax+sn*ay,rowY=-sn*ax-cs*ay;
+            for(int py=0;py<h;py++,rowX-=sn,rowY+=cs){
+                int nx=rowX,ny=rowY;
+                for(int px=0;px<w;px++,nx+=cs,ny+=sn){
+                    int sx=44*s+AimGripPose.round(nx),sy=60*s+AimGripPose.round(ny);
+                    slopeRotated[pos++]=sx>=0&&sx<side&&sy>=0&&sy<side?slopePixels[sy*side+sx]:0;
+                }
+            }
+            aimPoseBody=Image.createRGBImage(slopeRotated,w,h,true);
+            aimPoseActor=index;aimPoseAnim=anim;aimPoseFace=face;aimPoseLean=lean;
+            return true;
+        }catch(OutOfMemoryError low){
+            aimPoseBody=aimPoseRear=aimPoseFront=null;aimPoseActor=-1;aimPoseLowMemory=true;
+            if(!hadWorkspace)slopePixels=slopeRotated=slopeLayer=null;
+            // Keep the original non-rotating body fallback available on low-heap handsets.
+            return false;
+        }
+    }
+    boolean drawTwoHandPose(int index,int anim,int x,int y){
+        Battle.Unit u=game.units[index];
+        if(!combatWeapons.ready(u.weapon))return false;
+        int angle=Battle.aimAngle(u),face=AimGripPose.direction(u.face,angle),a=AimGripPose.signedFrameAngle(angle);
+        int lean=AimGripPose.lean(u.face,angle,u.slope);
+        if(!prepareAimPose(index,anim,face,lean))return false;
+        int rx=x+AimGripPose.rotateX(face*-2,-7,lean),ry=y+AimGripPose.rotateY(face*-2,-7,lean);
+        int wx=AimGripPose.anchorX(u.weapon,face,a,rx),wy=AimGripPose.anchorY(u.weapon,a,ry);
+        int fx=wx+face*AimGripPose.rotateX(AimGripPose.frontX(u.weapon),AimGripPose.frontY(u.weapon),a);
+        int fy=wy+AimGripPose.rotateY(AimGripPose.frontX(u.weapon),AimGripPose.frontY(u.weapon),a);
+        // Both signed angle ranges are baked upright; only mirror left/right.
+        int transform=face<0?Sprite.TRANS_MIRROR:Sprite.TRANS_NONE;
+        img(aimPoseBody,x-AIM_BODY_X,y-AIM_BODY_Y);
+        combatWeapons.draw(u.weapon,index==game.active&&game.pow,WeaponCombatArt.HELD,AimGripPose.atlasFrame(angle),wx,wy,transform);
+        img(aimPoseFront,fx-(face>0?2:3),fy-3);
+        img(aimPoseRear,rx-(face>0?2:3),ry-3);
+        return true;
+    }
+
+    // HF82: preserve the original full outfit, no hand extraction or missing torso.
+    Image studioAimBody,studioAimArm;
+    int studioAimActor=-1,studioAimAnim,studioAimFace,studioAimLean,studioAimMask;
+    boolean studioAimLow;
+    final Image[] studioAimSources=new Image[6];
+    boolean studioGun(int index){return StudioWeaponPose.gun(game.units[index].weapon)&&!throwingActor(index)&&!flightActor(index)&&!(index==game.active&&game.freezeShot);}
+    int studioLean(int index){Battle.Unit u=game.units[index];return StudioWeaponPose.lean(u.face,Battle.aimAngle(u));}
+    int studioAnchorX(int index,int lean){return AimGripPose.rotateX(game.units[index].face*handOffsetX(index),handOffsetY(index),lean);}
+    int studioAnchorY(int index,int lean){return AimGripPose.rotateY(game.units[index].face*handOffsetX(index),handOffsetY(index),lean);}
+    boolean prepareStudioGun(int index,int anim,int lean,boolean overlay){
+        if(studioAimLow||index>=6)return false;
+        Battle.Unit u=game.units[index];int face=u.face,sex=onlineBattle()?net.sex[index]:index==0?gender:actors[index]!=null?actorSex[index]:1-gender;
+        sex=sex==1?1:0;int cell=StudioWeaponPose.phase(anim,false),maskKey=overlay?1+sex*4+cell:0;
+        studioArm.collect(index);boolean same=true;for(int i=0;i<6;i++)if(studioAimSources[i]!=studioArm.sources[i])same=false;
+        if(same&&studioAimBody!=null&&studioAimActor==index&&studioAimAnim==anim&&studioAimFace==face&&studioAimLean==lean&&studioAimMask==maskKey)return true;
+        studioAimBody=studioAimArm=null;studioAimActor=-1;
+        try{
+            ensureSlopeWorkspace();for(int i=0;i<slopePixels.length;i++)slopePixels[i]=0;
+            stampAimActor(index,anim,face<0);
+            int side=88*s,w=72*s,h=64*s,ax=36*s,ay=50*s;
+            int cs=Battle.cos(lean),sn=Battle.sin(lean);
+            for(int pass=0;pass<(overlay?2:1);pass++){
+                if(pass==1){if(studioArm.masks[sex]==null)studioArm.masks[sex]=load("studio-arm-"+sex);studioArm.masks[sex].getRGB(slopeLayer,0,32*s,cell*32*s,0,32*s,40*s);}
+                int pos=0,rowX=-cs*ax+sn*ay,rowY=-sn*ax-cs*ay;
+                for(int py=0;py<h;py++,rowX-=sn,rowY+=cs){int nx=rowX,ny=rowY;
+                    for(int px=0;px<w;px++,nx+=cs,ny+=sn){int sx=44*s+AimGripPose.round(nx),sy=60*s+AimGripPose.round(ny),v=sx>=0&&sx<side&&sy>=0&&sy<side?slopePixels[sy*side+sx]:0;
+                        if(pass==1){int mx=sx-28*s,my=sy-22*s;if(mx<0||mx>=32*s||my<0||my>=40*s)v=0;else{int m=slopeLayer[my*32*s+(face<0?32*s-1-mx:mx)]>>>24;v=(v&0xffffff)|(((v>>>24)*m/255)<<24);}}
+                        slopeRotated[pos++]=v;
+                    }
+                }
+                Image art=Image.createRGBImage(slopeRotated,w,h,true);if(pass==0)studioAimBody=art;else studioAimArm=art;
+            }
+            for(int i=0;i<6;i++)studioAimSources[i]=studioArm.sources[i];studioAimActor=index;studioAimAnim=anim;studioAimFace=face;studioAimLean=lean;studioAimMask=maskKey;return true;
+        }catch(java.io.IOException e){studioAimBody=studioAimArm=null;studioAimLow=true;return false;}catch(OutOfMemoryError e){studioAimBody=studioAimArm=null;studioAimLow=true;return false;}
+    }
+    boolean drawStudioGun(int index,int anim,int x,int y){
+        Battle.Unit u=game.units[index];int angle=Battle.aimAngle(u),lean=studioLean(index);boolean pow=index==game.active&&game.pow;int phase=StudioWeaponPose.phase(anim,false);
+        if(index!=game.active)return false;
+        if(lean==0||!combatWeapons.ready(u.weapon)||!prepareStudioGun(index,anim,lean,StudioWeaponPose.overlay(u.weapon,pow,phase))){studioAimActor=-1;return false;}
+        img(studioAimBody,x-36,y-50);
+        combatWeapons.draw(u.weapon,pow,WeaponCombatArt.HELD,StudioWeaponPose.frame(u.weapon,pow,phase,angle),x+studioAnchorX(index,lean),y+studioAnchorY(index,lean),StudioWeaponPose.direction(u.face,angle)<0?Sprite.TRANS_MIRROR:Sprite.TRANS_NONE);
+        if(studioAimArm!=null)img(studioAimArm,x-36,y-50);return true;
+    }
+    int studioRayOffset(int index,boolean horizontal){Battle.Unit u=game.units[index];int angle=Battle.aimAngle(u),phase=StudioWeaponPose.phase(unitAnimation(index),false),lean=studioAimActor==index&&studioAimAnim==unitAnimation(index)&&studioAimLean==studioLean(index)&&studioAimBody!=null?studioAimLean:0;
+        int muzzle=StudioWeaponPose.muzzle(u.weapon,index==game.active&&game.pow,phase,angle,horizontal);
+        return horizontal?studioAnchorX(index,lean)+StudioWeaponPose.direction(u.face,angle)*muzzle:studioAnchorY(index,lean)+muzzle;
+    }
     void drawSlopedBody(int index, int anim, int x, int y) {
         if(index<0||index>=actors.length)return;
         Battle.Unit u = game.units[index];
@@ -3359,15 +3520,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             stampSlopeLayer(backArt(u.weapon), lite?0:anim - 1, u.face < 0);
             int sex = index == 0 ? gender : 1 - gender;
             if (onlineBattle() && net.custom[index]) {
-                int[] order = LOOK_ORDER;
-                int cell = actorCell(anim,true);
-                for (int i = 0; i < order.length; i++)
-                    stampSlopeLayer(net.layers[index][order[i]], cell, u.face < 0);
+                stampLookLayers(net.layers[index],anim,u.face<0);
             } else if (!onlineBattle() && index == 0 && customLook) {
-                int[] order = LOOK_ORDER;
-                int cell = actorCell(anim,true);
-                for (int i = 0; i < order.length; i++)
-                    stampSlopeLayer(lookLayers[order[i]], cell, u.face < 0);
+                stampLookLayers(lookLayers,anim,u.face<0);
             } else
                 stampSlopeLayer((onlineBattle() || index > 0) && actors[index] != null ? actors[index] : hero[sex],
                         actorCell(anim,false), u.face < 0);
@@ -3387,12 +3542,17 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
     }
 
     void stampSlopeLayer(Image art, int cell, boolean flip) {
+        stampSlopeRows(art,cell,flip,0,48);
+    }
+    void stampSlopeRows(Image art,int cell,boolean flip,int from,int to){
         if (art == null)
             return;
         boolean hair=art.getHeight()==48*s;
         int width = (hair?48:32) * s, height = (hair?48:40) * s, side = 88 * s, left = (hair?20:28) * s, top = (hair?18:22) * s;
-        art.getRGB(slopeLayer, 0, width, cell * width, 0, width, height);
-        for (int y = 0; y < height; y++)
+        int start=Math.max(0,Math.min(height,from*s)),end=Math.max(start,Math.min(height,to*s));
+        if(end<=start)return;
+        art.getRGB(slopeLayer, start*width, width, cell * width, start, width, end-start);
+        for (int y = start; y < end; y++)
             for (int x = 0; x < width; x++) {
                 int fg = slopeLayer[y * width + (flip ? width - 1 - x : x)], alpha = fg >>> 24;
                 if (alpha == 0)
@@ -3435,12 +3595,17 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             return;
         }
         Battle.Unit u = game.units[index];
-        if(u.weapon==8&&!(index==game.active&&game.pow)&&tribalArt.heldPlayerSpear(u.face,unitAnimation(index),Battle.aimAngle(u),x+u.face*handOffsetX(index),y+handOffsetY(index)))return;
-        if(Battle.isThrown(u.weapon)&&combatWeapons.draw(u.weapon,index==game.active&&game.pow,WeaponCombatArt.HELD,heldFrame(index),x+u.face*handOffsetX(index),y+handOffsetY(index),heldTransform(index)))return;
+        boolean powered=index==game.active&&game.pow;
+        int phase=StudioWeaponPose.phase(unitAnimation(index),throwingActor(index));
+        int angle=Battle.aimAngle(u);
+        int held=StudioWeaponPose.frame(u.weapon,powered,phase,angle);
+        if(combatWeapons.draw(u.weapon,powered,WeaponCombatArt.HELD,held,
+                x+u.face*handOffsetX(index),y+handOffsetY(index),(StudioWeaponPose.gun(u.weapon)?StudioWeaponPose.direction(u.face,angle):u.face)<0?Sprite.TRANS_MIRROR:Sprite.TRANS_NONE))return;
+        if(u.weapon==8&&!powered&&tribalArt.heldPlayerSpear(u.face,unitAnimation(index),angle,x+u.face*handOffsetX(index),y+handOffsetY(index)))return;
         int size = handSize(u.weapon);
         Image art = heldArt(u.weapon);
         if (art != null && art.getWidth() >= size*s && art.getHeight() >= size*s)
-            g.drawRegion(art, Math.min(heldFrame(index),art.getWidth()/(size*s)-1) * size * s, 0, size * s, size * s, heldTransform(index),
+            g.drawRegion(art, Math.min(twoHandAim(u.weapon)&&!throwingActor(index)?heldFrame(index)*7/12:heldFrame(index),art.getWidth()/(size*s)-1) * size * s, 0, size * s, size * s, heldTransform(index),
                     ox + (x + u.face * handOffsetX(index) - size / 2) * s, oy + (y + handOffsetY(index) - size / 2) * s,
                     Graphics.TOP | Graphics.LEFT);
     }
@@ -3663,8 +3828,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.Ground {
             int width = 70 * s, height = 34 * s;
             if(miniSample==null)miniSample=new int[width*height];
             int[] sample=miniSample;
-            if(lite&&terrainReady())sampleAshaTerrain(sample,width,height);
-            else if (pixels != null)
+            if (pixels != null)
                 for (int y = 0; y < height; y++)
                     for (int x = 0; x < width; x++)
                         sample[y * width + x] = pixels[(y * terrainHeight / height) * terrainWidth

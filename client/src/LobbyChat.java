@@ -714,7 +714,7 @@ final class LobbyChat {
         try{
             // Same composed head layers as the ranking board, cropped at the head.
             int[] pixels=new int[80*100*c.s*c.s];
-            if(m.custom){int[] order=PhoneCanvas.LOOK_ORDER;for(int k=0;k<6;k++){String layer=c.layerName(m.sex,order[k],m.look[order[k]],m.mask,"cutin",m.look[1]);if(layer!=null)c.blendCutin(pixels,c.load(layer));}}
+            if(m.custom)c.blendOutfit(pixels,m.sex,m.look,m.mask,new int[pixels.length]);
             else c.blendCutin(pixels,c.load("cutin"+m.sex+"_0_"+m.skin));
             int side=24*c.s;int[] crop=new int[side*side];for(int y=0;y<side;y++)for(int x=0;x<side;x++)crop[y*side+x]=pixels[(y*65*c.s/side)*80*c.s+x*80*c.s/side];
             image=Image.createRGBImage(crop,side,side,true);

@@ -1,4 +1,4 @@
-"""Add only the new weapon icons/fallbacks and compact Asha combat packs."""
+"""Add only the new weapon icons/fallbacks."""
 from pathlib import Path
 import io,struct,hashlib,json
 from PIL import Image
@@ -12,33 +12,6 @@ def atlas(cells):
  out=Image.new('RGBA',(sum(im.width for im in cells),max(im.height for im in cells)));x=0
  for im in cells:out.alpha_composite(im,(x,0));x+=im.width
  return out
-
-def compact(path,target):
- f=io.BytesIO(path.read_bytes());assert f.read(5)==b'GWC1\x08';sections=[]
- for _ in range(8):
-  n=struct.unpack('>H',f.read(2))[0];sections.append(struct.unpack('>'+str(n)+'H',f.read(n*2)))
- n=struct.unpack('>H',f.read(2))[0];regions=[struct.unpack('>6h',f.read(12)) for _ in range(n)];image=Image.open(io.BytesIO(f.read())).convert('RGBA')
- chosen=[]
- for sec,indices in enumerate(sections):
-  if sec<2:chosen.append(indices[:16])
-  elif sec in (4,5):chosen.append(indices[:8])
-  elif sec>=6:chosen.append((max(indices,key=lambda n:regions[n][2]*regions[n][3]),))
-  else:chosen.append(indices[:1])
- used=sorted(set(v for indices in chosen for v in indices));mapping={n:i for i,n in enumerate(used)}
- x=y=h=0;new=[];sprites=[]
- for n in used:
-  sx,sy,w,hh,dx,dy=regions[n]
-  if x+w>256:x=0;y+=h;h=0
-  new.append((x,y,w,hh,dx,dy));sprites.append(image.crop((sx,sy,sx+w,sy+hh)));x+=w;h=max(h,hh)
- out=Image.new('RGBA',(256,max(1,y+h)))
- for im,r in zip(sprites,new):out.alpha_composite(im,(r[0],r[1]))
- b=io.BytesIO();out.save(b,format='PNG',optimize=True)
- with target.open('wb') as f:
-  f.write(b'GWC1\x08')
-  for section in chosen:f.write(struct.pack('>H',len(section)));f.write(struct.pack('>'+'H'*len(section),*(mapping[n] for n in section)))
-  f.write(struct.pack('>H',len(new)))
-  for r in new:f.write(struct.pack('>6h',*r))
-  f.write(b.getvalue())
 
 def main():
  core=Path('D:/gunny/gunny-main/Source Flash/FlashSV1/ui/vietnam/swf/core.swf');defs,symbols=library(core)
@@ -60,7 +33,6 @@ def main():
     cell=source.crop((pose*114,0,(pose+1)*114,95)).crop((18,8,96,95))
     poses.append(cell.resize((32*scale,40*scale),Image.Resampling.LANCZOS))
    atlas(poses).save(dest/f'back{w}.png')
- for w in PICS:compact(ROOT/f'assets1/weapon-combat-{w}.dat',ROOT/f'assets-asha/weapon-combat-{w}.dat')
  print('Generated 10 new weapons only; native red academy cap from core.swf, symbol asset.academyCommon.amademyIcon_big')
 
 if __name__=='__main__':main()

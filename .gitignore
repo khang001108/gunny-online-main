@@ -6,6 +6,12 @@ backend/build/
 *.log
 .DS_Store
 Thumbs.db
+# Editor/build leftovers; keep temporary exports out of commits.
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
 gunny.env
 # Generated caches and review artifacts
 __pycache__/
@@ -22,7 +28,6 @@ __pycache__/
 /public/downloads/*
 !/public/downloads/e6.zip
 !/public/downloads/e72.zip
-!/public/downloads/asha.zip
 !/public/downloads/SHA256SUMS.txt
 /deploy/backups/
 

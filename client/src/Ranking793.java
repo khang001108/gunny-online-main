@@ -129,11 +129,7 @@ final class Ranking793 {
     Image head(int i) throws IOException {
         int[] pixels = new int[80 * 100 * c.s * c.s];
         if (custom[i]) {
-            int[] order = PhoneCanvas.LOOK_ORDER;
-            for (int k = 0; k < 6; k++) {
-                String layer = c.layerName(sex[i], order[k], look[i][order[k]], mask[i], "cutin",look[i][1]);
-                if (layer != null) c.blendCutin(pixels, c.load(layer));
-            }
+            c.blendOutfit(pixels,sex[i],look[i],mask[i],new int[pixels.length]);
         } else {
             c.blendCutin(pixels, c.load("cutin" + sex[i] + "_0_" + skin[i]));
         }

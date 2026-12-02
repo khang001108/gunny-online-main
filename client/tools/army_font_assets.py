@@ -76,4 +76,4 @@ if __name__=='__main__':
     args=p.parse_args();client=Path(__file__).resolve().parents[1]
     result=build(args.source,args.seed,client)
     output=client/'build/army-font-review';output.mkdir(parents=True,exist_ok=True);(output/'provenance.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
-    print('Packed Army2 native Vietnamese bitmap fonts for E72/E6; Asha inherits E72 fonts. No existing artwork changed.')
+    print('Packed Army2 native Vietnamese bitmap fonts for E72/E6. No existing artwork changed.')

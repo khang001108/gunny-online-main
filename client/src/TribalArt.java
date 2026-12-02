@@ -106,11 +106,16 @@ final class TribalArt {
  void preloadPlayerSpear(){if(missiles==null)missiles=safeLoad("tribal797-projectiles");if(playerSpearArt==null)playerSpearArt=safeLoad("hf20-player-spear32");}
  boolean drawPlayerSpear(int dir,int x,int y){
   if(playerSpearArt!=null){c.part(playerSpearArt,(dir%8)*32,(dir/8)*32,32,32,x-16,y-16,false);return true;}
-  if(missiles==null)return false;
-  c.part(missiles,((dir+2)/4%8)*32,(TribalRules.SPIRIT_SHOT-TribalRules.SPEAR_SHOT)*32,32,32,x-16,y-16,false);return true;
+  // A missing dedicated spear sprite must fall through to weapon 8's own atlas.
+  return false;
  }
  boolean playerSpear(Battle.Ball ball){if(ball.powered)return c.combatWeapons.projectile(ball,ball.x/256-c.cameraX,ball.y/256-c.cameraY);return drawPlayerSpear(SpearVisual.direction(ball.vx,ball.vy),ball.x/256-c.cameraX,ball.y/256-c.cameraY);}
- boolean heldPlayerSpear(int face,int pose,int aim,int x,int y){int dir=SpearVisual.heldDirection(face,pose,aim);return drawPlayerSpear(dir,x+SpearVisual.gripX(dir),y+SpearVisual.gripY(dir));}
+ boolean heldPlayerSpear(int face,int pose,int aim,int x,int y){int dir=SpearVisual.heldDirection(face,pose,aim);
+  // Studio calibration for weapon 8: mirror around the original hand pivot, (+1,-1) for facing right.
+  int px=x+face-SpearVisual.gripX(dir),py=y-1+SpearVisual.gripY(dir);
+  if(playerSpearArt!=null){c.part(playerSpearArt,(dir%8)*32,(dir/8)*32,32,32,px-16,py-16,true);return true;}
+  return drawPlayerSpear(dir,px,py);
+ }
  void projectile(Battle.Ball ball){
   if(missiles==null)missiles=safeLoad("tribal797-projectiles");
   int row=ball.weapon-TribalRules.SPEAR_SHOT;

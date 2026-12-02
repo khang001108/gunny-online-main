@@ -1,0 +1,137 @@
+{
+  "schema": "gunny-weapon-studio/2",
+  "repo": "gunny-online-main-main(20261202-012056).zip",
+  "coordinateSystem": "logical320x240, x right, y down, rotation clockwise; offsets added after native anchor",
+  "handCoordinateSystem": "handX follows actor facing, handY down; handW/H logical px; redraw original actor clipped around native hand joint; runtime keeps original 4x4 thrown grip; front enables custom clip; off disables clip. Shared by male/female.",
+  "changes": {
+    "E6/19/0/1/aim/all": {
+      "flipX": 0,
+      "flipY": 0,
+      "rotation": -120,
+      "x": -6,
+      "y": -1,
+      "scale": 150
+    },
+    "E6/17/0/1/aim/all": {
+      "flipX": 0,
+      "rotation": 50,
+      "scale": 150,
+      "x": -9,
+      "y": 2
+    },
+    "E6/14/0/1/aim/all": {
+      "handMode": "runtime"
+    },
+    "E6/13/0/1/aim/all": {
+      "x": -5,
+      "y": 3,
+      "rotation": -120,
+      "scale": 150
+    },
+    "E6/12/0/1/aim/all": {
+      "flipY": 1,
+      "flipX": 0,
+      "rotation": -80,
+      "x": -5,
+      "y": 3,
+      "scale": 100
+    },
+    "E6/11/0/1/aim/all": {
+      "rotation": 30,
+      "x": -6,
+      "y": 3,
+      "scale": 120
+    },
+    "E6/10/0/1/aim/all": {
+      "scale": 150,
+      "rotation": 90,
+      "flipY": 1,
+      "x": -5,
+      "y": -5
+    },
+    "E6/9/0/1/aim/all": {
+      "x": -5,
+      "y": 3,
+      "scale": 120
+    },
+    "E6/8/0/1/aim/all": {
+      "x": 1,
+      "y": -1,
+      "flipX": 1
+    },
+    "E6/2/0/1/aim/all": {
+      "x": -4,
+      "y": 1,
+      "scale": 120
+    },
+    "E6/0/0/1/aim/all": {
+      "x": -3,
+      "y": 4
+    }
+  },
+  "assetHashes": {
+    "E72": {
+      "0": "d700d717d56e18cabbd63e90334e5d3d438f5629069ae00070d686ceb488f429",
+      "1": "6f2cd6373aed1e058f7024dd5f09034d9220142ee75d1c8d121cebe49dbec09b",
+      "2": "48b1e3164f9f3c4e7ba9e1f6faa3c56e3d2990317b9971085a80e7bf03cf8198",
+      "3": "5f13e695f5d163a9f27de6c959e5fc0d7353573e4621a0bd22b1c5699f57b3e5",
+      "4": "abef8ddef4e5cb78b99916299d699fb653d3aa0eab708fbf753a4a7bbec45a41",
+      "5": "d17e9b52c52241bcec344029b9d4637066464c9b6f6b2691245feb2afe3c8638",
+      "7": "f3751a5885173b1442db422679707026c7ac98702141f550892f72b2ada6e3d9",
+      "8": "c20dbaadd3584059b6615ead48f41bba407e6ed7311ca56f5e4cb8b94c63bd32",
+      "9": "554d951e6760880588ede497c3c1cb10ebdbbe6c29a7b6c4d1d414ef80583950",
+      "10": "21b6b08b235dd1676c241bcadc1dab6464e40c7b75a97e959ed916c4bd790f1d",
+      "11": "c235d38e0774bbb79f21bdb53522b4afdaaf216acebf295eab429651a98367e4",
+      "12": "1bfe58a8cd964ea8f2af548943bfb16ce33a267009fc3b3c0ed449da7541a459",
+      "13": "70e29b5cc28d9449185d55bdcea2020a4e74567a7de53d305a54e8f192280cdb",
+      "14": "2f81eec1841be099552125a0f270a20dcc5938a40ec5a0f08897c1f2b5c92c34",
+      "15": "4e32e7b6c9338afcc3ae42cd17ce1d342f7983f5a7be92f5b5e7d2b07fedc0a2",
+      "16": "67cd356ee3a1ea9905c459793167aaf3342bfed666743ed28c698c7f2752e62b",
+      "17": "6e2409cacabf057b45216835ea3ddb03f590b92aed36c79f7c56e8b7a593c6d1",
+      "18": "7d9acdcbc906cb22486276f42bb76b1f6640ecb932a8e970c511389a0927be16",
+      "19": "f1503eebd6164f73c4129db6d57b163ce7eac087ce1119c33f94138e34d7ca22"
+    },
+    "E6": {
+      "0": "591dbad366581449e7230fd98b2693cfc99c456a64d044de3431a57fdc3855c1",
+      "1": "13c6d66e36bcf7d91508974f6cf4d22469662fb79e44e989165cff9b21475a89",
+      "2": "39ad96beed1aae969ad29f12698e4ca426f31016dae1b0f250dc2b4be845eb27",
+      "3": "0f73feb503fb13604974d3c6fcfe89406424c35af927b6b1ff5c801e76624d84",
+      "4": "4f381fb511ffd56f4fcc4c6cac3a27ecb8e938f06bc139e6418463d89e7ef237",
+      "5": "90cd6ad49e1d9bebfa310b96ee5f535248db97a3cb443dc0e2126572519df45e",
+      "7": "91e448ed766132d9a6f5eaf11698dd2d56ea1aff6aa7d9f40b07d993d9348b25",
+      "8": "4318362ac9cada4b82b18a13ef29cc41bbc8051eb32bf5fd691c267ce6965ded",
+      "9": "47577c278e7dca9b9ceee249f395d86cc646707f8d9245f61bb6382464b3d608",
+      "10": "77ecd89de86777bb0811c333929c4a308ebd040780857a3eb932512cf739e6f0",
+      "11": "74e671997f7da76c3400ef56b4981dcd386258eea1c9cf02810640abb34dd2fa",
+      "12": "d64ed3d058eb099556a837e5e526b1f35d4afde21997a71e167de9087430c3ec",
+      "13": "5aaaf104b4c876e51fe90b1c175829d43cca49a6dd31955911594cd3322a932f",
+      "14": "87efc2eb5b353816a7b165eb4f241efbdc0cb8d478f2aaac907dc6212c885272",
+      "15": "9130741688a65355ab64d27bca9dd6cb00d9f8021422b2d3325e3b65d30ada61",
+      "16": "c7809aecf99b8b93c71b527774e0d5e6320f0117ad3d613d2ddbfd78bb8674ad",
+      "17": "68673117ba3de19afa1587699373cb944723016cce2d72113adf7918afb035c5",
+      "18": "8fba834bd65587455d750a82cf36947b07f5e92afe3e6eac1dd7a29738e0cb08",
+      "19": "d70de02c15a8033c3bb7e332ddcdc112df9292ebd287002a91b5968cd854c216"
+    },
+    "Asha302": {
+      "0": "34c15e80eaa1ef64233f407c0099d3657c3e65e1e6fd990342d125588913e453",
+      "1": "07e66c54b00812474f3d0201c368367f81833cfe078e62674f2d6e78dbf3fb9a",
+      "2": "d00be86d6a9937d519aa3daff1287064882ae10295a6478a2418b62a41b518c5",
+      "3": "6fef1dfb600d7b98c9e5cab8ecb21f44f46bfd9f6454a6da38adc36c1e98631f",
+      "4": "0bdf2cfa1e84a899d243b8116f4df446b60499e1f177021bc9161f2dd218ad6c",
+      "5": "1244974d59734f84b2b45b9b1ecfaf02d13bf73c1211a56c4a133dfe09210e4f",
+      "7": "702bd4a444d84717ababbe8c84daf807914615167cb7f62ab92acba7fbe5f26c",
+      "8": "1615231c3313dbf0a437693d9a50d8ca93af18ac3038b9ce859c1dd4b35c7362",
+      "9": "420e30fdaf23afab64fdf86c2867fe5fa776b3110d9f927ae69cbbdd47879f48",
+      "10": "bc7a3f4c1957a44675fba638703f30844d1c80eb18d342709c215712b27a5d92",
+      "11": "5f3cca4fc305586a54c63ba8700cdc09fe07dcfa50752ebec34bfc96f8a4ef73",
+      "12": "379d76d71a7e3374c4b099ad7e55766107e3f1548fd7c03c683305e2a786b6f8",
+      "13": "7193f9286e3975080a1ae3f7fd36ddd66cdd27cc3b8d0e1a375636f55ef368c1",
+      "14": "79e890136046d499a0e0f7835a94d0f3e48b4a6b954ca07966298206dd5a0477",
+      "15": "2280e02b5b10dfb511f0bd2cc064896b1d8ab09da3929c1fa7e89c0bbb3338d5",
+      "16": "813af5f2ee134a06247ad5d6e84e5f3644999e6e143c4bc8e8b9ade6ec1f711c",
+      "17": "57ff8648ce22ac1739251faf6233257ab98a0d02e6b6abcc6f7a954bf66b0076",
+      "18": "e3fdff11cef7d84aab1180d671e00cf91511cbf80f495f006723313119d84f7e",
+      "19": "2b988a355fade09023570280c36dccb97b760a495db421e98e1a729b75d6ac86"
+    }
+  }
+}

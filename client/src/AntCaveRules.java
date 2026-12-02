@@ -15,7 +15,7 @@ final class AntCaveRules {
  static final int[] GUARDS={3,5,6,7,8,9,10,11};
  static final int INITIAL_GUARDS=5, GUARD_INTERVAL=9;
  static final int REINFORCEMENTS=550;
- static final int QUEEN_ARROW=10;
+ static final int QUEEN_ARROW=32; // Reserved NPC projectile ID; never a player weapon.
 
  static boolean titleVisible(Battle b){return b.botPhase>=QUEEN_TITLE&&b.botPhase<QUEEN_CALL;}
  static boolean dying(Battle b){return b.botPhase>=QUEEN_DEATH&&b.botPhase<DEATH_END;}

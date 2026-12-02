@@ -1,8 +1,9 @@
 """Canonical ZIP releases plus ignored JAR/JAD pairs for local Java ME use."""
 from pathlib import Path
 import argparse,hashlib,os,zipfile,sys
+from retire_asha import retire_asha
 ROOT=Path(__file__).resolve().parents[1]
-PROFILES={'e6':'Gunny-E6-Online-7922','e72':'Gunny-E72-2009-Online-7922','asha':'Gunny-Asha302-Lite-Online-7922'}
+PROFILES={'e6':'Gunny-E6-Online-7922','e72':'Gunny-E72-2009-Online-7922'}
 def sha(path):
  h=hashlib.sha256()
  with path.open('rb') as f:
@@ -19,6 +20,7 @@ def verify_pair(folder,stem):
 
 def restore_missing(folder):
  folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+ retire_asha(ROOT, folder)
  for profile,stem in PROFILES.items():
   if all((folder/(stem+ext)).is_file() for ext in ('.jar','.jad')):continue
   archive=folder/(profile+'.zip')
@@ -51,7 +53,7 @@ def package(folder):
   os.replace(temp,archive);print(profile+'.zip: '+str(round(archive.stat().st_size/1048576,2))+' MiB; JAR/JAD retained locally')
  (folder/'SHA256SUMS.txt').write_text(''.join(sha(folder/(p+'.zip'))+'  '+p+'.zip\n' for p in PROFILES),encoding='ascii')
  # Keep old local verification commands and OTA deployment checks working.
- for name,profiles in [('Gunny-7922-SHA256.txt',['e6','e72']),('Gunny-Asha302-Lite-Online-7922-SHA256.txt',['asha'])]:
+ for name,profiles in [('Gunny-7922-SHA256.txt',['e6','e72'])]:
   (folder/name).write_text(''.join(sha(folder/(PROFILES[p]+ext))+'  '+PROFILES[p]+ext+'\n' for p in profiles for ext in ('.jar','.jad')),encoding='ascii')
 if __name__=='__main__':
  parser=argparse.ArgumentParser(__doc__);parser.add_argument('--directory',type=Path,default=ROOT/'public/downloads');parser.add_argument('--restore-only',action='store_true');args=parser.parse_args()

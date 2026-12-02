@@ -18,10 +18,6 @@ def main():
    for j,i in enumerate(poses):
     frame=raw.crop((i%13*114+18,i//13*95+8,i%13*114+96,i//13*95+95)).resize((32*scale,40*scale),Image.Resampling.LANCZOS);strip.alpha_composite(frame,(j*32*scale,0))
    strip.save(out/f'look0_0_{row["id"]}.png',optimize=True)
-   if scale==1:
-    asha=Image.new('RGBA',(9*32,40))
-    for j,i in enumerate([0,1,10,15,18,19,20,25,26]):asha.alpha_composite(strip.crop((i*32,0,(i+1)*32,40)),(j*32,0))
-    asha.save(ROOT/'assets-asha'/f'look0_0_{row["id"]}.png',optimize=True)
 
    for prefix,w,h in [('stand',40,50),('cutin',80,100)]:show.resize((w*scale,h*scale),Image.Resampling.LANCZOS).save(out/f'{prefix}0_0_{row["id"]}.png',optimize=True)
    im=icon.copy();im.thumbnail((24*scale,24*scale),Image.Resampling.LANCZOS);tile=Image.new('RGBA',(24*scale,24*scale));tile.alpha_composite(im,((tile.width-im.width)//2,(tile.height-im.height)//2));tile.save(out/f'item0_0_{row["id"]}.png',optimize=True)

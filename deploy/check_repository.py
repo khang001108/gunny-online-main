@@ -3,7 +3,7 @@
 from pathlib import Path
 import subprocess,sys,re
 ROOT=Path(__file__).resolve().parents[1];MAX=100*1024*1024
-PROFILES=['public/downloads/'+p+'.zip' for p in ['e6','e72','asha']]
+PROFILES=['public/downloads/'+p+'.zip' for p in ['e6','e72']]
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)
 def fail(message):raise SystemExit(message)
 def check_ref(ref=None):

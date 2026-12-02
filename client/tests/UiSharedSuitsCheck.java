@@ -13,7 +13,8 @@ public class UiSharedSuitsCheck {
   Thread.setDefaultUncaughtExceptionHandler((t,e)->{e.printStackTrace();System.exit(1);});int scale=Integer.parseInt(args[0]);System.setProperty("java.awt.headless","true");
   var headless=new Headless();var field=Headless.class.getDeclaredField("emulator");field.setAccessible(true);var common=(Common)field.get(headless);
   common.initParams(new ArrayList<>(List.of("--rms","memory","--appclassloader","system","GunnyMIDlet")),new DeviceEntry("Nokia",null,DeviceImpl.RESIZABLE_LOCATION,true,false),J2SEDevice.class);
-  boolean asha=args.length>1&&args[1].contains("asha");if(asha){var jad=Common.class.getDeclaredField("jad");jad.setAccessible(true);((org.microemu.util.JadProperties)jad.get(common)).getMainAttributes().putValue("Gunny-Device-Profile","asha302");}
+
+  boolean asha=false;
   var display=(J2SEDeviceDisplay)DeviceFactory.getDevice().getDeviceDisplay();display.setDisplayRectangle(new Rectangle(0,0,320*scale,240*scale));display.setDisplayPaintable(new Rectangle(0,0,320*scale,240*scale));
   common.initMIDlet(true);Thread.sleep(300);var app=(GunnyMIDlet)MIDletBridge.getCurrentMIDlet();if(app.game==null)app.game=new PhoneCanvas(app);var c=app.game;c.running=false;Thread.sleep(100);
   output=Path.of("client/build/shared-suits-review",args.length>1?args[1]:"after");Files.createDirectories(output);

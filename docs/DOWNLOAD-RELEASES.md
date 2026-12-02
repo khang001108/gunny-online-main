@@ -1,11 +1,11 @@
 # Build và tải bộ cài
 
-- `client/Build.bat` hoặc `python client/build.py --tools D:/gunny/GunnyNokia/tools`: build rồi tự ghi đè `public/downloads/e6.zip`, `e72.zip`, `asha.zip`.
+- `client/Build.bat` hoặc `python client/build.py --tools D:/gunny/GunnyNokia/tools`: build rồi tự ghi đè `public/downloads/e6.zip`, `e72.zip`.
 - Đã build JAR bằng cách khác: chạy `client/Package.bat` hoặc `python client/build.py --package-only`.
 - ZIP chuẩn chứa đúng JAR, JAD, checksum và hướng dẫn. File JAR/JAD rời vẫn giữ tại máy để mở bằng giả lập/cài game; Git bỏ qua chúng.
 - Máy clone mới chạy `git lfs pull`, rồi `python deploy/setup_git.py`. Build cũng tự bật hook cho repo. Không dùng `--no-verify` hay `git add -f` để đưa file rời lên.
 
-ZIP E6 vẫn lớn hơn100MiB sau nén, vì ảnh/nhạc trong JAR vốn đã nén. Ba ZIP được quản lý bằng Git LFS: Git lưu pointer nhỏ, file ZIP thật nằm trong kho LFS. Giữ nguyên chất lượng ảnh/âm thanh đang dùng, không hạ độ phân giải để ép nhỏ file.
+ZIP E6 vẫn lớn hơn100MiB sau nén, vì ảnh/nhạc trong JAR vốn đã nén. Hai ZIP được quản lý bằng Git LFS: Git lưu pointer nhỏ, file ZIP thật nằm trong kho LFS. Giữ nguyên chất lượng ảnh/âm thanh đang dùng, không hạ độ phân giải để ép nhỏ file.
 
 Web `/download/` chỉ cung cấp các nút tải ZIP. Docker kiểm tra SHA256 rồi khôi phục JAR/JAD từ ZIP trong image để route cài trực tiếp/JAD cũ và kiểm tra triển khai tiếp tục hoạt động. Nếu checkout chỉ có pointer LFS, công cụ Docker tải nội dung LFS của repo công khai và kiểm tra đúng oid/size; repo riêng phải `git lfs pull` trước build.
 
