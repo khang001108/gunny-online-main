@@ -178,11 +178,9 @@ final class ForgeScreen {
             if (focus==0 && i == (step==1?stoneSelection:selection) && (step==1?gradeCount:count) > 0)
                 c.drawSelectionGlow(x, y, 25, 25);
         }
-        c.img(c.bag.arrow, 155, 207);
-        c.pcCenter("<", 165, 210);
+        c.img(c.bag.pagePrevious, 155, 208);
         c.pcCenter((page + 1) + "/" + Math.max(1, ((step==1?gradeCount:count) + 24) / 25), 222, 210);
-        c.img(c.bag.arrow, 269, 207);
-        c.pcCenter(">", 279, 210);
+        c.img(c.bag.pageNext, 269, 208);
         // HF32: result is painted by PhoneCanvas after the toast.
         if(info&&step==2&&(focus==7||focus==8||focus==9))c.stoneShop.drawInfo(focus==7?5:focus==8?6:grade-1,new int[]{154,90,25,25});
         else if(info&&step==1&&gradeCount>0)c.stoneShop.drawInfo(ownedGrades[stoneSelection]-1,new int[]{154+stoneSelection*26,78,25,25});
@@ -397,7 +395,7 @@ final class ForgeScreen {
     }
 
     void pointer(int x, int y) {
-        if(step<2){if(x>=289&&y<33){leave();return;}if(x>=154&&x<284&&y>=78&&y<208){int id=(y-78)/26*5+(x-154)/26;if(step==0){if(id<count){select(id);key(10,0,true);}}else if(id<gradeCount){stoneSelection=id;key(10,0,true);}}return;}
+        if(step<2){if(x>=289&&y<33){leave();return;}if(step==0&&y>=208&&y<224){if(x>=150&&x<185)select(Math.max(0,(page-1)*25));else if(x>=265&&x<300&&((page+1)*25)<count)select((page+1)*25);return;}if(x>=154&&x<284&&y>=78&&y<208){int id=(step==0?page*25:0)+(y-78)/26*5+(x-154)/26;if(step==0){if(id<count){select(id);key(10,0,true);}}else if(id<gradeCount){stoneSelection=id;key(10,0,true);}}return;}
 
         if(!sending()&&!running&&x>=18&&x<138){
             if(y>=138&&y<153){focus=9;if(x<93)grade=grade%5+1;else{step=1;focus=0;info=false;}requestKey="";return;}

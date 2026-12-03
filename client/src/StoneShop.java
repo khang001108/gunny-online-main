@@ -38,9 +38,11 @@ final class StoneShop {
   if(c.net.pending.length()>0||c.net.operation.equals("buycraft"))return;
   if(c.net.roomId>0){c.message("Rời phòng trước khi mua vật liệu");return;}
   if(c.onlineAccount()&&!c.net.forgeChanceCap){c.message("Cập nhật máy chủ cường hóa");return;}
-  confirmedType=focus;
-  c.popup.open("Mua nguyên liệu","Mua 1 "+NAMES[focus]+" với "+price()+" tiền?",
-      new String[]{"Hủy","Mua"},CONFIRM_PURCHASE);
+  c.shop.openStoneCart(focus);
+ }
+ void confirmCartPurchase(int type){
+  if(type<0||type>=NAMES.length||c.mode!=6||c.shop.tab!=3||c.net.roomId>0||c.net.pending.length()>0)return;
+  confirmedType=type;confirmPurchase();
  }
  void confirmPurchase(){
   if(c.mode!=6||c.shop.tab!=3||c.net.roomId>0||c.net.pending.length()>0)return;

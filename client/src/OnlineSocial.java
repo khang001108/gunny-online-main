@@ -211,7 +211,12 @@ final class OnlineSocial implements CommandListener {
     }
 
     int[] infoBox(int n) {
-        int[] b = c.bag.box(n == 7 ? 41 : n == 8 ? 39 : n == 9 ? 40 : 31 + n);
+        if (n >= 0 && n < 8) {
+            int x = n < 4 || n == 7 ? 100 : 197;
+            int y = n == 7 ? 151 : 43 + (n < 4 ? n : n - 4) * 27;
+            return new int[] { x, y, 25, 27 };
+        }
+        int[] b = c.bag.box(n == 8 ? 39 : 40);
         return new int[] { b[0] + 84, b[1], b[2], b[3] };
     }
 
@@ -282,11 +287,12 @@ final class OnlineSocial implements CommandListener {
                                             : k == 2 ? "Áo" : k == 3 ? "Nón" : k == 4 ? "Tóc" : k == 5 ? "Mặt" : "Kính",
                             b[0] + 12, b[1] + 10);
             }
-            c.img(c.bag.slot, 100, 168);
+            int[] wingSlot = infoBox(7);
+            c.img(c.bag.slot, wingSlot[0], wingSlot[1]);
             if (infoWing >= 0)
-                c.img(c.vip.wingIcon(infoWing), 101, 169);
+                c.img(c.vip.wingIcon(infoWing), wingSlot[0] + 1, wingSlot[1] + 1);
             else
-                c.pcCenter("Cánh", 112, 177);
+                c.pcCenter("Cánh", wingSlot[0] + 12, wingSlot[1] + 9);
             c.vip.badge(infoVip, 172, 54);
             c.pcCenter(VipRules.need(infoVip) == 0 ? "MAX" : VipRules.within(infoVip) + "/" + VipRules.need(infoVip),
                     182, 69);
@@ -294,13 +300,13 @@ final class OnlineSocial implements CommandListener {
             c.pcText(Progression.level(infoExp) == 70 ? "EXP MAX"
                     : "EXP " + Progression.within(infoExp) + "/" + Progression.limit(infoExp), 156, 140);
             if (infoStats == null)
-                infoStats = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 42 * c.s, 4 * c.s);
-            c.img(infoStats, 125, 152);
+                infoStats = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
+            c.img(infoStats, 125, 156);
             int[] gear = ForgeRules.gear(infoMask, infoWeapon, infoForge, infoSex, infoLook[0], infoLook[1],
                     infoLook[4]);
             String[] labels = { "Công", "Thủ", "May" };
             for (int i = 0; i < 3; i++)
-                c.pcText(labels[i] + " " + Progression.growth(infoExp, i) + " (+" + gear[i] + ")", 132, 156 + i * 11);
+                c.pcText(labels[i] + " " + Progression.growth(infoExp, i) + " (+" + gear[i] + ")", 132, 158 + i * 11);
             c.img(c.bag.female, 101, 203);
             c.img(c.bag.male, 127, 203);
             int hp = Progression.baseHp(infoExp) + gear[1] + VipRules.hp(infoWing),

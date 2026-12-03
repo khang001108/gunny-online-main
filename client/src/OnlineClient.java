@@ -318,7 +318,7 @@ final class OnlineClient implements Runnable,CommandListener,ItemCommandListener
         c.loadout.resetFocus();
         for(int i=0;i<layers.length;i++)for(int k=0;k<6;k++)layers[i][k]=null;
         c.conditions.reset();for(int slot=6;slot<c.game.units.length;slot++){c.game.units[slot].npc=0;c.game.units[slot].hp=c.game.units[slot].maxHp=0;}
-        c.tribalArt.release();loadingMask=0;sentLoading=-1;visuals.reset();social.opened=false;waiting.releaseArt();c.maps.frame=c.maps.blueButton=null;
+        c.tribalArt.release();loadingMask=0;sentLoading=-1;visuals.reset();social.opened=false;waiting.releaseArt();c.maps.frame=null;
         int ally=c.allyMode;
         boolean twoPlayers=c.twoPlayers;
         c.allyMode=0;c.twoPlayers=false;c.training=false;c.offlineDungeon.active=false;

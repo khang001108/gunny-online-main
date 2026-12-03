@@ -23,7 +23,7 @@ final class Ranking793 {
     void releaseArt() {
         frame = title = close = null;
         for (int i = 0; i < 128; i++) levels[i] = heads[i] = null;
-        for (int i = 0; i < 10; i++) weapons[i] = null;
+        for (int i = 0; i < weapons.length; i++) weapons[i] = null;
     }
 
     void open() {
@@ -112,7 +112,7 @@ final class Ranking793 {
             c.pcText(c.pcShort(names[i], 66), 86, y + rowTextY);
 
             int w = weapon[i];
-            if (w >= 0 && w < 10 && c.weapons[w] != null) {
+            if (WeaponCatalog.valid(w) && c.weapons[w] != null) {
                 if (weapons[w] == null) weapons[w] = NativeUi.fit(c.weapons[w], 22 * c.s, 22 * c.s, 0);
                 c.img(weapons[w], 166, y + 2);
             }

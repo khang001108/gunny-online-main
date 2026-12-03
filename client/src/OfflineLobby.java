@@ -20,18 +20,22 @@ final class OfflineLobby {
  boolean available(){return c.entry.offline&&!c.onlineAccount()&&!c.offlineTest&&!c.quests.practice.active;}
  void open(int group){opened=true;waiting=chat=searching=false;guestReady=false;quickMatch=false;tab=group;selected=0;c.net.rooms.page=0;c.net.rooms.filter=0;c.net.selection=2;c.dungeon.page=0;c.dungeon.focus=2;c.net.rooms.roomCode=c.dungeon.roomCode="";}
  boolean browser(){return opened&&!waiting&&(!chat||chatReturnBrowser)&&available();}
- int listCount(){return tab==2?6:8;}
- int listGroup(int i){return tab==2?2:i/4;}
- int listId(int i){return 101+listGroup(i)*20+(tab==2?i:i%4);}
+ static final int PVP_ROOMS_PER_KIND=12;
+ int roomMapOffset;
+ int listCount(){return tab==2?6:PVP_ROOMS_PER_KIND*2;}
+ int listGroup(int i){return tab==2?2:i%2;}
+ int listRow(int i){return tab==2?i:i/2;}
+ int listId(int i){return 101+listGroup(i)*20+listRow(i);}
  int listSeats(int i){return listGroup(i)==0?2:3;}
- int listPlayers(int i){return listGroup(i)==2?2:1;}
+ int listPlayers(int i){return listGroup(i)==0?1:2;}
  int listKind(int i){return listGroup(i)==1?2:0;}
- int listMap(int i){return i%4==0?-1:MapCatalog.pvpId((i+rotation)%PhoneCanvas.PVP_MAP_COUNT);}
+ int pvpRoomMap(int group,int row){return row==0?-1:MapCatalog.pvpId((roomMapOffset+(row-1)*2+group)%MapCatalog.PVP_COUNT);}
+ int listMap(int i){return tab==2?-1:pvpRoomMap(listGroup(i),listRow(i));}
  boolean listTribal(int i){return tab==2&&i%2==1;}
- void refresh(){rotation=(rotation+1)%BotRoster.COUNT;c.message("Đã cập nhật phòng Offline");}
+ void refresh(){rotation=(rotation+1)%BotRoster.COUNT;if(tab!=2)roomMapOffset=(roomMapOffset+11)%MapCatalog.PVP_COUNT;c.message("Đã cập nhật phòng Offline");}
  void joinText(String value){try{joinCode(Integer.parseInt(value));}catch(NumberFormatException e){c.message("Nhập số phòng hợp lệ");}}
  void code(){final boolean expedition=tab==2;c.typing.field("Nhập số phòng",expedition?c.dungeon.roomCode:c.net.rooms.roomCode,6,true,false,expedition?14:152,expedition?35:14,expedition?89:76,new InlineText.Done(){public void accept(String value){if(expedition)c.dungeon.roomCode=value;else c.net.rooms.roomCode=value;joinText(value);}});}
- void joinCode(int number){int group=(number-101)/20,row=(number-101)%20;if(number<101||group>2||row>(group==2?5:3)){c.message("Không tìm thấy phòng Offline");return;}tab=group;join(row,false);}
+ void joinCode(int number){int group=(number-101)/20,row=(number-101)%20;if(number<101||group>2||row>=(group==2?6:PVP_ROOMS_PER_KIND)){c.message("Không tìm thấy phòng Offline");return;}tab=group;join(row,false);}
  void tool(int id){if(id==QuestScreen.TOOL)c.quests.openBoard();else if(id==41)c.openShop();else if(id==42)c.openBag();else if(id==45)openFriends();else if(id==46)c.presentation.settings=true;else if(id==47)close();}
  void create(boolean expedition){createLocal(expedition,false);}
  void createLocal(boolean expedition,boolean team){if(c.requireWeapon())return;c.net.create.opened=false;c.net.create.locked=false;c.net.create.secret="";c.net.create.team=team;c.net.create.dungeon=expedition;c.net.create.name=expedition?"Ải viễn chinh":team?"Tổ đội vui vẻ":"Thi đấu vui vẻ";tab=expedition?2:team?1:0;c.net.rooms.teamMode=team?1:0;join(0,true); }
@@ -45,7 +49,7 @@ final class OfflineLobby {
  void addChat(int bot,String text,int link){chatUI().localMessage(bot,text,link,0,-1);}
  void replyChat(int channel){
   if(channel>0&&channel<=BotRoster.COUNT){chatUI().localMessage(channel-1,"Chào bạn! Chơi cùng mình nhé!",-1,channel,-1);return;}
-  int group=chatAt%3,row=chatAt%4,bot=(group*5+row+rotation)%BotRoster.COUNT,number=101+group*20+row;
+  int group=chatAt%3,row=chatAt%(group==2?6:PVP_ROOMS_PER_KIND),bot=(group*5+row+rotation)%BotRoster.COUNT,number=101+group*20+row;
   addChat(bot,"Ahihi, vào chơi cùng mình nhé! #"+number,number);
  }
  void tick(){if(!available())return;long now=System.currentTimeMillis();if(c.mode==19)c.offlineDungeon.tickRoom(now);if(c.mode==0&&opened){
@@ -55,7 +59,7 @@ final class OfflineLobby {
   if(!guestReady&&now>=nextRoomChat){int a=kind==1?1+roomTalk%5:2;roomTalk++;if(a<6&&bots[a]>=0){String[] lines={"Sẵn sàng rồi!","Chiến thôi!","Ai bắn hay nhất nào?","Ahihi, chấp hết!","Cố lên đồng đội!"};roomSay(a,lines[roomTalk%lines.length]);}nextRoomChat=now+5000+now%4000;}
   if(guestReady&&readyParty()&&now>=readyAt&&!friendsOverlay&&!c.typing.active()&&!c.net.social.opened&&!c.presentation.settings&&!c.popup.opened&&!c.quests.opened&&!c.quests.guide.opened){beginSearch(now);return;}
  }
- }if(c.mode==0&&now>=nextChat){nextChat=now+14000;int group=chatAt%3,row=chatAt%4,b=(group*5+row+rotation)%BotRoster.COUNT;int number=101+group*20+row;String text=group==2?"Có ai đánh phó bản không?":chatAt%4==1?"Ahihi, vào chơi với mình nhé!":"Có ai không? Vào phòng chơi với mình nhé!";addChat(b,text+" #"+number,number);chatAt++;if(chatAt%3==0&&!opened&&!c.quests.opened&&!c.quests.guide.opened&&!c.presentation.settings&&!c.ranking.opened)c.message(BotRoster.NAMES[b]+" mời vào phòng #"+number+" • Enter: Chat");}}
+ }if(c.mode==0&&now>=nextChat){nextChat=now+14000;int group=chatAt%3,row=chatAt%(group==2?6:PVP_ROOMS_PER_KIND),b=(group*5+row+rotation)%BotRoster.COUNT;int number=101+group*20+row;String text=group==2?"Có ai đánh phó bản không?":chatAt%4==1?"Ahihi, vào chơi với mình nhé!":"Có ai không? Vào phòng chơi với mình nhé!";addChat(b,text+" #"+number,number);chatAt++;if(chatAt%3==0&&!opened&&!c.quests.opened&&!c.quests.guide.opened&&!c.presentation.settings&&!c.ranking.opened)c.message(BotRoster.NAMES[b]+" mời vào phòng #"+number+" • Enter: Chat");}}
  void openChat(){if(chat)return;chatReturnBrowser=browser();chat=true;opened=true;waiting=false;chatUI().openLocal();}
  void openFriends(){if(friendsOverlay)return;friendsOverlay=true;chatUI().openContacts();}
  void friendsKey(int key,int dir,boolean ok){chatUI().key(key,dir,ok);if(!chatUI().opened)friendsOverlay=false;}
@@ -100,7 +104,7 @@ final class OfflineLobby {
  void cancelSearch(){searching=false;guestReady=false;if(quickMatch){waiting=false;c.net.selection=2;}else{waiting=true;c.roomSelection=5;}}
  void quickSolo(){if(c.requireWeapon())return;join(0,true);if(!waiting)return;searching=quickMatch=true;c.randomMap=true;searchUntil=System.currentTimeMillis()+1000+(System.currentTimeMillis()%4001);c.net.waiting.releaseArt();}
  void quickTeam(){createLocal(false,true);}
- void join(int row,boolean create){if(c.requireWeapon())return;tribalRoom=tab==2&&!create&&row%2==1;if(tab==2&&!c.dungeon.levelAllowed(tribalRoom?1:0))return;releaseArt();c.net.waiting.releaseArt();c.loadout.resetFocus();c.roomSelection=5;chat=false;searching=false;guestReady=false;quickMatch=false;room=create?199:id(row);host=newHost(row);title=create?c.net.create.name:BotRoster.NAMES[host]+(tab==2?" • Viễn chinh":" • Thi đấu");if(!create&&tab!=2){int m=row==0?-1:MapCatalog.pvpId((row+tab*4+rotation)%PhoneCanvas.PVP_MAP_COUNT);c.randomMap=m<0;if(m>=0)c.selectedMap=m;}own=create;localSide=0;localClosed=false;waiting=true;kind=tab;focus=0;roomTalk=0;roomSpeaker=-1;roomLine="";roomLineUntil=0;nextJoin=System.currentTimeMillis()+2000;nextRoomChat=nextJoin+3000;for(int i=0;i<6;i++)bots[i]=-1;if(!create&&kind!=2)bots[2]=host;if(kind==2){bots[2]=create?-1:host;bots[4]=-1;bots[1]=bots[3]=bots[5]=-1;start();}}
+ void join(int row,boolean create){if(c.requireWeapon())return;tribalRoom=tab==2&&!create&&row%2==1;if(tab==2&&!c.dungeon.levelAllowed(tribalRoom?1:0))return;releaseArt();c.net.waiting.releaseArt();c.loadout.resetFocus();c.roomSelection=5;chat=false;searching=false;guestReady=false;quickMatch=false;room=create?199:id(row);host=newHost(row);title=create?c.net.create.name:BotRoster.NAMES[host]+(tab==2?" • Viễn chinh":" • Thi đấu");if(!create&&tab!=2){int m=pvpRoomMap(tab,row);c.randomMap=m<0;if(m>=0)c.selectedMap=m;}own=create;localSide=0;localClosed=false;waiting=true;kind=tab;focus=0;roomTalk=0;roomSpeaker=-1;roomLine="";roomLineUntil=0;nextJoin=System.currentTimeMillis()+2000;nextRoomChat=nextJoin+3000;for(int i=0;i<6;i++)bots[i]=-1;if(!create&&kind!=2){bots[2]=host;if(kind==1)ensureRoster();}if(kind==2){bots[2]=create?-1:host;bots[4]=-1;bots[1]=bots[3]=bots[5]=-1;start();}}
  void start(){if(c.requireWeapon())return;if(kind!=2){if(!readyParty()){c.message("Chờ đủ đồng đội!");return;}for(int i=1;i<battleCount;i++)if(bots[i]<0){c.message("Chưa đủ đội hình!");return;}}close();c.training=false;c.twoPlayers=false;c.allyMode=0;c.chosenAllyBot=-1;if(kind==2){match=false;c.offlineDungeon.open();c.offlineDungeon.localRoomId=room;c.offlineDungeon.localTitle=title;c.offlineDungeon.localGuest=!own;c.offlineDungeon.nextJoin=System.currentTimeMillis()+2000;c.offlineDungeon.nextRoomChat=System.currentTimeMillis()+5000;c.offlineDungeon.allies[0]=bots[2];c.offlineDungeon.allies[1]=bots[4];c.offlineDungeon.stage=tribalRoom?3:1;return;}match=true;turn=-1;speaker=-1;until=0;c.loadingRequested=true;c.resetPending=true;}
  void draw(){
   if(chat){if(chatReturnBrowser){if(tab==2)c.dungeon.drawList();else c.net.rooms.draw();}chatUI().draw();return;}

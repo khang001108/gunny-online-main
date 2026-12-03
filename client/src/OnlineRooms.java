@@ -71,13 +71,47 @@ final class OnlineRooms implements CommandListener {
         return players(i) >= seats(i);
     }
 
-    Image map(int i) {
-        int index = (local() ? c.offlineLobby.listMap(i) : net.roomMaps[i]) + 1;
-        if (index < 0 || index >= cardMaps.length)
-            index = 0;
+    int mapId(int i) {
+        return local() ? c.offlineLobby.listMap(i) : net.roomMaps[i];
+    }
+
+    // Only six extended thumbnails are cached, one per visible card.
+    final Image[] extendedMaps = new Image[PAGE_SIZE];
+    final int[] extendedIds = new int[PAGE_SIZE];
+
+    Image map(int i, int slot) {
+        int id = mapId(i);
+        if (id >= 6 && MapCatalog.pvp(id)) {
+            if (extendedMaps[slot] == null || extendedIds[slot] != id) {
+                Image art = c.combatRoomArt("room-map" + id);
+                extendedMaps[slot] = art == null ? null : NativeUi.fit(art, 83*c.s, 30*c.s, 0);
+                extendedIds[slot] = id;
+            }
+            return extendedMaps[slot];
+        }
+        extendedMaps[slot] = null;
+        int index = id >= 0 && id < 6 ? id + 1 : 0;
         if (cardMaps[index] == null)
             cardMaps[index] = c.combatRoomArt("roomlist-map" + index);
         return cardMaps[index];
+    }
+
+    void drawExtendedMapName(int id, int x, int y) {
+        if (id < 6 || !MapCatalog.pvp(id)) return;
+        String name = MapCatalog.NAMES[id];
+        int split = name.lastIndexOf(' ');
+        if (c.pcWidth(name) <= 45 || split < 0) {
+            c.pcCenter(c.pcShort(name, 45), x+121, y+18);
+        } else {
+            // Split at a space as close to the middle as possible.
+            int best = split, distance = name.length();
+            for (int j=1;j<name.length()-1;j++) if (name.charAt(j)==' ') {
+                int d=Math.abs(j*2-name.length());
+                if(d<distance){best=j;distance=d;}
+            }
+            c.pcCenter(c.pcShort(name.substring(0,best),45),x+121,y+12);
+            c.pcCenter(c.pcShort(name.substring(best+1),45),x+121,y+22);
+        }
     }
 
     void list() {
@@ -111,6 +145,7 @@ final class OnlineRooms implements CommandListener {
         for (int i = 0; i < 10; i++)
             toolIcons[i] = null;
         toolbar = background = card = challengeCard = filterArt = searchArt = lock = font = null;
+        for (int i=0;i<extendedMaps.length;i++) extendedMaps[i]=null;
         for (int i = 0; i < 7; i++)
             cardMaps[i] = null;
     }
@@ -177,8 +212,9 @@ final class OnlineRooms implements CommandListener {
         glow(REFRESH, 270, 15, 42, 13);
         for (int slot = 0; slot < PAGE_SIZE && page * PAGE_SIZE + slot < matches; slot++) {
             int i = visible[page * PAGE_SIZE + slot], x = 12 + slot % 2 * 150, y = 43 + slot / 2 * 40;
-            c.img(map(i), x + 60, y + 5);
+            c.img(map(i, slot), x + 60, y + 5);
             c.img(kind(i) == 2 ? challengeCard : card, x, y);
+            drawExtendedMapName(mapId(i), x, y);
             text(players(i) + "/" + seats(i), x + 69, y + 7);
             text("Số phòng: " + roomId(i), x + 5, y + 25);
             if (locked(i))
@@ -193,7 +229,7 @@ final class OnlineRooms implements CommandListener {
         if (!local() && !net.status.equals("Có " + net.roomCount + " phòng") && !net.status.equals("Đã đăng nhập")
                 && !net.status.equals("Đăng ký thành công"))
             c.pcCenter(c.pcShort(net.status, 286), 160, 33);
-        else if (page > 0)
+        else if (matches > PAGE_SIZE)
             c.pcCenter("Trang " + (page + 1) + "/" + Math.max(1, (matches + PAGE_SIZE - 1) / PAGE_SIZE), 160, 33);
         glow(PREV, 6, 177, 46, 12);
         glow(NEXT, 56, 177, 47, 12);
