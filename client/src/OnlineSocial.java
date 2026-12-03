@@ -15,7 +15,8 @@ final class OnlineSocial implements CommandListener {
     int tab, page, selected, myId, target, action, bot, inviteSeen;
     long poll;
     int count;
-    final int[] ids = new int[128], sex = new int[128], skin = new int[128], experience = new int[128], masks=new int[128];
+    final int[] ids = new int[128], sex = new int[128], skin = new int[128], experience = new int[128],
+            masks = new int[128];
     final int[][] looks = new int[128][6];
     final boolean[] custom = new boolean[128], online = new boolean[128];
     final String[] names = new String[128];
@@ -34,9 +35,9 @@ final class OnlineSocial implements CommandListener {
     boolean viewing;
     boolean returnToRanking; // true only when the player profile came from Ranking793
     String infoName;
-    int infoVip,infoWing=-1;
+    int infoVip, infoWing = -1;
     int infoSex, infoSkin, infoMask, infoWeapon, infoExp, infoWins, infoRank;
-    final int[] infoForge=new int[3],infoRanks=new int[ForgeRules.SLOTS];
+    final int[] infoForge = new int[3], infoRanks = new int[ForgeRules.SLOTS];
     final int[] infoLook = new int[6];
     final int[] profileSkin = new int[2], profileMask = new int[2];
     final int[][] profileLook = new int[2][6];
@@ -48,7 +49,7 @@ final class OnlineSocial implements CommandListener {
     final int[] infoTitles = new int[6];
     Image infoToggleIcon;
     boolean infoTitlesKnown, infoAchievementView;
-    int infoScroll, infoDragY=-1;
+    int infoScroll, infoDragY = -1;
 
     void readInfo(DataInputStream in) throws IOException {
         infoName = in.readUTF();
@@ -61,35 +62,59 @@ final class OnlineSocial implements CommandListener {
         infoExp = in.readInt();
         infoWins = in.readInt();
         infoRank = in.readInt();
-        if(net.expansionCap)for(int i=0;i<3;i++)infoForge[i]=in.readUnsignedShort();
-        for(int i=0;i<infoRanks.length;i++)infoRanks[i]=0;
-        if(in.available()>=130)for(int i=0,n=in.available()>=ForgeRules.SLOTS?ForgeRules.SLOTS:130;i<n;i++)infoRanks[i]=in.readUnsignedByte();
-        if(net.vipCap){infoVip=in.readInt();infoWing=in.readByte();}
-        profileAvailable[0]=profileAvailable[1]=false;
-        for(int i=0;i<6;i++)infoTitles[i]=0;
-        infoTitlesKnown=false;
-        savePreview(infoSex,infoSkin,infoMask,infoLook);
-        System.arraycopy(infoForge,0,profileForge[infoSex],0,3);
-        while(in.available()>0){
-            int marker=in.readUnsignedByte();
-            if(marker==0x12&&in.available()>=9){
-                int other=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[6];
-                for(int k=0;k<6;k++)look[k]=in.readUnsignedByte();
-                boolean valid=other>=0&&other<2&&other!=infoSex&&GarmentCatalog.valid(other,1,skin)&&ItemRules.validMask(mask);
-                for(int k=0;k<6;k++)if(!GarmentCatalog.valid(other,k+2,look[k]))valid=false;
-                if(valid){savePreview(other,skin,mask,look);int[] forge=ForgeRules.equipped(infoRanks,other,mask,infoWeapon,skin,look);System.arraycopy(forge,0,profileForge[other],0,3);}
-            }else if(marker==0x34&&in.available()>=24){
-                for(int i=0;i<6;i++){infoTitles[i]=in.readInt();if(infoTitles[i]<0||infoTitles[i]>1000000000)throw new IOException("Sai thành tích chiến đấu");}
-                infoTitlesKnown=true;
-            }else break;
+        if (net.expansionCap)
+            for (int i = 0; i < 3; i++)
+                infoForge[i] = in.readUnsignedShort();
+        for (int i = 0; i < infoRanks.length; i++)
+            infoRanks[i] = 0;
+        if (in.available() >= 130)
+            for (int i = 0, n = in.available() >= ForgeRules.SLOTS ? ForgeRules.SLOTS : 130; i < n; i++)
+                infoRanks[i] = in.readUnsignedByte();
+        if (net.vipCap) {
+            infoVip = in.readInt();
+            infoWing = in.readByte();
+        }
+        profileAvailable[0] = profileAvailable[1] = false;
+        for (int i = 0; i < 6; i++)
+            infoTitles[i] = 0;
+        infoTitlesKnown = false;
+        savePreview(infoSex, infoSkin, infoMask, infoLook);
+        System.arraycopy(infoForge, 0, profileForge[infoSex], 0, 3);
+        while (in.available() > 0) {
+            int marker = in.readUnsignedByte();
+            if (marker == 0x12 && in.available() >= 9) {
+                int other = in.readUnsignedByte(), skin = in.readUnsignedByte(), mask = in.readUnsignedByte();
+                int[] look = new int[6];
+                for (int k = 0; k < 6; k++)
+                    look[k] = in.readUnsignedByte();
+                boolean valid = other >= 0 && other < 2 && other != infoSex && GarmentCatalog.valid(other, 1, skin)
+                        && ItemRules.validMask(mask);
+                for (int k = 0; k < 6; k++)
+                    if (!GarmentCatalog.valid(other, k + 2, look[k]))
+                        valid = false;
+                if (valid) {
+                    savePreview(other, skin, mask, look);
+                    int[] forge = ForgeRules.equipped(infoRanks, other, mask, infoWeapon, skin, look);
+                    System.arraycopy(forge, 0, profileForge[other], 0, 3);
+                }
+            } else if (marker == 0x34 && in.available() >= 24) {
+                for (int i = 0; i < 6; i++) {
+                    infoTitles[i] = in.readInt();
+                    if (infoTitles[i] < 0 || infoTitles[i] > 1000000000)
+                        throw new IOException("Sai thành tích chiến đấu");
+                }
+                infoTitlesKnown = true;
+            } else
+                break;
         }
         previewGender(infoSex);
         profileLoading = false;
         profileError = "";
         itemInfo = false;
         infoAchievementView = false;
-        infoScroll=0;infoDragY=-1;
-        infoFocus = infoSex==1?8:9;
+        infoScroll = 0;
+        infoDragY = -1;
+        infoFocus = infoSex == 1 ? 8 : 9;
         for (int n = 0; n < 7; n++)
             if (infoIcons[BagScreen.WORN[n]] != null) {
                 infoFocus = n;
@@ -97,46 +122,96 @@ final class OnlineSocial implements CommandListener {
             }
     }
 
-    void savePreview(int sex,int skin,int mask,int[] look){
-        profileSkin[sex]=skin;profileMask[sex]=mask;System.arraycopy(look,0,profileLook[sex],0,6);profileAvailable[sex]=true;
-    }
-    void previewGender(int sex)throws IOException{
-        int skin=profileSkin[sex],mask=profileMask[sex];int[] look=profileLook[sex];
-        Image hero=c.equipmentPreview(sex,skin,(mask&2)==0,look,mask,64,80);
-        Image[] icons=new Image[7];
-        for(int k=0;k<7;k++)if((mask&(1<<k))!=0)icons[k]=k==0?c.weapons[infoWeapon]:c.load("item"+sex+"_"+(k-1)+"_"+(k==1?skin:look[k-2]));
-        infoSex=sex;infoSkin=skin;infoMask=mask;infoHero=hero;
-        System.arraycopy(look,0,infoLook,0,6);System.arraycopy(icons,0,infoIcons,0,7);System.arraycopy(profileForge[sex],0,infoForge,0,3);
-        itemInfo=false;
-    }
-    void selectInfoGender(int sex){
-        itemInfo=false;
-        if(!profileAvailable[sex]){c.message("Cập nhật máy chủ để xem giới tính còn lại");return;}
-        if(sex!=infoSex)try{previewGender(sex);}catch(IOException e){c.message("Không tải được trang bị");}
+    void savePreview(int sex, int skin, int mask, int[] look) {
+        profileSkin[sex] = skin;
+        profileMask[sex] = mask;
+        System.arraycopy(look, 0, profileLook[sex], 0, 6);
+        profileAvailable[sex] = true;
     }
 
-    void flipInfoView(){
-        if(profileLoading||profileError.length()>0)return;
-        infoAchievementView=!infoAchievementView;itemInfo=false;infoScroll=0;infoDragY=-1;
+    void previewGender(int sex) throws IOException {
+        int skin = profileSkin[sex], mask = profileMask[sex];
+        int[] look = profileLook[sex];
+        Image hero = c.equipmentPreview(sex, skin, (mask & 2) == 0, look, mask, 64, 80);
+        Image[] icons = new Image[7];
+        for (int k = 0; k < 7; k++)
+            if ((mask & (1 << k)) != 0)
+                icons[k] = k == 0 ? c.weapons[infoWeapon]
+                        : c.load("item" + sex + "_" + (k - 1) + "_" + (k == 1 ? skin : look[k - 2]));
+        infoSex = sex;
+        infoSkin = skin;
+        infoMask = mask;
+        infoHero = hero;
+        System.arraycopy(look, 0, infoLook, 0, 6);
+        System.arraycopy(icons, 0, infoIcons, 0, 7);
+        System.arraycopy(profileForge[sex], 0, infoForge, 0, 3);
+        itemInfo = false;
     }
-    boolean infoToggleHit(int x,int y){int at=infoAchievementView?205:168;return x>=at&&x<at+41&&y>=12&&y<32;}
-    void drawInfoToggle(){
-        if(infoToggleIcon==null){Image icon=c.combatRoomArt("achievement-cap");if(icon!=null)infoToggleIcon=NativeUi.fit(icon,16*c.s,16*c.s,0);}
-        int at=infoAchievementView?207:170;c.img(infoToggleIcon,at,13);c.pcText("(A)",at+17,17);
+
+    void selectInfoGender(int sex) {
+        itemInfo = false;
+        if (!profileAvailable[sex]) {
+            c.message("Cập nhật máy chủ để xem giới tính còn lại");
+            return;
+        }
+        if (sex != infoSex)
+            try {
+                previewGender(sex);
+            } catch (IOException e) {
+                c.message("Không tải được trang bị");
+            }
     }
-    void drawInfoChrome(String title){
-        c.img(infoFrame,87,8);c.pcText(title,98,17);c.img(c.bag.close,209,12);drawInfoToggle();
+
+    void flipInfoView() {
+        if (profileLoading || profileError.length() > 0)
+            return;
+        infoAchievementView = !infoAchievementView;
+        itemInfo = false;
+        infoScroll = 0;
+        infoDragY = -1;
     }
-    void drawFriendAchievements(){
-        c.battleAchievements.chrome("Thông tin");drawInfoToggle();
-        c.pcCenter(c.pcShort(infoName,180),160,38);c.pcCenter("Online",160,51);
-        c.battleAchievements.drawList(infoTitles,infoTitlesKnown,infoScroll);
-        if(!infoTitlesKnown)c.pcText("Cập nhật server",61,206);
+
+    boolean infoToggleHit(int x,int y){
+        int at=infoAchievementView?110:147;
+        return x>=at&&x<at+41&&y>=12&&y<32;
     }
-    void dragInfo(int y){if(infoDragY>=0&&Math.abs(infoDragY-y)>=24){infoScroll=BattleAchievements.step(infoScroll,infoDragY>y?1:-1);infoDragY=y;}}
+
+   void drawInfoToggle(){
+        if(infoToggleIcon==null){
+            Image icon=c.combatRoomArt("achievement-cap");
+            if(icon!=null)
+                infoToggleIcon=NativeUi.fit(icon,16*c.s,16*c.s,0);
+        }
+
+        int at=infoAchievementView?110:147;
+        c.img(infoToggleIcon,at,13);
+        c.pcText("(A)",at+17,17);
+    }
+
+    void drawInfoChrome(String title) {
+        c.img(infoFrame, 87, 8);
+        c.pcText(title, 98, 17);
+        c.img(c.bag.close, 209, 12);
+        drawInfoToggle();
+    }
+
+    void drawFriendAchievements() {
+        c.battleAchievements.chrome("Thông tin");
+        drawInfoToggle();
+        c.battleAchievements.drawList(infoTitles, infoTitlesKnown, infoScroll);
+        if (!infoTitlesKnown)
+            c.pcText("Cập nhật server", 61, 206);
+    }
+
+    void dragInfo(int y) {
+        if (infoDragY >= 0 && Math.abs(infoDragY - y) >= 24) {
+            infoScroll = BattleAchievements.step(infoScroll, infoDragY > y ? 1 : -1);
+            infoDragY = y;
+        }
+    }
 
     int[] infoBox(int n) {
-        int[] b = c.bag.box(n==7?41:n==8?39:n==9?40:31+n);
+        int[] b = c.bag.box(n == 7 ? 41 : n == 8 ? 39 : n == 9 ? 40 : 31 + n);
         return new int[] { b[0] + 84, b[1], b[2], b[3] };
     }
 
@@ -161,23 +236,30 @@ final class OnlineSocial implements CommandListener {
         itemInfo = false;
     }
 
-    boolean infoHas(int n){return n==8||n==9|| (n==7?infoWing>=0:n>=0&&n<7&&infoIcons[BagScreen.WORN[n]]!=null);}
+    boolean infoHas(int n) {
+        return n == 8 || n == 9 || (n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null);
+    }
+
     void infoToggle() {
-        if(infoFocus==8||infoFocus==9){selectInfoGender(infoFocus==8?1:0);return;}
+        if (infoFocus == 8 || infoFocus == 9) {
+            selectInfoGender(infoFocus == 8 ? 1 : 0);
+            return;
+        }
         if (infoHas(infoFocus))
             itemInfo = !itemInfo;
     }
 
     Image infoStats;
+
     void drawInfo() {
         c.bag.load();
         if (infoFrame == null)
             infoFrame = c.combatRoomArt("friend763-frame");
         c.all();
         c.img(c.lobbyBackground, 0, 0);
-        if(infoAchievementView){
+        if (infoAchievementView) {
             drawFriendAchievements();
-        }else{
+        } else {
             drawInfoChrome("Thông tin");
             if (profileLoading || profileError.length() > 0) {
                 c.pcCenter(profileLoading ? "Đang tải..." : profileError, 161, 110);
@@ -185,30 +267,62 @@ final class OnlineSocial implements CommandListener {
                 return;
             }
             c.pcCenter(c.pcShort(infoName, 117), 161, 46);
-            c.vip.back(infoVip,infoWing,160,138,0,false);c.img(infoHero, 128, 58);
+            c.vip.back(infoVip, infoWing, 160, 138, 0, false);
+            c.img(infoHero, 128, 58);
             for (int n = 0; n < 7; n++) {
                 int k = BagScreen.WORN[n];
                 int[] b = infoBox(n);
                 c.img(c.bag.slot, b[0], b[1]);
                 if (infoIcons[k] != null)
                     c.img(infoIcons[k], b[0] + 1, b[1] + 1);
-                else c.pcCenter(k==0?"Vũ khí":k==1?"Bộ":k==2?"Áo":k==3?"Nón":k==4?"Tóc":k==5?"Mặt":"Kính",b[0]+12,b[1]+10);
+                else
+                    c.pcCenter(
+                            k == 0 ? "Vũ khí"
+                                    : k == 1 ? "Bộ"
+                                            : k == 2 ? "Áo" : k == 3 ? "Nón" : k == 4 ? "Tóc" : k == 5 ? "Mặt" : "Kính",
+                            b[0] + 12, b[1] + 10);
             }
-            c.img(c.bag.slot,100,168);if(infoWing>=0)c.img(c.vip.wingIcon(infoWing),101,169);else c.pcCenter("Cánh",112,177);
-            c.vip.badge(infoVip,172,54);c.pcCenter(VipRules.need(infoVip)==0?"MAX":VipRules.within(infoVip)+"/"+VipRules.need(infoVip),182,69);
-            c.drawLevel(infoExp,128,130);c.pcText(Progression.level(infoExp)==70?"EXP MAX":"EXP "+Progression.within(infoExp)+"/"+Progression.limit(infoExp),156,140);
-            if(infoStats==null)infoStats=NativeUi.fit(c.combatRoomArt("item752-tooltip"),99*c.s,42*c.s,4*c.s);
-            c.img(infoStats,125,152);int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);String[] labels={"Công","Thủ","May"};for(int i=0;i<3;i++)c.pcText(labels[i]+" "+Progression.growth(infoExp,i)+" (+"+gear[i]+")",132,156+i*11);
-            c.img(c.bag.female,101,203);c.img(c.bag.male,127,203);
-            int hp=Progression.baseHp(infoExp)+gear[1]+VipRules.hp(infoWing),energy=240+Progression.growth(infoExp,2)+gear[2];
-            for(int i=0;i<2;i++){int y=203+i*8;c.rect(154,y,65,7,0x35271d);c.rect(155,y+1,63,5,i==0?0xd63832:0x3bba53);c.pcText((i==0?"HP "+hp:"TL "+energy),156,y);}
+            c.img(c.bag.slot, 100, 168);
+            if (infoWing >= 0)
+                c.img(c.vip.wingIcon(infoWing), 101, 169);
+            else
+                c.pcCenter("Cánh", 112, 177);
+            c.vip.badge(infoVip, 172, 54);
+            c.pcCenter(VipRules.need(infoVip) == 0 ? "MAX" : VipRules.within(infoVip) + "/" + VipRules.need(infoVip),
+                    182, 69);
+            c.drawLevel(infoExp, 128, 130);
+            c.pcText(Progression.level(infoExp) == 70 ? "EXP MAX"
+                    : "EXP " + Progression.within(infoExp) + "/" + Progression.limit(infoExp), 156, 140);
+            if (infoStats == null)
+                infoStats = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 42 * c.s, 4 * c.s);
+            c.img(infoStats, 125, 152);
+            int[] gear = ForgeRules.gear(infoMask, infoWeapon, infoForge, infoSex, infoLook[0], infoLook[1],
+                    infoLook[4]);
+            String[] labels = { "Công", "Thủ", "May" };
+            for (int i = 0; i < 3; i++)
+                c.pcText(labels[i] + " " + Progression.growth(infoExp, i) + " (+" + gear[i] + ")", 132, 156 + i * 11);
+            c.img(c.bag.female, 101, 203);
+            c.img(c.bag.male, 127, 203);
+            int hp = Progression.baseHp(infoExp) + gear[1] + VipRules.hp(infoWing),
+                    energy = 240 + Progression.growth(infoExp, 2) + gear[2];
+            for (int i = 0; i < 2; i++) {
+                int y = 203 + i * 8;
+                c.rect(154, y, 65, 7, 0x35271d);
+                c.rect(155, y + 1, 63, 5, i == 0 ? 0xd63832 : 0x3bba53);
+                c.pcText((i == 0 ? "HP " + hp : "TL " + energy), 156, y);
+            }
             int[] b = infoBox(infoFocus);
             if (infoHas(infoFocus))
                 c.drawItemSelection(b[0], b[1], b[2], b[3], itemInfo);
-            if(itemInfo&&infoFocus==7){c.tooltip.goods(c.vip.wingName(infoWing),"Cánh","+"+VipRules.hp(infoWing)+" HP khi trang bị.",infoBox(7));c.all();return;}
-            if (itemInfo && infoFocus<7) {
+            if (itemInfo && infoFocus == 7) {
+                c.tooltip.goods(c.vip.wingName(infoWing), "Cánh", "+" + VipRules.hp(infoWing) + " HP khi trang bị.",
+                        infoBox(7));
+                c.all();
+                return;
+            }
+            if (itemInfo && infoFocus < 7) {
                 int k = BagScreen.WORN[infoFocus], item = k == 0 ? infoWeapon : k == 1 ? infoSkin : infoLook[k - 2];
-                c.tooltip.draw(k,item,b,"Đang trang bị",infoSex,infoRanks[ForgeRules.index(infoSex,k,item)]);
+                c.tooltip.draw(k, item, b, "Đang trang bị", infoSex, infoRanks[ForgeRules.index(infoSex, k, item)]);
             }
         }
         c.all();
@@ -232,7 +346,8 @@ final class OnlineSocial implements CommandListener {
             return;
         }
         friendsPopup = !room;
-        if (friendsPopup) net.chat.requestSocialContacts();
+        if (friendsPopup)
+            net.chat.requestSocialContacts();
         inviting = true;
         opened = true;
         nav = page = selected = 0;
@@ -251,7 +366,8 @@ final class OnlineSocial implements CommandListener {
         profileError = "";
         c.battleAchievements.releaseIcons();
         infoAchievementView = false;
-        infoScroll=0;infoDragY=-1;
+        infoScroll = 0;
+        infoDragY = -1;
         if (pendingOp.equals("playerinfo"))
             pendingOp = "";
         if (returnToRanking) {
@@ -266,7 +382,8 @@ final class OnlineSocial implements CommandListener {
         pendingOp = "";
         wantList = loading = profileLoading = actionLoading = opened = viewing = searching = false;
         infoAchievementView = false;
-        infoScroll=0;infoDragY=-1;
+        infoScroll = 0;
+        infoDragY = -1;
         generation++;
     }
 
@@ -327,7 +444,8 @@ final class OnlineSocial implements CommandListener {
                 : listError.length() > 0 ? listError
                         : tab == 0 ? "Chưa có bạn bè"
                                 : tab == 3 ? "Chưa có lời mời"
-                                        : tab == 4 ? "Không tìm thấy người chơi" : tab == 1 ? "Sảnh chưa có người chơi" : "Chưa có người chơi";
+                                        : tab == 4 ? "Không tìm thấy người chơi"
+                                                : tab == 1 ? "Sảnh chưa có người chơi" : "Chưa có người chơi";
     }
 
     void read(DataInputStream in) throws IOException {
@@ -348,16 +466,18 @@ final class OnlineSocial implements CommandListener {
             sex[i] = in.readUnsignedByte();
             skin[i] = in.readUnsignedByte();
             custom[i] = in.readBoolean();
-            masks[i]=in.readUnsignedByte();
+            masks[i] = in.readUnsignedByte();
             for (int k = 0; k < 6; k++)
                 looks[i][k] = in.readUnsignedByte();
             experience[i] = net.actorsCap ? in.readInt() : 0;
         }
-        count=receivedCount;
+        count = receivedCount;
         page = Math.min(page, Math.max(0, (count - 1) / rows()));
     }
 
-    int rowExperience(int index) { return tab == 2 ? Progression.botExperience(index) : experience[index]; }
+    int rowExperience(int index) {
+        return tab == 2 ? Progression.botExperience(index) : experience[index];
+    }
 
     // The old four-tab full-screen list has been retired. Always use the
     // same compact popup for friends, lobby players, requests, and invitations.
@@ -412,7 +532,7 @@ final class OnlineSocial implements CommandListener {
     void drawInvitePopup() {
         popupLoad();
         c.img(popup, 60, 8);
-        HeaderArt.center(c,friendsPopup?HeaderArt.FRIENDS:HeaderArt.INVITE,151,23);
+        HeaderArt.center(c, friendsPopup ? HeaderArt.FRIENDS : HeaderArt.INVITE, 151, 23);
         c.img(close, 233, 14);
         String[] labels = friendsPopup ? FRIEND_TAB_LABELS : INVITE_TAB_LABELS;
         for (int n = 0; n < labels.length; n++) {
@@ -469,7 +589,8 @@ final class OnlineSocial implements CommandListener {
                         4 * c.s, 4 * c.s, 0, 360);
             }
             c.img(popupInvite, 198, y + 3);
-            c.pcCenter(friendsPopup ? (tab == 3 ? "Nhận" : tab == 0 ? "Xem" : "Kết bạn") : (tab == 2 && !offlineInvite && botAlreadyInRoom(i) ? "Đã có" : "Mời"), 218, y + 8);
+            c.pcCenter(friendsPopup ? (tab == 3 ? "Nhận" : tab == 0 ? "Xem" : "Kết bạn")
+                    : (tab == 2 && !offlineInvite && botAlreadyInRoom(i) ? "Đã có" : "Mời"), 218, y + 8);
             if (nav == 1 && selected == slot)
                 c.drawSelectionGlow(70, y, 169, 23);
         }
@@ -513,7 +634,8 @@ final class OnlineSocial implements CommandListener {
             opened = false;
             if (offlineInvite) {
                 offlineInvite = false;
-                if (c.mode != 19 && !c.offlineLobby.waiting) c.mode = 10;
+                if (c.mode != 19 && !c.offlineLobby.waiting)
+                    c.mode = 10;
             }
             return;
         }
@@ -565,7 +687,8 @@ final class OnlineSocial implements CommandListener {
             opened = false;
             if (offlineInvite) {
                 offlineInvite = false;
-                if (c.mode != 19 && !c.offlineLobby.waiting) c.mode = 10;
+                if (c.mode != 19 && !c.offlineLobby.waiting)
+                    c.mode = 10;
             }
             return;
         }
@@ -610,16 +733,22 @@ final class OnlineSocial implements CommandListener {
     }
 
     void editSearch() {
-        c.typing.field("Tìm bạn bằng tên hoặc ID",searchQuery,40,false,false,
-            52,103,216,new InlineText.Done(){
-                public void accept(String value){searchQuery=value;runSearch();}
-            });
+        c.typing.field("Tìm bạn bằng tên hoặc ID", searchQuery, 40, false, false,
+                52, 103, 216, new InlineText.Done() {
+                    public void accept(String value) {
+                        searchQuery = value;
+                        runSearch();
+                    }
+                });
     }
+
     boolean botAlreadyInRoom(int botId) {
-        if (botId < 0 || botId >= PhoneCanvas.BOT_NAMES.length || net.roomId <= 0 || net.phase != 0) return false;
+        if (botId < 0 || botId >= PhoneCanvas.BOT_NAMES.length || net.roomId <= 0 || net.phase != 0)
+            return false;
         String name = PhoneCanvas.BOT_NAMES[botId];
         for (int i = 0; i < net.count; i++)
-            if (net.present[i] && net.bots[i] && name.equals(net.names[i])) return true;
+            if (net.present[i] && net.bots[i] && name.equals(net.names[i]))
+                return true;
         return false;
     }
 
@@ -633,7 +762,10 @@ final class OnlineSocial implements CommandListener {
             return;
         if (offlineInvite) {
             if (tab == 2) {
-                if(c.offlineLobby.waiting){c.offlineLobby.inviteBot(i);return;}
+                if (c.offlineLobby.waiting) {
+                    c.offlineLobby.inviteBot(i);
+                    return;
+                }
                 c.botChoice = i;
                 if (c.mode == 19) {
                     c.dungeon.inviteOfflineBot(i);
@@ -702,10 +834,12 @@ final class OnlineSocial implements CommandListener {
             } else if (key == 'a' || key == 'A') {
                 flipInfoView();
             } else if (infoAchievementView) {
-                infoScroll=BattleAchievements.moveScroll(infoScroll,dir);
+                infoScroll = BattleAchievements.moveScroll(infoScroll, dir);
             } else if (!profileLoading && profileError.length() == 0) {
-                if (dir != 0) infoMove(dir);
-                else if (key == -6 || ok) infoToggle();
+                if (dir != 0)
+                    infoMove(dir);
+                else if (key == -6 || ok)
+                    infoToggle();
             }
         } else if (friendsPopup && (key == 'i' || key == 'I')) {
             id();
@@ -720,18 +854,32 @@ final class OnlineSocial implements CommandListener {
             return;
         }
         if (viewing) {
-            if (infoAchievementView?BattleAchievements.closeHit(x,y):x>=209&&x<231&&y>=12&&y<33) {
+            if (infoAchievementView ? BattleAchievements.closeHit(x, y) : x >= 209 && x < 231 && y >= 12 && y < 33) {
                 closeInfo();
                 return;
             }
-            if (infoToggleHit(x,y)) {
+            if (infoToggleHit(x, y)) {
                 flipInfoView();
                 return;
             }
-            if(infoAchievementView){if(BattleAchievements.listHit(x,y)){if(x>=BattleAchievements.BAR_X)infoScroll=BattleAchievements.touchScroll(infoScroll,y);else infoDragY=y;}return;}
-            if (profileLoading || profileError.length() > 0) return;
-            for(int n=8;n<10;n++){
-                int[] b=infoBox(n);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]){infoFocus=n;infoToggle();return;}
+            if (infoAchievementView) {
+                if (BattleAchievements.listHit(x, y)) {
+                    if (x >= BattleAchievements.BAR_X)
+                        infoScroll = BattleAchievements.touchScroll(infoScroll, y);
+                    else
+                        infoDragY = y;
+                }
+                return;
+            }
+            if (profileLoading || profileError.length() > 0)
+                return;
+            for (int n = 8; n < 10; n++) {
+                int[] b = infoBox(n);
+                if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {
+                    infoFocus = n;
+                    infoToggle();
+                    return;
+                }
             }
             int[] wingBox = infoBox(7);
             if (infoWing >= 0 && x >= wingBox[0] && x < wingBox[0] + wingBox[2]
@@ -745,7 +893,8 @@ final class OnlineSocial implements CommandListener {
                 if (x >= b[0] && x < b[0] + b[2]
                         && y >= b[1] && y < b[1] + b[3]
                         && infoIcons[BagScreen.WORN[n]] != null) {
-                    if (infoFocus == n) infoToggle();
+                    if (infoFocus == n)
+                        infoToggle();
                     else {
                         infoFocus = n;
                         itemInfo = false;
@@ -765,28 +914,48 @@ final class OnlineSocial implements CommandListener {
             inviteSeen = 0;
             return;
         }
-        if(net.soloSearching())return;
+        if (net.soloSearching())
+            return;
         if (room == inviteSeen)
             return;
         inviteSeen = room;
-        Image portrait=null;String name=from;int level=1;
-        if(net.playerUiCap&&in.readBoolean()){
-            name=in.readUTF();int sex=in.readUnsignedByte(),skin=in.readUnsignedByte(),mask=in.readUnsignedByte();int[] look=new int[6];
-            for(int i=0;i<6;i++)look[i]=in.readUnsignedByte();level=Progression.level(in.readInt());
-            portrait=c.equipmentPreview(sex,skin,(mask&2)==0,look,mask,48,60);
+        Image portrait = null;
+        String name = from;
+        int level = 1;
+        if (net.playerUiCap && in.readBoolean()) {
+            name = in.readUTF();
+            int sex = in.readUnsignedByte(), skin = in.readUnsignedByte(), mask = in.readUnsignedByte();
+            int[] look = new int[6];
+            for (int i = 0; i < 6; i++)
+                look[i] = in.readUnsignedByte();
+            level = Progression.level(in.readInt());
+            portrait = c.equipmentPreview(sex, skin, (mask & 2) == 0, look, mask, 48, 60);
         }
-        c.popup.playerNotice("Mời vào đội",(portrait==null?from+" mời bạn vào phòng #":"Mời bạn vào phòng #")+room,portrait,name,level,new String[]{"Vào đội","Từ chối"},NativePopup.INVITE_TEAM);
+        c.popup.playerNotice("Mời vào đội",
+                (portrait == null ? from + " mời bạn vào phòng #" : "Mời bạn vào phòng #") + room, portrait, name,
+                level, new String[] { "Vào đội", "Từ chối" }, NativePopup.INVITE_TEAM);
     }
 
-    boolean respond(boolean acceptInvite){if(acceptInvite&&c.requireWeapon())return false;answer=acceptInvite;return net.request("inviteanswer");}
-    void invited(String message){
-        String heading=net.operation.equals("friend")?"Bạn bè":"Mời bạn bè";
-        for(int i=0;i<count;i++)if(ids[i]==target){
-            try{Image hero=c.equipmentPreview(sex[i],skin[i],custom[i],looks[i],masks[i],48,60);
-                c.popup.playerNotice(heading,message,hero,names[i],Progression.level(experience[i]),new String[]{"Đóng"},0);return;
-            }catch(IOException ignored){}
-        }
-        c.popup.notice(heading,message);
+    boolean respond(boolean acceptInvite) {
+        if (acceptInvite && c.requireWeapon())
+            return false;
+        answer = acceptInvite;
+        return net.request("inviteanswer");
+    }
+
+    void invited(String message) {
+        String heading = net.operation.equals("friend") ? "Bạn bè" : "Mời bạn bè";
+        for (int i = 0; i < count; i++)
+            if (ids[i] == target) {
+                try {
+                    Image hero = c.equipmentPreview(sex[i], skin[i], custom[i], looks[i], masks[i], 48, 60);
+                    c.popup.playerNotice(heading, message, hero, names[i], Progression.level(experience[i]),
+                            new String[] { "Đóng" }, 0);
+                    return;
+                } catch (IOException ignored) {
+                }
+            }
+        c.popup.notice(heading, message);
     }
 
     void id() {
