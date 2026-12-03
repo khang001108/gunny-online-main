@@ -6,7 +6,7 @@ import javax.microedition.rms.RecordStore;
 final class KeyBindings implements CommandListener {
  final PhoneCanvas c;
  static final int[] DEFAULT={52,54,50,56,32,-6,-7,'q','w','e','r','t','b','v','f','z','x','c','i','s','*','h','@','p','l'};
- static final String[] LABEL={"Trái / di chuyển","Phải / di chuyển","Lên / tăng góc","Xuống / giảm góc","OK / giữ lực / bắn","Phím mềm trái / camera","Trở về / tạm dừng","Buff +2","Buff ba tia","Buff sát thương","Hồi HP","Bay","POW","Bỏ lượt","Đổi vũ khí","Đạo cụ 1","Đạo cụ 2","Đạo cụ 3","Ba lô (B/I)","Cửa hàng (S)","Thiết lập (T/*)","Đấu bot","Biểu cảm","Túi trang bị","Túi thời trang"};
+ static final String[] LABEL={"Trái / di chuyển","Phải / di chuyển","Lên / tăng góc","Xuống / giảm góc","OK / giữ lực / bắn","Phím mềm trái / camera","Trở về / tạm dừng","Buff +2","Buff ba tia","Buff sát thương","Hồi HP","Bay","POW","Bỏ lượt","Đổi vũ khí","Đạo cụ 1","Đạo cụ 2","Đạo cụ 3","Ba lô tại sảnh (X)","Cửa hàng tại sảnh (Z)","Thiết lập tại sảnh (B)","Đấu bot","Biểu cảm","Túi trang bị","Túi thời trang"};
  final int[] keys=new int[DEFAULT.length];final boolean[] custom=new boolean[DEFAULT.length];
  Form form;ChoiceGroup choice;int capture=-1;boolean releaseCapture;
  final Command change=new Command("Gán phím",Command.OK,1),reset=new Command("Mặc định",Command.SCREEN,2),back=new Command("Trở về",Command.BACK,3);
@@ -20,7 +20,7 @@ final class KeyBindings implements CommandListener {
   try{String label=c.getKeyName(key);if(label!=null&&label.length()>0)return label;}catch(Exception ignored){}
   return key>=33&&key<127?""+(char)key:"#"+key;
  }
- void open(){form=new Form("Gán phím điều khiển");choice=new ChoiceGroup("Chọn chức năng",ChoiceGroup.EXCLUSIVE);for(int i=0;i<keys.length;i++)choice.append(LABEL[i]+": "+nameAt(i),null);form.append("Chọn chức năng, bấm Gán phím, rồi nhấn nút bàn phím hoặc tay cầm. Nút phải được trình giả lập chuyển thành phím Java ME.");form.append(choice);form.addCommand(change);form.addCommand(reset);form.addCommand(back);form.setCommandListener(this);Display.getDisplay(c.app).setCurrent(form);}
+ void open(){form=new Form("Gán phím điều khiển");choice=new ChoiceGroup("Chọn chức năng",ChoiceGroup.EXCLUSIVE);for(int i=0;i<keys.length;i++)choice.append(LABEL[i]+": "+(i==18&&!custom[i]?"X":i==19&&!custom[i]?"Z":i==20&&!custom[i]?"B":nameAt(i)),null);form.append("Chọn chức năng, bấm Gán phím, rồi nhấn nút bàn phím hoặc tay cầm. Nút phải được trình giả lập chuyển thành phím Java ME.");form.append(choice);form.addCommand(change);form.addCommand(reset);form.addCommand(back);form.setCommandListener(this);Display.getDisplay(c.app).setCurrent(form);}
  public void commandAction(Command command,Displayable source){if(command==back){capture=-1;Display.getDisplay(c.app).setCurrent(c);return;}if(command==reset){defaults();save();open();return;}if(command==change){capture=choice.getSelectedIndex();c.held=c.fireKey=c.cameraHeld=0;Display.getDisplay(c.app).setCurrent(c);}}
  boolean press(int raw){if(capture<0)return false;int index=capture;for(int i=0;i<keys.length;i++)if(i!=index&&custom[i]&&keys[i]==raw){c.message("Phím đang dùng cho "+LABEL[i]+". Chọn phím khác.");return true;}keys[index]=raw;custom[index]=true;capture=-1;releaseCapture=true;save();open();choice.setSelectedIndex(index,true);return true;}
  void draw(){if(capture>=0)c.popup.render("NHẤN PHÍM MỚI",LABEL[capture]+"\nNhấn nút muốn gán. Có thể dùng nút tay cầm qua giả lập.",new String[]{"Chờ phím..."},0);}

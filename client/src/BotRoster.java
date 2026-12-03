@@ -10,9 +10,13 @@ final class BotRoster {
  // Separate clothing, full hair, eyes and face accessories. No complete suit.
  static final int[][] NEW_LOOKS={{20,0,24,12,0,1},{18,0,25,20,0,6},{31,0,20,15,0,8},{33,0,14,25,0,9},{34,0,22,24,0,5},{41,0,12,3,0,19},
   {35,0,19,4,0,13},{39,0,5,1,0,16},{29,0,25,1,6,16},{8,0,25,16,0,12}};
- static int[] look(int id){if(id>=14&&id<COUNT){int[] p=new int[6];System.arraycopy(NEW_LOOKS[id-14],0,p,0,6);return p;}return new int[]{id%5,(id+2+id/5)%5,(id+4)%5,(id+1+id/5)%5,(id+3)%5,0};}
+ static int[] look(int id){
+  if(id==21)return new int[]{41,0,0,3,0,19};
+  if(id>=14&&id<COUNT){int[] p=new int[6];System.arraycopy(NEW_LOOKS[id-14],0,p,0,6);return p;}
+  return new int[]{id%5,(id+2+id/5)%5,(id+4)%5,(id+1+id/5)%5,(id+3)%5,0};
+ }
  static boolean custom(int id){return true;}
- static int mask(int id){return id==22?253:id>=14&&id<COUNT?181:MASK;}
+ static int mask(int id){return id==21?149:id==22?253:id>=14&&id<COUNT?181:MASK;}
  static int style(int id){return id%4;}
  // Distinct, valid loadouts. Stealth belongs to evasive profiles, not every bot.
  static final int[][] KITS={{2,4,5},{1,2,5},{4,5,2},{0,2,4},{3,2,5},{1,4,5}};

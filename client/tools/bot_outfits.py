@@ -27,7 +27,7 @@ def main():
                 path=out/(name+'.png');raw=path.read_bytes() if path.exists() else jar.read(name+'.png')
                 return Image.open(io.BytesIO(raw)).convert('RGBA'),hashlib.sha256(raw).hexdigest()
             for ident,parts in enumerate(recipes,14):
-                hashes={};sex=sexes[ident];mask=253 if ident==22 else 181
+                hashes={};sex=sexes[ident];mask=165 if ident==21 else 253 if ident==22 else 181
                 worn=[k for k in range(6) if mask&(1<<(k+2)) and (k!=5 or parts[k]!=0)]
                 def layer(prefix,k):
                     hat=k==2 and mask&8 and parts[1]<len(trim[sex]) and trim[sex][parts[1]]
@@ -38,11 +38,13 @@ def main():
                 for anim in range(27):
                     cell=anim if scale==2 else 8+anim-16 if anim>=16 else 0 if anim==0 else 1+(anim-1)%5 if anim<10 else 6+anim%2
                     frame=Image.new('RGBA',(48*scale,48*scale))
-                    hair=layers[2];wide=hair.height==48*scale;hw=48 if wide else 32;hh=48 if wide else 40
-                    hair=hair.crop((cell*hw*scale,0,(cell+1)*hw*scale,hh*scale))
-                    hx=0 if wide else 8*scale;hy=0 if wide else 4*scale
-                    cut=min(hh,(NECK[anim]+(4 if wide else 0)))*scale
-                    frame.alpha_composite(hair.crop((0,cut,hair.width,hair.height)),(hx,hy+cut))
+                    hair=layers.get(2)
+                    if hair is not None:
+                        wide=hair.height==48*scale;hw=48 if wide else 32;hh=48 if wide else 40
+                        hair=hair.crop((cell*hw*scale,0,(cell+1)*hw*scale,hh*scale))
+                        hx=0 if wide else 8*scale;hy=0 if wide else 4*scale
+                        cut=min(hh,(NECK[anim]+(4 if wide else 0)))*scale
+                        frame.alpha_composite(hair.crop((0,cut,hair.width,hair.height)),(hx,hy+cut))
                     for k in [0,3,2,1,4,5]:
                         if k not in layers:continue
                         if k==2:frame.alpha_composite(hair.crop((0,0,hair.width,cut)),(hx,hy))
@@ -51,8 +53,8 @@ def main():
                 atlas.save(out/f'bot-look-{ident}.png',optimize=True)
                 for prefix,w,h in [('stand',40,50),('cutin',80,100)]:
                     layers={k:layer(prefix,k) for k in worn}
-                    result=Image.new('RGBA',(w*scale,h*scale));hair=layers[2];cut=h*scale*3//5
-                    result.alpha_composite(hair.crop((0,cut,hair.width,hair.height)),(0,cut))
+                    result=Image.new('RGBA',(w*scale,h*scale));hair=layers.get(2);cut=h*scale*3//5
+                    if hair is not None:result.alpha_composite(hair.crop((0,cut,hair.width,hair.height)),(0,cut))
                     for k in [0,3,2,1,4,5]:
                         if k not in layers:continue
                         if k==2:result.alpha_composite(hair.crop((0,0,hair.width,cut)))

@@ -11,7 +11,7 @@ final class MapPicker {
         for(int i=0;i<4;i++)if(x>=difficultyX(i)&&x<difficultyX(i)+DIFFICULTY_W&&y>=difficultyY(i)&&y<difficultyY(i)+DIFFICULTY_H)return i;
         return -1;
     }
-    Image frame,blueButton;final Image[] banners=new Image[MapCatalog.PVP_COUNT+1];
+    Image frame,blueButton,navButton;final Image[] banners=new Image[MapCatalog.PVP_COUNT+1];
     int page;
     static final int PAGE_SIZE=8, TIME_FOCUS=MapCatalog.PVP_COUNT+1, CONFIRM_FOCUS=TIME_FOCUS+3;
     Image dungeonCover, tribalCover, compactFont;
@@ -19,15 +19,61 @@ final class MapPicker {
         "Dũng sĩ tứ phương bước vào rừng yên ắng, cứ như không có chuyện gì xảy ra. "
         + "Họ đâu ngờ trong cánh rừng sâu thẳm kia có cặp mắt đang quan sát họ.";
     static final int[] TIMES={8,12,15};
-    static final String[] DESCRIPTION={"Chọn ngẫu nhiên trong 6 bản đồ.","Đu quay và những mái nhà rực nắng.","Rễ cây đan xen giữa khu rừng xanh.","Lớp học phép thuật với nhiều vật cản.","Những ngôi nhà nhỏ giữa các đảo nổi.","Cầu gỗ uốn cong, cuộn trục trên cao.","Con tàu đắm dưới làn nước xanh."};
+    static final String[] DESCRIPTION={"Đu quay lấp lánh giữa những mái nhà rực nắng.",
+        "Rễ cây đan xen giữa khu rừng xanh.",
+        "Lớp học phép thuật với nhiều vật cản.",
+        "Những ngôi nhà nhỏ giữa các đảo nổi.",
+        "Cầu gỗ uốn cong dưới mái phố yên bình.",
+        "Con tàu đắm dưới làn nước xanh.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Đường băng lạnh lẽo giữa màn đêm.",
+        "Đền thần ẩn mình trên đỉnh Olympus.",
+        "Bí ẩn sau những mái vòm phương Đông.",
+        "Cuộc hẹn dưới ánh trăng thanh vắng.",
+        "Ánh đèn vàng soi lối phố đêm.",
+        "Thị trấn tĩnh lặng trong màn sương.",
+        "Bí ngô và bóng ma đón đêm hội.",
+        "Lễ đường lung linh chờ đôi uyên ương.",
+        "Hang động cổ xưa đầy bí ẩn.",
+        "Sào huyệt của những tay cướp biển.",
+        "Tường thành xưa chứng kiến bao trận đấu.",
+        "Tàn tích cổ giữa miền đất hoang.",
+        "Thành quỷ chìm trong bóng tối.",
+        "Cầu bắc ngang dòng vận hà.",
+        "Nhịp cầu nối những vì sao xa.",
+        "Tiên cảnh giữa tầng mây trắng.",
+        "Một góc phố nhỏ giữa sương đêm.",
+        "Cối xay quay trong gió đồng quê.",
+        "Khu vườn nhỏ ngập tràn yêu thương.",
+        "Muôn sắc hoa khoe mình dưới nắng.",
+        "Miền đất của những linh thú đáng yêu.",
+        "Góc chợ nhộn nhịp giữa phố Sài Gòn.",
+        "Mặt hồ yên ả bên tháp cổ.",
+        "Phiêu lưu giữa những vì sao.",
+        "Cầu gặp gỡ đôi tình nhân trên trời.",
+        "Hang đá sâu lưu dấu ngàn năm.",
+        "Hẻm núi hiểm trở của các đại hiệp.",
+        "Boong tàu giữa biển khơi.",
+        "Công trường với những khối thép vững chắc.",
+        "Xương rồng vươn mình giữa miền cát.",
+        "Bờ biển ngập nắng và sóng trắng.",
+        "Đoàn tàu lăn bánh qua miền đất lạ.",
+        "Đền cổ ẩn chứa bí mật thời gian."};
+    boolean infoOpen;
+    String description(){return choice==0?"Chọn ngẫu nhiên trong "+MapCatalog.PVP_COUNT+" bản đồ.":DESCRIPTION[MapCatalog.fromChoice(choice)];}
     MapPicker(PhoneCanvas canvas){c=canvas;}
-    void open(boolean network){online=network;choice=network?MapCatalog.choice(c.net.roomChoice):c.randomMap?0:MapCatalog.choice(c.pvpMap());seconds=network?c.net.roomSeconds:c.turnSeconds;if(seconds!=8&&seconds!=12&&seconds!=15)seconds=12;stage=0;focus=choice;showPage(choice/PAGE_SIZE);c.mode=17;}
+    void open(boolean network){infoOpen=false;online=network;choice=network?MapCatalog.choice(c.net.roomChoice):c.randomMap?0:MapCatalog.choice(c.pvpMap());seconds=network?c.net.roomSeconds:c.turnSeconds;if(seconds!=8&&seconds!=12&&seconds!=15)seconds=12;stage=0;focus=choice;showPage(choice/PAGE_SIZE);c.mode=17;}
     Image banner(int index){if(index<0||index>=banners.length)return null;if(banners[index]==null)banners[index]=c.combatRoomArt("map-banner-"+(index==0?0:MapCatalog.fromChoice(index)+1));return banners[index];}
     String name(){return choice==0?"Ngẫu nhiên":PhoneCanvas.MAPS[MapCatalog.fromChoice(choice)];}
     void showPage(int next){page=Math.max(0,Math.min((banners.length-1)/PAGE_SIZE,next));for(int i=0;i<banners.length;i++)if(i/PAGE_SIZE!=page&&i!=choice)banners[i]=null;}
     void drawFrame(String title) {
         c.all();
-        if(frame==null){frame=c.combatRoomArt("map-picker-frame");blueButton=c.combatRoomArt("map-picker-time");}
+        if(frame==null){frame=c.combatRoomArt("map-picker-frame");blueButton=c.combatRoomArt("map-picker-time");Image src=c.combatRoomArt("popup751-button");if(src!=null)navButton=NativeUi.fit(src,40*c.s,24*c.s,5*c.s);}
         c.img(frame,0,0);
         c.pcText(title,8,8);
     }
@@ -64,11 +110,14 @@ final class MapPicker {
     void draw(){
         drawFrame("Chọn bản đồ");
         for(int slot=0;slot<PAGE_SIZE;slot++){int i=page*PAGE_SIZE+slot;if(i>=banners.length)break;int x=12+slot%2*95,y=28+slot/2*42;c.img(banner(i),x,y);c.pcCenter(c.pcShort(i==0?"Ngẫu nhiên":PhoneCanvas.MAPS[MapCatalog.fromChoice(i)],83),x+44,y+12);if(choice==i)c.drawSelectionGlow(x-2,y-2,92,36);if(focus==i){c.line(x-2,y-2,x+89,y-2,0xffee7b);c.line(x-2,y+34,x+89,y+34,0xffee7b);c.line(x-2,y-2,x-2,y+34,0xffee7b);c.line(x+89,y-2,x+89,y+34,0xffee7b);}}
-        c.img(c.ui.button(40,24),12,207);c.pcCenter("<",32,213);c.img(c.ui.button(40,24),155,207);c.pcCenter(">",175,213);c.pcCenter((page+1)+"/"+((banners.length+PAGE_SIZE-1)/PAGE_SIZE),103,213);
-        for(int i=0;i<3;i++){int x=213+i*33;c.img(blueButton,x,54);c.pcCenter(TIMES[i]+" giây",x+15,60);if(seconds==TIMES[i]||focus==TIME_FOCUS+i)c.drawSelectionGlow(x-1,53,33,20);}
+        c.img(navButton!=null?navButton:c.ui.button(40,24),12,207);c.pcCenter("<",32,213);
+        c.img(navButton!=null?navButton:c.ui.button(40,24),155,207);c.pcCenter(">",175,213);c.pcCenter((page+1)+"/"+((banners.length+PAGE_SIZE-1)/PAGE_SIZE),103,213);
+        for(int i=0;i<3;i++){int x=213+i*33;c.img(blueButton,x,51);c.pcCenter(TIMES[i]+"s",x+15,57);if(seconds==TIMES[i]||focus==TIME_FOCUS+i)c.drawSelectionGlow(x-1,50,33,20);}
         c.img(banner(choice),216,89);c.pcText(c.pcShort(name(),87),216,130);
-        drawDescription(choice==0?"Chọn ngẫu nhiên trong "+MapCatalog.PVP_COUNT+" bản đồ.":(choice<=6?DESCRIPTION[choice]:"Bản đồ Gunny PC.")+" "+MapCatalog.destruction(MapCatalog.fromChoice(choice))+".", 150, 12, 192);
+        drawDescription(description(),150,12,190);
+        c.pcCenter("Trái: thông tin",260,194);
         if(focus==CONFIRM_FOCUS)c.drawSelectionGlow(CONFIRM_X,CONFIRM_Y,CONFIRM_W,CONFIRM_H);
+        if(infoOpen){String terrain=choice==0?"Tùy bản đồ":MapCatalog.destruction(MapCatalog.fromChoice(choice));c.tooltip.goods(name(),"Bản đồ",description()+"\nĐịa hình: "+terrain+"\nKích thước: "+Battle.W+" x "+Battle.H+"\nTrái / phải: đóng",new int[]{12,55,88,32});}
     }
     void drawDescription(String text, int y, int lineHeight, int bottom) {
         while (text.length()>0 && y<bottom) {
@@ -80,16 +129,18 @@ final class MapPicker {
             y+=lineHeight;
         }
     }
-    void cancel(){frame=blueButton=null;c.mode=online?16:c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
+    void cancel(){frame=blueButton=navButton=null;c.mode=online?16:c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
     void confirm(){
-        if(online){if(!c.net.host){notice("Chỉ chủ phòng được chọn bản đồ.");return;}if(!c.net.modernRooms){notice("Cập nhật máy chủ để chọn bản đồ online.");return;}if(c.net.pending.length()>0||c.net.operation.equals("roomsettings"))return;c.net.mapDraft=MapCatalog.fromChoice(choice);c.net.timeDraft=seconds;c.net.request("roomsettings");frame=blueButton=null;c.mode=16;}
-        else{c.randomMap=choice==0;if(choice>0)c.selectedMap=MapCatalog.fromChoice(choice);c.turnSeconds=seconds;frame=blueButton=null;c.mode=c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
+        if(online){if(!c.net.host){notice("Chỉ chủ phòng được chọn bản đồ.");return;}if(!c.net.modernRooms){notice("Cập nhật máy chủ để chọn bản đồ online.");return;}if(c.net.pending.length()>0||c.net.operation.equals("roomsettings"))return;c.net.mapDraft=MapCatalog.fromChoice(choice);c.net.timeDraft=seconds;c.net.request("roomsettings");frame=blueButton=navButton=null;c.mode=16;}
+        else{c.randomMap=choice==0;if(choice>0)c.selectedMap=MapCatalog.fromChoice(choice);c.turnSeconds=seconds;frame=blueButton=navButton=null;c.mode=c.offlineLobby.opened&&c.offlineLobby.waiting?0:10;}
     }
     void notice(String text){Alert a=new Alert("Bản đồ",text,null,AlertType.INFO);a.setTimeout(Alert.FOREVER);Display.getDisplay(c.app).setCurrent(a,c);}
     int timeFocus(){for(int i=0;i<TIMES.length;i++)if(seconds==TIMES[i])return TIME_FOCUS+i;return TIME_FOCUS+1;}
     void back(){if(stage==2){stage=1;focus=timeFocus();}else if(stage==1){stage=0;focus=choice;showPage(choice/PAGE_SIZE);}else cancel();}
     void activate(){if(stage==0){choice=focus;stage=1;focus=timeFocus();}else if(stage==1){seconds=TIMES[focus-TIME_FOCUS];stage=2;focus=CONFIRM_FOCUS;}else confirm();}
     void key(int key,int direction,boolean ok){
+        if(infoOpen){if(key==-7||key==-6||ok)infoOpen=false;return;}
+        if(key==-6){infoOpen=true;return;}
         if(key==-7){back();return;}
         if(direction!=0){
             if(stage==0){if(direction==1&&focus%2==1)focus--;else if(direction==2&&focus%2==0&&focus+1<banners.length)focus++;else if(direction==4&&focus>=2)focus-=2;else if(direction==8&&focus+2<banners.length)focus+=2;choice=focus;showPage(focus/PAGE_SIZE);}
@@ -97,6 +148,8 @@ final class MapPicker {
         }else if(ok||key==-6)activate();
     }
     void pointer(int x,int y){
+        if(infoOpen){infoOpen=false;return;}
+        if(x>=210&&x<312&&y>=89&&y<205){infoOpen=true;return;}
         if(x>=297&&y<25){cancel();return;}
         if(stage==1&&x>=210&&y>=52&&y<76){int i=Math.max(0,Math.min(2,(x-213)/33));focus=TIME_FOCUS+i;seconds=TIMES[i];return;}
         if(x>=CONFIRM_X&&x<CONFIRM_X+CONFIRM_W&&y>=CONFIRM_Y&&y<CONFIRM_Y+CONFIRM_H){activate();return;}

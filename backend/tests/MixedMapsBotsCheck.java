@@ -49,6 +49,7 @@ public final class MixedMapsBotsCheck {
   ok(stealthUses<turns/4,"Stealth is situational");
   String[] maleNames={"Huấn Hoa Hồng","Phú Lê","Trường Con","Khá Bảnh"};int[] maleLevels={70,67,63,60},maleWeapons={19,10,11,13};
   for(int i=0;i<4;i++){int id=20+i;ok(BotRoster.NAMES[id].equals(maleNames[i])&&BotRoster.LEVEL[id]==maleLevels[i]&&BotRoster.WEAPON[id]==maleWeapons[i],"Reference identity, level and distinct weapon "+id);}
+  ok((BotRoster.mask(21)&16)==0,"Phu Le does not equip hair");
   var store=new CloudStore.Memory();var host=Expansion780Check.session(store,"Bot fixtures",77);host.actors=true;
   try(var server=new GunnyServer(new InetSocketAddress("127.0.0.1",0),Path.of("backend/assets"),store)){
    server.clock.shutdownNow();Set<Integer> randomBots=new HashSet<>();

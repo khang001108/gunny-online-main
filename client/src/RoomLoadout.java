@@ -354,11 +354,11 @@ final class RoomLoadout {
         c.img(toolBar, 0, 195);
         for (int i = 0; i < TOOL_IDS.length; i++) {
             int tx = toolX(i, online);
-            if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (Q)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (Q)")+12)/2),168);continue;}
+            if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (C)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (C)")+12)/2),168);continue;}
             int art=i>2?i-1:i;Image image = tools[art * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
             c.img(image, tx - image.getWidth() / c.s / 2, 238 - image.getHeight() / c.s);
             if (focus == TOOL_IDS[i]) {
-                String title = new String[] { "Shop (S)", "Túi (B)", "Nhiệm vụ (Q)", "Bạn bè (F)", "Thiết lập (T)", "Rời phòng (O)" }[i];
+                String title = new String[] { "Shop (Z)", "Túi (X)", "Nhiệm vụ (C)", "Bạn bè (V)", "Thiết lập (B)", "Rời phòng (N)" }[i];
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
             }
         }

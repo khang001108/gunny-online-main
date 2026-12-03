@@ -46,7 +46,7 @@ final class QuestScreen {
  void openBoard(){openBoard(false);}
  void openAchievements(){openBoard(true);}
  void openBoard(boolean achievement){if(loading){c.message("Đang tải nhiệm vụ. Thử lại sau.");return;}if(c.net.inBattle||c.offlineLobby.searching||c.net.soloSearching()||c.net.matchQueued||c.presentation.boot!=2||c.net.homeAfterLogin||c.net.choosingCharacter)return;category=page=selected=0;c.typing.cancel();c.pressTouch=-1;c.held=c.fireKey=0;opened=true;npc=c.onlineAccount()?2:1;directBoard=true;achievementEntry=achievement;board(c.onlineAccount()?1:0);ackBadge();}
- void board(int group){if(group!=(c.onlineAccount()?1:0)){c.message(group==1?"Nhấn C ở sảnh để chơi Online.":"Về Offline để làm nhiệm vụ Offline.");return;}scope=group;view=1;openTopPending=scope==1&&!achievementEntry;prepareBoard();if(scope==0)refreshLocal();sortCategories();category=achievementEntry?4:catOrder[0];achievementEntry=false;page=selected=0;load();}
+ void board(int group){if(group!=(c.onlineAccount()?1:0)){c.message(group==1?"Nhấn O ở sảnh để chơi Online.":"Về Offline để làm nhiệm vụ Offline.");return;}scope=group;view=1;openTopPending=scope==1&&!achievementEntry;prepareBoard();if(scope==0)refreshLocal();sortCategories();category=achievementEntry?4:catOrder[0];achievementEntry=false;page=selected=0;load();}
  void closeBoard(){if(opened)ackBadge();opened=false;directBoard=false;openTopPending=false;clearRewardArt();if(c.lite)releaseArt();}
  void openNpcMenu(){if(c.net.roomId!=0||c.offlineLobby.waiting||c.mode==19||c.mode==10){c.message("Về sảnh để gặp NPC.");return;}npc=relatedNpc();view=0;action=0;directBoard=false;}
  void nextRewards(){int pages=(rewardCount+3)/4;if(pages>1)rewardPage=(rewardPage+1)%pages;}
@@ -69,7 +69,7 @@ final class QuestScreen {
  void wallet(){guide.npc=1;guide.id=-1;guide.replay=true;guide.show("Túi thưởng Offline: "+QuestBook.rewardText(local.book.wallet)+". Hòm và lì xì ở trong Túi; mở để nhận xu, EXP hoặc vật phẩm Offline.");}
  void claim(){if(loading||count==0)return;if(scope==1&&c.net.roomId!=0){c.message("Về sảnh để nhận thưởng nhiệm vụ.");return;}QuestBook.Row r=rows[selected];if(!r.ready()){c.message(r.claimed?"Đã nhận phần thưởng.":"Chưa hoàn thành nhiệm vụ.");return;}try{if(scope==0){gifts.claimLocal(r);if(QuestData.rewardWeapon(r.id)>=0){c.owned|=local.book.unlockedWeapons();c.saveSettings();}load();c.message(local.failed?"Chưa lưu được. Giữ máy mở và thử lại.":QuestData.rewardWeapon(r.id)>=0?"Đã nhận "+QuestData.weaponName(r.id):"Đã nhận vật phẩm nhiệm vụ");}else{if(!c.net.questParcelsCap){c.message("Cập nhật máy chủ để nhận quà nhiệm vụ vào túi.");return;}claimSlot=r.slot;claimTicket=r.ticket;request("questclaim",0);}}catch(Exception e){if(scope==0)load();c.message(e.getMessage());}}
  void changeCategory(int delta){category=catOrder[(categoryIndex(category)+delta+5)%5];page=0;load();}
- void changeScope(){c.message("Nhiệm vụ theo chế độ chơi. Nhấn C ở sảnh để đổi.");}
+ void changeScope(){c.message("Nhiệm vụ theo chế độ chơi. Nhấn O ở sảnh để đổi.");}
  void nextRow(int dir){if(count==0)return;int n=selected+dir;if(n>=0&&n<count){selected=n;details();return;}int pages=(total+7)/8;if(pages>1){page=(page+(dir>0?1:pages-1))%pages;load();}}
  void activate(){if(view==1){claim();return;}if(view==2){int id=storyAt(action);if(id>=0)guide.open(id,true);return;}
   if(npc==0){if(action==0){guide.greet(0,false);}else if(action==1){view=2;action=0;}else if(action==2){board(c.onlineAccount()?1:0);}else guide.greet(0,true);}
@@ -80,7 +80,7 @@ final class QuestScreen {
  int storyAt(int at){int n=0;for(int i=0;i<25;i++)if(GuideData.NPC[i]==npc&&available(i)){if(n++==at)return i;}return -1;}
  int storyCount(){int n=0;while(storyAt(n)>=0)n++;return n;}
  void key(int key,int dir,boolean ok){if(guide.opened){if(guide.preview)guide.previewKey(key,dir,ok);else if(ok||!guide.tour.active()&&guide.id!=0&&guide.id!=1&&(key==-6||key==-7||key=='0'))guide.next();return;}if(practice.active&&c.mode==5){if(practice.lesson){c.net.results.key(key,dir,ok);return;}if(ok||key==-7||key=='0'){if(local.failed&&!local.save()){c.message("Chưa lưu được. Hãy thử lại.");return;}practice.leave();}return;}if(practice.active&&c.mode==1&&key=='*'){if(c.game.active!=0||!c.game.input())return;c.message("Hãy thực hiện thao tác mà Mia đang hướng dẫn.");return;}
-  if(view==0&&npc==1&&key=='*'){wallet();return;}if(key==-7||key=='0'||view==1&&directBoard&&(key=='q'||key=='Q'||key=='o'||key=='O')){if(view==1&&directBoard)closeBoard();else if(view>0){view=0;action=0;}else closeBoard();return;}if(loading)return;
+  if(view==0&&npc==1&&key=='*'){wallet();return;}if(key==-7||key=='0'||view==1&&directBoard&&(key=='c'||key=='C'||key=='n'||key=='N')){if(view==1&&directBoard)closeBoard();else if(view>0){view=0;action=0;}else closeBoard();return;}if(loading)return;
   if(view==1){if(key=='n'||key=='N'){openNpcMenu();return;}if(key=='9'){nextRewards();return;}if(key=='*'&&count>0){guide.npc=scope==0?1:2;guide.id=-1;guide.replay=true;QuestBook.Row r=rows[selected];guide.show(r.name+". "+r.description+". Xem thông tin quà trong túi đồ sau khi nhận.");return;}if(key=='#'){changeScope();return;}if(key>='1'&&key<='5'){category=catOrder[key-'1'];page=0;load();return;}if(dir==1||dir==2){changeCategory(dir==1?-1:1);return;}if(dir==4||dir==8){nextRow(dir==4?-1:1);return;}if(ok||key==-6)claim();return;}
   if(view==2){if(dir==4||dir==8)action=(action+(dir==4?Math.max(1,storyCount())-1:1))%Math.max(1,storyCount());else if(ok||key==-6)activate();return;}
   if(key=='7'&&npc==1){weapon=(weapon+1)%PhoneCanvas.ACTIVE_WEAPONS.length;return;}if(key=='9'&&npc==1){map=(map+1)%PhoneCanvas.PVP_MAP_COUNT;return;}if(dir==1||dir==2){npc=(npc+(dir==1?2:1))%3;action=0;scope=c.onlineAccount()?1:0;return;}if(dir==4||dir==8)action=(action+(dir==4?actions()-1:1))%actions();else if(ok||key==-6)activate();}
@@ -129,7 +129,7 @@ final class QuestScreen {
    if(QuestData.rewardWeapon(r.id)>=0){int w=QuestData.rewardWeapon(r.id);c.img(c.weapons[w],130,154);c.pcText(c.pcShort(QuestData.weaponName(r.id)+" x1",144),159,161);}else if(rewardCount==0)c.pcText("Không có vật phẩm",130,161);
    c.part(claimSkin,(claimEnabled()?1:0)*CLAIM_W,0,CLAIM_W,CLAIM_H,CLAIM_X,CLAIM_Y,false);
   }else {c.pcText(loading?"Đang tải...":"Chưa có nhiệm vụ",128,90);c.part(claimSkin,0,0,CLAIM_W,CLAIM_H,CLAIM_X,CLAIM_Y,false);}
-  c.pcText(c.pcShort(error.length()>0?error:scope==1&&c.net.roomId!=0?"Q/O: về phòng • Nhận quà tại sảnh":category==3?"Giới hạn: "+cycleClaims+"/"+cycleCap+" • 1-5 nhóm • 0 về":"1-5 nhóm • 0 về",301),9,228);
+  c.pcText(c.pcShort(error.length()>0?error:scope==1&&c.net.roomId!=0?"C/N: về phòng • Nhận quà tại sảnh":category==3?"Giới hạn: "+cycleClaims+"/"+cycleCap+" • 1-5 nhóm • 0 về":"1-5 nhóm • 0 về",301),9,228);
  }
 
 }

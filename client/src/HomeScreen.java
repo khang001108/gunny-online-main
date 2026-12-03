@@ -80,26 +80,26 @@ final class HomeScreen {
         if(modeSwitch==null)modeSwitch=NativeUi.fit(c.combatRoomArt("mode-switch"),16*c.s,16*c.s,0);
         int stamp=c.gender+c.skin*31+(c.customLook?997:0)+c.wornMask*7919;for(int i=0;i<c.look.length;i++)stamp=stamp*31+c.look[i];if(stamp!=avatarStamp){try{homeAvatar=c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,32,36);avatarStamp=stamp;}catch(Exception ignored){}}
         c.img(homeAvatar,4,3);c.pcText(c.pcShort(c.playerName,124),40,2);
-        if(achievementIcon==null)achievementIcon=c.combatRoomArt("achievement-cap");c.img(achievementIcon,39,15);c.pcText("Thành tích chiến đấu (A)",61,18);
+        if(achievementIcon==null)achievementIcon=c.combatRoomArt("achievement-cap");c.img(achievementIcon,39,15);c.pcText("Thành tích (A)",61,18);
         c.img(modeSwitch,39,32);c.oval(57,37,4,4,c.onlineAccount()?0x39e274:0xff4545);
         boolean loading=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
-        c.pcText(loading?"Đang xử lý":(c.onlineAccount()?"Online":"Offline"),65,34);
+        c.pcText(loading?"Đang xử lý":(c.onlineAccount()?"Online (O)":"Offline (O)"),65,34);
     }
-    boolean modeSwitchHit(int x,int y){return x>=37&&x<132&&y>=32&&y<49;}
+    boolean modeSwitchHit(int x,int y){return x>=37&&x<158&&y>=32&&y<49;}
 
 
-    boolean achievementHit(int x,int y){return x>=37&&x<225&&y>=14&&y<32;}
+    boolean achievementHit(int x,int y){return x>=37&&x<153&&y>=14&&y<32;}
     int x(int index) { return index == 3 ? (c.onlineAccount()?194:c.mode==0?151:108) : X[index]; }
 
     void drawToolbarTooltip(int selected) {
         String label;
         switch(selected){
-            case 0: label="Túi (B)"; break;
-            case 1: label="Shop (S)"; break;
-            case 3: label="Thiết lập (T)"; break;
-            case 4: label="Thoát"; break;
-            case QUEST: label="Nhiệm vụ (Q)"; break;
-            case FRIENDS: if(!c.onlineAccount())return; label="Bạn bè (F)"; break;
+            case 0: label="Túi (X)"; break;
+            case 1: label="Shop (Z)"; break;
+            case 3: label="Thiết lập (B)"; break;
+            case 4: label="Thoát (N)"; break;
+            case QUEST: label="Nhiệm vụ (C)"; break;
+            case FRIENDS: if(!c.onlineAccount())return; label="Bạn bè (V)"; break;
             default: return;
         }
         c.drawTooltip(label,x(selected),168);

@@ -24,8 +24,8 @@ final class OfflineDungeon {
   if(c.toastTicks>0)c.drawBattleNotice();
  }
  void key(int key,int dir,boolean ok){
-  if(searching){if(key=='0'||key==-7||key=='o'||key=='O'){searching=guestReady=false;}return;}
-  if((key=='0'||key=='o'||key=='O')&&!picker&&!c.net.social.opened){c.dungeon.leaveWaiting();return;}
+  if(searching){if(key=='0'||key==-7||key=='n'||key=='N'){searching=guestReady=false;}return;}
+  if((key=='0'||key=='n'||key=='N')&&!picker&&!c.net.social.opened){c.dungeon.leaveWaiting();return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupKey(key,dir,ok);
   else if(!picker && (key=='g' || key=='G'))c.openCheats();
   else c.dungeon.keyRoom(false,key,dir,ok);

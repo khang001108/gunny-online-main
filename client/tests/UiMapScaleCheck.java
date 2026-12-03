@@ -111,7 +111,7 @@ public final class UiMapScaleCheck {
         var roster=javax.microedition.lcdui.Image.createImage(320*scale,240*scale);c.g=roster.getGraphics();c.all();c.rect(0,0,320,240,0x182338);
         var maleRoster=javax.microedition.lcdui.Image.createImage(320*scale,240*scale);c.g=maleRoster.getGraphics();c.all();c.rect(0,0,320,240,0x182338);
         for(int id=0;id<BotRoster.COUNT;id++){
-            var art=c.load("bot-look-"+id);var stand=c.load("bot-stand-"+id);
+            var art=id==21?c.baldBotArt(id,false):c.load("bot-look-"+id);var stand=id==21?c.baldBotArt(id,true):c.load("bot-stand-"+id);
             ok(art.getWidth()==(id>=14?1296:864)*scale&&art.getHeight()==(id>=14?48:40)*scale,"Complete native battle atlas for bot "+id);
             ok(stand.getWidth()==40*scale&&stand.getHeight()==50*scale,"Native standing art for bot "+id);
             if(id>=14){int x=id<20?(id-14)%3*106:(id-20)%2*160,y=id<20?(id-14)/3*116:(id-20)/2*116;
