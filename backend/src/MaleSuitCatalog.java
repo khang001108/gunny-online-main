@@ -3,6 +3,8 @@ final class MaleSuitCatalog {
  static final int COUNT=16,WORDS=1,BAG_BASE=1536,FORGE_BASE=MaleEyesCatalog.FORGE_BASE+MaleEyesCatalog.COUNT-10;
  static final String[] NAMES={"Nguyên bộ 1", "Nguyên bộ 2", "Nguyên bộ 3", "Nguyên bộ 4", "Nguyên bộ 5", "Nguyên bộ 6", "Nguyên bộ 7", "Nguyên bộ 8", "Nguyên bộ 9", "Nguyên bộ 10", "Thợ săn", "Thuyền trưởng Jack", "Bumble Bee", "Siêu nhân điện quang", "Naruto", "Shin_Cậu Bé Bút Chì"},PICS={"suits54", "suits0", "suits1", "suits2", "suits3", "suits4", "suits5", "suits6", "suits7", "suits8", "suits112", "suits132", "suits111", "suits118", "suits84", "suits10"};
  static final int[] PRICES={0, 350, 350, 350, 350, 350, 350, 350, 350, 350, 300, 300, 300, 300, 300, 300};
+ // Price tiers: free starter keeps 5; 300 costs 10 and 350 costs 12 per stat.
+ static int base(int item){int price=PRICES[item];return price==0?5:Math.max(1,(price+15)/30);}
  static boolean shared(int kind,int item){return kind==1&&item>=10&&item<COUNT;}
  static boolean male(int sex,int kind){return sex==0&&kind==1;}
  static boolean owns(int[] bits,int item){return bits!=null&&item>=10&&item<COUNT&&(bits[0]&(1<<item))!=0;}

@@ -20,7 +20,8 @@ final class BotRoster {
  static int style(int id){return id%4;}
  // Distinct, valid loadouts. Stealth belongs to evasive profiles, not every bot.
  static final int[][] KITS={{2,4,5},{1,2,5},{4,5,2},{0,2,4},{3,2,5},{1,4,5}};
- static int item(int id,int slot){return KITS[Math.max(0,id)%KITS.length][slot];}
+ static final int[][] NEW_KITS={{2,8,13},{4,7,10},{1,7,11},{9,4,13},{7,12,10},{9,11,12},{7,11,12},{9,10,13},{7,8,12},{9,4,11}};
+ static int item(int id,int slot){return id>=14&&id<COUNT?NEW_KITS[id-14][slot]:KITS[Math.max(0,id)%KITS.length][slot];}
  static String resource(String name){
   return name;
  }

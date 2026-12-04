@@ -6,6 +6,7 @@
 !backend/assets/
 !backend/assets/land*.png
 !backend/assets/hard*.dat
+!backend/assets/spawn*.dat
 !backend/tribal.properties
 !public/
 !public/**

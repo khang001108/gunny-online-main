@@ -3335,6 +3335,43 @@ grant execute on function public.gunny_checkout_male_suits(uuid,integer,integer[
 
 NOTIFY pgrst,'reload schema';
 
+-- Counted angel consumables. Existing wallets and inventories are preserved.
+alter table public.profiles add column if not exists angel_counts integer[] not null default array[0,0,0,0,0,0,0,0];
+alter table public.profiles drop constraint if exists profiles_angel_counts_check;
+alter table public.profiles alter column angel_counts set default array[0,0,0,0,0,0,0,0];
+update public.profiles set angel_counts=angel_counts||array[0,0,0,0] where cardinality(angel_counts)=4;
+alter table public.profiles add constraint profiles_angel_counts_check check(cardinality(angel_counts)=8 and array_position(angel_counts,null) is null and 0<=all(angel_counts) and 999999>=all(angel_counts));
+create table if not exists public.gunny_angel_receipts(user_id uuid not null references public.profiles(id),request_key text not null,operation text not null,item integer not null,primary key(user_id,request_key));
+alter table public.gunny_angel_receipts enable row level security;
+revoke all on public.gunny_angel_receipts from public,anon,authenticated;
+alter table public.gunny_angel_receipts add column if not exists quantity integer not null default 1;
+drop function if exists public.gunny_angels(uuid,text,integer,text);
+create or replace function public.gunny_angels(p_user uuid,p_op text,p_item integer,p_key text,p_quantity integer default 1)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare p public.profiles%rowtype;prior public.gunny_angel_receipts%rowtype;price integer;i integer:=p_item+1;
+begin
+ if p_item is null or p_op is null or p_item not between 0 and 7 or p_quantity is null or p_quantity not between 1 and 1000 or (p_op='consume' and p_quantity<>1) or p_op not in ('buy','consume') or p_key is null or length(p_key) not between 1 and 120 then raise exception 'Invalid angel request';end if;
+ select * into strict p from public.profiles where id=p_user for update;
+ select * into prior from public.gunny_angel_receipts where user_id=p_user and request_key=p_key;
+ if found then
+  if prior.operation<>p_op or prior.item<>p_item or prior.quantity<>p_quantity then raise exception 'Angel receipt mismatch';end if;
+  return jsonb_build_object('counts',p.angel_counts,'money',p.shopping_money);
+ end if;
+ if p_op='buy' then
+  price:=(array[50,50,50,100,50,50,100,50])[i]*p_quantity;
+  if p.shopping_money<price or p.angel_counts[i]>999999-p_quantity then raise exception 'Insufficient coins or angel bag full';end if;
+  p.shopping_money:=p.shopping_money-price;p.angel_counts[i]:=p.angel_counts[i]+p_quantity;
+ else
+  if p.angel_counts[i]<1 then raise exception 'No angel item';end if;
+  p.angel_counts[i]:=p.angel_counts[i]-1;
+ end if;
+ update public.profiles set shopping_money=p.shopping_money,angel_counts=p.angel_counts where id=p_user;
+ insert into public.gunny_angel_receipts(user_id,request_key,operation,item,quantity) values(p_user,p_key,p_op,p_item,p_quantity);
+ return jsonb_build_object('counts',p.angel_counts,'money',p.shopping_money);
+end;$$;
+revoke all on function public.gunny_angels(uuid,text,integer,text,integer) from public,anon,authenticated;
+grant execute on function public.gunny_angels(uuid,text,integer,text,integer) to service_role;
+
 -- Revalidate the current bodies only after all additive schema changes exist.
 -- Any syntax/schema error aborts this whole transaction, including earlier changes.
 SET LOCAL check_function_bodies = on;

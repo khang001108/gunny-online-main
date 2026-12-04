@@ -112,7 +112,7 @@ final class SulanRules {
   return amount;
  }
  static void hurt(Battle b,int actor,int amount){hurt(b,actor,amount,false);}
- static void hurt(Battle b,int actor,int amount,boolean shield){Battle.Unit u=b.units[actor];if(u.hp<=0||u.god)return;boolean special=CombatBalance.special(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);int actual=CombatBalance.damage(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);if(shield)actual/=2;int hpBefore=u.hp;int received=Math.min(u.hp,actual);u.hp-=received;u.flashTicks=20;u.lastBuff=0;b.showDamage(u,actual,special);if(b.combatObserver!=null)b.combatObserver.strike(1,actor,received,special,hpBefore);b.hitSerial++;}
+ static void hurt(Battle b,int actor,int amount,boolean shield){Battle.Unit u=b.units[actor];if(u.hp<=0||u.god)return;boolean special=CombatBalance.special(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);int actual=CombatBalance.damage(b,1,actor,amount,u.x*256,u.y*256,b.tribalClock);if(shield)actual/=2;actual=AngelRules.absorb(u,actual);int hpBefore=u.hp;int received=Math.min(u.hp,actual);u.hp-=received;u.flashTicks=20;u.lastBuff=0;b.showDamage(u,actual,special);if(b.combatObserver!=null)b.combatObserver.strike(1,actor,received,special,hpBefore);b.hitSerial++;}
  static void ignite(Battle b,int x){
   int at=-1;for(int i=0;i<b.sulanFireCount;i++)if(Math.abs(b.sulanFireX[i]-x)<24){at=i;break;}
   if(at<0){if(b.sulanFireCount==b.sulanFireX.length)return;at=b.sulanFireCount++;}

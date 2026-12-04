@@ -1,0 +1,283 @@
+{
+  "format": "GSP1",
+  "body": [
+    29,
+    38
+  ],
+  "hair_top": [
+    17,
+    46
+  ],
+  "maps": [
+    {
+      "map": 0,
+      "points": 34,
+      "inside": 0,
+      "bytes": 142
+    },
+    {
+      "map": 1,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 2,
+      "points": 74,
+      "inside": 0,
+      "bytes": 302
+    },
+    {
+      "map": 3,
+      "points": 114,
+      "inside": 0,
+      "bytes": 462
+    },
+    {
+      "map": 4,
+      "points": 146,
+      "inside": 41,
+      "bytes": 590
+    },
+    {
+      "map": 5,
+      "points": 90,
+      "inside": 0,
+      "bytes": 366
+    },
+    {
+      "map": 6,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 7,
+      "points": 72,
+      "inside": 0,
+      "bytes": 294
+    },
+    {
+      "map": 8,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 9,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 10,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 11,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 12,
+      "points": 211,
+      "inside": 104,
+      "bytes": 850
+    },
+    {
+      "map": 13,
+      "points": 79,
+      "inside": 0,
+      "bytes": 322
+    },
+    {
+      "map": 14,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 15,
+      "points": 167,
+      "inside": 89,
+      "bytes": 674
+    },
+    {
+      "map": 16,
+      "points": 80,
+      "inside": 0,
+      "bytes": 326
+    },
+    {
+      "map": 17,
+      "points": 23,
+      "inside": 7,
+      "bytes": 98
+    },
+    {
+      "map": 18,
+      "points": 84,
+      "inside": 0,
+      "bytes": 342
+    },
+    {
+      "map": 19,
+      "points": 71,
+      "inside": 0,
+      "bytes": 290
+    },
+    {
+      "map": 20,
+      "points": 159,
+      "inside": 95,
+      "bytes": 642
+    },
+    {
+      "map": 21,
+      "points": 58,
+      "inside": 0,
+      "bytes": 238
+    },
+    {
+      "map": 22,
+      "points": 66,
+      "inside": 0,
+      "bytes": 270
+    },
+    {
+      "map": 23,
+      "points": 34,
+      "inside": 0,
+      "bytes": 142
+    },
+    {
+      "map": 24,
+      "points": 187,
+      "inside": 94,
+      "bytes": 754
+    },
+    {
+      "map": 25,
+      "points": 64,
+      "inside": 0,
+      "bytes": 262
+    },
+    {
+      "map": 26,
+      "points": 92,
+      "inside": 0,
+      "bytes": 374
+    },
+    {
+      "map": 27,
+      "points": 32,
+      "inside": 0,
+      "bytes": 134
+    },
+    {
+      "map": 28,
+      "points": 127,
+      "inside": 89,
+      "bytes": 514
+    },
+    {
+      "map": 29,
+      "points": 132,
+      "inside": 84,
+      "bytes": 534
+    },
+    {
+      "map": 30,
+      "points": 189,
+      "inside": 84,
+      "bytes": 762
+    },
+    {
+      "map": 31,
+      "points": 173,
+      "inside": 69,
+      "bytes": 698
+    },
+    {
+      "map": 32,
+      "points": 85,
+      "inside": 0,
+      "bytes": 346
+    },
+    {
+      "map": 33,
+      "points": 86,
+      "inside": 0,
+      "bytes": 350
+    },
+    {
+      "map": 34,
+      "points": 78,
+      "inside": 0,
+      "bytes": 318
+    },
+    {
+      "map": 35,
+      "points": 200,
+      "inside": 81,
+      "bytes": 806
+    },
+    {
+      "map": 36,
+      "points": 46,
+      "inside": 0,
+      "bytes": 190
+    },
+    {
+      "map": 37,
+      "points": 34,
+      "inside": 34,
+      "bytes": 142
+    },
+    {
+      "map": 38,
+      "points": 107,
+      "inside": 23,
+      "bytes": 434
+    },
+    {
+      "map": 39,
+      "points": 88,
+      "inside": 15,
+      "bytes": 358
+    },
+    {
+      "map": 40,
+      "points": 159,
+      "inside": 95,
+      "bytes": 642
+    },
+    {
+      "map": 41,
+      "points": 66,
+      "inside": 0,
+      "bytes": 270
+    },
+    {
+      "map": 42,
+      "points": 101,
+      "inside": 20,
+      "bytes": 410
+    },
+    {
+      "map": 43,
+      "points": 58,
+      "inside": 0,
+      "bytes": 238
+    },
+    {
+      "map": 44,
+      "points": 90,
+      "inside": 26,
+      "bytes": 366
+    }
+  ]
+}

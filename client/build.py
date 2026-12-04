@@ -45,8 +45,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '71':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF71 (four additional male bots). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '77':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF77 (face decoration and price-based suit stats). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7922-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
@@ -61,7 +61,7 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
     intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-required_classes = ('MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+required_classes = ('AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
 subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
 missing = [name for name in required_classes if not (classes/name).is_file()]
 if missing:
@@ -209,6 +209,13 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     raise SystemExit('Missing wing/release class: '+required)
             if APP_VERSION.encode('ascii') not in candidate.read('GameRelease.class'):
                 raise SystemExit('Wrong GameRelease.class version')
+            scale = 2 if 'E6' in name else 1
+            prop_assets = [('angel-bullet.png',512,128),('angel-impact.png',384,1024),('prop-heal.png',336,256),('prop-nuclear-impact.png',480,480),('prop-nuclear-bullet.png',512,32)]
+            prop_assets += [('kit-item'+str(i)+suffix+'.png',24,24) for i in range(7,15) for suffix in ('','-gray')]
+            for asset,w,h in prop_assets:
+                data=overlays.get(asset,b'')
+                if len(data)<24 or int.from_bytes(data[16:20],'big')!=w*scale or int.from_bytes(data[20:24],'big')!=h*scale or candidate.read(asset)!=data:
+                    raise SystemExit('Missing battle prop artwork: '+asset)
             for weapon in (w for w in range(20) if w != 6):
                 required = 'weapon-combat-'+str(weapon)+'.dat'
                 if required not in overlays or not overlays[required].startswith(b'GWC1') or candidate.read(required) != overlays[required]:
@@ -247,6 +254,10 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     asset = f'{kind}{map_id}.dat'
                     if len(overlays.get(asset,b''))!=24750 or candidate.read(asset)!=overlays[asset]:
                         raise SystemExit('Missing or stale 125% map mask: '+asset)
+                asset=f'spawn{map_id}.dat'
+                data=overlays.get(asset,b'')
+                if data[:4]!=b'GSP1' or len(data)!=6+4*int.from_bytes(data[4:6],'big') or candidate.read(asset)!=data:
+                    raise SystemExit('Missing or stale safe spawn table: '+asset)
             required_wings = [f'wingv4-{w}-{a}.dat' for w,n in enumerate((13,14,14,15,12,5)) for a in range(n)]
             for required in required_wings:
                 if required not in overlays or candidate.read(required) != overlays[required]:

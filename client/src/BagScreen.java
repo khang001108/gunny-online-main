@@ -10,7 +10,7 @@ final class BagScreen {
             worn[i] = null;
     }
 
-    static final int STONE_KIND = -2, GIFT_KIND = -3, VIP_KIND = -4, WING_KIND = -5, QUEST_GIFT_KIND = -6;
+    static final int STONE_KIND = -2, GIFT_KIND = -3, VIP_KIND = -4, WING_KIND = -5, QUEST_GIFT_KIND = -6, ANGEL_KIND = -7;
     final PhoneCanvas c;
     int tab, filter, page, focus, selected, count;
     final int[] kinds = new int[256], items = new int[256];
@@ -51,6 +51,7 @@ final class BagScreen {
 
     void list() {
         count = c.bagLayout.fill(tab, filter, kinds, items);
+        if(tab==0)for(int i=0;i<AngelRules.COUNT&&count<kinds.length;i++)if(c.angels.count(i)>0){kinds[count]=ANGEL_KIND;items[count++]=i;}
         if (tab == 0)
             for (int type = 0; type < 3; type++)
                 if (c.gifts.visible(type) && count < kinds.length) {
@@ -115,6 +116,7 @@ final class BagScreen {
     }
 
     Image itemIcon(int kind, int item) {
+        if(kind==ANGEL_KIND)return c.loadout.icon(AngelRules.IDS[item]);
         if (kind == 0)
             return c.weapons[item];
         int id = kind == 1 && item >= 10
@@ -143,6 +145,7 @@ final class BagScreen {
     }
 
     String itemName(int kind, int item) {
+        if(kind==ANGEL_KIND)return AngelRules.NAMES[item];
         if (kind == QUEST_GIFT_KIND)
             return c.quests.gifts.name(item);
         if (kind == STONE_KIND)
@@ -264,7 +267,8 @@ final class BagScreen {
             int x = 154 + i % 5 * 26, y = 64 + i / 5 * 26;
             c.img(cell, x, y);
             int id = page * PAGE + i;
-            if (id < count && kinds[id] == QUEST_GIFT_KIND)
+            if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);c.pcText(GiftBag.quantity(c.angels.count(items[id])),x+1,y+16);}
+            else if (id < count && kinds[id] == QUEST_GIFT_KIND)
                 c.quests.gifts.draw(items[id], x + 1, y + 1);
             else if (id < count && kinds[id] == VIP_KIND) {
                 c.img(c.vip.cardIcon(items[id]), x + 1, y + 1);
@@ -406,6 +410,7 @@ final class BagScreen {
     }
 
     void drawInfo() {
+        if(infoKind==ANGEL_KIND){c.tooltip.goods(AngelRules.NAMES[infoItem],"Đạo cụ trận",AngelRules.description(infoItem)+"\nCó: "+c.angels.count(infoItem)+". Chọn ở phòng trận; mỗi lần ném tiêu hao 1.",box(focus));return;}
         if (infoKind == QUEST_GIFT_KIND) {
             c.tooltip.goods(c.quests.gifts.name(infoItem), "Quà nhiệm vụ", c.quests.gifts.description(infoItem),
                     box(focus));
@@ -712,6 +717,7 @@ final class BagScreen {
             }
         }
 
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==ANGEL_KIND){heldSource=-1;infoKind=ANGEL_KIND;infoItem=items[page*PAGE+focus];info=!info;return;}
         if (focus < PAGE && page * PAGE + focus < count && kinds[page * PAGE + focus] == QUEST_GIFT_KIND) {
             heldSource = -1;
             info = false;

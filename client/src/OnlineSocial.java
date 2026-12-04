@@ -45,7 +45,8 @@ final class OnlineSocial implements CommandListener {
     final int[][] profileForge = new int[2][3];
 
     Image infoHero;
-    final Image[] infoIcons = new Image[7];
+    final Image[] infoIcons = new Image[8];
+    static final int FACE_SLOT = 10;
     final int[] infoTitles = new int[6];
     Image infoToggleIcon;
     boolean infoTitlesKnown, infoAchievementView;
@@ -133,18 +134,28 @@ final class OnlineSocial implements CommandListener {
         int skin = profileSkin[sex], mask = profileMask[sex];
         int[] look = profileLook[sex];
         Image hero = c.equipmentPreview(sex, skin, (mask & 2) == 0, look, mask, 64, 80);
-        Image[] icons = new Image[7];
+        Image[] icons = new Image[8];
         for (int k = 0; k < 7; k++)
             if ((mask & (1 << k)) != 0)
                 icons[k] = k == 0 ? c.weapons[infoWeapon]
                         : c.load("item" + sex + "_" + (k - 1) + "_" + (k == 1 ? skin : look[k - 2]));
+        // The eighth equipment bit is the face decoration (look[5]).
+        if ((mask & 128) != 0 && look[5] > 0 && GarmentCatalog.valid(sex, 7, look[5])) {
+            try {
+                icons[7] = c.load("item" + sex + "_6_" + look[5]);
+            } catch (IOException ignored) {
+                // A missing optional icon must not prevent viewing the profile.
+            }
+        }
         infoSex = sex;
         infoSkin = skin;
         infoMask = mask;
         infoHero = hero;
         System.arraycopy(look, 0, infoLook, 0, 6);
-        System.arraycopy(icons, 0, infoIcons, 0, 7);
+        System.arraycopy(icons, 0, infoIcons, 0, infoIcons.length);
         System.arraycopy(profileForge[sex], 0, infoForge, 0, 3);
+        if (infoFocus == FACE_SLOT && infoIcons[7] == null)
+            infoFocus = sex == 1 ? 8 : 9;
         itemInfo = false;
     }
 
@@ -211,6 +222,8 @@ final class OnlineSocial implements CommandListener {
     }
 
     int[] infoBox(int n) {
+        if (n == FACE_SLOT)
+            return new int[] { 197, 124, 25, 27 };
         if (n >= 0 && n < 8) {
             int x = n < 4 || n == 7 ? 100 : 197;
             int y = n == 7 ? 151 : 43 + (n < 4 ? n : n - 4) * 27;
@@ -223,7 +236,7 @@ final class OnlineSocial implements CommandListener {
     void infoMove(int dir) {
         int[] a = infoBox(infoFocus);
         int best = infoFocus, score = 999999;
-        for (int n = 0; n < 10; n++)
+        for (int n = 0; n <= FACE_SLOT; n++)
             if (n != infoFocus && infoHas(n)) {
                 int[] b = infoBox(n);
                 int dx = b[0] * 2 + b[2] - a[0] * 2 - a[2], dy = b[1] * 2 + b[3] - a[1] * 2 - a[3],
@@ -242,7 +255,8 @@ final class OnlineSocial implements CommandListener {
     }
 
     boolean infoHas(int n) {
-        return n == 8 || n == 9 || (n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null);
+        return n == 8 || n == 9 || (n == FACE_SLOT ? infoIcons[7] != null
+                : n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null);
     }
 
     void infoToggle() {
@@ -284,9 +298,15 @@ final class OnlineSocial implements CommandListener {
                     c.pcCenter(
                             k == 0 ? "Vũ khí"
                                     : k == 1 ? "Bộ"
-                                            : k == 2 ? "Áo" : k == 3 ? "Nón" : k == 4 ? "Tóc" : k == 5 ? "Mặt" : "Kính",
+                                            : k == 2 ? "Áo" : k == 3 ? "Nón" : k == 4 ? "Tóc" : k == 5 ? "Mắt" : "Kính",
                             b[0] + 12, b[1] + 10);
             }
+            int[] faceSlot = infoBox(FACE_SLOT);
+            c.img(c.bag.slot, faceSlot[0], faceSlot[1]);
+            if (infoIcons[7] != null)
+                c.img(infoIcons[7], faceSlot[0] + 1, faceSlot[1] + 1);
+            else
+                c.pcCenter("Mặt", faceSlot[0] + 12, faceSlot[1] + 9);
             int[] wingSlot = infoBox(7);
             c.img(c.bag.slot, wingSlot[0], wingSlot[1]);
             if (infoWing >= 0)
@@ -297,8 +317,19 @@ final class OnlineSocial implements CommandListener {
             c.pcCenter(VipRules.need(infoVip) == 0 ? "MAX" : VipRules.within(infoVip) + "/" + VipRules.need(infoVip),
                     182, 69);
             c.drawLevel(infoExp, 128, 130);
-            c.pcText(Progression.level(infoExp) == 70 ? "EXP MAX"
-                    : "EXP " + Progression.within(infoExp) + "/" + Progression.limit(infoExp), 156, 140);
+            // Keep EXP inside the middle column, clear of the new face slot.
+            if (Progression.level(infoExp) == 70) {
+                c.pcCenter("EXP MAX", 173, 140);
+            } else {
+                String progress = Progression.within(infoExp) + "/" + Progression.limit(infoExp);
+                if (c.pcWidth(progress) <= 46) {
+                    c.pcCenter("EXP", 173, 130);
+                    c.pcCenter(progress, 173, 141);
+                } else {
+                    c.pcCenter("" + Progression.within(infoExp) + "/", 173, 130);
+                    c.pcCenter("" + Progression.limit(infoExp), 173, 141);
+                }
+            }
             if (infoStats == null)
                 infoStats = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
             c.img(infoStats, 125, 156);
@@ -323,6 +354,13 @@ final class OnlineSocial implements CommandListener {
             if (itemInfo && infoFocus == 7) {
                 c.tooltip.goods(c.vip.wingName(infoWing), "Cánh", "+" + VipRules.hp(infoWing) + " HP khi trang bị.",
                         infoBox(7));
+                c.all();
+                return;
+            }
+            if (itemInfo && infoFocus == FACE_SLOT && infoHas(FACE_SLOT)) {
+                String name = infoSex == 0 ? MaleFaceCatalog.NAMES[infoLook[5]]
+                        : FemaleFaceCatalog.NAMES[infoLook[5]];
+                c.tooltip.goods(name, "Mặt", "Đang trang bị", b);
                 c.all();
                 return;
             }
@@ -886,6 +924,17 @@ final class OnlineSocial implements CommandListener {
                     infoToggle();
                     return;
                 }
+            }
+            int[] faceBox = infoBox(FACE_SLOT);
+            if (infoHas(FACE_SLOT) && x >= faceBox[0] && x < faceBox[0] + faceBox[2]
+                    && y >= faceBox[1] && y < faceBox[1] + faceBox[3]) {
+                if (infoFocus == FACE_SLOT)
+                    infoToggle();
+                else {
+                    infoFocus = FACE_SLOT;
+                    itemInfo = false;
+                }
+                return;
             }
             int[] wingBox = infoBox(7);
             if (infoWing >= 0 && x >= wingBox[0] && x < wingBox[0] + wingBox[2]

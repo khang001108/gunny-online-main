@@ -28,8 +28,8 @@ final class Battle {
         return weapon==1||weapon==7||weapon==13||weapon==14||weapon==15||powered&&(weapon==3||weapon==4||weapon==8)?10:2;
     }
     static int visualFrame(Ball b){
-        if(!nativeWeapon(b.weapon))return ballFrame(b);
-        if(!directionalProjectile(b.weapon,b.powered))return b.age/projectileSpinStep(b.weapon,b.powered)%16;
+        if(b.angel==0&&!nativeWeapon(b.weapon))return ballFrame(b);
+        if(b.angel==0&&!directionalProjectile(b.weapon,b.powered))return b.age/projectileSpinStep(b.weapon,b.powered)%16;
         int best=0;long score=Long.MIN_VALUE;
         for(int i=0;i<16;i++){int angle=i*360/16;long dot=(long)b.vx*cos(angle)-(long)b.vy*sin(angle);if(dot>score){score=dot;best=i;}}
         return best;
@@ -48,9 +48,14 @@ final class Battle {
     static int blastWireRadius(Blast b){return b.radius|(b.powered?128:0);}
     static void readBlastRadius(Blast b,int wire){b.radius=wire&127;b.powered=(wire&128)!=0;}
     interface Ground { boolean solid(int x,int y); int surface(int x,int from); void crater(int x,int y,int r); }
+    interface SpawnGround extends Ground { int[] spawnPoints(); }
     final Ground ground;
+    int spawnFloor,spawnPlaced;int[] spawnPlan;
+    void resetSpawns(){spawnPlaced=0;spawnPlan=null;}
+    void spawn(int actor,int side,int count){Unit u=units[actor];u.x=MapSpawns.choose(this,actor,side,count);u.y=spawnFloor;spawnPlaced|=1<<actor;}
     interface ShotObserver {void beforeShot();}
-    ShotObserver shotObserver;
+    ShotObserver shotObserver;interface AngelSpending {boolean consume(int actor,int id);}
+    AngelSpending angelSpending;
     interface CombatObserver {
         void reset();void turn(int actor);void endTurn();void fire();void volley(int first,int count);
         void direct(Ball ball);void hit(Ball ball,int target,int received,boolean critical,int hpBefore);
@@ -64,14 +69,14 @@ final class Battle {
     int enemyOf(int actor){if(TribalRules.active(this))return TribalRules.target(this,actor);if(dungeonStage==2&&units[actor].npc==3){int target=raidTarget(actor);if(target>=0)return target;}int best=actor==0?1:0,distance=99999;for(int i=0;i<unitCount;i++)if(i!=actor&&units[i].hp>0&&(!teams||units[i].team!=units[actor].team)){int d=Math.abs(units[i].x-units[actor].x);if(d<distance){distance=d;best=i;}}return best;}
     static int targetY(Unit u){return u.y-(u.npc>=TribalRules.SULAN?30:u.npc==3?42:u.npc>0?16:12);}
     static boolean hitsUnit(Unit u,int x,int y){int dx=x-u.x,dy=y-targetY(u);if(u.npc==0)return dx*dx+dy*dy<70;int rx=u.npc>=TribalRules.SULAN?22:u.npc==3?25:16,ry=u.npc>=TribalRules.SULAN?31:u.npc==3?43:15;if(Math.abs(dx)>rx||Math.abs(dy)>ry)return false;return dx*dx*ry*ry+dy*dy*rx*rx<=rx*rx*ry*ry;}
-    static int gravity(Ball b){return (b.weapon==TribalRules.SPIRIT_SHOT||b.weapon==TribalRules.SPEAR_SHOT||b.weapon==TribalRules.CHIEF_SHOT||b.weapon==TribalRules.FIRE_SHOT)?20:TribalRules.payload(b.weapon)?6:b.fly||b.freeze?11:b.weapon==4?14:b.weapon==2?10:b.weapon==7?12:11;}
+    static int gravity(Ball b){return b.angel>0?11:b.nuclear?11:(b.weapon==TribalRules.SPIRIT_SHOT||b.weapon==TribalRules.SPEAR_SHOT||b.weapon==TribalRules.CHIEF_SHOT||b.weapon==TribalRules.FIRE_SHOT)?20:TribalRules.payload(b.weapon)?6:b.fly||b.freeze?11:b.weapon==4?14:b.weapon==2?10:b.weapon==7?12:11;}
     static int windStep(int wind,Ball b){return b.weapon==AntCaveRules.QUEEN_ARROW||TribalRules.payload(b.weapon)?0:wind/(b.fly||b.freeze?7:b.weapon==4?11:b.weapon==2?5:b.weapon==7?8:b.weapon==1?9:7);}
     // PC-inspired calibration. 1 distance unit = 32 logical pixels. 30-degree
     // reference table (VNG 2011), plus the 95/80 and 100/81 super-high anchors.
     // Integer-only lookup; no allocations, floating point or extra network data.
     static final int[] PC_SPEED={120,120,120,138,184,230,276,323,369,415,461,507,553,599,645,697,745,790,833,874,912,960,1005,1048,1089,1131,1176,1220,1262,1304,1347,1390,1431,1472,1513,1553,1593,1635,1675,1715,1755,1794,1833,1871,1909,1947,1985,2022,2059,2096,2132,2169,2206,2242,2279,2315,2350,2384,2417,2453,2488,2523,2557,2589,2615,2642,2673,2716,2754,2786,2819,2850,2882,2900,2917,2933,2950,2966,2982,2999,3015,3031,3047,3062,3078,3094,3109,3125,3140,3156,3171,3186,3201,3216,3231,3246,3281,3315,3349,3382,3415};
     static final int TRIPLE_SPREAD=2;
-    boolean pcProjectile(Ball b){return WeaponCatalog.valid(b.weapon)&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
+    boolean pcProjectile(Ball b){return b.angel==0&&WeaponCatalog.valid(b.weapon)&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
     static int pcSpeed(int power,int g){
         int v=PC_SPEED[clamp(power,0,100)];
         // Preserve each weapon's gravity while matching its reference range.
@@ -91,8 +96,8 @@ final class Battle {
     void advanceAimSample(Ball b){int delta=windDelta(b,b.age,b.age+4),g=gravity(b);b.x+=b.vx+delta*5/8;b.y+=b.vy+g*5/2;b.vx+=delta;b.vy+=g*4;b.age+=4;}
     static int baseDamage(int weapon){return weapon==0?290:weapon==1?390:weapon==2?300:weapon==4?370:weapon==8?410:weapon==7?315:330;}
     static int baseRadius(int weapon){return weapon==0?15:weapon==1?10:weapon==2?10:weapon==4?17:weapon==7?14:12;}
-    void configureTeam(int ally){teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,4);u.y=ground.surface(u.x,35);u.face=u.team==0?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
-    void configureOnlineTeam(){configureTeam(1);unitCount=6;for(int i=0;i<6;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=true;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.x=spawnX(i,6);u.y=ground.surface(u.x,35);u.face=i%2==0?1:-1;refreshAim(u);}}
+    void configureTeam(int ally){resetSpawns();teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=u.suitBase=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;spawn(i,i,4);u.face=u.team==0?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
+    void configureOnlineTeam(){configureTeam(1);resetSpawns();unitCount=6;for(int i=0;i<6;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=u.suitBase=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=true;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;spawn(i,i,6);u.face=i%2==0?1:-1;refreshAim(u);}}
     void completeTurn(){pendingNext=false;boolean deferred=deferNext;deferNext=false;next();deferNext=deferred;}
     final Ball[] balls=new Ball[20];
     final Blast[] blasts=new Blast[16];
@@ -117,12 +122,13 @@ final class Battle {
     int turnLimit=600,dungeonDifficulty,dungeonStage,queenShots,lastDungeonAlly;boolean deferNext,pendingNext;
     final int[] damage=new int[MAX_UNITS],kills=new int[MAX_UNITS];
     final int[] pvpTurnDamage=new int[MAX_UNITS];int extra,boost,weapon,shotSerial,hitSerial,winSerial;
-    int selectedWeapon,usedProps,usedPropCount;
+    int selectedWeapon,usedProps,usedPropCount,angelShot;boolean angelFired;
     final int[] usedPropHistory=new int[16];
     int viewX=-25,viewY=-10000,viewWidth=W+50,viewHeight=H+10035;
     boolean sequentialAttack;
     boolean botActing,deferBotPow,botPowQueued;int botBlocked,botPhase,botTargetAngle,botTargetPower;
     void releaseBotPow(){if(!botPowQueued)return;botPowQueued=false;if(humanTurn()||!pow||over||busy())return;botActing=true;try{fire();}finally{botActing=false;}}
+    boolean piercingShot,nuclearShot;
     boolean freezeShot,triple,pow,fly,charging,over,hotseat,cheatAim;
     int chargeDir=1;
     int winner=-1;
@@ -139,52 +145,29 @@ final class Battle {
     }
     static final int[] SIN=new int[91];
     static {for(int i=0;i<=90;i++)SIN[i]=(int)(Math.sin(i*Math.PI/180)*1024);}
-    static final int[] ITEM_COST={50,150,170,150,120,120};
-    static final String[] ITEM_NAMES={"Tàng hình","Đạn băng","Hồi máu nhóm","Tàng hình nhóm","Dẫn đường","Kích nộ"};
+    static final int[] ITEM_COST={50,150,170,150,120,120,0,90,50,110,150,150,150,100,150};
+    static final String[] ITEM_NAMES={"Tàng hình","Đạn băng","Hồi máu nhóm","Tàng hình nhóm","Dẫn đường","Kích nộ","Ô trống","Xuyên giáp","Đảo gió","Nguyên tử","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Khiên phòng hộ","Thiên sứ hồi sinh"};
     static final int EMPTY_ITEM=6;
-    static boolean validKit(int a,int b,int c){return a>=0&&a<=EMPTY_ITEM&&b>=0&&b<=EMPTY_ITEM&&c>=0&&c<=EMPTY_ITEM&&(a==EMPTY_ITEM||a!=b&&a!=c)&&(b==EMPTY_ITEM||b!=c);}
+    static boolean validKit(int a,int b,int c){return (a==EMPTY_ITEM||BattleProps.valid(a))&&(b==EMPTY_ITEM||BattleProps.valid(b))&&(c==EMPTY_ITEM||BattleProps.valid(c))&&(a==EMPTY_ITEM||a!=b&&a!=c)&&(b==EMPTY_ITEM||b!=c);}
     static boolean validKit(int[] kit){return kit!=null&&kit.length==3&&validKit(kit[0],kit[1],kit[2]);}
     static final class Unit {
-        int clothBase=-1,hatDefense=-1,glassLuck=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
-    static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;boolean guided,freeze,fly,homing,powered;int titleAction,titleRay=-1,titleVolley=-1,titleHits,titleLaunchVx,launchSerial=-1;boolean titleResolved;}
-    static final class Blast {boolean freeze,powered;int x,y,radius,time,damage,owner,weapon;}
+        final int[] angelCounts=new int[AngelRules.COUNT];int angelHolding,angelShield,angelHoly,angelSlay;boolean angelSlayActive;int armorBuff,attackBuff,armorItem,propHeal;int clothBase=-1,hatDefense=-1,glassLuck=-1,suitBase=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
+    static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;int angel;boolean guided,freeze,fly,homing,powered,pierce,nuclear;int titleAction,titleRay=-1,titleVolley=-1,titleHits,titleLaunchVx,launchSerial=-1;boolean titleResolved;}
+    static final class Blast {int angel;boolean freeze,powered,nuclear;int x,y,radius,time,damage,owner,weapon;}
     Battle(Ground ground){this.ground=ground;for(int i=0;i<units.length;i++)units[i]=new Unit();}
     int rand(int n){seed=seed*1103515245+12345;return (seed>>>1)%n;}
     int rollWind(){int cap=clamp(windLimit,0,30);return rand(cap*2+1)-cap;}
     int dungeonParty=1;
     void start(boolean two){
+        BattleProps.reset(this);AngelRules.reset(this);resetSpawns();
         for(int i=0;i<raidTargetTurn.length;i++){raidTargetTurn[i]=-1;raidTargets[i]=-1;}
         explicitHumans=false;deferNext=pendingNext=false;teams=false;unitCount=2;active=0;turn=1;over=false;hotseat=two;winner=-1;ballCount=blastCount=bursts=settle=trailCount=0;
         dungeonStage=queenShots=0;dungeonParty=1;lastDungeonAlly=4;
         for(int i=0;i<units.length;i++){damage[i]=kills[i]=pvpTurnDamage[i]=0;Unit u=units[i];u.itemUsed=u.frozen=u.freezeTurns=u.invisible=u.flyCooldown=u.hp=u.npc=0;u.dead=false;u.god=false;u.assist=false;u.kit[0]=0;u.kit[1]=1;u.kit[2]=2;}damagePopupCount=0;for(int i=0;i<damagePopups.length;i++)damagePopups[i]=null;shotSerial=hitSerial=winSerial=0;wind=rollWind();lastWind=0;countdown=turnLimit;botWait=0;selectedWeapon=0;
-        for(int i=0;i<unitCount;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=-1;u.wingHp=0;u.npc=0;u.botStyle=-1;u.x=spawnX(i,2);u.y=ground.surface(u.x,35);u.vy=0;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.face=i==0?1:-1;u.walk=0;u.attackTicks=0;u.slope=0;u.heals=5;u.flashTicks=u.landingTicks=0;u.dead=false;u.deathX=u.deathY=0;refreshAim(u);}
+        for(int i=0;i<unitCount;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=u.suitBase=-1;u.wingHp=0;u.npc=0;u.botStyle=-1;spawn(i,i,2);u.vy=0;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;u.face=i==0?1:-1;u.walk=0;u.attackTicks=0;u.slope=0;u.heals=5;u.flashTicks=u.landingTicks=0;u.dead=false;u.deathX=u.deathY=0;refreshAim(u);}
         clear();if(combatObserver!=null)combatObserver.reset();
     }
-    int spawnX(int actor,int count){
-        int lane=actor/2, base=45+lane*(count==6?55:80), chosen=actor%2==0?base:W-base;
-        for(int attempt=0;attempt<24;attempt++){
-            int offset=rand(count==2?120:36);
-            int x=actor%2==0?base+offset:W-base-offset;
-            int floor=ground.surface(x,10);
-            if(floor< H-12 && floor>12 && !ground.solid(x,floor-20)){
-                chosen=x;
-                break;
-            }
-        }
-        // Floating PC maps may have no ground in a team's initial random lane.
-        // Keep successful rolls unchanged; search inward only when that lane fails.
-        int floor=ground.surface(chosen,35);
-        if(floor<=12||floor>=H-12||ground.solid(chosen,floor-20)){
-            for(int step=1;step<W;step++){
-                int x=chosen+(actor%2==0?step:-step);
-                if(x<12||x>=W-12)continue;
-                floor=ground.surface(x,35);
-                if(floor>12&&floor<H-12&&!ground.solid(x,floor-20))return x;
-            }
-        }
-        return chosen;
-    }
-    void clear(){for(int i=0;i<6;i++)units[i].flightAim=false;freezeShot=false;botPhase=0;botPowQueued=false;sequentialAttack=false;usedProps=usedPropCount=0;extra=boost=0;triple=pow=fly=charging=false;}
+    void clear(){angelShot=0;angelFired=false;for(int i=0;i<units.length;i++)units[i].angelHolding=0;piercingShot=nuclearShot=false;for(int i=0;i<6;i++)units[i].flightAim=false;freezeShot=false;botPhase=0;botPowQueued=false;sequentialAttack=false;usedProps=usedPropCount=0;extra=boost=0;triple=pow=fly=charging=false;}
     // HF42: winner is latched only when the current action and death scene are finished.
     // Reuse existing winner/settle snapshot fields, preserving wire layout.
     static final int RESULT_DELAY_TICKS=61;
@@ -197,15 +180,15 @@ final class Battle {
     static int clamp(int value,int low,int high){return Math.max(low,Math.min(high,value));}
     static int sin(int angle){angle%=360;if(angle<0)angle+=360;return angle<=90?SIN[angle]:angle<=180?SIN[180-angle]:angle<=270?-SIN[angle-180]:-SIN[360-angle];}
     static int cos(int angle){return sin(90+angle);}
-    static int minLocalAngle(Unit u){return u.flightAim?0:weaponMinAngle(u.weapon);}
-    static int maxLocalAngle(Unit u){return u.flightAim?90:weaponMaxAngle(u.weapon);}
+    static int minLocalAngle(Unit u){return u.flightAim||u.angelHolding>0?0:weaponMinAngle(u.weapon);}
+    static int maxLocalAngle(Unit u){return u.flightAim||u.angelHolding>0?90:weaponMaxAngle(u.weapon);}
     static int minAimAngle(Unit u){return minLocalAngle(u)+u.slope*u.face;}
     static int maxAimAngle(Unit u){return maxLocalAngle(u)+u.slope*u.face;}
     static int aimAngle(Unit u,int local){return clamp(local,minLocalAngle(u),maxLocalAngle(u))+u.slope*u.face;}
     static int aimAngle(Unit u){return aimAngle(u,u.angle);}
     static int aimCos(Unit u){return cos(aimAngle(u))*u.face;}
     static int aimSin(Unit u){return sin(aimAngle(u));}
-    static int launchBaseY(Unit u){return u.y-(u.npc==3?59:isThrown(u.weapon)?(u.weapon==3?11:6):14);}
+    static int launchBaseY(Unit u){if(u.angelHolding>0)return u.y-14;return u.y-(u.npc==3?59:isThrown(u.weapon)?(u.weapon==3?11:6):14);}
     // Face-local anchor: recompute from the unit, never from screen coordinates.
     static int guideOriginX(Unit u){return u.x+u.face*6;}
     static int guideOriginY(Unit u){return u.y-16;}
@@ -242,14 +225,14 @@ final class Battle {
     }
     static int propCost(int id){return id==0||id==1?110:id==2?90:id==3||id==4?150:0;}
     boolean prop(int id){
-        if(!input()||id<0||id>5)return false;Unit u=units[active];int cost=propCost(id);
+        if(!input()||id<0||id>5||BattleProps.angelUsed(this))return false;Unit u=units[active];int cost=propCost(id);
         if(u.energy<cost||freezeShot&&(id==0||id==1||id==2||id==4||id==5))return false;
         if(id==0){if(extra>2)return false;extra+=2;fly=false;}
         else if(id==1){if(triple)return false;triple=true;fly=false;}
         else if(id==2){if(boost>=100)return false;boost+=50;fly=false;}
         else if(id==3){if(u.hp==u.maxHp||u.heals<=0)return false;u.hp=Math.min(u.maxHp,u.hp+DungeonBalance.heal10(u));u.heals--;}
-        else if(id==4){if(u.flyCooldown>0)return false;u.flyCooldown=3;freezeShot=false;extra=boost=0;triple=pow=false;fly=true;}
-        else if(id==5){if(pow||u.rage<100)return false;u.rage=0;pow=true;fly=false;}
+        else if(id==4){if(u.flyCooldown>0||piercingShot||nuclearShot)return false;u.flyCooldown=3;freezeShot=false;extra=boost=0;triple=pow=false;fly=true;}
+        else if(id==5){if(pow||nuclearShot||u.rage<100)return false;u.rage=0;pow=true;fly=false;}
         else if(id==6){if(extra>2)return false;extra++;fly=false;}
         else if(id>=7&&id<=10){int amount=(11-id)*10;if(boost+amount>100)return false;boost+=amount;fly=false;}
         else return false;
@@ -265,17 +248,21 @@ final class Battle {
     boolean ally(int actor,int other){return actor==other||teams&&units[actor].team==units[other].team;}
     boolean item(int slot){
         if(!input()||charging||slot<0||slot>=3)return false;Unit u=units[active];int id=u.kit[slot];
-        if(id<0||id>=6||(u.itemUsed&(1<<slot))!=0||u.energy<ITEM_COST[id])return false;
+        if(!BattleProps.valid(id)||(u.itemUsed&(1<<slot))!=0||u.energy<ITEM_COST[id]||BattleProps.blocked(this,active,id)!=null)return false;
+        int stockIndex=-1;if(AngelRules.stock(id)&&!AngelRules.is(id)&&id!=BattleProps.NUCLEAR){stockIndex=AngelRules.index(id);if(angelSpending!=null&&!angelSpending.consume(active,id))return false;}
         if(id==0){if(u.invisible>0)return false;u.invisible=2;}
-        else if(id==1){if(freezeShot||fly||bursts>0)return false;freezeShot=true;extra=boost=0;triple=pow=false;u.assist=false;}
+        else if(id==1){if(freezeShot||fly||bursts>0||piercingShot||nuclearShot||u.attackBuff>0)return false;freezeShot=true;extra=boost=0;triple=pow=false;u.assist=false;}
         else if(id==2){boolean hurt=false;for(int i=0;i<unitCount;i++)if(units[i].hp>0&&ally(active,i)&&units[i].hp<units[i].maxHp)hurt=true;if(!hurt)return false;for(int i=0;i<unitCount;i++)if(units[i].hp>0&&ally(active,i)){units[i].hp=Math.min(units[i].maxHp,units[i].hp+DungeonBalance.heal10(units[i]));if(units[i].npc==TribalRules.BEAN){units[i].flashTicks=36;units[i].lastBuff=13;}}}
         else if(id==3){boolean visible=false;for(int i=0;i<unitCount;i++)if(units[i].hp>0&&ally(active,i)&&units[i].invisible==0)visible=true;if(!visible)return false;for(int i=0;i<unitCount;i++)if(units[i].hp>0&&ally(active,i))units[i].invisible=Math.max(2,units[i].invisible);}
         else if(id==4){if(u.assist||fly||freezeShot)return false;u.assist=true;}
         else if(id==5){if(u.rage>=100)return false;u.rage=Math.min(100,u.rage+50);}
-        u.energy-=ITEM_COST[id];u.itemUsed|=1<<slot;u.flashTicks=36;u.lastBuff=11+id;usedProps|=1<<(11+id);if(usedPropCount<usedPropHistory.length)usedPropHistory[usedPropCount++]=11+id;return true;
+        else if(!BattleProps.apply(this,id))return false;
+        if(stockIndex>=0)u.angelCounts[stockIndex]--;
+        if(id!=BattleProps.HOLY)u.propHeal=0;
+        u.energy-=ITEM_COST[id];u.itemUsed|=1<<slot;u.flashTicks=AngelRules.is(id)?0:36;u.lastBuff=AngelRules.is(id)?0:11+id;usedProps|=1<<(11+id);if(usedPropCount<usedPropHistory.length)usedPropHistory[usedPropCount++]=11+id;return true;
     }
     void charge(){if(input()&&!charging){refreshAim(units[active]);charging=true;chargeDir=1;units[active].power=0;}}
-    void fire(){if(!input())return;refreshAim(units[active]);if(combatObserver!=null)combatObserver.fire();if(shotObserver!=null)shotObserver.beforeShot();charging=false;units[active].pendingPower=units[active].power;sequentialAttack=extra>0;bursts=1+extra;burstDelay=freezeShot||isThrown(units[active].weapon)?THROW_WINDUP:0;if(pow)units[active].rage=0;else units[active].rage=Math.min(100,units[active].rage+10);}
+    void fire(){if(!input())return;int shotItem=angelShot>0?angelShot:nuclearShot?BattleProps.NUCLEAR:0;if(shotItem>0&&!angelFired){int index=AngelRules.index(shotItem);if(units[active].angelCounts[index]<1||angelSpending!=null&&!angelSpending.consume(active,shotItem))return;units[active].angelCounts[index]--;angelFired=true;}refreshAim(units[active]);if(combatObserver!=null)combatObserver.fire();if(shotObserver!=null)shotObserver.beforeShot();charging=false;units[active].pendingPower=units[active].power;sequentialAttack=extra>0;bursts=1+extra;burstDelay=angelShot>0||freezeShot||isThrown(units[active].weapon)?THROW_WINDUP:0;if(pow)units[active].rage=0;else units[active].rage=Math.min(100,units[active].rage+10);}
     void pass(){if(input()){next();}}
     void tickVisuals(){
         for(int i=0;i<unitCount;i++){if(units[i].attackTicks>0)units[i].attackTicks--;if(units[i].flashTicks>0)units[i].flashTicks--;if(units[i].landingTicks>0)units[i].landingTicks--;}
@@ -302,7 +289,7 @@ final class Battle {
             Unit u=units[n];if(u.hp<=0||TribalRules.active(this)&&TribalRules.perched(this,u))continue;
             if(!ground.solid(u.x-2,u.y+1)&&!ground.solid(u.x+2,u.y+1)){
                 u.vy+=44;int dy=Math.max(1,u.vy/256),surface=ground.surface(u.x,u.y+1);
-                u.y=Math.min(surface,u.y+dy);if(u.y==surface)u.vy=0;if(u.y>H+20){if(u.god){u.x=spawnX(n,unitCount>6?6:unitCount);u.y=ground.surface(u.x,5);u.vy=0;}else u.hp=0;}
+                u.y=Math.min(surface,u.y+dy);if(u.y==surface)u.vy=0;if(u.y>H+20){if(u.god){spawn(n,n,unitCount>6?6:unitCount);u.vy=0;}else u.hp=0;}
             }else u.vy=0;
             refreshAim(u);
         }
@@ -315,7 +302,7 @@ final class Battle {
         for(int sub=0,steps=flightSubsteps();sub<steps;sub++)for(int i=ballCount-1;i>=0;i--){
             Ball b=balls[i];if(sub==0&&!b.fly&&!b.freeze)stampTrail(b);b.age++;if(b.homing&& (units[enemyOf(b.owner)].hp<=0||ally(b.owner,enemyOf(b.owner))))b.homing=false;if(b.homing){Unit target=units[enemyOf(b.owner)];int dx=target.x*256-b.x,dy=targetY(target)*256-b.y;int len=Math.max(1,(int)Math.sqrt((double)dx*dx+(double)dy*dy));b.vx=dx*1800/len;b.vy=dy*1800/len;}else{accelerateBall(b);if(b.guided)guide(b);}b.x+=b.vx/4;b.y+=b.vy/4;
             int x=b.x/256,y=b.y/256;boolean hit=!b.homing&&ground.solid(x,y);
-            if(!b.fly)for(int n=0;n<unitCount;n++){Unit u=units[n];if(u.hp>0&&(n!=b.owner||b.age>24)&&!(TribalRules.active(this)&&TribalRules.payload(b.weapon)&&units[b.owner].npc>0&&u.team==units[b.owner].team)&&hitsUnit(u,x,y))hit=true;}
+            if(!b.fly)for(int n=0;n<unitCount;n++){Unit u=units[n];if((u.hp>0||b.angel==14&&u.dead&&u.npc==0)&&(n!=b.owner||b.age>24)&&!(TribalRules.active(this)&&TribalRules.payload(b.weapon)&&units[b.owner].npc>0&&u.team==units[b.owner].team)&&(u.hp>0?hitsUnit(u,x,y):(x-u.deathX)*(x-u.deathX)+(y-u.deathY+12)*(y-u.deathY+12)<100))hit=true;}
             if(hit){impact(b);removeBall(i);}
             else if((sequentialAttack&&b.weapon!=AntCaveRules.QUEEN_ARROW&&(x<viewX||x>=viewX+viewWidth||y<viewY||y>=viewY+viewHeight))||x< -25||x>W+25||y>H+35||b.age>1600){if(b.sulanVictim>=0)impact(b);removeBall(i);}
         }
@@ -350,7 +337,7 @@ final class Battle {
     }
     void guide(Ball b){int best=-1;long distance=100L*100*256*256;for(int i=0;i<unitCount;i++)if(units[i].hp>0&&!ally(b.owner,i)){long dx=units[i].x*256L-b.x,dy=targetY(units[i])*256L-b.y,d=dx*dx+dy*dy;if(d<distance){distance=d;best=i;}}if(best<0)return;Unit t=units[best];int dx=t.x*256-b.x,dy=targetY(t)*256-b.y,len=Math.max(1,(int)Math.sqrt((double)dx*dx+(double)dy*dy));int speed=Math.max(500,(int)Math.sqrt((double)b.vx*b.vx+(double)b.vy*b.vy));b.vx+=(dx*speed/len-b.vx)/12;b.vy+=(dy*speed/len-b.vy)/12;}
     void stampTrail(Ball b){
-        if(b.fly||b.freeze)return;
+        if(b.fly||b.freeze||b.nuclear||b.angel>0)return;
         if(trailCount==TRAIL_CAPACITY)return;
         int i=trailCount++;trailX[i]=b.x;trailY[i]=b.y;trailWeapon[i]=b.weapon;trailFrame[i]=b.weapon==AntCaveRules.QUEEN_ARROW?0:visualFrame(b);trailPowered[i]=b.powered;trailAge[i]=0;
         // Original particle lifetimes: brick 0.2s, dart/electric/grenade 0.5s.
@@ -369,9 +356,9 @@ final class Battle {
     Ball make(int angle,int power,int rayOffset){
         Unit u=units[active];angle=aimAngle(u,angle)+rayOffset;int cs=cos(angle)*u.face,sn=sin(angle);
         Ball b=new Ball();b.x=u.x*256+cs*4;b.y=launchBaseY(u)*256-sn*4;
-        if(freezeShot||isThrown(u.weapon)){b.x=u.x*256;b.y=launchBaseY(u)*256;}
-        b.owner=active;b.fly=fly;b.homing=cheatAim&&active==0&&!fly&&!freezeShot;b.guided=u.assist&&!fly&&!freezeShot;
-        b.freeze=freezeShot;b.powered=pow;b.weapon=u.npc==3?AntCaveRules.QUEEN_ARROW:u.weapon;b.radius=pow?Math.max(20,baseRadius(u.weapon)+5):baseRadius(u.weapon);
+        if(angelShot>0||freezeShot||isThrown(u.weapon)){b.x=u.x*256;b.y=launchBaseY(u)*256;}
+        b.angel=angelShot;b.owner=active;b.fly=fly;b.homing=cheatAim&&active==0&&!fly&&!freezeShot;b.guided=u.assist&&!fly&&!freezeShot;
+        b.freeze=freezeShot;b.powered=pow;b.pierce=piercingShot;b.nuclear=nuclearShot;b.weapon=u.npc==3?AntCaveRules.QUEEN_ARROW:u.weapon;b.radius=pow?Math.max(20,baseRadius(u.weapon)+5):baseRadius(u.weapon);
         int speed=pcProjectile(b)?pcSpeed(power,gravity(b)):(25+power*2)*256/24;
         b.vx=cs*speed/1024;b.vy=-sn*speed/1024;
         if(b.weapon==AntCaveRules.QUEEN_ARROW){
@@ -380,7 +367,8 @@ final class Battle {
             b.vx=(target.x*256-b.x)*4/steps;
             b.vy=(targetY(target)*256-b.y)*4/steps-gravity(b)*(steps+1)/2;
         }
-        int base=baseDamage(u.weapon)+u.attackBonus;
+        if(b.nuclear)b.radius=60;if(b.angel>0){b.radius=32;b.homing=b.guided=false;}
+        int base=baseDamage(u.weapon)+u.attackBonus+u.attackBuff+(u.angelSlayActive?1000:0);
         b.damage=CombatBalance.projectileDamage(base,boost,triple,extra,pow,dungeonStage==0&&u.statsEnabled);
         if(b.guided)b.damage=b.damage/2;
         return b;
@@ -393,6 +381,7 @@ final class Battle {
     }
     void impact(Ball b){
         int x=b.x/256,y=b.y/256;
+        if(b.angel>0){AngelRules.impact(this,b);return;}
         if(b.fly){int surface=ground.surface(x,Math.max(0,y-18));if(surface<H&&x>12&&x<W-12){units[b.owner].x=x;units[b.owner].y=surface;units[b.owner].vy=0;units[b.owner].landingTicks=32;if(SulanRules.active(this))SulanRules.updateFacing(this);}return;}
         if(b.freeze){if(SulanRules.active(this))SulanRules.extinguish(this,x,y);Blast ice=new Blast();ice.freeze=true;ice.x=x;ice.y=y;ice.weapon=b.weapon;if(blastCount<blasts.length)blasts[blastCount++]=ice;for(int i=0;i<unitCount;i++){Unit u=units[i];int dx=x-u.x,dy=y-targetY(u);if(u.hp>0&&!ally(b.owner,i)&&dx*dx+dy*dy<31*31){u.freezeTurns=2;u.frozen=1;}}hitSerial++;return;}
         trackProjectile(b);
@@ -400,19 +389,19 @@ final class Battle {
         // Apply that missile once to its assigned victim; no collateral double-hit on nearby allies.
         int assigned=b.sulanVictim;
         if(assigned>=0){if(assigned>=unitCount)return;x=units[assigned].x;y=targetY(units[assigned]);}
-        Blast fx=new Blast();fx.x=x;fx.y=y;fx.radius=b.radius;fx.powered=b.powered;fx.owner=b.owner;fx.weapon=b.weapon==AntCaveRules.QUEEN_ARROW?9:b.weapon;
+        Blast fx=new Blast();fx.x=x;fx.y=y;fx.radius=b.radius;fx.powered=b.powered;fx.nuclear=b.nuclear;fx.owner=b.owner;fx.weapon=b.weapon==AntCaveRules.QUEEN_ARROW?9:b.weapon;
         if(blastCount<blasts.length)blasts[blastCount++]=fx;
         for(int i=0;i<unitCount;i++){
             Unit u=units[i];int dx=x-u.x,dy=y-targetY(u),dist=dx*dx+dy*dy,r=b.radius+(u.npc==3?45:23);
             if(u.hp>0&&(assigned>=0?i==assigned:dist<r*r)&&!(TribalRules.active(this)&&units[b.owner].npc>0&&u.team==units[b.owner].team)){
                 int damage=assigned>=0?b.damage:b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;
                 boolean special=CombatBalance.special(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial);
-                damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial);
+                damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial,b.pierce);
                 if(SulanRules.active(this))damage=SulanRules.damage(this,b,i,damage);
                 if(u.god)damage=0;
                 if(lightBotDamage(b.owner,i))damage=Math.min(60,Math.max(1,damage/10));
                 if(u.freezeTurns>0){u.freezeTurns=u.frozen=0;damage=damage/2;}
-                damage=CombatBalance.limitTurnDamage(this,b.owner,i,damage);
+                damage=CombatBalance.limitTurnDamage(this,b.owner,i,damage);damage=AngelRules.absorb(u,damage);
                 int hpBefore=u.hp;int received=Math.min(u.hp,damage);u.hp=Math.max(0,u.hp-damage);
                 if(SulanRules.active(this))SulanRules.hit(this,i,received);
                 if(u.hp>0&&u.npc>=4){u.flashTicks=24;u.lastBuff=0;}
@@ -455,6 +444,7 @@ final class Battle {
     void finishPower(){Unit u=units[active];if(u.pendingPower>=0){u.lastPower=u.pendingPower;u.pendingPower=-1;}}
     void next(){check();if(over||ending()||busy()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(combatObserver!=null)combatObserver.endTurn();finishPower();if(deferNext){pendingNext=true;charging=false;return;}Unit previous=units[active];if(previous.invisible>0)previous.invisible--;if(previous.frozen==2){previous.freezeTurns=Math.max(0,previous.freezeTurns-1);previous.frozen=previous.freezeTurns>0?1:0;}int next=active;if(TribalRules.active(this))next=TribalRules.nextActor(this,active);else if(dungeonStage>0)next=AntCaveRules.nextActor(this,active);else do{next=(next+1)%unitCount;}while(units[next].hp<=0);beginTurn(next);}
     void beginTurn(int actor){
+        AngelRules.turn(this,actor);BattleProps.turn(this,actor);
         active=actor;turn++;if(combatObserver!=null)combatObserver.turn(actor);for(int i=0;i<pvpTurnDamage.length;i++)pvpTurnDamage[i]=0;
         Unit u=units[active];
         u.energy=u.maxEnergy;
@@ -517,7 +507,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(u.weapon)+u.attackBonus),target=enemyOf(active);
                 boolean special=CombatBalance.special(this,active,target,raw,enemy.x,enemy.y,0);
                 int hit=CombatBalance.damage(this,active,target,raw,enemy.x,enemy.y,0);
-                int hpBefore=enemy.hp;enemy.hp=Math.max(0,enemy.hp-hit);
+                int hpBefore=enemy.hp;hit=AngelRules.absorb(enemy,hit);enemy.hp=Math.max(0,enemy.hp-hit);
                 showDamage(enemy,hit,special);
                 if(combatObserver!=null)combatObserver.strike(active,target,Math.min(hpBefore,hit),special,hpBefore);
                 damage[active]+=hit;
@@ -552,7 +542,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(ant.weapon)+ant.attackBonus);
                 boolean special=CombatBalance.special(this,i,target,raw,enemy.x,enemy.y,0);
                 int hit=Math.min(enemy.hp,CombatBalance.damage(this,i,target,raw,enemy.x,enemy.y,0));
-                int hpBefore=enemy.hp;enemy.hp-=hit;showDamage(enemy,hit,special);damage[i]+=hit;
+                hit=AngelRules.absorb(enemy,hit);int hpBefore=enemy.hp;enemy.hp-=hit;showDamage(enemy,hit,special);damage[i]+=hit;
                 if(combatObserver!=null)combatObserver.strike(i,target,hit,special,hpBefore);
                 if(enemy.hp==0)kills[i]++;
             }
@@ -567,13 +557,16 @@ final class Battle {
         if(y>=H||y-ant.y>8)return;
         ant.x=x;ant.y=y;ant.walk++;refreshAim(ant);
     }
-    static void botKit(Unit u,int id){for(int k=0;k<3;k++)u.kit[k]=BotRoster.item(id,k);}
+    static void botKit(Unit u,int id){for(int a=0;a<AngelRules.COUNT;a++)u.angelCounts[a]=1;for(int k=0;k<3;k++)u.kit[k]=BotRoster.item(id,k);}
     static int botDifficulty(Unit u){return clamp((Progression.level(u.experience)-1)/15,0,4);}
     boolean botItem(int id,int reserve){Unit u=units[active];if(u.energy<ITEM_COST[id]+reserve)return false;for(int k=0;k<3;k++)if(u.kit[k]==id&&item(k))return true;return false;}
     void botSupport(){
         Unit u=units[active],enemy=units[enemyOf(active)];int rank=botDifficulty(u),style=Math.max(0,u.botStyle);
         boolean hurt=false;for(int i=0;i<unitCount;i++)if(ally(active,i)&&units[i].hp>0&&units[i].hp<units[i].maxHp*2/3)hurt=true;
+        if(u.hp<u.maxHp/2&&botItem(BattleProps.HOLY,30))return;
         if(hurt&&botItem(2,30))return;
+        if(u.hp<u.maxHp*2/3&&(turn+active)%3==0){if(!botItem(BattleProps.PURITY,80))botItem(BattleProps.SHIELD,90);}
+        if(wind*u.face< -8&&(turn+active)%3==1)botItem(BattleProps.WIND,90);
         if(u.rage>=100){prop(5);return;}
         if(u.rage>=50&&rank>0&&botItem(5,90))return;
         if(rank>0&&!pow&&enemy.hp>enemy.maxHp/3&&(turn+active+style)%4==1)botItem(1,40);
@@ -588,6 +581,11 @@ final class Battle {
             else if(rank>0&&(turn+active+style)%3==1)botItem(4,90);
         }
         if(freezeShot)return;
+        if(!fly){
+            if(rank>1&&(turn+active+style)%3==0&&!pow)botItem(BattleProps.NUCLEAR,80);
+            if(enemy.defense+enemy.armorBuff>40)botItem(BattleProps.PIERCE,60);
+            if(rank>1&&(turn+active+style)%3==2)botItem(BattleProps.SLAY,60);
+        }
         int tactic=enemy.hp<450?2:(turn+active+style)%3;
         if(tactic==0){prop(0);if(rank>0)prop(2);}
         else if(tactic==1){prop(1);if(rank>0)prop(2);}
@@ -615,7 +613,7 @@ final class Battle {
             }
             if(botWait==21&&!fly&&dungeonStage==0){
                 // All tactics obey the same equipped-item and energy rules as players.
-                botAttackItems();
+                botAttackItems();if(angelShot>0){botTargetAngle=clamp(90-u.slope*u.face,minLocalAngle(u),maxLocalAngle(u));botTargetPower=25;}
             }
             if(botWait>=22){
                 if(botPhase==0){botPhase=1;charging=true;}

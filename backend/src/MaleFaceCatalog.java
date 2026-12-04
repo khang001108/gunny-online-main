@@ -1,4 +1,4 @@
-/** Separate native face-decoration layer; cosmetic only, eyes remain independent. */
+/** Separate native face-decoration layer; each equipped decoration grants 5 attack, defense and luck; eyes remain independent. */
 final class MaleFaceCatalog {
  static final int KIND=7,COUNT=21,WORDS=1,BAG_BASE=1280;
  static final String[] NAMES={"Không trang trí", "Ấn mê hồn", "Vòng ngọc xanh biếc", "Cầu sắt lạnh buốt", "Cá heo xanh", "Hoa văn lạnh giá", "Hoa văn đỏ rực", "Fan cuồng nhiệt", "Bong bóng", "Tổng đài viên", "Dấu môi son", "Dấu ấn Ai Cập", "Nhân gian nhạc gia", "Nhất Tiễn Mai", "Khẩu trang MT", "Nam tử hán", "Thánh giá", "Thẹn thùng", "Bập bồng", "Nghịch ngợm", "Tròn trịa"},PICS={"default", "eff3", "eff75", "eff79", "eff81", "eff80", "eff78", "eff71", "eff62", "eff50", "eff51", "eff52", "eff48", "eff47", "eff38", "eff40", "eff4", "eff8", "eff31", "eff10", "eff17"};

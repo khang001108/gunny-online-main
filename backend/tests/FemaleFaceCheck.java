@@ -10,8 +10,8 @@ public class FemaleFaceCheck {
    store.checkout(id,1,new int[7],-1,-1,-1,-1,-1,face);ck(p.shoppingMoney==money-FemaleFaceCatalog.PRICES[face],"Requested price");store.checkout(id,1,new int[7],-1,-1,-1,-1,-1,face);ck(p.shoppingMoney==money-FemaleFaceCatalog.PRICES[face],"Retry does not charge");
    store.equip(id,7,face);ck(p.look[5]==face&&p.look[3]==27&&(p.wornMask&160)==160,"Eyes independent from decoration");
    int code=WeaponCatalog.bagValue(7,face);ck(WeaponCatalog.bagKind(code)==7&&WeaponCatalog.bagItem(code)==face,"Separate bag codec");
-   for(int rank=0;rank<16;rank++)for(int stat=0;stat<3;stat++)ck(BalanceSettings.equipmentStat(1,7,face,rank,stat,BalanceSettings.DEFAULT)==0,"Cosmetic stats always zero");
-   var a=new Battle.Unit();a.weapon=0;ForgeRules.apply(a,Expansion780.bonuses(p),p.forgeLevels);ItemRules.apply(a,p.wornMask);var b=new Battle.Unit();b.weapon=0;ForgeRules.apply(b,Expansion780.bonuses(p),p.forgeLevels);ItemRules.apply(b,p.wornMask&127);ck(a.hp==b.hp&&a.defense==b.defense&&a.luck==b.luck&&a.attackBonus==b.attackBonus,"Actual battle stats unchanged");
+   for(int rank=0;rank<16;rank++)for(int stat=0;stat<3;stat++)ck(BalanceSettings.equipmentStat(1,7,face,rank,stat,BalanceSettings.DEFAULT)==5,"Face decoration grants five in each stat");
+   var a=new Battle.Unit();a.weapon=0;ForgeRules.apply(a,Expansion780.bonuses(p),p.forgeLevels);ItemRules.apply(a,p.wornMask);var b=new Battle.Unit();b.weapon=0;ForgeRules.apply(b,Expansion780.bonuses(p),p.forgeLevels);ItemRules.apply(b,p.wornMask&127);ck(a.hp==b.hp+5&&a.defense==b.defense+5&&a.luck==b.luck+5&&a.attackBonus==b.attackBonus+5,"Face stats apply in actual battle");
    bad(()->store.crafting(id,"forge",Map.of("sex",1,"kind",7,"item",face,"rank",0,"grade",1,"quantity",1,"lucky",false,"protect",false),"face-"+face,0));
   }
   p.femaleFace[0]&=~(1<<22);store.equip(id,7,-1);p.shoppingMoney=20;int[] previous=p.femaleEyes.clone();int money=p.shoppingMoney;bad(()->store.checkout(id,1,new int[7],50,36,31,26,27,22));ck(p.shoppingMoney==money&&!FemaleFaceCatalog.owns(1,p.femaleFace,22)&&Arrays.equals(previous,p.femaleEyes),"Atomic mixed checkout");

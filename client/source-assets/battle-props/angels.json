@@ -1,0 +1,8 @@
+{
+  "native": [
+    "bullet64",
+    "blastOutMovie64",
+    "user-provided revive-icon-source.png"
+  ],
+  "variants": "Tints distinguish Holy, Purity, Slay and Revive; these are shared PC effects, not claimed as four separate recovered animations."
+}

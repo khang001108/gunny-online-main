@@ -10,7 +10,7 @@ import javax.crypto.spec.PBEKeySpec;
 /** Only this server knows the service role key. The MIDlet never receives it. */
 class CloudStore {
     static final class Profile {
-        String id,name;int stones;boolean dungeonClear;final int[] forgeLevels=new int[ForgeRules.SLOTS];int experience;int shoppingMoney,wornMask=3;int publicId,gender,skin,coins=0,wins,owned=1,equipped;int[] bagLayout=new int[WeaponCatalog.BAG_SLOTS];boolean characterChosen,custom;int[] look=new int[6];int[] femaleClothes=new int[GarmentCatalog.WORDS],femaleHats=new int[HatCatalog.WORDS],femaleGlasses=new int[GlassCatalog.WORDS],maleClothes=new int[MaleGarmentCatalog.WORDS],maleHats=new int[MaleHatCatalog.WORDS],maleGlasses=new int[MaleGlassCatalog.WORDS],maleHair=new int[MaleHairCatalog.WORDS],maleEyes=new int[MaleEyesCatalog.WORDS],maleFace=new int[1],maleSuits=new int[1],femaleHair=new int[1],femaleEyes=new int[1],femaleFace=new int[1];int[] wardrobe={1,1,1,1,1,1,1,1,1,1,1,1};
+        final int[] angelCounts=new int[AngelRules.COUNT];String id,name;int stones;boolean dungeonClear;final int[] forgeLevels=new int[ForgeRules.SLOTS];int experience;int shoppingMoney,wornMask=3;int publicId,gender,skin,coins=0,wins,owned=1,equipped;int[] bagLayout=new int[WeaponCatalog.BAG_SLOTS];boolean characterChosen,custom;int[] look=new int[6];int[] femaleClothes=new int[GarmentCatalog.WORDS],femaleHats=new int[HatCatalog.WORDS],femaleGlasses=new int[GlassCatalog.WORDS],maleClothes=new int[MaleGarmentCatalog.WORDS],maleHats=new int[MaleHatCatalog.WORDS],maleGlasses=new int[MaleGlassCatalog.WORDS],maleHair=new int[MaleHairCatalog.WORDS],maleEyes=new int[MaleEyesCatalog.WORDS],maleFace=new int[1],maleSuits=new int[1],femaleHair=new int[1],femaleEyes=new int[1],femaleFace=new int[1];int[] wardrobe={1,1,1,1,1,1,1,1,1,1,1,1};
         final int[] forgeProgress=new int[ForgeRules.SLOTS],craftStones=new int[4];
         int giftLevel=1,giftBags,vipTickets;long vipUntil;int luckyCharms,protectionCharms,wings,vipSpears;boolean wingEquipped,testCheats,testGod;
         int maxDamage;final int[] weaponUses=new int[10];int vipExp,wingOwned,equippedWing=-1;final int[] vipCards=new int[13];
@@ -54,6 +54,7 @@ class CloudStore {
             for(int i=0;i<4;i++)p.craftStones[i]=((Number)((List<?>)material).get(i)).intValue();
         p.maxDamage=Json.num(r,"max_damage",0);Object usages=r.get("weapon_uses");if(usages instanceof List&&((List<?>)usages).size()==10)for(int i=0;i<10;i++)p.weaponUses[i]=((Number)((List<?>)usages).get(i)).intValue();p.vipExp=Json.num(r,"vip_exp",0);p.wingOwned=Json.num(r,"vip_wings",0);p.equippedWing=Json.num(r,"vip_wing",p.wingEquipped?5:-1);
         Object cards=r.get("vip_cards");if(cards instanceof List&&((List<?>)cards).size()==13)for(int i=0;i<13;i++)p.vipCards[i]=((Number)((List<?>)cards).get(i)).intValue();
+        Object angels=r.get("angel_counts");if(angels instanceof List&&((List<?>)angels).size()==AngelRules.COUNT)for(int i=0;i<AngelRules.COUNT;i++)p.angelCounts[i]=((Number)((List<?>)angels).get(i)).intValue();
         return p;
     }
     /** Global leaderboard: stored profiles, not just logged-in sessions.
@@ -93,6 +94,9 @@ class CloudStore {
         return result;
     }
     void recordStats(String match,List<Map<String,Object>> players)throws Exception{request("/rest/v1/rpc/gunny_stats793","POST",Json.write(Map.of("p_match",match,"p_players",players)),true);}
+    int[] angelDebit(String id,int item,String key)throws Exception{Map<String,Object> r=Json.obj(request("/rest/v1/rpc/gunny_angels","POST",Json.write(Map.of("p_user",id,"p_op","consume","p_item",item,"p_key",key)),true));List<?> counts=(List<?>)r.get("counts");if(counts==null||counts.size()!=AngelRules.COUNT)throw new IllegalStateException("Invalid angel receipt");int[] result=new int[AngelRules.COUNT];for(int i=0;i<AngelRules.COUNT;i++)result[i]=((Number)counts.get(i)).intValue();return result;}
+    Profile angels(String id,String op,int item,String key)throws Exception{return angels(id,op,item,1,key);}
+    Profile angels(String id,String op,int item,int quantity,String key)throws Exception{request("/rest/v1/rpc/gunny_angels","POST",Json.write(Map.of("p_user",id,"p_op",op,"p_item",item,"p_quantity",quantity,"p_key",key)),true);return profile(id);}
     Profile vip(String id,String op,int item,int quantity,String requestKey)throws Exception{
         request("/rest/v1/rpc/gunny_vip","POST",Json.write(Map.of("p_user",id,"p_op",op,"p_item",item,"p_quantity",quantity,"p_key",requestKey)),true);return profile(id);
     }
@@ -165,6 +169,16 @@ class CloudStore {
         final Set<String> statReceipts=new HashSet<>();
         synchronized void recordStats(String match,List<Map<String,Object>> players){for(var row:players){String id=Json.str(row,"id");if(statReceipts.add(match+":"+id)){Profile p=profile(id);p.maxDamage=Math.max(p.maxDamage,Json.num(row,"damage",0));int w=Json.num(row,"weapon",p.equipped);if(w>=0&&w<10)p.weaponUses[w]++;}}}
         final Map<String,String> vipReceipts=new HashMap<>();
+        synchronized int[] angelDebit(String id,int item,String key){return angels(id,"consume",item,key).angelCounts.clone();}
+        synchronized Profile angels(String id,String op,int item,String key){return angels(id,op,item,1,key);}
+        synchronized Profile angels(String id,String op,int item,int quantity,String key){
+         if(item<0||item>=AngelRules.COUNT||quantity<1||quantity>1000||op.equals("consume")&&quantity!=1||key.isEmpty()||key.length()>120||(!op.equals("buy")&&!op.equals("consume")))throw new IllegalArgumentException("Sai Thiên sứ");
+         String signature=id+":angel:"+op+":"+item+":"+quantity,receipt="angel:"+id+":"+key;Profile p=profile(id);
+         if(economyReceipts.containsKey(receipt)){if(!signature.equals(economyReceipts.get(receipt)))throw new IllegalArgumentException("Sai biên nhận Thiên sứ");return p;}
+         if(op.equals("buy")){if(p.shoppingMoney<AngelRules.PRICES[item]*quantity||p.angelCounts[item]>999999-quantity)throw new IllegalArgumentException("Chưa đủ tiền hoặc túi đầy");p.shoppingMoney-=AngelRules.PRICES[item]*quantity;p.angelCounts[item]+=quantity;}
+         else{if(p.angelCounts[item]<1)throw new IllegalArgumentException("Không có vật phẩm này");p.angelCounts[item]--;}
+         economyReceipts.put(receipt,signature);return p;
+        }
         synchronized Profile vip(String id,String op,int item,int quantity,String requestKey){
             Profile p=profile(id);String signature=id+":"+op+":"+item+":"+quantity;
             if(requestKey==null||!requestKey.matches("[A-Za-z0-9_-]{1,64}"))throw new IllegalArgumentException("Sai mã giao dịch VIP");
