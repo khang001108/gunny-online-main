@@ -8,7 +8,7 @@
 
 # Bộ cài và Git
 
-- Build luôn ghi đè public/downloads/e6.zip, e72.zip và tạo JAR/JAD để chạy tại máy. Dùng client/package_downloads.py, không tạo tên bản cài mới theo patch.
+- Build luôn ghi đè public/downloads/e6.zip, e72.zip, 640x360.zip và tạo JAR/JAD để chạy tại máy. Dùng client/package_downloads.py, không tạo tên bản cài mới theo patch.
 - Chỉ commit ZIP chuẩn + SHA256SUMS.txt; ZIP dùng Git LFS. Không commit JAR/JAD, kể cả trong thư mục khác.
 - Giữ .gitignore, .gitattributes và hook kiểm tra bằng deploy/check_repository.py. Không vô hiệu hóa hook/LFS để push file lớn.
 - Docker materialize JAR/JAD từ ZIP bằng deploy/PrepareDownloads.java. Web cung cấp ZIP, giữ route JAD/JAR cũ cho tương thích OTA.

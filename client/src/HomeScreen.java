@@ -6,7 +6,7 @@ import javax.microedition.lcdui.*;
  */
 final class HomeScreen {
     void releaseArt() {
-        background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = null;
+        background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
         statusVipRing = statusWing = null;
         statusRingTier = statusWingId = -2;
         statusWingWidth = 44;
@@ -18,7 +18,7 @@ final class HomeScreen {
             friends[i] = null;
     }
 
-    Image achievementIcon, homeAvatar, statusShade;
+    Image achievementIcon, homeAvatar, statusShade, statusFont;
     Image statusVipRing, statusWing;
     int statusRingTier = -2, statusWingId = -2;
     int statusWingWidth = 44, statusWingHeight = 29;
@@ -129,36 +129,7 @@ final class HomeScreen {
     }
 
     void statusText(String value, int x, int y) {
-        Graphics g = c.g;
-        Font old = g.getFont();
-        Font font = Font.getFont(
-            Font.FACE_SYSTEM,
-            Font.STYLE_BOLD,
-            c.s == 1 ? Font.SIZE_SMALL : Font.SIZE_LARGE
-        );
-
-        g.setFont(font);
-
-        int px = c.ox + x * c.s;
-        int py = c.oy + y * c.s;
-
-        g.setColor(0x402713);
-
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                if (dx != 0 || dy != 0)
-                    g.drawString(value,
-                        px + dx * c.s,
-                        py + dy * c.s,
-                        Graphics.TOP | Graphics.LEFT);
-            }
-        }
-
-        g.setColor(0xffedcb);
-        g.drawString(value, px, py,
-            Graphics.TOP | Graphics.LEFT);
-
-        g.setFont(old);
+        c.pcText(value, x, y);
     }
 
     // Reuse the original animated VIP and wing atlases, behind the home avatar.

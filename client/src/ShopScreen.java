@@ -191,8 +191,10 @@ final class ShopScreen {
                 int i = item(id), x = 151 + slot % 2 * 80, y = 87 + slot / 2 * 41;
                 c.img(card, x, y);
                 c.img(icon(kind, i), x + 2, y + 7);
-                c.pcText(c.pcShort(name(kind, i), 43), x + 29, y + 4);
-                if (c.inventory.owns(kind, i))
+                if (c.wideLayout != null && c.inventory.owns(kind,i))
+                    c.army.draw(c.pcShort(name(kind,i),43),x+29,y+4,ArmyFont.SMALL,c.army.image(ArmyFont.SMALL,ArmyFont.GREEN));
+                else c.pcText(c.pcShort(name(kind, i), 43), x + 29, y + 4);
+                if (c.wideLayout == null && c.inventory.owns(kind, i))
                     c.pcText("Đã có", x + 29, y + 15);
                 c.img(money, x + 29, y + 27);
                 c.pcText("" + ShopCatalog.price(c.gender,kind, i), x + 43, y + 27);
@@ -202,10 +204,15 @@ final class ShopScreen {
             c.img(next, 284, 213);
             }
         }
-        c.img(coin, 12, 196);
-        c.pcText("" + c.coins, 26, 196);
-        c.img(money, 12, 208);
-        c.pcText("" + c.shoppingMoney, 26, 208);
+        if(c.wideLayout!=null){
+            c.wideLayout.direct=true;
+            c.img(coin,44,148);c.pcText(""+c.coins,58,148);
+            c.img(money,44,160);c.pcText(""+c.shoppingMoney,58,160);
+            c.wideLayout.direct=false;
+        }else{
+            c.img(coin,12,196);c.pcText(""+c.coins,26,196);
+            c.img(money,12,208);c.pcText(""+c.shoppingMoney,26,208);
+        }
         if(tab==3)c.pcText("Thông tin",4,229);
         if (tab != 2) {
             if(goldBuy==null)goldBuy=NativeUi.fit(c.combatRoomArt("popup751-button"),37*c.s,21*c.s,4*c.s);c.img(goldBuy,106,201);c.pcCenter("Mua(B)",124,207);
@@ -453,6 +460,7 @@ final class ShopScreen {
             confirmButton=NativeUi.fit(c.combatRoomArt("popup751-button"),70*c.s,22*c.s,5*c.s);
             confirmCard=NativeUi.fit(card,224*c.s,29*c.s,5*c.s);
         }
+        if(c.wideLayout!=null){c.wideLayout.cart();return;}
         c.all();c.img(confirmFrame,33,12);c.pcCenter(cartMode==2?"Mua "+cartQuantity+" vật phẩm":"Xác nhận mua",160,21);c.img(close,262,17);
         for(int row=0;row<CART_ROWS;row++){
             int i=cartPage*CART_ROWS+row,y=CART_TOP+row*CART_ROW;

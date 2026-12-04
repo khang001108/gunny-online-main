@@ -3,7 +3,8 @@ import javax.microedition.lcdui.*;
 /** Draft selection is local; only Confirm changes the authoritative room. */
 final class MapPicker {
     final PhoneCanvas c;
-    boolean online;
+    boolean online, practicePicker;
+    int practiceReturnMode;
     int choice, seconds = 12, focus, stage;
     static final int CONFIRM_X = 233, CONFIRM_Y = 207, CONFIRM_W = 56, CONFIRM_H = 22;
     private static final int DIFFICULTY_X = 213, DIFFICULTY_Y = 47, DIFFICULTY_W = 46, DIFFICULTY_H = 17;
@@ -89,6 +90,7 @@ final class MapPicker {
     }
 
     void open(boolean network) {
+        practicePicker = false;
         infoOpen = false;
         online = network;
         choice = network ? MapCatalog.choice(c.net.roomChoice) : c.randomMap ? 0 : MapCatalog.choice(c.pvpMap());
@@ -99,6 +101,30 @@ final class MapPicker {
         focus = choice;
         showPage(choice / PAGE_SIZE);
         c.mode = 17;
+    }
+
+    void openPractice() {
+        online = false;
+        practicePicker = true;
+        infoOpen = false;
+        choice = MapCatalog.choice(c.quests.lab.map);
+        seconds = c.quests.lab.seconds;
+        stage = 0;
+        focus = choice;
+        showPage(choice / PAGE_SIZE);
+        practiceReturnMode = c.mode;
+        c.quests.opened = false;
+        c.mode = 17;
+    }
+
+    private void returnPractice() {
+        practicePicker = false;
+        infoOpen = false;
+        frame = blueButton = navPrevious = navNext = null;
+        c.mode = practiceReturnMode;
+        c.quests.opened = true;
+        c.quests.view = 3;
+        c.roomSelection = 29;
     }
 
     boolean randomPreviewNative;
@@ -202,6 +228,7 @@ final class MapPicker {
     }
 
     void draw() {
+        if (c.wideLayout != null) { c.wideLayout.mapPicker(); return; }
         drawFrame("Chọn bản đồ");
         for (int slot = 0; slot < PAGE_SIZE; slot++) {
             int i = page * PAGE_SIZE + slot;
@@ -231,8 +258,8 @@ final class MapPicker {
         drawTimeButtons();
         c.img(banner(choice), 216, 89);
         c.pcText(c.pcShort(name(), 87), 216, 130);
-        drawDescription(description(), 150, 12, 190);
-        c.pcCenter("Trái: thông tin", 260, 194);
+        drawDescription(description(), 150, 12, 178);
+        c.pcCenter("Trái: thông tin", 260, 188);
         if (focus == CONFIRM_FOCUS)
             c.drawSelectionGlow(CONFIRM_X, CONFIRM_Y, CONFIRM_W, CONFIRM_H);
         if (infoOpen) {
@@ -275,11 +302,18 @@ final class MapPicker {
     }
 
     void cancel() {
+        if (practicePicker) { returnPractice(); return; }
         frame = blueButton = navPrevious = navNext = null;
         c.mode = online ? 16 : c.offlineLobby.opened && c.offlineLobby.waiting ? 0 : 10;
     }
 
     void confirm() {
+        if (practicePicker) {
+            c.quests.lab.map = MapCatalog.fromChoice(choice);
+            c.quests.lab.seconds = seconds;
+            returnPractice();
+            return;
+        }
         if (online) {
             if (!c.net.host) {
                 notice("Chỉ chủ phòng được chọn bản đồ.");
@@ -360,7 +394,13 @@ final class MapPicker {
         }
         if (direction != 0) {
             if (stage == 0) {
-                if (direction == 1 && focus % 2 == 1)
+                if(c.wideLayout!=null){
+                    int start=focus/PAGE_SIZE*PAGE_SIZE,slot=focus%PAGE_SIZE,col=slot%3;
+                    if(direction==1&&col>0)focus--;
+                    else if(direction==2&&col<2&&slot+1<PAGE_SIZE&&focus+1<banners.length)focus++;
+                    else if(direction==4){if(slot>=3)focus-=3;else if(start>0)focus=start-PAGE_SIZE+Math.min(PAGE_SIZE-1,6+col);}
+                    else if(direction==8){if(slot+3<PAGE_SIZE&&focus+3<banners.length)focus+=3;else if(start+PAGE_SIZE<banners.length)focus=Math.min(banners.length-1,start+PAGE_SIZE+col);}
+                }else if (direction == 1 && focus % 2 == 1)
                     focus--;
                 else if (direction == 2 && focus % 2 == 0 && focus + 1 < banners.length)
                     focus++;
@@ -404,7 +444,7 @@ final class MapPicker {
             return;
         }
         if (x >= CONFIRM_X && x < CONFIRM_X + CONFIRM_W && y >= CONFIRM_Y && y < CONFIRM_Y + CONFIRM_H) {
-            activate();
+            if (practicePicker) confirm(); else activate();
             return;
         }
         if (stage == 0 && y >= 207 && y < 231 && (x >= 12 && x < 52 || x >= 155 && x < 195)) {

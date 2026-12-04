@@ -3,7 +3,7 @@ import javax.microedition.rms.RecordStore;
 final class OfflineReset {
  static final int CONFIRM=91;
  static final String MARKER="gunny-offline-reset";
- static final String[] STORES={"gunny-profile","gunny-v2","gunny-exp757","gunny-bag","gunny-wardrobe","gunny-economy780","gunny-offline-vip","gunny-gifts786","gunny-practice-quests","gunny-layout753","gunny-loadout-v2"};
+ static final String[] STORES={"gunny-profile","gunny-v2","gunny-exp757","gunny-bag","gunny-wardrobe","gunny-economy780","gunny-offline-vip","gunny-gifts786","gunny-practice-quests","gunny-layout753","gunny-loadout-v2","gunny-angels-v1"};
  static boolean exists(String name){String[] stores=RecordStore.listRecordStores();if(stores!=null)for(int i=0;i<stores.length;i++)if(name.equals(stores[i]))return true;return false;}
  static void schedule() throws Exception {
   RecordStore rs=RecordStore.openRecordStore(MARKER,true);

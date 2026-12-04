@@ -207,6 +207,7 @@ final class BagScreen {
     }
 
     void characterFor(int mask, boolean custom, int skin, int[] parts, int weapon) {
+        if (c.wideLayout != null) c.wideLayout.groupOffset = -24;
         load();
         String key = c.gender + ":" + mask + ":" + skin + ":" + custom;
         for (int k = 0; k < 6; k++)
@@ -222,6 +223,7 @@ final class BagScreen {
         // Phòng thử cho phép tháo cánh (-1) mà không thay đổi cánh trang bị thật.
         c.vip.back(c.vip.exp(), c.mode == 6 ? c.shop.previewWing() : c.vip.wing(), 76, 138, 0, false);
         c.img(preview, 44, 58);
+        if(c.wideLayout!=null&&c.mode==8)c.wideLayout.groupOffset=-14;
         for (int i = 0; i < 7; i++) {
             int[] b = box(31 + i);
             int kind = WORN[i];
@@ -245,6 +247,7 @@ final class BagScreen {
             else
                 c.pcCenter("Mặt", b[0] + 12, b[1] + 9);
         }
+        if (c.wideLayout != null) c.wideLayout.groupOffset = 10000;
     }
 
     void draw() {
@@ -253,10 +256,10 @@ final class BagScreen {
         c.all();
         c.img(c.lobbyBackground, 0, 0);
         c.img(frame, 3, 8);
-        HeaderArt.left(c, HeaderArt.BAG, 14, 21);
+        HeaderArt.left(c, HeaderArt.BAG, 14, c.wideLayout != null ? 10 : 21);
 
         c.img(close, 289, 12);
-        c.pcCenter(c.pcShort(c.playerName, 110), 77, 46);
+        c.pcCenter(c.pcShort(c.playerName, c.wideLayout!=null?72:110), 77, 46);
         character();
         c.img(input, 153, 43);
         c.pcText(c.pcShort(heldSource >= 0 ? "OK: đặt • 0: mặc • R: huỷ"
@@ -324,14 +327,14 @@ final class BagScreen {
         if (statsPanel == null)
             statsPanel = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
         c.drawLevel(c.experience, 44, 130);
-        c.pcText("EXP " + c.pcShort(c.expProgress(), 58), 72, 140); // cao thấp thanh exp
+        c.pcText(c.wideLayout!=null?c.pcShort(c.expProgress(),34):"EXP " + c.pcShort(c.expProgress(), 58), 72, 140); // cao thấp thanh exp
         c.img(statsPanel, 41, 156); // cao thấp thanh công thủ may
         int base = Progression.bonus(c.experience);
         int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(), c.gender, c.look[0], c.look[1],
                 c.look[4]);
         String[] labels = { "Công", "Thủ", "May" };
         for (int i = 0; i < 3; i++)
-            c.pcText(labels[i] + " " + Progression.growth(c.experience, i) + " (+" + gear[i] + ")", 48, 158 + i * 11); // cao
+            c.pcText(c.wideLayout!=null?labels[i]+" "+(Progression.growth(c.experience,i)+gear[i]):labels[i] + " " + Progression.growth(c.experience, i) + " (+" + gear[i] + ")", 48, 158 + i * 11); // cao
                                                                                                                        // thấp
                                                                                                                        // thanh
                                                                                                                        // công

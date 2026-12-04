@@ -28,6 +28,7 @@ __pycache__/
 /public/downloads/*
 !/public/downloads/e6.zip
 !/public/downloads/e72.zip
+!/public/downloads/640x360.zip
 !/public/downloads/SHA256SUMS.txt
 /deploy/backups/
 

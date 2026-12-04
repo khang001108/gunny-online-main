@@ -110,8 +110,10 @@ final class RoomLoadout {
         }
     }
 
+    boolean practiceRoom(boolean online) { return !online && c.quests.lab.roomOpen(); }
+
     int[] currentKit(boolean online) {
-        return online ? onlineKit : kit;
+        return practiceRoom(online) ? c.quests.lab.kit : online ? onlineKit : kit;
     }
 
     void resetFocus() {
@@ -138,7 +140,7 @@ final class RoomLoadout {
         c.roomSelection = group;
         focusRoom = online ? c.net.roomId : 0;
         inside = group == AVAILABLE ? 2 : 1;
-        editSlot = 0;
+        editSlot = practiceRoom(online) && inside == 2 ? BattleProps.availableId(availablePage*6) : 0;
         chosenItem = -1;
         info = false;
     }
@@ -153,7 +155,7 @@ final class RoomLoadout {
             c.message("Đang đồng bộ, chờ một chút.");
             return false;
         }
-        if(AngelRules.stock(id)&&c.angels.count(AngelRules.index(id))<1){c.angels.missing();return false;}
+        if(!practiceRoom(online)&&AngelRules.stock(id)&&c.angels.count(AngelRules.index(id))<1){c.angels.missing();return false;}
         int[] a = currentKit(online);
         if (a[slot] == id)
             return true;
@@ -169,7 +171,7 @@ final class RoomLoadout {
             a[slot] = old;
             return false;
         }
-        if (!online)
+        if (!online && !practiceRoom(online))
             save();
         return true;
     }
@@ -177,7 +179,7 @@ final class RoomLoadout {
     void selectItem(boolean online) {
         int[] a = currentKit(online);
         int id = editSlot;
-        if(AngelRules.stock(id)&&c.angels.count(AngelRules.index(id))<1){c.angels.missing();return;}
+        if(!practiceRoom(online)&&AngelRules.stock(id)&&c.angels.count(AngelRules.index(id))<1){c.angels.missing();return;}
         for (int i = 0; i < 3; i++)
             if (a[i] == id) {
                 c.message("Đạo cụ đã có trong trận.");
@@ -306,8 +308,8 @@ final class RoomLoadout {
         for (int i = 0; i < 3; i++) {
             int x = 222 + i * 29;
             c.img(selected, x, 46);
-            c.img(AngelRules.stock(a[i])&&c.angels.count(AngelRules.index(a[i]))==0?grayIcon(a[i]):icon(a[i]), x, 47);
-            if(AngelRules.stock(a[i]))c.pcText(""+c.angels.count(AngelRules.index(a[i])),x+1,60);
+            c.img(AngelRules.stock(a[i])&&!practiceRoom(online)&&c.angels.count(AngelRules.index(a[i]))==0?grayIcon(a[i]):icon(a[i]), x, 47);
+            if(AngelRules.stock(a[i]))c.pcText(practiceRoom(online)?"99+":""+c.angels.count(AngelRules.index(a[i])),x+1,60);
             c.pcText(c.keyBindings.name(i == 0 ? 'z' : i == 1 ? 'x' : 'c'), x, 42);
         }
         c.pcText("Đạo cụ "+(availablePage+1)+"/"+((BattleProps.availableCount()+5)/6), 222, 77);
@@ -315,9 +317,9 @@ final class RoomLoadout {
             int x = 222 + i % 3 * 29, y = 88 + i / 3 * 24;
             c.part(cell, 0, 0, 24, 24, x, y, false);
             int index=availablePage*6+i;
-            if(index<BattleProps.availableCount()){int id=BattleProps.availableId(index);c.img(AngelRules.stock(id)&&c.angels.count(AngelRules.index(id))==0?grayIcon(id):icon(id),x,y);if(AngelRules.stock(id))c.pcText(""+c.angels.count(AngelRules.index(id)),x+1,y+13);}
+            if(index<BattleProps.availableCount()){int id=BattleProps.availableId(index);c.img(AngelRules.stock(id)&&!practiceRoom(online)&&c.angels.count(AngelRules.index(id))==0?grayIcon(id):icon(id),x,y);if(AngelRules.stock(id))c.pcText(practiceRoom(online)?"99+":""+c.angels.count(AngelRules.index(id)),x+1,y+13);}
         }
-        c.pcText("<",224,135);c.pcText((availablePage+1)+"/"+((BattleProps.availableCount()+5)/6),250,135);c.pcText(">",296,135);
+
         if (!focused) {
             if (f == EQUIPPED)
                 c.drawSelectionGlow(EQUIP_GLOW_X, EQUIP_GLOW_Y, EQUIP_GLOW_W, EQUIP_GLOW_H);
@@ -338,7 +340,7 @@ final class RoomLoadout {
             int id = inside == 2 ? editSlot : currentKit(online)[editSlot];
             if (validItem(id))
                 c.tooltip.goods(Battle.ITEM_NAMES[id], "Đạo cụ",
-                        "Thể lực: " + Battle.ITEM_COST[id] + " TL\n" + (AngelRules.stock(id)?AngelRules.description(AngelRules.index(id))+"\nCó: "+c.angels.count(AngelRules.index(id)):DETAILS[id]) + "\nDùng 1 lần mỗi trận.",
+                        "Thể lực: " + Battle.ITEM_COST[id] + " TL\n" + (AngelRules.stock(id)?AngelRules.description(AngelRules.index(id))+"\nCó: "+(practiceRoom(online)?"Vô hạn":""+c.angels.count(AngelRules.index(id))):DETAILS[id]) + (practiceRoom(online)?"\nDùng thử không giới hạn.":"\nDùng 1 lần mỗi trận."),
                         new int[] { 222 + (inside==2?BattleProps.availableIndex(editSlot)%3:editSlot) * 29, inside == 2 ? 88 + (BattleProps.availableIndex(editSlot)%6) / 3 * 24 : 46, 24, 24 });
         }
     }
@@ -443,7 +445,9 @@ final class RoomLoadout {
         c.pcText("Phòng " + (online ? "" + c.net.roomId : !dungeon&&c.offlineLobby.opened&&c.offlineLobby.waiting?""+c.offlineLobby.room:dungeon&&c.offlineDungeon.localRoomId>0?""+c.offlineDungeon.localRoomId:"Offline"), 221, 4);
         c.pcCenter(c.pcShort(title, 88), 267, 18);
         drawGroups(online);
-        if (dungeon) {
+        if (c.wideLayout != null) {
+            c.wideLayout.roomMap(online,dungeon);
+        } else if (dungeon) {
             drawDungeonMap(online);
         } else {
             int choice = online ? c.net.roomChoice : c.randomMap ? -1 : c.pvpMap();
@@ -468,6 +472,33 @@ final class RoomLoadout {
         else if (f == 29 || f == 4)
             c.drawSelectionGlow(219, 146, 96, 46);
         drawGroupInfo(online);
+    }
+
+    // Same native 2-seat room panel, but no real-room or inventory actions.
+    void drawPracticeRoom(PracticeLab lab) {
+        load();
+        int f=c.roomSelection;
+        c.img(panel,214,0);
+        c.pcText("Phòng tập",221,4);
+        c.pcCenter("Tự do",267,18);
+        drawGroups(false);
+        int choice=MapCatalog.choice(lab.map);
+        c.img(randomMap,220,147);
+        if(choice>0)drawMapPreviewImage(choice);
+        c.pcCenter(choice>0?c.pcShort(MapCatalog.NAMES[lab.map],88):lab.seconds+" giây",267,181);
+        c.ui.button("Đổi VK",220,197,44,40,f==2);
+        c.img(squareStart,272,197);
+        if(f==5)c.drawSelectionGlow(271,196,46,44);
+        if(f==29)c.drawSelectionGlow(219,146,96,46);
+        if(toolBar==null){toolBar=art("toolbar");for(int i=0;i<10;i++){Image source=art("tool"+(i/2)+"-"+(i%2));tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?28:32)*c.s,(i%2==0?31:34)*c.s,0);}}
+        // Reuse the existing exit asset without exposing real-room tool actions.
+        c.img(toolBar,0,195);
+        int state=f==47?1:0;
+        Image door=tools[8+state];
+        if(door==null){Image source=art("tool4-"+state);if(source!=null)door=tools[8+state]=NativeUi.fit(source,(state==0?28:32)*c.s,(state==0?31:34)*c.s,0);}
+        if(door!=null)c.img(door,183-door.getWidth()/(2*c.s),238-door.getHeight()/c.s);
+        c.pcText("Vô hạn • Hồi sinh",10,215);
+        drawGroupInfo(false);
     }
 
     Image dungeonMapCover, dungeonMapGreen, dungeonMapYellow;

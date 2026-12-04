@@ -12,5 +12,5 @@ final class ArmyFont {
  int advance(char ch,int style){return advances[style][c.glyph(ch)]&255;}
  int width(String text,int style){if(text==null)return 0;int width=0;for(int i=0;i<text.length();i++)width+=advance(text.charAt(i),style);return width;}
  void draw(String text,int x,int y,int style,Image atlas){draw(text,x,y,style,atlas,text==null?0:text.length());}
- void draw(String text,int x,int y,int style,Image atlas,int length){if(text==null||atlas==null)return;int width=style==LARGE?14:13,height=style==LARGE?14:11;for(int i=0;i<length&&i<text.length();i++){int glyph=c.glyph(text.charAt(i));c.part(atlas,glyph%16*width,glyph/16*height,width,height,x,y,false);x+=advances[style][glyph]&255;}}
+ void draw(String text,int x,int y,int style,Image atlas,int length){if(text==null||atlas==null)return;int previous=10000;if(c.wideLayout!=null&&c.wideLayout.ui()){previous=c.wideLayout.textMappedY;c.wideLayout.textMappedY=c.wideLayout.textY(text,x,y,style);}int width=style==LARGE?14:13,height=style==LARGE?14:11;for(int i=0;i<length&&i<text.length();i++){int glyph=c.glyph(text.charAt(i));c.part(atlas,glyph%16*width,glyph/16*height,width,height,x,y,false);x+=advances[style][glyph]&255;}if(c.wideLayout!=null)c.wideLayout.textMappedY=previous;}
 }

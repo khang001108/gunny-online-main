@@ -24,7 +24,7 @@ if errorlevel 1 (
 ) else (
     echo.
     echo [OK] Build thanh cong!
-    echo e6.zip va e72.zip va file JAR/JAD nam trong public\downloads.
+    echo e6.zip, e72.zip va 640x360.zip va file JAR/JAD nam trong public\downloads.
     explorer "public\downloads"
 )
 

@@ -1,7 +1,7 @@
 import java.io.*;import java.net.*;import java.net.http.*;import java.nio.charset.StandardCharsets;import java.nio.file.*;import java.security.*;import java.time.Duration;import java.util.*;import java.util.zip.*;
 /** Build-time ZIP/LFS materialization; never needs Supabase credentials. */
 public class PrepareDownloads {
- static final Map<String,String> PROFILES=new LinkedHashMap<>();static{PROFILES.put("e6","Gunny-E6-Online-7922");PROFILES.put("e72","Gunny-E72-2009-Online-7922");}
+ static final Map<String,String> PROFILES=new LinkedHashMap<>();static{PROFILES.put("e6","Gunny-E6-Online-7922");PROFILES.put("e72","Gunny-E72-2009-Online-7922");PROFILES.put("640x360","Gunny-640x360-Online-7922");}
  static String sha(Path p)throws Exception{MessageDigest d=MessageDigest.getInstance("SHA-256");try(InputStream in=Files.newInputStream(p)){byte[] b=new byte[65536];for(int n;(n=in.read(b))>=0;)d.update(b,0,n);}return HexFormat.of().formatHex(d.digest());}
  static Map<String,String> sums(String text){Map<String,String> out=new HashMap<>();for(String l:text.split("\\R")){if(l.isBlank())continue;String[] p=l.trim().split("\\s+",2);if(p.length!=2||!p[0].matches("[0-9a-f]{64}")||p[1].contains("/")||p[1].contains("\\"))throw new IllegalArgumentException("Invalid checksum file");out.put(p[1],p[0]);}return out;}
  static void materialize(Path file,boolean offline)throws Exception{

@@ -159,8 +159,15 @@ final class ForgeScreen {
         if(focus==8)c.drawSelectionGlow(17,171,123,15);
         if(focus==2)c.drawSelectionGlow(17,185,123,13);
         c.img(continuous?on:off,19,187);
-        c.pcText("Liên tục",34,187);
-        c.img(hammer, 30, 202);
+        if(c.wideLayout!=null){
+            c.wideLayout.direct=true;
+            c.pcText("Liên tục",3,168);
+            c.wideLayout.control(19,187,122,13,3,168,43,11);
+            c.wideLayout.direct=false;
+        }else{
+            c.pcText("Liên tục",34,187);
+            c.img(hammer,30,202);
+        }
         c.img(action, 48, 198);
         c.pcCenter(running ? "Dừng" : "Cường hóa", 87, 203);
 

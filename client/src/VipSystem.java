@@ -317,6 +317,13 @@ final class VipSystem {
     }
 
     void progress() {
+        if (c.wideLayout != null) {
+            c.wideLayout.direct = true;
+            badge(exp(),116,VipRules.level(exp())>0?2:8);
+            c.pcCenter(c.pcShort(VipRules.need(exp())==0?"MAX":VipRules.within(exp())+"/"+VipRules.need(exp()),24),127,17);
+            c.wideLayout.direct = false;
+            return;
+        }
         badge(exp(), 88, 54);
         c.pcCenter(VipRules.need(exp()) == 0 ? "MAX" : VipRules.within(exp()) + "/" + VipRules.need(exp()), 98, 69);
     }

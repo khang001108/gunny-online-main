@@ -366,7 +366,7 @@ final class DungeonScreen {
    String botKey="offline:"+bot;
    if (!botKey.equals(seatKeys[seat])) {
     seatKeys[seat]=botKey;
-    try {seatPortraits[seat]=c.equipmentPreview(c.botSex(bot),c.botSkin(bot),BotRoster.custom(bot),BotRoster.look(bot),BotRoster.mask(bot),29,39);}
+    try {seatPortraits[seat]=c.botStandingPreview(bot,29,39);}
     catch (java.io.IOException ignored) {seatPortraits[seat]=null;}
    }
    c.pcText(c.pcShort(PhoneCanvas.BOT_NAMES[bot], 72), x + 5, y + 4);

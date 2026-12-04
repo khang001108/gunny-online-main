@@ -48,19 +48,19 @@ final class BattleProps {
   else if(id==WIND){if(b.wind==0)return false;b.lastWind=b.wind;b.wind=-b.wind;}
   else if(id==NUCLEAR){if(b.nuclearShot||b.pow||b.fly||b.freezeShot)return false;b.nuclearShot=true;}
   else if(id==SHIELD){int amount=1000;if(u.armorBuff>=amount)return false;u.armorBuff=amount;u.armorItem=id;u.armorTurns=2;}
-  else if(id==AEGIS){u.aegisHits=3;u.aegisTicks=12;u.aegisGuard=false;}
+  else if(id==AEGIS){u.aegisHits=3;u.aegisTicks=0;u.aegisGuard=u.aegisLeft=false;}
   else return false;
   return true;
  }
  static void guard(Battle.Unit u,int damage){if(damage>0&&u.armorBuff>0)u.guardTicks=30;}
- static void reset(Battle b){for(int i=0;i<b.units.length;i++){Battle.Unit u=b.units[i];u.armorBuff=u.armorTurns=u.attackBuff=u.armorItem=u.propHeal=u.aegisHits=u.aegisTicks=u.guardTicks=0;u.aegisGuard=false;}}
+ static void reset(Battle b){for(int i=0;i<b.units.length;i++){Battle.Unit u=b.units[i];u.armorBuff=u.armorTurns=u.attackBuff=u.armorItem=u.propHeal=u.aegisHits=u.aegisTicks=u.guardTicks=0;u.aegisGuard=u.aegisLeft=false;}}
  static void turn(Battle b,int actor){
   for(int i=0;i<b.units.length;i++)b.units[i].attackBuff=0;
   Battle.Unit u=b.units[actor];if(u.armorTurns>0)u.armorTurns--;if(u.armorTurns==0)u.armorBuff=u.armorItem=0;
  }
  static void write(DataOutputStream out,Battle b)throws IOException{
   out.writeByte(5);out.writeByte(b.unitCount);out.writeByte(b.angelShot);out.writeBoolean(b.angelFired);out.writeBoolean(b.piercingShot);out.writeBoolean(b.nuclearShot);
-  for(int i=0;i<b.unitCount;i++){Battle.Unit u=b.units[i];out.writeShort(u.armorBuff);out.writeShort(u.attackBuff);out.writeByte(u.armorItem);out.writeShort(u.propHeal);out.writeByte(u.angelHolding);for(int k=0;k<AngelRules.COUNT;k++)out.writeInt(u.angelCounts[k]);out.writeShort(u.angelShield);out.writeByte(u.angelHoly);out.writeByte(u.angelSlay);out.writeBoolean(u.angelSlayActive);out.writeByte(u.armorTurns);out.writeByte(u.aegisHits);out.writeByte(u.aegisTicks);out.writeBoolean(u.aegisGuard);out.writeByte(u.guardTicks);}
+  for(int i=0;i<b.unitCount;i++){Battle.Unit u=b.units[i];out.writeShort(u.armorBuff);out.writeShort(u.attackBuff);out.writeByte(u.armorItem);out.writeShort(u.propHeal);out.writeByte(u.angelHolding);for(int k=0;k<AngelRules.COUNT;k++)out.writeInt(u.angelCounts[k]);out.writeShort(u.angelShield);out.writeByte(u.angelHoly);out.writeByte(u.angelSlay);out.writeBoolean(u.angelSlayActive);out.writeByte(u.armorTurns);out.writeByte(u.aegisHits);out.writeByte(u.aegisTicks);out.writeByte(u.aegisGuard?(u.aegisLeft?2:1):0);out.writeByte(u.guardTicks);}
   for(int i=0;i<b.ballCount;i++){out.writeBoolean(b.balls[i].pierce);out.writeBoolean(b.balls[i].nuclear);out.writeByte(b.balls[i].angel);}
   for(int i=0;i<b.blastCount;i++){out.writeBoolean(b.blasts[i].nuclear);out.writeByte(b.blasts[i].angel);}
  }
@@ -71,7 +71,7 @@ final class BattleProps {
   for(int i=0;i<b.unitCount;i++){
    Battle.Unit u=b.units[i];int armor=in.readUnsignedShort(),attack=in.readUnsignedShort(),item=in.readUnsignedByte(),heal=in.readUnsignedShort();
    if((armor!=0&&armor!=250&&armor!=1000)||(attack!=0&&attack!=1000)||(item!=0&&item!=PURITY&&item!=SHIELD))throw new IOException("Sai buff Thiên sứ.");
-   u.armorBuff=armor;u.attackBuff=attack;u.armorItem=item;u.propHeal=heal;u.angelHolding=in.readUnsignedByte();for(int k=0;k<AngelRules.COUNT;k++){u.angelCounts[k]=in.readInt();if(u.angelCounts[k]<0||u.angelCounts[k]>999999)throw new IOException("Sai túi Thiên sứ");}u.angelShield=in.readUnsignedShort();u.angelHoly=in.readUnsignedByte();u.angelSlay=in.readUnsignedByte();u.angelSlayActive=in.readBoolean();u.armorTurns=in.readUnsignedByte();u.aegisHits=in.readUnsignedByte();u.aegisTicks=in.readUnsignedByte();u.aegisGuard=in.readBoolean();u.guardTicks=in.readUnsignedByte();if(u.guardTicks>30)throw new IOException("Sai hiệu ứng Guard");if(u.armorTurns>2||u.aegisHits>3||u.aegisTicks>12)throw new IOException("Sai trạng thái Khiên Aegis / phòng hộ");if(u.angelShield>1000||u.angelHoly>2||u.angelSlay>1||(u.angelHolding!=0&&!AngelRules.is(u.angelHolding)))throw new IOException("Sai trạng thái Thiên sứ");
+   u.armorBuff=armor;u.attackBuff=attack;u.armorItem=item;u.propHeal=heal;u.angelHolding=in.readUnsignedByte();for(int k=0;k<AngelRules.COUNT;k++){u.angelCounts[k]=in.readInt();if(u.angelCounts[k]<0||u.angelCounts[k]>999999)throw new IOException("Sai túi Thiên sứ");}u.angelShield=in.readUnsignedShort();u.angelHoly=in.readUnsignedByte();u.angelSlay=in.readUnsignedByte();u.angelSlayActive=in.readBoolean();u.armorTurns=in.readUnsignedByte();u.aegisHits=in.readUnsignedByte();u.aegisTicks=in.readUnsignedByte();int aegisSide=in.readUnsignedByte();if(aegisSide>2)throw new IOException("Sai hướng Khiên Aegis");u.aegisGuard=aegisSide!=0;u.aegisLeft=aegisSide==2;u.guardTicks=in.readUnsignedByte();if(u.guardTicks>30)throw new IOException("Sai hiệu ứng Guard");if(u.armorTurns>2||u.aegisHits>3||u.aegisTicks>12)throw new IOException("Sai trạng thái Khiên Aegis / phòng hộ");if(u.angelShield>1000||u.angelHoly>2||u.angelSlay>1||(u.angelHolding!=0&&!AngelRules.is(u.angelHolding)))throw new IOException("Sai trạng thái Thiên sứ");
   }
   for(int i=0;i<b.ballCount;i++){b.balls[i].pierce=in.readBoolean();b.balls[i].nuclear=in.readBoolean();b.balls[i].angel=in.readUnsignedByte();if(b.balls[i].angel!=0&&!AngelRules.is(b.balls[i].angel))throw new IOException("Sai đạn Thiên sứ");}
   for(int i=0;i<b.blastCount;i++){b.blasts[i].nuclear=in.readBoolean();b.blasts[i].angel=in.readUnsignedByte();if(b.blasts[i].angel!=0&&!AngelRules.is(b.blasts[i].angel))throw new IOException("Sai hiệu ứng Thiên sứ");}

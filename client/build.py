@@ -10,7 +10,7 @@ import time
 import hashlib
 import sys
 import json
-from package_downloads import restore_missing, package
+from package_downloads import PROFILES, restore_missing, package
 from retire_asha import retire_asha
 from tools.prepare_audio import load_pack
 
@@ -61,7 +61,7 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
     intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-required_classes = ('PracticeLab.class', 'AegisRules.class', 'AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+required_classes = ('Native360Layout.class', 'PracticeLab.class', 'AegisRules.class', 'AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
 subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
 missing = [name for name in required_classes if not (classes/name).is_file()]
 if missing:
@@ -94,7 +94,14 @@ release_errors=[]
 APP_VENDOR = "Ronin-Lap"
 APP_DESCRIPTION = "Gunny Java Online - Tac gia: Ronin-Lap"
 
-def repair_manifest(data):
+VIEWPORT_PROPERTIES = {
+    'MIDlet-Name': 'Gunny Java 640x360',
+    'MIDlet-1': 'Gunny Java 640x360, /icon.png, GunnyMIDlet',
+    'Nokia-MIDlet-Original-Display-Size': '640,360',
+    'Nokia-MIDlet-Target-Display-Size': '640,360',
+}
+
+def repair_manifest(data, wide=False):
     # These unsigned Java ME installers use a single main attribute section.
     # Repair old releases that appended MIDlet-Description after a blank line.
     lines = data.splitlines()
@@ -119,6 +126,9 @@ def repair_manifest(data):
         b"midlet-vendor": (b"MIDlet-Vendor", APP_VENDOR.encode("ascii")),
         b"midlet-description": (b"MIDlet-Description", APP_DESCRIPTION.encode("ascii")),
     }
+    if wide:
+        updates.update({key.lower().encode('ascii'): (key.encode('ascii'), value.encode('ascii'))
+                        for key, value in VIEWPORT_PROPERTIES.items()})
     result = []
     for line in attrs:
         key = line.split(b":", 1)[0].lower()
@@ -164,12 +174,17 @@ def retired_asset(name):
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 
 with zipfile.ZipFile(build/'preverified.jar') as code:
-    for name in ('Gunny-E6-Online-7922', 'Gunny-E72-2009-Online-7922'):
+    for profile, name in PROFILES.items():
+        wide = profile == '640x360'
+        scale = 1 if profile == 'e72' else 2
+        seed_name = PROFILES['e6'] if wide else name
         jar = downloads/(name+'.jar')
         temp = build/(name+'.jar')
-        overlays = {p.name:p.read_bytes() for p in (root/('assets2' if 'E6' in name else 'assets1')).iterdir() if p.is_file() and p.suffix in ('.png','.dat') and p.name!='tribal797-loading-bg.png' and not retired_asset(p.name)}
+        overlays = {p.name:p.read_bytes() for p in (root/('assets2' if scale == 2 else 'assets1')).iterdir() if p.is_file() and p.suffix in ('.png','.dat') and p.name!='tribal797-loading-bg.png' and not retired_asset(p.name)}
+        # Shared artwork stays at its native pixel density; profile 3 selects a separate 640x360 layout.
+        if wide: overlays["screen.dat"] = b"\x03"
         overlays.update(audio_assets)
-        seed = next((p for p in (jar, downloads/(name.replace('7922','7921')+'.jar'), downloads/(name.replace('7922','7920')+'.jar'), downloads/(name.replace('7922','7918')+'.jar'), downloads/(name.replace('7922','7917')+'.jar')) if p.is_file()), None)
+        seed = next((p for p in (jar, downloads/(seed_name+'.jar'), downloads/(name.replace('7922','7921')+'.jar'), downloads/(name.replace('7922','7920')+'.jar'), downloads/(name.replace('7922','7918')+'.jar'), downloads/(name.replace('7922','7917')+'.jar')) if p.is_file()), None)
         if seed is None:
             raise SystemExit('Missing handset asset seed: '+name)
         with zipfile.ZipFile(seed) as original, zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as output:
@@ -178,7 +193,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     continue
                 data = original.read(info.filename)
                 if info.filename.upper() == 'META-INF/MANIFEST.MF':
-                    data = repair_manifest(data)
+                    data = repair_manifest(data, wide)
                 output.writestr(info, data)
             for filename,data in overlays.items():
                 entry=zipfile.ZipInfo(filename,(2000,1,1,0,0,0));entry.create_system=0;entry.extra=b"";entry.flag_bits=0;entry.external_attr=0x20
@@ -200,7 +215,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
             if actual_audio != set(audio_assets) or any(candidate.read(n) != b for n,b in audio_assets.items()):
                 raise SystemExit('Missing, stale or duplicate soundtracks in '+str(temp))
             manifest = candidate.read('META-INF/MANIFEST.MF')
-            if repair_manifest(manifest) != manifest:
+            if repair_manifest(manifest, wide) != manifest:
                 raise SystemExit('Manifest normalization failed: '+str(temp))
             if 'GunnyMIDlet.class' not in candidate.namelist():
                 raise SystemExit('Missing GunnyMIDlet.class: '+str(temp))
@@ -209,7 +224,6 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     raise SystemExit('Missing wing/release class: '+required)
             if APP_VERSION.encode('ascii') not in candidate.read('GameRelease.class'):
                 raise SystemExit('Wrong GameRelease.class version')
-            scale = 2 if 'E6' in name else 1
             prop_assets = [('angel-bullet.png',512,128),('angel-impact.png',384,1024),('prop-heal.png',336,256),('prop-aegis.png',192,128),('prop-up-armor.png',384,384),('prop-up-power.png',384,384),('prop-nuclear-impact.png',480,480),('prop-nuclear-bullet.png',512,32)]
             prop_assets += [('kit-item'+str(i)+suffix+'.png',24,24) for i in range(7,16) for suffix in ('','-gray')]
             for asset,w,h in prop_assets:
@@ -231,7 +245,6 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 required = f'combat-title-{title}.png'
                 if required not in overlays or candidate.read(required) != overlays[required]:
                     raise SystemExit('Missing or stale combat title: '+required)
-            scale = 2 if 'E6' in name else 1
             for bot in range(14,len(re.findall(r'"[^"]*"',re.search(r'\bNAMES\s*=\s*\{(.*?)\};',(root/'src/BotRoster.java').read_text(encoding='utf-8'),re.S).group(1)))):
                 for prefix,w,h in [('bot-look-',1296,48),('bot-stand-',40,50)]:
                     asset = prefix+str(bot)+'.png'
@@ -292,7 +305,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 if entry.filename.endswith('.class') and installed.read(entry.filename)!=code.read(entry.filename):
                     raise SystemExit('Sai ma nguon trong JAR: '+str(jar))
         jad = downloads/(name+'.jad')
-        jad_seed = next((p for p in (jad, downloads/(name.replace('7922','7921')+'.jad'), downloads/(name.replace('7922','7920')+'.jad'), downloads/(name.replace('7922','7918')+'.jad'), downloads/(name.replace('7922','7917')+'.jad')) if p.is_file()), None)
+        jad_seed = next((p for p in (jad, downloads/(seed_name+'.jad'), downloads/(name.replace('7922','7921')+'.jad'), downloads/(name.replace('7922','7920')+'.jad'), downloads/(name.replace('7922','7918')+'.jad'), downloads/(name.replace('7922','7917')+'.jad')) if p.is_file()), None)
         if jad_seed is None:
             raise SystemExit('Missing handset JAD seed: '+name)
         text = jad_seed.read_text(encoding="utf-8").lstrip("\x00\r\n").replace(":22122", ":22123")
@@ -301,13 +314,16 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         text = upsert_prop_text(text, "MIDlet-Description", APP_DESCRIPTION)
         text = upsert_prop_text(text, "MIDlet-Jar-URL", name+".jar")
         text = upsert_prop_text(text, "MIDlet-Jar-Size", str(jar.stat().st_size))
+        if wide:
+            for key, value in VIEWPORT_PROPERTIES.items():
+                text = upsert_prop_text(text, key, value)
         jad.write_text(text, encoding='utf-8')
 if release_errors:
     raise SystemExit('CHUA cap nhat cac ban cai dang bi khoa: '+', '.join(release_errors))
-# Both installers have been rebuilt successfully. Check JAD/JAR pairs before
+# All installers have been rebuilt successfully. Check JAD/JAR pairs before
 # removing old release seeds. Never remove unrelated downloads or current files.
 release_suffix = APP_VERSION.replace('.', '')
-release_prefixes = ('Gunny-E6-Online-', 'Gunny-E72-2009-Online-')
+release_prefixes = tuple(stem.rsplit('-', 1)[0] + '-' for stem in PROFILES.values())
 for prefix in release_prefixes:
     stem = prefix + release_suffix
     current_jar = downloads / (stem + '.jar')
@@ -320,7 +336,7 @@ for prefix in release_prefixes:
             props.get('MIDlet-Version') != APP_VERSION):
         raise SystemExit('Invalid current JAD: ' + str(current_jad))
 
-old_release = re.compile(r'(?:Gunny-E6-Online-|Gunny-E72-2009-Online-)[0-9]+(?:-[A-Za-z0-9]+)*\.(?:jar|jad)')
+old_release = re.compile(r'(?:Gunny-E6-Online-|Gunny-E72-2009-Online-|Gunny-640x360-Online-)[0-9]+(?:-[A-Za-z0-9]+)*\.(?:jar|jad)')
 old_hashes = re.compile(r'Gunny-(?:[0-9]+(?:-[A-Za-z0-9]+)*|mapfill)-SHA256\.txt')
 current_files = {prefix + release_suffix + ext for prefix in release_prefixes for ext in ('.jar','.jad')}
 current_files.add(release_hashes.name)
@@ -335,9 +351,9 @@ for path in sorted(downloads.iterdir()):
         cleanup_errors.append(path.name)
 if cleanup_errors:
     raise SystemExit('Build OK, nhung chua xoa duoc file cu. Dong chuong trinh dang mo file va build lai: ' + ', '.join(cleanup_errors))
-print('Rebuilt and verified E72/E6 '+APP_VERSION+' JAR and JAD with canonical filenames.')
+print('Rebuilt and verified E72/E6/640x360 '+APP_VERSION+' JAR and JAD with canonical filenames.')
 
-# Release marker checked in Docker. Written only after both builds pass.
+# Release marker checked in Docker. Written only after all builds pass.
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]
 release_hashes.write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files).encode('ascii'))
 print('SHA256 release manifest: '+str(release_hashes))
