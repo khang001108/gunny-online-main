@@ -1,10 +1,11 @@
 /** Consumable angels: a selected item replaces this turn's shot. */
 final class AngelRules {
- static final int REVIVE=14,COUNT=8;
- static final int[] IDS={10,11,12,14,7,8,9,13},PRICES={50,50,50,100,50,50,100,50};
+ static final int REVIVE=14,COUNT=9;
+ static final int[] IDS={10,11,12,14,7,8,9,13,15},PRICES={50,50,50,100,50,50,100,50,-1};
  static final String[] SHORT_NAMES={"Thánh","Khiết","Sát","Hồi sinh"};
- static final String[] NAMES={"Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Thiên sứ hồi sinh","Xuyên giáp","Đảo gió","Nguyên tử","Khiên phòng hộ"};
+ static final String[] NAMES={"Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Thiên sứ hồi sinh","Xuyên giáp","Đảo gió","Nguyên tử","Khiên phòng hộ","Khiên Aegis"};
  static int index(int id){for(int i=0;i<COUNT;i++)if(IDS[i]==id)return i;return -1;}
+ static boolean buyable(int index){return index>=0&&index<COUNT&&PRICES[index]>=0;}
  static boolean stock(int id){return index(id)>=0;}
  static boolean is(int id){int index=index(id);return index>=0&&index<4;}
  static String description(int i){if(i>=4)return BattleProps.DETAILS[IDS[i]];return i==0?"Ném trúng: hồi 3.000 HP ngay và 3.000 HP ở lượt kế của người nhận. Tổng 2 lượt.":i==1?"Ném trúng: tạo giáp hấp thụ 1.000 sát thương, giữ đến khi hết giáp.":i==2?"Ném trúng: +1.000 sát thương trong lượt kế của người nhận.":"Ném trúng đồng đội đã ngã: hồi sinh với 75% HP tối đa.";}

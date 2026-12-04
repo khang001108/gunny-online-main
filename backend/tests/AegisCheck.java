@@ -1,0 +1,31 @@
+import java.io.*;import java.util.*;
+
+/** Projectile-count protection, recipient effects, timed armor and receipt-backed drops. */
+public final class AegisCheck {
+ static int checks;static void ok(boolean v,String why){if(!v)throw new AssertionError(why);checks++;}
+ static Battle fresh(){Battle b=BattlePropsCheck.fresh(AegisRules.ID);b.units[0].y=b.units[1].y=280;b.units[0].human=b.units[1].human=true;return b;}
+ static void hit(Battle b,int owner,int target,boolean freeze){Battle.Ball ball=new Battle.Ball();ball.owner=owner;ball.weapon=0;ball.damage=100;ball.radius=18;ball.x=b.units[target].x*256;ball.y=Battle.targetY(b.units[target])*256;ball.freeze=freeze;b.impact(ball);}
+ static void bad(Runnable r){try{r.run();throw new AssertionError("accepted forbidden action");}catch(IllegalArgumentException good){checks++;}}
+ public static void main(String[] args)throws Exception{
+  int wins=0;for(int roll=0;roll<100;roll++)for(int amount=0;amount<6;amount++){int n=AegisRules.drop(roll,amount);ok(roll<20?n==5+amount:n==0,"exact 20 percent and inclusive 5-10");if(n>0)wins++;}ok(wins==120,"20 of 100 chance outcomes");
+  Battle b=fresh();Battle.Unit u=b.units[0];u.angelCounts[8]=1;int hp=u.hp;ok(b.item(0)&&u.aegisHits==3&&u.angelCounts[8]==0&&u.aegisTicks==12,"one activation spends last item and starts native FX");
+  for(int turn=0;turn<4;turn++){b.beginTurn(1);b.beginTurn(0);}ok(u.aegisHits==3,"charges never expire on player turns");
+  b.beginTurn(1);ok(b.prop(0)&&b.prop(0)&&b.prop(1),"real multi-volley triple setup");
+  int received=0;for(int volley=0;volley<5;volley++){b.ballCount=0;b.emit();ok(b.ballCount==3,"three projectiles per volley");for(int ray=0;ray<3;ray++){Battle.Ball ball=b.balls[ray];ball.x=u.x*256;ball.y=Battle.targetY(u)*256;int before=u.hp;b.impact(ball);int shot=volley*3+ray;if(shot<3)ok(u.hp==before&&u.aegisHits==2-shot&&u.aegisGuard,"first three rays blocked individually");else{ok(u.hp<before&&u.aegisHits==0,"all later rays still deal damage");received++;}}}ok(received==12&&u.hp<hp,"not three player attacks or three volleys");
+  b=fresh();u=b.units[0];ok(b.item(0),"shield against frozen projectile");hit(b,1,0,true);ok(u.aegisHits==2&&u.freezeTurns==0,"blocked freeze bullet cannot freeze target");
+  Battle.Ball miss=new Battle.Ball();miss.owner=1;miss.damage=100;miss.radius=5;miss.x=550*256;miss.y=40*256;b.impact(miss);ok(u.aegisHits==2,"miss never consumes a charge");
+  b=fresh();u=b.units[0];u.kit[0]=13;ok(b.item(0)&&u.armorBuff==1000&&u.armorTurns==2,"protection shield grants 1000 defense");b.beginTurn(1);ok(u.armorBuff==1000&&u.armorTurns==2,"other player's turn does not shorten buff");b.beginTurn(0);ok(u.armorBuff==1000&&u.armorTurns==1,"next own turn retains armor");b.beginTurn(1);b.beginTurn(0);ok(u.armorBuff==0&&u.armorTurns==0,"expires before second following own turn");
+  b=AngelRulesCheck.fresh(11);AngelRulesCheck.hit(b,11,2);u=b.units[2];ok(u.angelShield==1000&&u.lastBuff==22&&u.flashTicks==36,"UP Armor on actual recipient");AngelRulesCheck.hit(b,12,3);ok(b.units[3].angelSlay==1&&b.units[3].lastBuff==23&&b.units[3].flashTicks==36,"UP Power on actual recipient");
+  u.aegisHits=2;u.aegisTicks=9;u.aegisGuard=true;u.armorBuff=1000;u.armorItem=13;u.armorTurns=1;
+  var bytes=new ByteArrayOutputStream();BattleProps.write(new DataOutputStream(bytes),b);Battle restored=AngelRulesCheck.fresh(11);restored.blastCount=b.blastCount;for(int i=0;i<restored.blastCount;i++)restored.blasts[i]=new Battle.Blast();var input=new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));BattleProps.read(input,restored);var v=restored.units[2];ok(input.available()==0&&v.aegisHits==2&&v.aegisTicks==9&&v.aegisGuard&&v.armorTurns==1&&v.armorBuff==1000&&v.angelShield==1000,"snapshot preserves charges, native FX, pool and timed armor");
+  var store=new CloudStore.Memory();store.register("aegis@local.test","test-password-123","Aegis");var p=store.profile(store.login("aegis@local.test","test-password-123").userId);p.shoppingMoney=9999;bad(()->store.angels(p.id,"buy",8,1,"no-sale"));ok(p.shoppingMoney==9999&&p.angelCounts[8]==0,"cannot purchase dungeon-only item even directly");
+  p.vipTickets=2;store.giftOpen(p.id,2,"vip");store.giftOpen(p.id,0,"level");ok(p.angelCounts[8]==0,"VIP and level chests never grant Aegis");
+  p.giftBags=2000;store.rewardRandom.setSeed(4422);int drops=0,total=0;
+  for(int i=0;i<1000;i++){int[] reward=store.giftOpen(p.id,1,"one-"+i);int before=p.angelCounts[8];for(int k=0;k<reward.length;k+=2)if(reward[k]==19){ok(reward[k+1]>=5&&reward[k+1]<=10,"single chest quantity bounds");drops++;total+=reward[k+1];}ok(Arrays.equals(reward,store.giftOpen(p.id,1,"one-"+i))&&p.angelCounts[8]==before,"same gift receipt never duplicates Aegis");}
+  ok(drops>150&&drops<250&&total==p.angelCounts[8],"drop rate sanity and exact stock grant");int before=p.angelCounts[8];var bulk=store.giftOpenMany(p.id,1,500,"batch");int gained=0;for(int i=0;i<bulk.length;i+=2)if(bulk[i]==19)gained=bulk[i+1];ok(p.angelCounts[8]==before+gained&&gained>0,"bulk rolls every individual bag");store.giftOpenMany(p.id,1,500,"batch");ok(p.angelCounts[8]==before+gained,"bulk retry does not duplicate");bad(()->store.giftOpenMany(p.id,1,501,"batch"));int stock=p.angelCounts[8];store.angelDebit(p.id,8,"aegis-use");store.angelDebit(p.id,8,"aegis-use");ok(p.angelCounts[8]==stock-1,"using Aegis spends exactly one");
+  b=fresh();u=b.units[0];u.kit[0]=13;ok(b.item(0),"activate protection shield for Guard");int beforeHp=u.hp;hit(b,1,0,false);ok(u.guardTicks==30&&u.hp<beforeHp,"protection shield Guard accompanies real damage");
+  var guardBytes=new ByteArrayOutputStream();BattleProps.write(new DataOutputStream(guardBytes),b);Battle guardCopy=fresh();guardCopy.blastCount=b.blastCount;for(int i=0;i<guardCopy.blastCount;i++)guardCopy.blasts[i]=new Battle.Blast();BattleProps.read(new DataInputStream(new ByteArrayInputStream(guardBytes.toByteArray())),guardCopy);ok(guardCopy.units[0].guardTicks==30,"network trailer preserves protection Guard");for(int i=0;i<30;i++)guardCopy.tickVisuals();ok(guardCopy.units[0].guardTicks==0,"Guard naturally expires after animation");
+  b.start(true);ok(b.units[0].aegisHits==0&&b.units[2].armorTurns==0,"new battle clears shields");
+  System.out.println("PASS AegisCheck: "+checks+" checks; "+drops+"/1000 chest drops");
+ }
+}

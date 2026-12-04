@@ -11,7 +11,7 @@ public final class CountedPropsCheck {
    Battle b=fresh(9);b.units[0].rage=100;ok(b.prop(prop)&&!b.item(0)&&b.units[0].angelCounts[6]==3,"every ordinary buff blocks nuclear without stock debit");
    b=fresh(9);b.units[0].rage=100;ok(b.item(0),"nuclear activates alone");int energy=b.units[0].energy;ok(!b.prop(prop)&&b.units[0].energy==energy,"nuclear blocks buffs in reverse order");
   }
-  for(int id:new int[]{7,8,13}){Battle b=fresh(id);b.units[0].angelCounts[AngelRules.index(id)]=1;ok(b.item(0)&&b.units[0].angelCounts[AngelRules.index(id)]==0&&b.units[0].itemUsed==1,"last immediate item is applied and spent exactly once");ok(id==7?b.piercingShot:id==8?b.wind==-17:b.units[0].armorBuff==250,"last-item effect is not rejected after debit");}
+  for(int id:new int[]{7,8,13}){Battle b=fresh(id);b.units[0].angelCounts[AngelRules.index(id)]=1;ok(b.item(0)&&b.units[0].angelCounts[AngelRules.index(id)]==0&&b.units[0].itemUsed==1,"last immediate item is applied and spent exactly once");ok(id==7?b.piercingShot:id==8?b.wind==-17:b.units[0].armorBuff==1000,"last-item effect is not rejected after debit");}
   for(int item=0;item<15;item++)if(BattleProps.valid(item)&&item!=9){
    Battle b=fresh(9);b.units[0].kit[1]=item;b.units[0].rage=0;ok(b.item(1)&&!b.item(0),"every loadout item blocks nuclear");
    b=fresh(9);b.units[0].kit[1]=item;ok(b.item(0)&&!b.item(1),"nuclear blocks every other loadout item");

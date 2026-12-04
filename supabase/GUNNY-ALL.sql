@@ -1761,6 +1761,7 @@ begin
  when 3 then update public.profiles set shopping_money=999999,coins=999999 where id=p_user;
  when 4 then update public.profiles set test_god=p_enabled where id=p_user;
  when 10 then update public.profiles set owned=owned|1048511 where id=p_user;
+ when 11 then update public.profiles set angel_counts=(select array_agg(greatest(counts.n,999) order by counts.idx) from unnest(angel_counts) with ordinality as counts(n,idx)) where id=p_user;
  else raise exception 'Invalid test cheat';end case;
 end;$$;
 
@@ -2135,7 +2136,7 @@ grant select on public.gunny_craft_receipts to service_role;
 create or replace function public.gunny_gift_open_many(p_user uuid,p_type integer,p_quantity integer,p_key text,p_config jsonb)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare p public.profiles%rowtype;prior public.gunny_gift_receipts%rowtype;result jsonb;rewards jsonb:='[]'::jsonb;
- k text:='many:'||p_key;lo integer;hi integer;chance integer;stone bigint:=0;cards bigint[]:=array_fill(0::bigint,array[9]);i integer;
+ k text:='many:'||p_key;lo integer;hi integer;chance integer;stone bigint:=0;aegis bigint:=0;cards bigint[]:=array_fill(0::bigint,array[9]);i integer;
 begin
  if p_key is null or length(p_key) not between 1 and 110 or p_type is null or p_type not in(1,2) or p_quantity is null or p_quantity not between 1 and 999999 then raise exception 'Invalid gift quantity';end if;
  select * into strict p from public.profiles where id=p_user for update;
@@ -2146,10 +2147,11 @@ begin
   lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;chance:=(p_config->>'vipChance')::integer;
   if lo is null or hi is null or chance is null or lo<1 or hi<lo or hi>300 or chance not between 0 and 100 then raise exception 'Invalid gift config';end if;
   if p.craft_stones[1]::bigint+lo::bigint*p_quantity>999999 then raise exception 'Gift inventory full';end if;
-  with rolls as materialized(select lo+floor(random()*(hi-lo+1))::integer s,case when random()*100<chance then 1+floor(random()*9)::integer else 0 end c from generate_series(1,p_quantity))
-  select sum(s),array[count(*) filter(where c=1),count(*) filter(where c=2),count(*) filter(where c=3),count(*) filter(where c=4),count(*) filter(where c=5),count(*) filter(where c=6),count(*) filter(where c=7),count(*) filter(where c=8),count(*) filter(where c=9)] into stone,cards from rolls;
+  with rolls as materialized(select lo+floor(random()*(hi-lo+1))::integer s,case when random()*100<chance then 1+floor(random()*9)::integer else 0 end c,case when random()<0.20 then 5+floor(random()*6)::integer else 0 end a from generate_series(1,p_quantity))
+  select sum(s),sum(a),array[count(*) filter(where c=1),count(*) filter(where c=2),count(*) filter(where c=3),count(*) filter(where c=4),count(*) filter(where c=5),count(*) filter(where c=6),count(*) filter(where c=7),count(*) filter(where c=8),count(*) filter(where c=9)] into stone,aegis,cards from rolls;
   if p.craft_stones[1]::bigint+stone>999999 then raise exception 'Gift inventory full';end if;
-  rewards:=jsonb_build_array(jsonb_build_array(3,stone));
+  if p.angel_counts[9]::bigint+aegis>999999 then raise exception 'Aegis inventory full; gifts not consumed';end if;
+  rewards:=jsonb_build_array(jsonb_build_array(3,stone));if aegis>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(19,aegis));end if;
  else
   if p.vip_tickets<p_quantity then raise exception 'Not enough VIP tickets';end if;cards[1]:=p_quantity;
  end if;
@@ -2157,7 +2159,7 @@ begin
   if p.vip_cards[i]::bigint+cards[i]>999999 then raise exception 'VIP inventory full';end if;
   p.vip_cards[i]:=p.vip_cards[i]+cards[i];if cards[i]>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(9+i,cards[i]));end if;
  end loop;
- update public.profiles set gift_bags=gift_bags-case when p_type=1 then p_quantity else 0 end,vip_tickets=vip_tickets-case when p_type=2 then p_quantity else 0 end,craft_stones[1]=craft_stones[1]+stone,vip_cards=p.vip_cards where id=p_user;
+ update public.profiles set gift_bags=gift_bags-case when p_type=1 then p_quantity else 0 end,vip_tickets=vip_tickets-case when p_type=2 then p_quantity else 0 end,craft_stones[1]=craft_stones[1]+stone,vip_cards=p.vip_cards,angel_counts[9]=angel_counts[9]+aegis::integer where id=p_user;
  result:=jsonb_build_object('quantity',p_quantity,'rewards',rewards);insert into public.gunny_gift_receipts(user_id,request_key,item_type,result)values(p_user,k,p_type,result);return result;
 end $$;
 
@@ -3336,11 +3338,12 @@ grant execute on function public.gunny_checkout_male_suits(uuid,integer,integer[
 NOTIFY pgrst,'reload schema';
 
 -- Counted angel consumables. Existing wallets and inventories are preserved.
-alter table public.profiles add column if not exists angel_counts integer[] not null default array[0,0,0,0,0,0,0,0];
+alter table public.profiles add column if not exists angel_counts integer[] not null default array[0,0,0,0,0,0,0,0,0];
 alter table public.profiles drop constraint if exists profiles_angel_counts_check;
-alter table public.profiles alter column angel_counts set default array[0,0,0,0,0,0,0,0];
-update public.profiles set angel_counts=angel_counts||array[0,0,0,0] where cardinality(angel_counts)=4;
-alter table public.profiles add constraint profiles_angel_counts_check check(cardinality(angel_counts)=8 and array_position(angel_counts,null) is null and 0<=all(angel_counts) and 999999>=all(angel_counts));
+alter table public.profiles alter column angel_counts set default array[0,0,0,0,0,0,0,0,0];
+update public.profiles set angel_counts=angel_counts||array[0,0,0,0,0] where cardinality(angel_counts)=4;
+update public.profiles set angel_counts=angel_counts||array[0] where cardinality(angel_counts)=8;
+alter table public.profiles add constraint profiles_angel_counts_check check(cardinality(angel_counts)=9 and array_ndims(angel_counts)=1 and array_lower(angel_counts,1)=1 and array_position(angel_counts,null) is null and 0<=all(angel_counts) and 999999>=all(angel_counts));
 create table if not exists public.gunny_angel_receipts(user_id uuid not null references public.profiles(id),request_key text not null,operation text not null,item integer not null,primary key(user_id,request_key));
 alter table public.gunny_angel_receipts enable row level security;
 revoke all on public.gunny_angel_receipts from public,anon,authenticated;
@@ -3350,7 +3353,7 @@ create or replace function public.gunny_angels(p_user uuid,p_op text,p_item inte
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare p public.profiles%rowtype;prior public.gunny_angel_receipts%rowtype;price integer;i integer:=p_item+1;
 begin
- if p_item is null or p_op is null or p_item not between 0 and 7 or p_quantity is null or p_quantity not between 1 and 1000 or (p_op='consume' and p_quantity<>1) or p_op not in ('buy','consume') or p_key is null or length(p_key) not between 1 and 120 then raise exception 'Invalid angel request';end if;
+ if p_item is null or p_op is null or p_item not between 0 and 8 or p_quantity is null or p_quantity not between 1 and 1000 or (p_op='consume' and p_quantity<>1) or p_op not in ('buy','consume') or p_key is null or length(p_key) not between 1 and 120 then raise exception 'Invalid angel request';end if;
  select * into strict p from public.profiles where id=p_user for update;
  select * into prior from public.gunny_angel_receipts where user_id=p_user and request_key=p_key;
  if found then
@@ -3358,6 +3361,7 @@ begin
   return jsonb_build_object('counts',p.angel_counts,'money',p.shopping_money);
  end if;
  if p_op='buy' then
+  if p_item=8 then raise exception 'Aegis is dungeon-gift only; not for sale';end if;
   price:=(array[50,50,50,100,50,50,100,50])[i]*p_quantity;
   if p.shopping_money<price or p.angel_counts[i]>999999-p_quantity then raise exception 'Insufficient coins or angel bag full';end if;
   p.shopping_money:=p.shopping_money-price;p.angel_counts[i]:=p.angel_counts[i]+p_quantity;

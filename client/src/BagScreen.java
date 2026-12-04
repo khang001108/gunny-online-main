@@ -410,7 +410,7 @@ final class BagScreen {
     }
 
     void drawInfo() {
-        if(infoKind==ANGEL_KIND){c.tooltip.goods(AngelRules.NAMES[infoItem],"Đạo cụ trận",AngelRules.description(infoItem)+"\nCó: "+c.angels.count(infoItem)+". Chọn ở phòng trận; mỗi lần ném tiêu hao 1.",box(focus));return;}
+        if(infoKind==ANGEL_KIND){c.tooltip.goods(AngelRules.NAMES[infoItem],"Đạo cụ trận",AngelRules.description(infoItem)+"\nCó: "+c.angels.count(infoItem)+". Chọn ở phòng trận; mỗi lần sử dụng tiêu hao 1.",box(focus));return;}
         if (infoKind == QUEST_GIFT_KIND) {
             c.tooltip.goods(c.quests.gifts.name(infoItem), "Quà nhiệm vụ", c.quests.gifts.description(infoItem),
                     box(focus));

@@ -662,6 +662,7 @@ final class RoomLoadout {
     }
 
     void use(int slot) {
+        if(c.quests.lab.active)c.quests.lab.refill();
         if (slot < 0 || slot >= 3)
             return;
         if (!c.isLocalTurn() || c.freeCamera) {
@@ -693,6 +694,7 @@ final class RoomLoadout {
         else {
             boolean angel=AngelRules.stock(id);int index=AngelRules.index(id);
             if(angel&&(!c.game.input()||c.game.charging)){c.message("Chờ đến lúc có thể dùng đạo cụ.");return;}
+            if(c.quests.lab.active)c.quests.lab.beforeItem(id);
             if(!c.game.item(slot)){c.message("Đạo cụ chưa thể sử dụng lúc này");}
             else if(AngelRules.is(id))c.message("Chỉnh góc, giữ và thả phím bắn để ném Thiên sứ.");
         }

@@ -9,7 +9,7 @@ public final class BattlePropsCheck {
  public static void main(String[] args)throws Exception{
   ok(Battle.EMPTY_ITEM==6,"persisted empty slot keeps ID 6");
   for(int a=0;a<18;a++)for(int b=0;b<18;b++)for(int c=0;c<18;c++){
-   boolean valid=a<15&&b<15&&c<15&&(a==6||a!=b&&a!=c)&&(b==6||b!=c);
+   boolean valid=a<16&&b<16&&c<16&&(a==6||a!=b&&a!=c)&&(b==6||b!=c);
    ok(Battle.validKit(a,b,c)==valid,"kit validity and duplicate rejection");
   }
   for(int n=0;n<BattleProps.availableCount();n++){int id=BattleProps.availableId(n);ok(BattleProps.valid(id)&&id!=6&&BattleProps.availableIndex(id)==n,"all visible items, no empty slot in list");}
@@ -21,7 +21,7 @@ public final class BattlePropsCheck {
    b.start(true);ok(u.itemUsed==0&&u.armorBuff==0&&u.attackBuff==0&&!b.piercingShot&&!b.nuclearShot,"match resets every new buff");
   }
   Battle b=fresh(8);int strength=Math.abs(b.wind);ok(b.item(0)&&b.wind==-17&&Math.abs(b.wind)==strength&&b.lastWind==17,"reverse wind preserves strength");b=fresh(8);b.wind=0;ok(!b.item(0)&&b.units[0].energy==600,"calm wind does not consume item");
-  b=fresh(13);b.units[0].kit[1]=11;ok(b.item(0)&&b.units[0].armorBuff==250&&!b.item(1)&&(b.units[0].itemUsed&2)==0,"shield blocks angel in same turn");b=fresh(11);b.units[0].kit[1]=13;ok(b.item(0)&&!b.item(1)&&(b.units[0].itemUsed&2)==0,"angel blocks shield in same turn");
+  b=fresh(13);b.units[0].kit[1]=11;ok(b.item(0)&&b.units[0].armorBuff==1000&&!b.item(1)&&(b.units[0].itemUsed&2)==0,"shield blocks angel in same turn");b=fresh(11);b.units[0].kit[1]=13;ok(b.item(0)&&!b.item(1)&&(b.units[0].itemUsed&2)==0,"angel blocks shield in same turn");
   for(int angel=10;angel<=12;angel++){
    for(int prop=0;prop<=5;prop++){
     b=fresh(angel);b.units[0].hp=1000;b.units[0].rage=100;
@@ -48,7 +48,7 @@ public final class BattlePropsCheck {
   var bytes=new ByteArrayOutputStream();BattleProps.write(new DataOutputStream(bytes),b);Battle restored=fresh(0);restored.ballCount=1;restored.balls[0]=new Battle.Ball();restored.blastCount=1;restored.blasts[0]=new Battle.Blast();var in=new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));BattleProps.read(in,restored);
   ok(in.available()==0&&restored.nuclearShot&&restored.piercingShot&&restored.balls[0].nuclear&&restored.balls[0].pierce&&restored.blasts[0].nuclear&&restored.units[1].armorBuff==1000,"wire round trip preserves statuses and effect types");
   byte[] truncated=bytes.toByteArray();boolean rejected=false;try{BattleProps.read(new DataInputStream(new ByteArrayInputStream(truncated,0,truncated.length-1)),restored);}catch(IOException expected){rejected=true;}ok(rejected,"truncated trailer rejected");
-  ok(GameRelease.EPOCH==77&&!GameRelease.accepts(0x474e5976),"old client cannot silently decode new snapshots");
+  ok(GameRelease.EPOCH==79&&!GameRelease.accepts(0x474e5978),"old client cannot silently decode new snapshots");
   for(int i=0;i<BotRoster.COUNT;i++){int[] kit={BotRoster.item(i,0),BotRoster.item(i,1),BotRoster.item(i,2)};ok(Battle.validKit(kit),"every bot retains a valid distinct kit");}
   System.out.println("PASS BattlePropsCheck: "+checks+" checks");
  }

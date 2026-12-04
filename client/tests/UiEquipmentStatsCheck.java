@@ -27,6 +27,6 @@ public final class UiEquipmentStatsCheck {
     for(int i=0;i<c.net.count;i++){var u=c.game.units[i];int[] actual={u.attackBonus,u.defense,u.luck,u.maxHp,u.maxEnergy,u.wingHp};ok(Arrays.equals(actual,expected[i]),"client battle matches authoritative server including wings");ItemRules.stats(u,c.net.wornMasks[i]);actual=new int[]{u.attackBonus,u.defense,u.luck,u.maxHp,u.maxEnergy,u.wingHp};ok(Arrays.equals(actual,expected[i]),"prediction recomputes the same stats after snapshot");}
    }
   }
-  ok(GameRelease.EPOCH==77,"shipped new release");c.stop();System.out.println("PASS UiEquipmentStatsCheck: "+checks+" checks at scale "+scale);System.exit(0);
+  ok(GameRelease.EPOCH==79,"shipped new release");c.stop();System.out.println("PASS UiEquipmentStatsCheck: "+checks+" checks at scale "+scale);System.exit(0);
  }
 }

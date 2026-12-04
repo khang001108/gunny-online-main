@@ -2,7 +2,7 @@ import java.io.*;
 final class AngelServer {
  static void write(DataOutputStream out,CloudStore.Profile p)throws IOException{for(int n:p.angelCounts)out.writeInt(n);out.writeInt(p.shoppingMoney);}
  static void handle(GunnyServer server,GunnyServer.Session s,String op,DataInputStream in,DataOutputStream out)throws Exception{
-  if(op.equals("angelbuy")){if(s.room!=0)throw new IllegalArgumentException("Mua Thiên sứ ở sảnh trước khi vào phòng.");int i=in.readUnsignedByte(),quantity=in.readUnsignedShort();String key=in.readUTF();s.profile=server.store.angels(s.id,"buy",i,quantity,key);}else s.profile=server.store.profile(s.id);
+  if(op.equals("angelbuy")){if(s.room!=0)throw new IllegalArgumentException("Mua Thiên sứ ở sảnh trước khi vào phòng.");int i=in.readUnsignedByte(),quantity=in.readUnsignedShort();String key=in.readUTF();if(!AngelRules.buyable(i))throw new IllegalArgumentException("Khiên Aegis chỉ nhận từ Túi quà phó bản.");s.profile=server.store.angels(s.id,"buy",i,quantity,key);}else s.profile=server.store.profile(s.id);
   write(out,s.profile);
  }
  static void bind(Battle.Unit u,CloudStore.Profile p){for(int i=0;i<AngelRules.COUNT;i++)u.angelCounts[i]=p.angelCounts[i];}

@@ -145,13 +145,13 @@ final class Battle {
     }
     static final int[] SIN=new int[91];
     static {for(int i=0;i<=90;i++)SIN[i]=(int)(Math.sin(i*Math.PI/180)*1024);}
-    static final int[] ITEM_COST={50,150,170,150,120,120,0,90,50,110,150,150,150,100,150};
-    static final String[] ITEM_NAMES={"Tàng hình","Đạn băng","Hồi máu nhóm","Tàng hình nhóm","Dẫn đường","Kích nộ","Ô trống","Xuyên giáp","Đảo gió","Nguyên tử","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Khiên phòng hộ","Thiên sứ hồi sinh"};
+    static final int[] ITEM_COST={50,150,170,150,120,120,0,90,50,110,150,150,150,100,150,100};
+    static final String[] ITEM_NAMES={"Tàng hình","Đạn băng","Hồi máu nhóm","Tàng hình nhóm","Dẫn đường","Kích nộ","Ô trống","Xuyên giáp","Đảo gió","Nguyên tử","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Khiên phòng hộ","Thiên sứ hồi sinh","Khiên Aegis"};
     static final int EMPTY_ITEM=6;
     static boolean validKit(int a,int b,int c){return (a==EMPTY_ITEM||BattleProps.valid(a))&&(b==EMPTY_ITEM||BattleProps.valid(b))&&(c==EMPTY_ITEM||BattleProps.valid(c))&&(a==EMPTY_ITEM||a!=b&&a!=c)&&(b==EMPTY_ITEM||b!=c);}
     static boolean validKit(int[] kit){return kit!=null&&kit.length==3&&validKit(kit[0],kit[1],kit[2]);}
     static final class Unit {
-        final int[] angelCounts=new int[AngelRules.COUNT];int angelHolding,angelShield,angelHoly,angelSlay;boolean angelSlayActive;int armorBuff,attackBuff,armorItem,propHeal;int clothBase=-1,hatDefense=-1,glassLuck=-1,suitBase=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
+        final int[] angelCounts=new int[AngelRules.COUNT];int angelHolding,angelShield,angelHoly,angelSlay;boolean angelSlayActive;int armorBuff,armorTurns,attackBuff,armorItem,propHeal,aegisHits,aegisTicks,guardTicks;boolean aegisGuard;int clothBase=-1,hatDefense=-1,glassLuck=-1,suitBase=-1;int wingHp;final int[] weaponForge=new int[WeaponCatalog.COUNT];int forgeWeaponBonus;int npc;int maxHp=MAXHP,maxEnergy=240,attackBonus,defense,luck,experience,forgeAttack,forgeDefense,forgeLuck,wornMask=3;boolean god,statsEnabled;final int[] kit={0,1,2};int itemUsed,frozen,freezeTurns,invisible,flyCooldown;boolean assist,flightAim;int team,botStyle=-1;boolean human;int x,y,vy,hp=MAXHP,energy=240,rage,angle=45,power=60,face=1,walk,weapon,attackTicks,slope,heals=5,deathX,deathY,lastPower=-1,pendingPower=-1,flashTicks,landingTicks,lastBuff;boolean dead;}
     static final class Ball {int x,y,vx,vy,owner,age,damage,radius,weapon;int sulanVictim=-1;int angel;boolean guided,freeze,fly,homing,powered,pierce,nuclear;int titleAction,titleRay=-1,titleVolley=-1,titleHits,titleLaunchVx,launchSerial=-1;boolean titleResolved;}
     static final class Blast {int angel;boolean freeze,powered,nuclear;int x,y,radius,time,damage,owner,weapon;}
     Battle(Ground ground){this.ground=ground;for(int i=0;i<units.length;i++)units[i]=new Unit();}
@@ -265,7 +265,7 @@ final class Battle {
     void fire(){if(!input())return;int shotItem=angelShot>0?angelShot:nuclearShot?BattleProps.NUCLEAR:0;if(shotItem>0&&!angelFired){int index=AngelRules.index(shotItem);if(units[active].angelCounts[index]<1||angelSpending!=null&&!angelSpending.consume(active,shotItem))return;units[active].angelCounts[index]--;angelFired=true;}refreshAim(units[active]);if(combatObserver!=null)combatObserver.fire();if(shotObserver!=null)shotObserver.beforeShot();charging=false;units[active].pendingPower=units[active].power;sequentialAttack=extra>0;bursts=1+extra;burstDelay=angelShot>0||freezeShot||isThrown(units[active].weapon)?THROW_WINDUP:0;if(pow)units[active].rage=0;else units[active].rage=Math.min(100,units[active].rage+10);}
     void pass(){if(input()){next();}}
     void tickVisuals(){
-        for(int i=0;i<unitCount;i++){if(units[i].attackTicks>0)units[i].attackTicks--;if(units[i].flashTicks>0)units[i].flashTicks--;if(units[i].landingTicks>0)units[i].landingTicks--;}
+        for(int i=0;i<unitCount;i++){if(units[i].attackTicks>0)units[i].attackTicks--;if(units[i].flashTicks>0)units[i].flashTicks--;if(units[i].landingTicks>0)units[i].landingTicks--;if(units[i].aegisTicks>0)units[i].aegisTicks--;if(units[i].guardTicks>0)units[i].guardTicks--;}
         for(int i=damagePopupCount-1;i>=0;i--)if(++damagePopups[i].age>=42){for(int j=i+1;j<damagePopupCount;j++)damagePopups[j-1]=damagePopups[j];damagePopups[--damagePopupCount]=null;}
         for(int i=blastCount-1;i>=0;i--){blasts[i].time++;if(blasts[i].time>24){blasts[i]=blasts[--blastCount];blasts[blastCount]=null;}}
     }
@@ -383,7 +383,7 @@ final class Battle {
         int x=b.x/256,y=b.y/256;
         if(b.angel>0){AngelRules.impact(this,b);return;}
         if(b.fly){int surface=ground.surface(x,Math.max(0,y-18));if(surface<H&&x>12&&x<W-12){units[b.owner].x=x;units[b.owner].y=surface;units[b.owner].vy=0;units[b.owner].landingTicks=32;if(SulanRules.active(this))SulanRules.updateFacing(this);}return;}
-        if(b.freeze){if(SulanRules.active(this))SulanRules.extinguish(this,x,y);Blast ice=new Blast();ice.freeze=true;ice.x=x;ice.y=y;ice.weapon=b.weapon;if(blastCount<blasts.length)blasts[blastCount++]=ice;for(int i=0;i<unitCount;i++){Unit u=units[i];int dx=x-u.x,dy=y-targetY(u);if(u.hp>0&&!ally(b.owner,i)&&dx*dx+dy*dy<31*31){u.freezeTurns=2;u.frozen=1;}}hitSerial++;return;}
+        if(b.freeze){if(SulanRules.active(this))SulanRules.extinguish(this,x,y);Blast ice=new Blast();ice.freeze=true;ice.x=x;ice.y=y;ice.weapon=b.weapon;if(blastCount<blasts.length)blasts[blastCount++]=ice;for(int i=0;i<unitCount;i++){Unit u=units[i];int dx=x-u.x,dy=y-targetY(u);if(u.hp>0&&!ally(b.owner,i)&&dx*dx+dy*dy<31*31){if(AegisRules.block(u))continue;u.freezeTurns=2;u.frozen=1;}}hitSerial++;return;}
         trackProjectile(b);
         // HF29: a Sulan party salvo assigns one or more missiles to every living player.
         // Apply that missile once to its assigned victim; no collateral double-hit on nearby allies.
@@ -394,6 +394,7 @@ final class Battle {
         for(int i=0;i<unitCount;i++){
             Unit u=units[i];int dx=x-u.x,dy=y-targetY(u),dist=dx*dx+dy*dy,r=b.radius+(u.npc==3?45:23);
             if(u.hp>0&&(assigned>=0?i==assigned:dist<r*r)&&!(TribalRules.active(this)&&units[b.owner].npc>0&&u.team==units[b.owner].team)){
+                if(b.damage>0&&AegisRules.block(u))continue;
                 int damage=assigned>=0?b.damage:b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;
                 boolean special=CombatBalance.special(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial);
                 damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial,b.pierce);
@@ -401,7 +402,7 @@ final class Battle {
                 if(u.god)damage=0;
                 if(lightBotDamage(b.owner,i))damage=Math.min(60,Math.max(1,damage/10));
                 if(u.freezeTurns>0){u.freezeTurns=u.frozen=0;damage=damage/2;}
-                damage=CombatBalance.limitTurnDamage(this,b.owner,i,damage);damage=AngelRules.absorb(u,damage);
+                damage=CombatBalance.limitTurnDamage(this,b.owner,i,damage);BattleProps.guard(u,damage);damage=AngelRules.absorb(u,damage);
                 int hpBefore=u.hp;int received=Math.min(u.hp,damage);u.hp=Math.max(0,u.hp-damage);
                 if(SulanRules.active(this))SulanRules.hit(this,i,received);
                 if(u.hp>0&&u.npc>=4){u.flashTicks=24;u.lastBuff=0;}
@@ -507,7 +508,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(u.weapon)+u.attackBonus),target=enemyOf(active);
                 boolean special=CombatBalance.special(this,active,target,raw,enemy.x,enemy.y,0);
                 int hit=CombatBalance.damage(this,active,target,raw,enemy.x,enemy.y,0);
-                int hpBefore=enemy.hp;hit=AngelRules.absorb(enemy,hit);enemy.hp=Math.max(0,enemy.hp-hit);
+                int hpBefore=enemy.hp;BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);enemy.hp=Math.max(0,enemy.hp-hit);
                 showDamage(enemy,hit,special);
                 if(combatObserver!=null)combatObserver.strike(active,target,Math.min(hpBefore,hit),special,hpBefore);
                 damage[active]+=hit;
@@ -542,7 +543,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(ant.weapon)+ant.attackBonus);
                 boolean special=CombatBalance.special(this,i,target,raw,enemy.x,enemy.y,0);
                 int hit=Math.min(enemy.hp,CombatBalance.damage(this,i,target,raw,enemy.x,enemy.y,0));
-                hit=AngelRules.absorb(enemy,hit);int hpBefore=enemy.hp;enemy.hp-=hit;showDamage(enemy,hit,special);damage[i]+=hit;
+                BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);int hpBefore=enemy.hp;enemy.hp-=hit;showDamage(enemy,hit,special);damage[i]+=hit;
                 if(combatObserver!=null)combatObserver.strike(i,target,hit,special,hpBefore);
                 if(enemy.hp==0)kills[i]++;
             }

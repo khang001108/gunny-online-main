@@ -168,6 +168,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     final Image[] versusPortrait = new Image[6];
 
     boolean isLocalTurn() {
+        if(quests.lab.active)return true;
         if (onlineBattle())
             return net.localTurn();
         return game.teams ? game.humanTurn() : game.active == 0;
@@ -1200,7 +1201,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Offline test switches never use the server's account flags.
     boolean offlineGod;
     final OfflineVip offlineVip = new OfflineVip();
-    static final int CHEAT_TOP=44, CHEAT_STEP=24, CHEAT_HEIGHT=21;
+    static final int CHEAT_TOP=44, CHEAT_STEP=21, CHEAT_HEIGHT=19;
     boolean cheatAllowed(){return !offlineTest&&!quests.practice.active&&(onlineAccount()?economy.testCheats:entry.offline&&hasProfile);}
     void openCheats() {
         if(!cheatAllowed()){message(onlineAccount()?"Admin chưa bật cheat hoặc đang luyện tập":"Vào nhân vật Offline trước khi dùng cheat");return;}
@@ -1241,14 +1242,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             if(returnMode!=1||game.active!=0||!game.input()||game.pow){message("Chỉ nạp BPOW khi đến lượt của bạn");return;}
             game.units[0].rage=100;break;
         case 6:for(int i=0;i<WeaponCatalog.COUNT;i++)if(WeaponCatalog.valid(i))owned|=1<<i;saveSettings();bag.list();break;
+        case 7:angels.load();int[] oldCounts=new int[AngelRules.COUNT];System.arraycopy(angels.offline,0,oldCounts,0,oldCounts.length);for(int i=0;i<AngelRules.COUNT;i++)angels.offline[i]=Math.max(999,angels.offline[i]);if(!angels.save(false,shoppingMoney,shoppingMoney)){System.arraycopy(oldCounts,0,angels.offline,0,oldCounts.length);return;}for(int a=0;a<game.unitCount;a++)if(a==0||game.units[a].human)for(int i=0;i<AngelRules.COUNT;i++)game.units[a].angelCounts[i]=angels.offline[i];bag.list();break;
         default:return;
         }
         message("Đã áp dụng cheat Offline");
     }
-    int cheatOptions(){return 7;}
+    int cheatOptions(){return 8;}
     void drawCheats(){
         panel(30,24,260,208);center(onlineAccount()?"CHEAT ONLINE • ADMIN":"CHEAT OFFLINE",160,32);
-        String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+((onlineAccount()?economy.testGod:offlineGod)?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW","TEST NPC • BỎ QUA TIẾN TRÌNH","MỞ KHÓA TOÀN BỘ VŨ KHÍ"};
+        String[] names={"FULL ĐÁ + BÙA + TIỀN + VIP","FULL LV70 + CƯỜNG HÓA +15","BẤT TỬ: "+((onlineAccount()?economy.testGod:offlineGod)?"BẬT":"TẮT"),"QUA ẢI PHÓ BẢN","FULL BPOW","TEST NPC • BỎ QUA TIẾN TRÌNH","MỞ KHÓA TOÀN BỘ VŨ KHÍ","MỞ KHÓA TẤT CẢ ĐẠO CỤ"};
         for(int i=0;i<names.length;i++)button(names[i],40,CHEAT_TOP+i*CHEAT_STEP,240,CHEAT_HEIGHT,cheatSelection==i);
         pcCenter("OK: áp dụng • Phím phải: đóng",160,216);
     }
@@ -1537,6 +1539,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                 game.adjustAngle(-1);
                         }
                         game.tick();
+                        quests.lab.tick();
                         offlineLobby.battleTick();
                         if(offlineDungeon.active)offlineDungeon.progress();
                         if (training && !game.over && game.active == 1 && !game.busy())
@@ -1863,6 +1866,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Same return destination for result cards, retreat and loading failure.
     // Save the room context before openLobby clears the encounter flags.
     void returnOfflineEncounter(boolean completed) {
+        if(quests.lab.active){quests.lab.leave();return;}
         if(onlineBattle()||onlineAccount())return;
         if(quests.practice.active){quests.practice.leave();return;}
         if(offlineTest){openLobby();return;}
@@ -2287,6 +2291,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
         if(mode==1||mode==5)combatTitles.draw(System.currentTimeMillis());
         quests.guide.drawCoach();
+        quests.lab.draw();
         if(mode==0&&ranking.opened)ranking.draw();
         if (mode == 0 && net.social.opened) net.social.draw();
         if(!net.soloSearching()){
@@ -3048,7 +3053,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void drawUnit(int index) {
         if(index>=6&&game.units[index].npc==0)return;
         int dx=0,dy=0;if(onlineBattle()&&net.liveCap){long now=System.currentTimeMillis();dx=net.motion.offset(index,false,s,now);dy=net.motion.offset(index,true,s,now);}
-        g.translate(dx,dy);try{drawUnitAuthoritative(index);}finally{g.translate(-dx,-dy);}
+        g.translate(dx,dy);try{drawUnitAuthoritative(index);if(!loadout.hidden(index))propEffects.actor(game.units[index],game.units[index].x-cameraX,game.units[index].y-cameraY);}finally{g.translate(-dx,-dy);}
     }
 
     void drawUnitAuthoritative(int index) {
@@ -3061,7 +3066,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
         int fadeKey = unitAnimation(index) + u.weapon * 31 + u.hp * 101 + u.face * 137 + u.slope * 173
                 + frame / 3 % 8 * 251 + u.freezeTurns * 300001 + u.rage * 503 + u.flashTicks * 601
-                + u.angelShield * 17311 + u.angelHolding * 7919 + u.angelHoly * 19001 + (u.angelSlayActive?23003:0) + u.armorBuff * 3301 + u.attackBuff * 3701 + u.landingTicks * 701 + u.lastBuff * 1901 + (index == game.active && game.freezeShot ? 1234567 : 0)
+                + u.angelShield * 17311 + u.angelHolding * 7919 + u.angelHoly * 19001 + (u.angelSlayActive?23003:0) + u.armorBuff * 3301 + u.armorTurns * 4301 + u.aegisHits * 5301 + u.aegisTicks * 6301 + u.guardTicks * 8301 + (u.aegisGuard?7301:0) + u.attackBuff * 3701 + u.landingTicks * 701 + u.lastBuff * 1901 + (index == game.active && game.freezeShot ? 1234567 : 0)
                 + (index == game.active && game.fly ? 234567 : 0);
         if(handVisible(index))fadeKey=fadeKey*181+(index==game.active&&game.pow?10007:0);
         if (fadedUnits[index] != null && fadedKeys[index] == fadeKey) {
@@ -3419,8 +3424,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             int effectFrame = Math.min(12, (32 - u.landingTicks) * 13 / 32);
             part(fxLanding, effectFrame % 4 * 64, effectFrame / 4 * 80, 64, 80, x - 32, y - 72, false);
         }
-        propEffects.actor(u,x,y);
-        if (u.flashTicks > 0) {
+        if (u.flashTicks > 0 && u.lastBuff!=22 && u.lastBuff!=23 && u.lastBuff!=24 && u.lastBuff!=26) {
             if (fxBuff == null)
                 fxBuff = combatEffect("buff-flash");
             int effectFrame = Math.min(15, (36 - u.flashTicks) * 16 / 36);
@@ -3976,7 +3980,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             img(hudPropSlot,x,rowY);img(art,x-1,rowY+1);
         }
         Battle.Unit a=game.units[playerActor()];int offset=game.usedPropCount;
-        for(int i=0;i<3;i++){int value=i==0?a.angelHoly:i==1?a.angelShield:a.angelSlay;if(value>0){int at=offset++,x=start+at%columns*25,yy=y-at/columns*25;img(hudPropSlot,x,yy);img(loadout.icon(10+i),x,yy);pcText(""+value,x,yy+14);}}
+        for(int i=0;i<5;i++){int value=i==0?a.angelHoly:i==1?a.angelShield:i==2?a.angelSlay:i==3?a.armorTurns:a.aegisHits;if(value>0){int at=offset++,x=start+at%columns*25,yy=y-at/columns*25;img(hudPropSlot,x,yy);img(loadout.icon(i<3?10+i:i==3?BattleProps.SHIELD:AegisRules.ID),x,yy);pcText(""+value,x,yy+14);}}
     }
 
     void drawAngleDial(Battle.Unit u) {
@@ -4298,6 +4302,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             if(quests.guide.opened&&!quests.guide.preview&&quests.features.feature>=0){quests.features.finish();quests.guide.close();return;}
             if(quests.guide.tour.onboardingPending()&&(quests.guide.opened||quests.guide.tour.active()||quests.practice.active)){quests.guide.tour.skip();return;}
         }
+        if(quests.lab.key(key,dir,ok))return;
         if(quests.guide.tour.key(key,ok))return;
         if(quests.practice.acceptTargetOK(ok))return;
         if(!quests.practice.allowedKey(key,dir,ok))return;
@@ -4732,6 +4737,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void useProp(int id) {
+        if(quests.lab.active)quests.lab.refill();
         if(BattleProps.angelUsed(game)){message(BattleProps.ANGEL_ONLY);return;}
         if (id == 5 && (game.pow || game.units[game.active].rage < 100)) {
             message(game.pow ? "POW đã kích hoạt" : "POW chưa đầy");
@@ -4813,6 +4819,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         if(mode==1&&quests.practice.lockBattle()&&!quests.guide.opened&&!quests.opened&&x>=248&&y<9&&fireKey==0&&pressTouch!=1&&!game.charging){popup.pause();return;}
+        if(quests.lab.pointer(x,y))return;
         if(quests.guide.tour.pointer(x,y))return;
         if(!quests.practice.allowedTouch(x,y))return;
         if(quests.guide.opened||quests.opened||quests.practice.active&&mode==5){quests.pointer(x,y);return;}

@@ -1,0 +1,31 @@
+{
+  "sequences": {
+    "prop-aegis": {
+      "frames": 6,
+      "columns": 3
+    },
+    "prop-up-armor": {
+      "frames": 36,
+      "columns": 6
+    },
+    "prop-up-power": {
+      "frames": 36,
+      "columns": 6
+    }
+  },
+  "up_labels": "Original mirrored child frames flipped horizontally to read correctly; no redrawn lettering.",
+  "sources": [
+    {
+      "path": "D:\\gunny\\gunny-main\\Source Flash\\FlashSV1\\ui\\vietnam\\swf\\game.swf",
+      "sha256": "c4507669501f174e7d63b9b4651c14ce80947bc9fd16ae71135cc358d714dcd2"
+    },
+    {
+      "path": "D:\\gunny\\gunny-main\\Source Flash\\FlashSV1\\ui\\vietnam\\swf\\gameii.swf",
+      "sha256": "8bbff3edf8138d6ac9739272feba876b493e4912a65709098c1821814522f401"
+    },
+    {
+      "path": "D:\\gunny\\repo\\gunny-online-main\\client\\source-assets\\battle-props\\aegis-icon-source.png",
+      "sha256": "5e09adfeac3d72055cbcf1b2835a00037db0036813b841dcf74b7ba40a5198d8"
+    }
+  ]
+}
