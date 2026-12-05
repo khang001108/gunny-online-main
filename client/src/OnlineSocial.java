@@ -47,7 +47,8 @@ final class OnlineSocial implements CommandListener {
     Image infoHero;
     final Image[] infoIcons = new Image[8];
     static final int FACE_SLOT = 10;
-    final int[] infoTitles = new int[6];
+    final int[] infoTitles = new int[6], infoResults = new int[3];
+    boolean infoResultsKnown;
     Image infoToggleIcon;
     boolean infoTitlesKnown, infoAchievementView;
     int infoScroll, infoDragY = -1;
@@ -78,7 +79,7 @@ final class OnlineSocial implements CommandListener {
         profileAvailable[0] = profileAvailable[1] = false;
         for (int i = 0; i < 6; i++)
             infoTitles[i] = 0;
-        infoTitlesKnown = false;
+        infoTitlesKnown = infoResultsKnown = false;
         savePreview(infoSex, infoSkin, infoMask, infoLook);
         System.arraycopy(infoForge, 0, profileForge[infoSex], 0, 3);
         while (in.available() > 0) {
@@ -105,6 +106,9 @@ final class OnlineSocial implements CommandListener {
                         throw new IOException("Sai thành tích chiến đấu");
                 }
                 infoTitlesKnown = true;
+            } else if (marker == 0x35 && in.available() >= 12) {
+                BattleAchievements.readResults(in, infoResults);
+                infoResultsKnown = true;
             } else
                 break;
         }
@@ -210,6 +214,7 @@ final class OnlineSocial implements CommandListener {
         c.battleAchievements.chrome("Thông tin");
         drawInfoToggle();
         c.battleAchievements.drawList(infoTitles, infoTitlesKnown, infoScroll);
+        c.battleAchievements.drawMatchStats(infoResults, infoResultsKnown);
         if (!infoTitlesKnown)
             c.pcText("Cập nhật server", 61, 206);
     }

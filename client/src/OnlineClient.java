@@ -1092,6 +1092,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             out.writeByte(c.gifts.requestType);
             out.writeUTF(c.gifts.requestKey);
         } else if (op.equals("battleachievements")) {
+            out.writeByte(0x35);
         } else if (op.startsWith("quest")) {
             c.quests.write(op, out);
         } else if (op.equals("testcheat")) {
@@ -1123,6 +1124,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             out.writeInt(sentInfoTarget);
             out.writeByte(1);
             out.writeByte(0x34);
+            out.writeByte(0x35);
         } else if (op.equals("departure")) {
             out.writeInt(departureVersion);
             out.writeBoolean(departureFinish);

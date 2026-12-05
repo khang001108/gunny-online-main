@@ -55,7 +55,7 @@ final BattleLobbyCache lobbyCache=new BattleLobbyCache();boolean emptyKit;boolea
         final Set<String> returned=new HashSet<>();
         final Map<Session,Room> returnRooms=new HashMap<>();
         boolean awaitingParty;
-        FightTitles fightTitles;boolean questEligible;final int id=nextRoom.incrementAndGet();String match=UUID.randomUUID().toString();Session host;final Session[] members=new Session[6];final Avatar[] avatars=new Avatar[6];
+        FightTitles fightTitles;boolean questEligible,achievementEligible;final int id=nextRoom.incrementAndGet();String match=UUID.randomUUID().toString();Session host;final Session[] members=new Session[6];final Avatar[] avatars=new Avatar[6];
         final int[] randomBots={-1,-1,-1,-1,-1,-1};
         int randomBot(int seat){int b=randomBots[seat];if(b>=0)return b;int first=random.nextInt(BotRoster.COUNT);for(int n=0;n<BotRoster.COUNT;n++){b=(first+n)%BotRoster.COUNT;boolean used=false;for(int i=0;i<6;i++)if(i!=seat&&(randomBots[i]==b||selectedBots[i]==b))used=true;if(!used){randomBots[seat]=b;return b;}}return first;}
         final int[] battleEmotes=new int[6];final long[] battleEmoteUntil=new long[6];int equipmentPending;int closedSlots;final int[] emotes=new int[6];final int[] selectedBots={-1,-1,-1,-1,-1,-1};long queueSince;int botVotes;boolean timedOut,botMatch;boolean queued;boolean shared,customAllies;int allyBot=-1,enemyBot=-1;final String[] cardNames=new String[18];final int[] cardCoins=new int[18],cardTypes=new int[18];final Map<String,Integer> cardPicks=new ConcurrentHashMap<>();boolean beanSaved;int savedTribalTurn;String revealMatch;int[] revealedDeck;String rewardConfigMatch;Map<String,Object> rewardConfig;String campaignId=UUID.randomUUID().toString();
@@ -163,7 +163,7 @@ final BattleLobbyCache lobbyCache=new BattleLobbyCache();boolean emptyKit;boolea
             hf38SnapshotTurn=-1;if(kind!=3&&(host.actors||host.equipment))battle.active=CombatBalance.firstActor(battle);
             battle.sulanExternalClock=true;if(TribalDungeon.is(this))TribalDungeon.begin(this);else if(kind==3)Dungeon780.begin(this);
             Set<String> ids=new HashSet<>();for(int i=0;i<count;i++){Session s=avatars[i].owner;if(s!=null&&ids.add(s.id)){s.ready=false;s.checkpointRoom=s.checkpointTurn=-1;s.hf37BudgetRoom=s.hf37ProgressRoom=s.hf37ForceTurn=-1;s.loadingPercent=0;s.resultAck=-1;s.cardsReady=false;s.resolution=-1;participants.add(Map.of("id",s.id,"team",i%2));}}
-            questEligible=true;for(Session member:members)if(member!=null&&(member.profile.testCheats||member.profile.testGod))questEligible=false;fightTitles=new FightTitles(battle);battle.combatObserver=fightTitles;battle.hotseat=count==2&&avatars[1].owner!=null;battle.deferBotPow=true;loadingReadyAt=0;phase=3;lastActive=System.currentTimeMillis();
+            questEligible=achievementEligible=true;for(Session member:members)if(member!=null){if(member.profile.testCheats||member.profile.testGod)questEligible=false;if(member.profile.testGod)achievementEligible=false;}fightTitles=new FightTitles(battle);battle.combatObserver=fightTitles;battle.hotseat=count==2&&avatars[1].owner!=null;battle.deferBotPow=true;loadingReadyAt=0;phase=3;lastActive=System.currentTimeMillis();
         }
         // The existing stage-4 wire envelope can carry one complete compressed shot.
         // Type 4 means complete flight, type 3 remains the bounded streaming fallback.

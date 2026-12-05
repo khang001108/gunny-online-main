@@ -9,13 +9,15 @@ final class BattleAchievements {
     final PhoneCanvas c;
     boolean opened, loading, known;
     String error = "";
-    final int[] online = new int[6];
+    final int[] online = new int[6], onlineResults = new int[3];
+    boolean resultsKnown;
     final Image[] icons = new Image[6];
-    Image frame, track, thumb, up, down;
+    Image frame, track, thumb, up, down, statsArt;
 
     static final int LEFT = 50, WIDTH = 220,
             CLOSE_X = 246, BAR_X = 246,
-            TOP = 40, ROW = 75,
+            TOP = 60, ROW = 65,
+            STATS_Y = 43, TRACK_Y = 74, DOWN_Y = 172,
             PAGE_ROWS = 2, PAGE_COUNT = 3;
 
     int scroll, dragY = -1;
@@ -42,7 +44,7 @@ final class BattleAchievements {
         c.held = c.fireKey = 0;
         c.pressTouch = -1;
         opened = true;
-        known = false;
+        known = resultsKnown = false;
         error = "";
         scroll = 0;
         dragY = -1;
@@ -54,8 +56,11 @@ final class BattleAchievements {
             if (icons[i] == null)
                 icons[i] = c.combatRoomArt("combat-title-" + (i + 1));
 
-        if (track == null)
-            track = c.combatRoomArt("invite-track");
+        if (track == null) {
+            Image art = c.combatRoomArt("invite-track");
+            if (art != null)
+                track = NativeUi.fit(art, art.getWidth(), (DOWN_Y - TRACK_Y) * c.s, 3 * c.s);
+        }
 
         if (thumb == null)
             thumb = c.combatRoomArt("invite-thumb");
@@ -109,10 +114,10 @@ final class BattleAchievements {
     }
 
     static int touchScroll(int offset, int y) {
-        if (y < 65)
+        if (y < TRACK_Y)
             return step(offset, -1);
 
-        if (y >= 176)
+        if (y >= DOWN_Y)
             return step(offset, 1);
 
         return barScroll(y);
@@ -121,7 +126,7 @@ final class BattleAchievements {
     static int barScroll(int y) {
         int p = Math.max(0, Math.min(
                 PAGE_COUNT - 1,
-                (y - 65) * PAGE_COUNT / 111));
+                (y - TRACK_Y) * PAGE_COUNT / (DOWN_Y - TRACK_Y)));
 
         return p * PAGE_ROWS * ROW;
     }
@@ -165,10 +170,78 @@ final class BattleAchievements {
         }
 
         System.arraycopy(values, 0, online, 0, 6);
+        resultsKnown = in.available() >= 12;
+        if (resultsKnown) readResults(in, onlineResults);
 
         known = true;
         loading = false;
         error = "";
+    }
+
+    static void readResults(DataInputStream in, int[] results) throws IOException {
+        for (int i = 0; i < 3; i++) {
+            int n = in.readInt();
+            if (n < 0 || n > 1000000000) throw new IOException("Sai thống kê PvP");
+            results[i] = n;
+        }
+    }
+
+    static final String[] RESULT_LABELS = {"THẮNG", "THUA", "HÒA"};
+    static final String STAT_GLYPHS = "THẮNGUAÒ 0123456789-KMB.";
+    final String[] statText = new String[3];
+    final int[] statWidths = new int[3];
+    final int[] statValues = {-1, -1, -1};
+    boolean statLayoutReady;
+    static String compactStat(int value) {
+        if (value >= 1000000000) return "1B";
+        if (value >= 1000000) return "" + (value / 1000000) + "M";
+        if (value >= 1000) return "" + (value / 1000) + "K";
+        return "" + value;
+    }
+    void statGlyphs(String text, int x, int y, int color) {
+        if (statsArt == null) { c.pcText(text, x, y); return; }
+        int previous = 10000;
+        if (c.wideLayout != null && c.wideLayout.ui()) {
+            previous = c.wideLayout.textMappedY;
+            c.wideLayout.textMappedY = c.wideLayout.textY(text, x, y, ArmyFont.BOLD);
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            int glyph = STAT_GLYPHS.indexOf(ch);
+            if (glyph >= 0 && ch != ' ')
+                c.part(statsArt, glyph * 13, color * 11, 13, 11, x, y, false);
+            x += c.army.advance(ch, ArmyFont.BOLD);
+        }
+        if (c.wideLayout != null) c.wideLayout.textMappedY = previous;
+    }
+    void drawMatchStats(int[] results, boolean available) {
+        if (statsArt == null) statsArt = c.combatRoomArt("achievement-result-font");
+        boolean changed = !statLayoutReady;
+        for (int i = 0; i < 3; i++) {
+            int value = available ? results[i] : -1;
+            if (value != statValues[i]) changed = true;
+            statValues[i] = value;
+        }
+        if (changed) {
+            int width = 0;
+            for (int i = 0; i < 3; i++) {
+                statText[i] = RESULT_LABELS[i] + " " + (statValues[i] < 0 ? "--" : "" + statValues[i]);
+                statWidths[i] = c.army.width(statText[i], ArmyFont.BOLD);
+                width += statWidths[i];
+            }
+            if (width > 188) for (int i = 0; i < 3; i++) {
+                statText[i] = RESULT_LABELS[i] + " " + (statValues[i] < 0 ? "--" : compactStat(statValues[i]));
+                statWidths[i] = c.army.width(statText[i], ArmyFont.BOLD);
+            }
+            statLayoutReady = true;
+        }
+        int spare = 198 - statWidths[0] - statWidths[1] - statWidths[2];
+        int gap = Math.max(2, spare / 2), x = 61;
+        for (int i = 0; i < 3; i++) {
+            statGlyphs(statText[i], x, STATS_Y, i);
+            x += statWidths[i] + gap;
+        }
+        c.rect(62, 56, 194, 1, 0xbda77e);
     }
 
     void failed(String message) {
@@ -178,7 +251,7 @@ final class BattleAchievements {
 
     void sessionEnded() {
         close();
-        loading = known = false;
+        loading = known = resultsKnown = false;
         error = "";
 
         for (int i = 0; i < 6; i++)
@@ -195,6 +268,7 @@ final class BattleAchievements {
     void releaseIcons() {
         for (int i = 0; i < icons.length; i++)
             icons[i] = null;
+        statsArt = null;
     }
 
     void key(int key) {
@@ -232,7 +306,7 @@ final class BattleAchievements {
     void drawList(int[] counts, boolean available, int offset) {
         int p = page(offset);
 
-        c.clip(60, TOP, 178, 150);
+        c.clip(60, TOP, 178, PAGE_ROWS * ROW);
 
         for (int slot = 0; slot < PAGE_ROWS; slot++) {
             int i = p * PAGE_ROWS + slot;
@@ -254,19 +328,19 @@ final class BattleAchievements {
             // Căn trái số lần đạt danh hiệu
             c.pcText(
                     "Số lần " + (available ? "" + counts[i] : "--"),
-                    66, y + 52);
+                    66, y + 51);
         }
 
         c.all();
 
-        // Thanh cuộn đưa lên thêm 5 pixel
-        c.img(track, BAR_X, 61);
-        c.img(up, BAR_X, 47);
-        c.img(down, BAR_X, 172);
+        c.img(track, BAR_X, TRACK_Y);
+        c.img(up, BAR_X, TOP);
+        c.img(down, BAR_X, DOWN_Y);
 
+        int thumbHeight = thumb == null ? 20 : thumb.getHeight() / c.s;
         c.img(thumb, BAR_X + 1,
-                62 + (PAGE_COUNT <= 1
-                        ? 0 : p * 88 / (PAGE_COUNT - 1)));
+                TRACK_Y + 1 + (PAGE_COUNT <= 1 ? 0 :
+                        p * Math.max(0, DOWN_Y - TRACK_Y - thumbHeight - 2) / (PAGE_COUNT - 1)));
 
         c.pcCenter((p + 1) + "/" + PAGE_COUNT, 160, 206);
     }
@@ -286,6 +360,7 @@ final class BattleAchievements {
                 on ? online : c.quests.local.book.combatTitles,
                 !on || known,
                 scroll);
+        drawMatchStats(on ? onlineResults : c.quests.local.book.pvpResults, !on || resultsKnown);
 
         if (error.length() > 0 || loading)
             c.pcText(

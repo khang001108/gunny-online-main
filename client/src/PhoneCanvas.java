@@ -2013,7 +2013,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                     }
                                 } else {
                                     if (offlineCombat != null)
-                                        quests.local.finish(game, offlineCombat, map, false);
+                                        quests.local.finishPvp(game, offlineCombat, map);
                                     if (game.winner == 0)
                                         wins++;
                                     experience = (int) Math.min(2147483647L,
