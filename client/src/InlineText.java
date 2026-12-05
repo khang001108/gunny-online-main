@@ -109,6 +109,7 @@ final class InlineText {
     }
 
     boolean pointer(int px, int py) {
+        if(panel&&c.mode==18&&c.wideLayout!=null)py+=29;
         if (!active()) return false;
         if (panel) {
             if (px>=CLOSE_X&&px<CLOSE_X+21&&py>=CLOSE_Y&&py<CLOSE_Y+19) cancel();
@@ -123,6 +124,9 @@ final class InlineText {
     void draw() {
         if (!active()) return;
         c.all();
+        boolean forgeWide=panel&&c.mode==18&&c.wideLayout!=null;
+        if(forgeWide){c.wideLayout.direct=true;c.g.translate(0,-29*c.s);}
+        try{
         if (panel) {
             loadSkin();
             c.img(popupFrame,PANEL_X,PANEL_Y);
@@ -149,5 +153,6 @@ final class InlineText {
         if(chatField)c.pcText(telex?"VI":"EN",x+width-22,y+3);
         if (System.currentTimeMillis() / 400 % 2 == 0)
             c.rect(x + 4 + c.pcWidth(display.substring(start,cursor)),y + 3,1,10,panel?0x392918:0xffdf95);
+        }finally{if(forgeWide){c.g.translate(0,29*c.s);c.wideLayout.direct=false;}}
     }
 }

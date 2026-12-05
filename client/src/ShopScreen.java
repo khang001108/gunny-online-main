@@ -1,13 +1,13 @@
 import javax.microedition.lcdui.*;
 
 final class ShopScreen {
-    void releaseArt(){closeCart();frame=card=cartArt=buyArt=previous=next=money=coin=close=curtain=subTab=activeSubTab=narrowSubTab=narrowActiveSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
+    void releaseArt(){closeCart();frame=card=cartArt=buyArt=buyArtWide=previous=next=money=coin=close=curtain=subTab=activeSubTab=narrowSubTab=narrowActiveSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
 
     final PhoneCanvas c;
     int tab, kind, page, selected, focus, trialMask, trialSkin, trialWeapon;
     boolean trialCustom;int extraCloth=-1,sentCloth=-1,extraHat=-1,sentHat=-1,extraGlass=-1,sentGlass=-1,extraHair=-1,sentHair=-1,extraEyes=-1,sentEyes=-1,extraFace=-1,sentFace=-1,extraSuit=-1,sentSuit=-1;
     final int[] cart = new int[7], sentCart = new int[7], trialLook = new int[6];
-    Image frame, card, cartArt, buyArt, previous, next, money, coin, close;
+    Image frame, card, cartArt, buyArt,buyArtWide, previous, next, money, coin, close;
     Image curtain, subTab, activeSubTab, narrowSubTab,narrowActiveSubTab,goldBuy;
     // Confirmation is local. No ownership or currency changes until Buy.
     boolean cartOpen, cartOnline;
@@ -78,7 +78,7 @@ final class ShopScreen {
         frame = c.combatRoomArt("shop716-frame");
         card = c.combatRoomArt("shop718-cell");
         cartArt = c.combatRoomArt("shop716-cart");
-        buyArt = c.combatRoomArt("shop716-buy");
+        buyArt = c.combatRoomArt("shop-pc-buy");buyArtWide=c.combatRoomArt("shop-pc-buy-wide");
         previous = c.combatRoomArt("shop716-previous");
         next = c.combatRoomArt("shop716-next");
         money = c.combatRoomArt("wallet-money");
@@ -216,9 +216,9 @@ final class ShopScreen {
         }
         if(tab==3)c.pcText("Thông tin",4,229);
         if (tab != 2) {
-            if(goldBuy==null)goldBuy=NativeUi.fit(c.combatRoomArt("popup751-button"),37*c.s,21*c.s,4*c.s);c.img(goldBuy,106,201);c.pcCenter("Mua(B)",124,207);
+            if(c.wideLayout==null)c.img(buyArt,76,201);else c.img(buyArtWide,106,206);
             if (focus == 14 && tab == 3)
-                c.drawItemSelection(106, 201, 37, 21, false);
+                {int[] buy=box(14);c.drawItemSelection(buy[0],buy[1],buy[2],buy[3],false);}
         }
         int[] b = box(focus);
         boolean tabFocus = headerFocus()
@@ -250,7 +250,7 @@ final class ShopScreen {
         if (id == 12 || id == 13)
             return new int[] { id == 12 ? 151 : 284, 213, 22, 16 };
         if (id == 14)
-            return new int[] { 106, 201, 37, 21 };
+            return c.wideLayout==null?new int[] { 76, 201, 66, 20 }:new int[]{106,201,37,21};
         if (id == 15)
             return new int[] { 289, 12, 21, 19 };
         if (id == 17)
@@ -708,7 +708,7 @@ final class ShopScreen {
         c.vip.trialWing = -2;
         c.mode = c.shopReturnMode;
         // frame = card = cartArt = previous = next = money = coin = close = null;
-        frame = card = cartArt = buyArt = previous = next = money = coin = close = null;
+        frame = card = cartArt = buyArt = buyArtWide = previous = next = money = coin = close = null;
         c.bag.release();
     }
 }

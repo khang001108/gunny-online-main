@@ -1486,13 +1486,12 @@ end$$;
 
 
 
--- Additional forge supplies: Ngung Tu, lucky charms 5/10/15/20. Existing stock is preserved.
-alter table public.profiles add column if not exists forge_supplies integer[] not null default array_fill(0,array[5]);
-do $$begin
- if not exists(select 1 from pg_constraint where conrelid='public.profiles'::regclass and conname='gunny_forge_supplies_valid') then
-  alter table public.profiles add constraint gunny_forge_supplies_valid check(array_ndims(forge_supplies)=1 and array_lower(forge_supplies,1)=1 and cardinality(forge_supplies)=5 and array_position(forge_supplies,null) is null and 0<=all(forge_supplies) and 999999>=all(forge_supplies));
- end if;
-end $$;
+-- Slots 1..5 retain all legacy stock. Slots 6/7 are red strengthen 15% / gold fusion 25%.
+alter table public.profiles add column if not exists forge_supplies integer[] not null default array_fill(0,array[7]);
+alter table public.profiles drop constraint if exists gunny_forge_supplies_valid;
+update public.profiles set forge_supplies=forge_supplies||array[0,0] where cardinality(forge_supplies)=5;
+alter table public.profiles alter column forge_supplies set default array_fill(0,array[7]);
+alter table public.profiles add constraint gunny_forge_supplies_valid check(array_ndims(forge_supplies)=1 and array_lower(forge_supplies,1)=1 and cardinality(forge_supplies)=7 and array_position(forge_supplies,null) is null and 0<=all(forge_supplies) and 999999>=all(forge_supplies));
 revoke update(forge_supplies) on public.profiles from public,anon,authenticated;
 
 create table if not exists public.gunny_craft_receipts(
@@ -1518,7 +1517,7 @@ declare
  p public.profiles%rowtype;
  qty integer;material integer;price integer;owned integer;
  sex integer;kind integer;item integer;rank integer;grade integer;idx integer;
- lucky boolean;protect boolean;chance integer;
+ lucky boolean;protect boolean;chance integer;lucky_percent integer;
  charm integer;rate integer;fee integer;
  source_item integer;target_item integer;source_idx integer;target_idx integer;source_progress integer;target_rank integer;target_progress integer;
  rates integer[]:=array[8000,6000,4000,2500,1500,900,500,250,120,60,30,15,8,4,2];
@@ -1550,25 +1549,25 @@ begin
   else update public.profiles set protection_charms=protection_charms+qty where id=p_user;end if;
  elsif p_action='supplybuy' then
   material:=(p_payload->>'material')::integer;price:=(p_payload->>'price')::integer;
-  if material is null or material not between 0 and 4 or price is null or price not between 0 and 999999 or qty is null or qty not between 1 and 1000
+  if material is null or material not in(0,5,6) or price is null or price not between 0 and 999999 or qty is null or qty not between 1 and 1000
    or p_payload<>jsonb_build_object('material',material,'quantity',qty,'price',price) then raise exception 'Invalid forge supply purchase';end if;
   if p.shopping_money<price*qty or p.forge_supplies[material+1]>999999-qty then raise exception 'Insufficient money or forge supply limit';end if;
   update public.profiles set shopping_money=shopping_money-price*qty,forge_supplies[material+1]=forge_supplies[material+1]+qty where id=p_user;
  elsif p_action='fusion2' then
   grade:=(p_payload->>'grade')::integer;charm:=(p_payload->>'charm')::integer;
   rate:=(p_payload->>'rate')::integer;fee:=(p_payload->>'fee')::integer;
-  if grade is null or grade not between 1 and 4 or qty is null or qty not between 1 and 1000 or charm is null or charm not between 0 and 4
+  if grade is null or grade not between 1 and 4 or qty is null or qty not between 1 and 1000 or charm is null or charm not in(0,5)
    or rate is null or rate not between 0 and 10000 or fee is null or fee not between 0 and 999999 or p_roll>qty
    or p_payload<>jsonb_build_object('grade',grade,'quantity',qty,'charm',charm,'rate',rate,'fee',fee) then raise exception 'Invalid fusion request';end if;
   owned:=case when grade=1 then p.stones else p.craft_stones[grade-1] end;
   if owned<4*qty then raise exception 'Insufficient stones for fusion';end if;
   if p.craft_stones[grade]>999999-qty then raise exception 'Fusion inventory full';end if;
-  if p.forge_supplies[1]<qty or (charm>0 and p.forge_supplies[charm+1]<qty) then raise exception 'Missing condenser or selected lucky charm';end if;
+  if p.forge_supplies[1]<qty or (charm>0 and p.forge_supplies[7]<qty) then raise exception 'Missing condenser or selected lucky charm';end if;
   if p.coins<fee*qty then raise exception 'Insufficient fusion coins';end if;
   -- p_roll is the server-generated number of successful attempts, saved in the receipt.
   if grade=1 then p.stones:=p.stones-2*(qty+p_roll);else p.craft_stones[grade-1]:=p.craft_stones[grade-1]-2*(qty+p_roll);end if;
   p.craft_stones[grade]:=p.craft_stones[grade]+p_roll;p.forge_supplies[1]:=p.forge_supplies[1]-qty;
-  if charm>0 then p.forge_supplies[charm+1]:=p.forge_supplies[charm+1]-qty;end if;
+  if charm>0 then p.forge_supplies[7]:=p.forge_supplies[7]-qty;end if;
   update public.profiles set stones=p.stones,craft_stones=p.craft_stones,forge_supplies=p.forge_supplies,coins=coins-fee*qty where id=p_user;
  elsif p_action='transfer' then
   sex:=(p_payload->>'sex')::integer;kind:=(p_payload->>'kind')::integer;
@@ -1603,12 +1602,13 @@ begin
   item:=(p_payload->>'item')::integer;rank:=(p_payload->>'rank')::integer;
   grade:=(p_payload->>'grade')::integer;lucky:=(p_payload->>'lucky')::boolean;
   protect:=(p_payload->>'protect')::boolean;
+  lucky_percent:=case when p_payload ? 'luckyPercent' then (p_payload->>'luckyPercent')::integer when lucky then 25 else 0 end;
   if sex is null or sex<>p.gender or kind is null or kind not in(0,2,3,6)
    or item is null or (item<0 or item>=(case when kind=0 then 20 when sex=0 and kind=6 then 30 when sex=0 and kind=3 then 37 when sex=0 and kind=2 then 52 when sex=1 and kind=2 then 51 when sex=1 and kind=3 then 37 when sex=1 and kind=6 then 32 else 10 end)) or rank is null or rank not between 0 and 14
    or grade is null or grade not between 1 and 5 or qty is null or qty not between 1 and 3
-   or lucky is null or protect is null
+   or lucky is null or protect is null or lucky_percent is null or lucky_percent not in(0,15,25) or lucky<>(lucky_percent>0)
    or p_payload<>jsonb_build_object('sex',sex,'kind',kind,'item',item,'rank',rank,
-          'grade',grade,'quantity',qty,'lucky',lucky,'protect',protect) then raise exception 'Invalid forge request';end if;
+          'grade',grade,'quantity',qty,'lucky',lucky,'protect',protect)||(case when p_payload ? 'luckyPercent' then jsonb_build_object('luckyPercent',lucky_percent) else '{}'::jsonb end) then raise exception 'Invalid forge request';end if;
   if kind=0 then
    if item=6 or item>19 or (p.owned&(1<<item))=0 then raise exception 'Item not owned';end if;
    idx:=case when item<10 then item+1 else 131+item-10 end;
@@ -1618,15 +1618,17 @@ begin
   end if;
   if p.forge_levels[idx]<>rank then raise exception 'Forge level changed';end if;
   owned:=case when grade=1 then p.stones else p.craft_stones[grade-1] end;
-  if lucky and p.lucky_charms<1 and protect and p.protection_charms<1 then raise exception 'Insufficient lucky and protection charms';end if;
-  if lucky and p.lucky_charms<1 then raise exception 'Insufficient lucky charms';end if;
+  material:=case when lucky_percent=15 then p.forge_supplies[6] else p.lucky_charms end;
+  if lucky and material<1 and protect and p.protection_charms<1 then raise exception 'Insufficient lucky and protection charms';end if;
+  if lucky and material<1 then raise exception 'Insufficient lucky charms';end if;
   if protect and p.protection_charms<1 then raise exception 'Insufficient protection charms';end if;
   if owned<qty then raise exception 'Insufficient stones';end if;
-  chance:=least(10000,rates[rank+1]*(1<<(grade-1))*qty*case when lucky then 125 else 100 end/100);
+  chance:=least(10000,rates[rank+1]*(1<<(grade-1))*qty*(100+lucky_percent)/100);
   if grade=1 then update public.profiles set stones=stones-qty where id=p_user;
   else update public.profiles set craft_stones[grade-1]=craft_stones[grade-1]-qty where id=p_user;end if;
   update public.profiles set
-   lucky_charms=lucky_charms-case when lucky then 1 else 0 end,
+   lucky_charms=lucky_charms-case when lucky_percent=25 then 1 else 0 end,
+   forge_supplies[6]=forge_supplies[6]-case when lucky_percent=15 then 1 else 0 end,
    protection_charms=protection_charms-case when protect then 1 else 0 end,
    forge_levels[idx]=(case when p_roll<chance then rank+1 when rank>=5 and not protect then rank-1 else rank end)::smallint,
    forge_progress[idx]=0 where id=p_user;

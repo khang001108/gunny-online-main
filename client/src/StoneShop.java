@@ -5,7 +5,7 @@ final class StoneShop {
  static final int[] PACKS={1,10,50,100,500,1000};
  static final int CONFIRM_PURCHASE=5;
  static final String[] NAMES={"Đá cấp 1","Đá cấp 2","Đá cấp 3","Đá cấp 4","Đá cấp 5",
-     "Bùa may 25%","Bùa bảo vệ","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Thiên sứ hồi sinh","Xuyên giáp","Đảo gió","Nguyên tử","Khiên phòng hộ","Ngưng Tụ","Bùa may 5%","Bùa may 10%","Bùa may 15%","Bùa may 20%"};
+     "Vé Cường hóa 25%","Bùa bảo vệ","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Thiên sứ hồi sinh","Xuyên giáp","Đảo gió","Nguyên tử","Khiên phòng hộ","Ngưng Tụ","Vé Cường hóa 15%","Bùa Dung luyện 25%"};
  final PhoneCanvas c;
  int focus;
  private int confirmedType,confirmedQuantity=1,requestType=-1,requestQuantity;
@@ -17,11 +17,13 @@ final class StoneShop {
  void confirmConversion(){if(conversion>=0&&conversion<5&&c.mode==8)c.vip.submit("vipuse",13+conversion);}
  int quantity(){return 1;}
  int stock(int type){return type>=7&&type<15?c.angels.count(type-7):c.economy.material(type);}
- int price(int type){return type>=15?c.economy.supplies.price(type-15):type>=7?AngelRules.PRICES[type-7]:ForgeRules.price(type);}
+ int price(int type){return type>=15?c.economy.supplies.price(supplyType(type)):type>=7?AngelRules.PRICES[type-7]:ForgeRules.price(type);}
  int price(){return price(focus);}
  Image icon(int type){
   if(type>=0&&type<5){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-stone-"+type);return icons[type];}
-  if(type>=15){if(type==16||type==17||type==19)return null;if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-supply-"+(type-15));return icons[type];}
+  if(type==5||type==16){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-strength-luck"+(type==5?25:15));return icons[type];}
+  if(type==17){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-luck-scroll");return icons[type];}
+  if(type==15){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-supply-0");return icons[type];}
   if(type>=7)return c.loadout.icon(AngelRules.IDS[type-7]);
   if(icons[type]==null)icons[type]=c.combatRoomArt("craft-material-"+type);
   return icons[type];
@@ -33,7 +35,7 @@ final class StoneShop {
   for(int cell=0;cell<6&&first+cell<NAMES.length;cell++){
    int type=first+cell;int[] box=c.shop.box(cell);int x=box[0],y=box[1];
    c.img(c.shop.card,x,y);c.img(icon(type),x+3,y+8);
-   if(type>=16){c.pcText("May mắn",x+28,y+1);c.pcText((type-15)*5+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
+   if(type==5||type==16||type==17){c.pcText(c.pcShort(type==17?"Dung luyện":"Cường hóa",box[2]-29),x+28,y+1);c.pcText((type==16?15:25)+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
    c.pcText(""+price(type),x+43,y+26);
    if(focus==type&&c.shop.focus<6)c.drawItemSelection(x,y,box[2],box[3],false);
   }
@@ -65,11 +67,11 @@ final class StoneShop {
   if(c.mode!=6||c.shop.tab!=3||c.net.roomId>0||c.net.pending.length()>0)return;
   if(confirmedType>=15){
    if(c.onlineAccount()){
-    if(c.net.forgeExchangeVersion<2||!c.economy.supplies.loaded){c.popup.notice("Nguyên liệu rèn","Cần cập nhật máy chủ và tải giá Tiệm Rèn.");return;}
+    if(c.net.forgeExchangeVersion<3||!c.economy.supplies.loaded){c.popup.notice("Nguyên liệu rèn","Cần cập nhật máy chủ và tải giá Tiệm Rèn.");return;}
     if(requestKey.length()>0&&(requestType!=confirmedType||requestQuantity!=confirmedQuantity))return;
     if(requestKey.length()==0){requestKey=c.nextEconomyKey();requestType=confirmedType;requestQuantity=confirmedQuantity;requestQuote=c.economy.supplies.quote();}
-    c.net.forgeQuote=requestQuote;c.net.forgeGoodsKey=requestKey;c.net.forgeGoodsType=confirmedType-15;c.net.forgeGoodsQuantity=confirmedQuantity;c.net.request("forgegoods");
-   }else{try{if(c.economy.supplies.buy(confirmedType-15,confirmedQuantity))c.message("Đã mua nguyên liệu rèn");}catch(IllegalArgumentException e){c.popup.notice("Thông báo",e.getMessage());}}
+    c.net.forgeQuote=requestQuote;c.net.forgeGoodsKey=requestKey;c.net.forgeGoodsType=supplyType(confirmedType);c.net.forgeGoodsQuantity=confirmedQuantity;c.net.request("forgegoods");
+   }else{try{if(c.economy.supplies.buy(supplyType(confirmedType),confirmedQuantity))c.message("Đã mua nguyên liệu rèn");}catch(IllegalArgumentException e){c.popup.notice("Thông báo",e.getMessage());}}
    return;
   }
   if(c.onlineAccount()){
@@ -82,8 +84,13 @@ final class StoneShop {
    c.net.request("buycraft");
   }else if(c.economy.buyMaterial(confirmedType,confirmedQuantity))c.message("Đã mua "+confirmedQuantity+" "+NAMES[confirmedType]);
  }
+ static int supplyType(int type){return type==15?0:type==16?5:type==17?6:-1;}
  int infoType=-1;
- String description(int type){if(type>=15)return (type==15?"Bắt buộc dùng 1 Ngưng Tụ cho mỗi lần dung luyện.":"Cộng "+((type-15)*5)+" điểm % thành công dung luyện, tối đa 100%. Chỉ chọn một loại bùa mỗi lần.")+" Tiêu hao dù thành công hoặc thất bại.\nCó: "+stock(type)+"\nGiá: "+price(type)+" tiền mua sắm.";if(type>=7)return AngelRules.description(type-7)+"\nCó: "+c.angels.count(type-7)+"\nGiá: "+price(type)+". Mỗi trận dùng 1 lần.";return (type<5?"Tăng tỉ lệ cường hóa theo cấp đá. Tiêu hao kể cả thất bại.":type==5?"Tăng 25% tỉ lệ gốc. Ví dụ 40% thành 50%. Tiêu hao mỗi lần rèn.":"Không giảm cấp khi rèn thất bại từ +5. Tiêu hao mỗi lần rèn.")+(type<5?"\nĐổi 1 đá: "+(100*(1<<type))+" xu mua sắm. OK trong Túi để đổi.":"")+"\nCó: "+c.economy.material(type)+"\nGiá: "+price(type);}
+ String description(int type){
+  if(type>=15)return (type==15?"Bắt buộc dùng 1 Ngưng Tụ cho mỗi lần dung luyện.":type==16?"Vé đỏ Cường hóa 15%: tăng 15% tỷ lệ gốc. Ví dụ 40% thành 46%. Không dùng cho Dung luyện.":"Bùa vàng Dung luyện 25%: cộng 25 điểm % thành công, tối đa 100%. Không dùng cho Cường hóa.")+" Tiêu hao dù thành công hoặc thất bại.\nCó: "+stock(type)+"\nGiá: "+price(type)+" tiền mua sắm.";
+  if(type>=7)return AngelRules.description(type-7)+"\nCó: "+c.angels.count(type-7)+"\nGiá: "+price(type)+". Mỗi trận dùng 1 lần.";
+  return (type<5?"Tăng tỉ lệ cường hóa theo cấp đá. Tiêu hao kể cả thất bại.":type==5?"Vé đỏ Cường hóa 25%: tăng 25% tỷ lệ gốc. Ví dụ 40% thành 50%. Không dùng cho Dung luyện.":"Không giảm cấp khi rèn thất bại từ +5. Tiêu hao mỗi lần rèn.")+(type<5?"\nĐổi 1 đá: "+(100*(1<<type))+" xu mua sắm. OK trong Túi để đổi.":"")+"\nCó: "+c.economy.material(type)+"\nGiá: "+price(type);
+ }
  void info(int type){infoType=infoType==type?-1:type;}
  void drawInfo(int type,int[] anchor){c.tooltip.goods(NAMES[type],type<5?"Đá Lv"+(type+1):"Bùa",description(type),anchor);}
  void key(int key,int dir,boolean ok){

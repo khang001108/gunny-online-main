@@ -30,6 +30,7 @@ final class ItemTooltip {
         }
     }
     int[] bounds(int[] anchor,int kind){
+        if(c.mode==18){int h=kind==0?150:134;return new int[]{48,((c.wideLayout==null?240:180)-h)/2,224,h};}
         int right=316-(anchor[0]+anchor[2]+4),left=anchor[0]-8;
         boolean after=right>=138;
         int w=Math.min(180,after?right:left),h=kind==0?150:134;

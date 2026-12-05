@@ -22,11 +22,11 @@ final class Crafting {
             payload.put("quantity",quantity);
         }else if(op.equals("forgegoods")){
             action="supplybuy";int material=in.readUnsignedByte(),quantity=in.readUnsignedShort();quoted=in.readUTF();config=decode(quoted);
-            if(material>4||quantity<1||quantity>1000)throw new IllegalArgumentException("Sai nguyên liệu rèn");
-            payload.put("material",material);payload.put("quantity",quantity);payload.put("price",config[5+material]);
+            if(material<0||material>6||quantity<1||quantity>1000)throw new IllegalArgumentException("Sai nguyên liệu rèn");
+            payload.put("material",material);payload.put("quantity",quantity);payload.put("price",material<5?config[5+material]:ForgeExchangeRules.supplyPrice(material,config));
         }else if(op.equals("fusepc")){
             action="fusion2";int grade=in.readUnsignedByte(),quantity=in.readUnsignedShort(),charm=in.readUnsignedByte();quoted=in.readUTF();config=decode(quoted);
-            if(grade<1||grade>4||quantity<1||quantity>1000||charm>4)throw new IllegalArgumentException("Sai yêu cầu dung luyện");
+            if(grade<1||grade>4||quantity<1||quantity>1000||charm>5)throw new IllegalArgumentException("Sai yêu cầu dung luyện");
             payload.put("grade",grade);payload.put("quantity",quantity);payload.put("charm",charm);payload.put("rate",config[grade-1]);payload.put("fee",config[4]);
         }else if(op.equals("transferpc")){
             action="transfer";
@@ -49,10 +49,11 @@ final class Crafting {
             payload.put("lucky",lucky);payload.put("protect",protect);
         }
         String key=in.readUTF();
+        if(op.equals("forgechance")&&in.available()>0){int percent=in.readUnsignedByte();if(in.available()!=0||(percent!=0&&percent!=15&&percent!=25)||Boolean.TRUE.equals(payload.get("lucky"))!=(percent>0))throw new IllegalArgumentException("Sai vé cường hóa");payload.put("luckyPercent",percent);}
         if(!key.matches("[A-Za-z0-9_-]{1,64}"))throw new IllegalArgumentException("Sai mã giao dịch rèn");
         if(!quoted.isEmpty()&&!quoted.equals(ForgeAdmin.quote(ForgeAdmin.active))&&!server.store.craftingRecorded(session.id,action,payload,key))throw new IllegalArgumentException("Cấu hình hoặc giá đã đổi. Mở lại Tiệm Rèn để tải giá mới.");
         int roll=server.random.nextInt(10000);
-        if(action.equals("fusion2")){roll=0;int chance=ForgeExchangeRules.chance(Json.num(payload,"grade",0),Json.num(payload,"charm",0),config);for(int i=0;i<Json.num(payload,"quantity",0);i++)if(server.random.nextInt(10000)<chance)roll++;}
+        if(action.equals("fusion2")&&Json.num(payload,"charm",0)!=0&&Json.num(payload,"charm",0)!=5){if(!server.store.craftingRecorded(session.id,action,payload,key))throw new IllegalArgumentException("Dung luyện chỉ dùng bùa vàng 25%");roll=0;}else if(action.equals("fusion2")){roll=0;int chance=ForgeExchangeRules.chance(Json.num(payload,"grade",0),Json.num(payload,"charm",0),config);for(int i=0;i<Json.num(payload,"quantity",0);i++)if(server.random.nextInt(10000)<chance)roll++;}
         session.profile=server.store.crafting(session.id,action,payload,key,roll);
         if(action.equals("forge")&&!session.profile.testCheats)server.quests.forge(session.id,key,server.store.craftingSuccess(session.id,key,payload),Json.num(payload,"rank",0));
         if(op.equals("forgechance")||op.equals("buycraft")){GunnyServer.profile(out,session.profile);out.writeInt(session.profile.shoppingMoney);Expansion780.write(out,session.profile);}
@@ -60,6 +61,6 @@ final class Crafting {
     }
     static int[] decode(String quote){String[] parts=quote.split(",",-1);if(parts.length!=10)throw new IllegalArgumentException("Sai cấu hình rèn");int[] cfg=new int[10];for(int i=0;i<10;i++)cfg[i]=Integer.parseInt(parts[i]);return ForgeExchangeRules.validate(cfg);}
     static void write(DataOutputStream out,CloudStore.Profile p,int successes,int attempts)throws IOException{
-        GunnyServer.profile(out,p);out.writeInt(p.shoppingMoney);Expansion780.write(out,p);for(int n:p.forgeSupplies)out.writeInt(n);for(int n:ForgeAdmin.active)out.writeInt(n);out.writeInt(successes);out.writeInt(attempts);
+        GunnyServer.profile(out,p);out.writeInt(p.shoppingMoney);Expansion780.write(out,p);for(int i=0;i<5;i++)out.writeInt(p.forgeSupplies[i]);for(int n:ForgeAdmin.active)out.writeInt(n);out.writeInt(successes);out.writeInt(attempts);out.writeInt(p.forgeSupplies[5]);out.writeInt(p.forgeSupplies[6]);
     }
 }

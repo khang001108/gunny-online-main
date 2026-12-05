@@ -21,7 +21,25 @@ final class NativePopup {
  Image searchInput,searchInputFit;
  void renderInput(String heading,String value,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}width=256;height=136;left=32;top=52;choiceCount=2;c.all();c.img(fitFrame(),left,top);c.pcCenter(heading,160,61);c.img(close,263,57);c.pcText("Tên hoặc ID",50,85);if(searchInput==null)searchInput=c.combatRoomArt("auth714-input");if(searchInputFit==null)searchInputFit=NativeUi.fit(searchInput,220*c.s,24*c.s,5*c.s);c.img(searchInputFit,50,99);c.pcText(c.pcShort(value.length()==0?"Nhập tên hoặc ID...":value,206),57,106);for(int i=0;i<2;i++){int w=buttonWidth(i==0?"Nhập":"Tìm"),x=i==0?58:262-w;c.img(fittedButton(i,w),x,153);c.pcCenter(i==0?"Nhập":"Tìm",x+w/2,158);if(focus==i)c.drawSelectionGlow(x-1,152,w+2,24);}}
  int choiceCount=1;int left=32,top=56,width=256,height=128,rows,visibleRows,scroll;String[] lines=new String[64];Image fittedFrame;int frameW,frameH;
+ boolean forgePopup(){return c.mode==18&&playerPortrait==null&&options.length<=2;}
+ void forgeLayout(String message){
+  width=292;rows=0;String remaining=message;
+  while(remaining.length()>0&&rows<lines.length){
+   int newline=remaining.indexOf('\n'),end=newline<0?remaining.length():newline;
+   while(end>1&&c.pcWidth(remaining.substring(0,end))>width-28)end--;
+   if(end<remaining.length()&&end!=newline){int space=remaining.lastIndexOf(' ',end);if(space>0)end=space;}
+   lines[rows++]=remaining.substring(0,end).trim();
+   remaining=remaining.substring(Math.min(remaining.length(),end+(end==newline?1:0))).trim();
+  }
+  int maxHeight=c.wideLayout==null?224:164;
+  visibleRows=Math.min(rows,(maxHeight-64)/13);
+  if(rows>visibleRows)visibleRows=Math.max(1,(maxHeight-77)/13);
+  height=Math.max(88,64+visibleRows*13+(rows>visibleRows?13:0));
+  left=(320-width)/2;top=((c.wideLayout==null?240:180)-height)/2;
+  scroll=Battle.clamp(scroll,0,Math.max(0,rows-visibleRows));
+ }
  void layout(String heading,String message,String[] choices){
+  if(forgePopup()){choiceCount=choices.length;forgeLayout(message);return;}
   choiceCount=choices.length;boolean paged=opened&&action==4;int natural=c.pcWidth(message),wanted=(int)Math.sqrt(Math.max(1,natural)*30)+40;
   int choicesWidth=0;for(int i=0;i<choices.length;i++)choicesWidth=Math.max(choicesWidth,c.pcWidth(choices[i])+28);if(choices.length==2)choicesWidth=choicesWidth*2+36;else choicesWidth+=28;width=paged?256:Battle.clamp(Math.max(choicesWidth,Math.max(c.pcWidth(heading)+60,wanted)),190,292);if(c.wideLayout!=null)width=Math.max(256,width);rows=0;String remaining=message;
   while(remaining.length()>0&&rows<lines.length){int newline=remaining.indexOf('\n'),end=newline<0?remaining.length():newline;while(end>1&&c.pcWidth(remaining.substring(0,end))>width-28)end--;if(end<remaining.length()&&end!=newline){int space=remaining.lastIndexOf(' ',end);if(space>0)end=space;}lines[rows++]=remaining.substring(0,end).trim();remaining=remaining.substring(Math.min(remaining.length(),end+(end==newline?1:0))).trim();}
@@ -34,7 +52,16 @@ final class NativePopup {
  int choiceAt(String[] choices,int x,int y){for(int i=0;i<choices.length;i++){int w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w),by=choiceY(choices.length,i);if(x>=bx&&x<bx+w&&y>=by&&y<by+22)return i;}return -1;}
  Image fittedButton(int index,int width){if(fittedButtons[index]!=null&&fittedWidths[index]==width)return fittedButtons[index];int sw=button.getWidth(),h=button.getHeight(),w=width*c.s,cap=8*c.s;int[] source=new int[sw*h],pixels=new int[w*h];button.getRGB(source,0,sw,0,0,sw,h);for(int y=0;y<h;y++)for(int x=0;x<w;x++){int sx=x<cap?x:x>=w-cap?sw-(w-x):sw/2;pixels[y*w+x]=source[y*sw+sx];}fittedWidths[index]=width;return fittedButtons[index]=Image.createRGBImage(pixels,w,h,true);}
  Image fitFrame(){if(fittedFrame!=null&&frameW==width&&frameH==height)return fittedFrame;int sw=frame.getWidth(),sh=frame.getHeight(),w=width*c.s,h=height*c.s,edge=6*c.s,header=25*c.s;int[] src=new int[sw*sh],dst=new int[w*h];frame.getRGB(src,0,sw,0,0,sw,sh);for(int y=0;y<h;y++){int sy=y<header?y:y>=h-edge?sh-h+y:header+(y-header)*(sh-header-edge)/(h-header-edge);for(int x=0;x<w;x++){int sx=x<edge?x:x>=w-edge?sw-w+x:edge+(x-edge)*(sw-2*edge)/(w-2*edge);dst[y*w+x]=src[sy*sw+sx];}}frameW=width;frameH=height;return fittedFrame=Image.createRGBImage(dst,w,h,true);}
- void render(String heading,String message,String[] choices,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}layout(heading,message,choices);if(c.wideLayout!=null){c.wideLayout.popup(heading,choices,focus);return;}c.all();c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);if(opened&&action!=4)c.img(close,left+width-25,top+5);int y=top+31;if(playerPortrait!=null){c.img(playerPortrait,left+18,y);c.pcText(c.pcShort(playerName,width-100),left+80,y+10);c.pcText("Lv "+playerLevel,left+80,y+28);y+=66;}for(int row=0;row<visibleRows;row++)c.pcCenter(lines[scroll+row],160,y+row*12);if(rows>visibleRows)c.pcCenter((scroll+1)+"/"+(rows-visibleRows+1)+" • ↑↓",160,top+height-44);if(opened&&action==4&&c.notices.hasAppeal())c.pcCenter(c.pcShort("Khiếu nại: "+c.notices.appeals[c.notices.index]+" (trái)",222),160,139);for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(c.pcShort(choices[i],w-28),bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}}
+ void render(String heading,String message,String[] choices,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}layout(heading,message,choices);if(forgePopup()){renderForge(heading,choices,focus);return;}if(c.wideLayout!=null){c.wideLayout.popup(heading,choices,focus);return;}c.all();c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);if(opened&&action!=4)c.img(close,left+width-25,top+5);int y=top+31;if(playerPortrait!=null){c.img(playerPortrait,left+18,y);c.pcText(c.pcShort(playerName,width-100),left+80,y+10);c.pcText("Lv "+playerLevel,left+80,y+28);y+=66;}for(int row=0;row<visibleRows;row++)c.pcCenter(lines[scroll+row],160,y+row*12);if(rows>visibleRows)c.pcCenter((scroll+1)+"/"+(rows-visibleRows+1)+" • ↑↓",160,top+height-44);if(opened&&action==4&&c.notices.hasAppeal())c.pcCenter(c.pcShort("Khiếu nại: "+c.notices.appeals[c.notices.index]+" (trái)",222),160,139);for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(c.pcShort(choices[i],w-28),bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}}
+ void renderForge(String heading,String[] choices,int focus){
+  c.all();if(c.wideLayout!=null)c.wideLayout.direct=true;
+  try{
+   c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);c.img(close,left+width-25,top+5);
+   for(int row=0;row<visibleRows;row++)c.pcText(lines[scroll+row],left+14,top+31+row*13);
+   if(rows>visibleRows)c.pcCenter("Chạm trên / dưới để cuộn  "+(scroll+1)+"/"+(rows-visibleRows+1),160,top+height-44);
+   for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(choices[i],bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}
+  }finally{if(c.wideLayout!=null)c.wideLayout.direct=false;}
+ }
  boolean soloHint(){return opened&&action==DungeonScreen.CONFIRM_SOLO;}
  int hintY(){return top+height-49;}
  static final int RANGE=-48;
@@ -127,6 +154,7 @@ final class NativePopup {
    hintFocused=true;
    return;
   }
-  int hit=choiceAt(options,x,y);if(hit>=0){selected=hit;choose();}
+  int hit=choiceAt(options,x,y);if(hit>=0){selected=hit;choose();return;}
+  if(forgePopup()&&rows>visibleRows&&x>=left+10&&x<left+width-10&&y>=top+30&&y<top+height-32){int mid=(top+30+top+height-32)/2;scroll=Battle.clamp(scroll+(y<mid?-1:1),0,rows-visibleRows);}
  }
 }

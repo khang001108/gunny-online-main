@@ -11,13 +11,13 @@ public final class ForgeExchangeCheck {
   p.coins=900000;Arrays.fill(p.forgeSupplies,100);
   for(int grade=1;grade<=4;grade++){
    p.stones=100;Arrays.fill(p.craftStones,100);Arrays.fill(p.forgeSupplies,100);p.coins=900000;
-   var payload=Map.<String,Object>of("grade",grade,"quantity",3,"charm",2,"rate",ForgeExchangeRules.DEFAULT[grade-1],"fee",1000);
+   var payload=Map.<String,Object>of("grade",grade,"quantity",3,"charm",5,"rate",ForgeExchangeRules.DEFAULT[grade-1],"fee",1000);
    store.crafting(p.id,"fusion2",payload,"fuse"+grade,1);
    ok((grade==1?p.stones:p.craftStones[grade-2])==92&&p.craftStones[grade-1]==101,"One success and two failures consume eight stones");
-   ok(p.forgeSupplies[0]==97&&p.forgeSupplies[2]==97&&p.coins==897000,"Every attempt spends condenser, one selected charm and fee");
+   ok(p.forgeSupplies[0]==97&&p.forgeSupplies[6]==97&&p.coins==897000,"Every attempt spends condenser, one selected charm and fee");
    store.crafting(p.id,"fusion2",payload,"fuse"+grade,3);ok(p.craftStones[grade-1]==101&&store.fusionSuccesses(p.id,"fuse"+grade)==1,"Retry reuses stored outcome");
   }
-  for(int grade=1;grade<=4;grade++)for(int charm=0;charm<=4;charm++)ok(ForgeExchangeRules.chance(grade,charm,ForgeExchangeRules.DEFAULT)==Math.min(10000,ForgeExchangeRules.DEFAULT[grade-1]+charm*500),"Additive chance capped at 100%");
+  for(int grade=1;grade<=4;grade++)for(int charm:new int[]{0,5})ok(ForgeExchangeRules.chance(grade,charm,ForgeExchangeRules.DEFAULT)==Math.min(10000,ForgeExchangeRules.DEFAULT[grade-1]+(charm==5?2500:0)),"Additive chance capped at 100%");
   var fusion=Map.<String,Object>of("grade",1,"quantity",1,"charm",0,"rate",10000,"fee",1000);
   p.stones=10;p.craftStones[0]=0;p.forgeSupplies[0]=0;bad(()->store.crafting(p.id,"fusion2",fusion,"no-condenser",1));ok(p.stones==10,"Rejected attempts spend nothing");
   p.forgeSupplies[0]=10;p.coins=999;bad(()->store.crafting(p.id,"fusion2",fusion,"no-coins",1));p.coins=900000;
@@ -46,7 +46,7 @@ public final class ForgeExchangeCheck {
   bad(()->store.crafting(p.id,"transfer",transfer(1,0,1,0,15,0,0,0),"sex",0));
   p.owned=2;bad(()->store.crafting(p.id,"transfer",transfer(0,0,1,0,15,0,0,0),"unowned",0));
   bad(()->ForgeExchangeRules.transfer(0,0,1,4,0,5,0));bad(()->ForgeExchangeRules.transfer(0,0,1,4,0,4,0));
-  var restPayload=Map.<String,Object>of("grade",2,"quantity",3,"charm",2,"rate",9000,"fee",1000);
+  var restPayload=Map.<String,Object>of("grade",2,"quantity",3,"charm",5,"rate",9000,"fee",1000);
   var rest=new CloudStore(true){Object request(String path,String method,String body,boolean admin){return Json.parse(Json.write(List.of(Map.of("action","fusion2","payload",restPayload))));}};
   ok(rest.craftingRecorded(p.id,"fusion2",restPayload,"rest"),"REST numeric decoding preserves receipt equality");
   ok(!rest.craftingRecorded(p.id,"fusion2",Map.of("grade",2,"quantity",4),"rest"),"REST changed payload rejected");

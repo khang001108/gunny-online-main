@@ -7,7 +7,7 @@ final class EconomyInventory {
  int giftLevel=1,giftBags,vipTickets;long vipUntil;
  int wings,vipSpears;boolean wingEquipped,testCheats,testGod;
  final java.util.Random random=new java.util.Random();
- int material(int type){if(type>=15&&type<20)return supplies.count(type-15);return type==0?stones():(c.onlineAccount()?onlineMaterials:offlineMaterials)[type-1];}
+ int material(int type){if(type>=15&&type<18)return supplies.count(type==15?0:type==16?5:6);return type==0?stones():(c.onlineAccount()?onlineMaterials:offlineMaterials)[type-1];}
  EconomyInventory(PhoneCanvas canvas){c=canvas;supplies=new ForgeSupplies(canvas);}
  void resetOnline(){
   supplies.reset();loaded=false;giftLevel=1;giftBags=vipTickets=0;vipUntil=0;testCheats=testGod=false;wings=vipSpears=0;wingEquipped=false;
@@ -33,26 +33,28 @@ final class EconomyInventory {
   if(type==0)offlineStones+=quantity;else offlineMaterials[type-1]+=quantity;
   c.saveSettings();save();return true;
  }
- boolean forgeChance(int kind,int item,int expected,int grade,int quantity,boolean lucky,boolean protect){
+ boolean forgeChance(int kind,int item,int expected,int grade,int quantity,boolean lucky,boolean protect){return forgeChance(kind,item,expected,grade,quantity,lucky?25:0,protect);}
+ boolean forgeChance(int kind,int item,int expected,int grade,int quantity,int luckyPercent,boolean protect){
   if(c.onlineAccount())return false;
-  int index=ForgeRules.index(c.gender,kind,item),chance=ForgeRules.chance(expected,grade,quantity,lucky);
+  int index=ForgeRules.index(c.gender,kind,item),chance=ForgeRules.chance(expected,grade,quantity,luckyPercent);
   if(!ForgeRules.allowed(kind)||!c.inventory.owns(kind,item)||offlineRanks[index]!=expected||chance==0){
    c.message("Trang bị hoặc cấp rèn đã thay đổi");return false;
   }
-  if(material(grade-1)<quantity||lucky&&material(5)<1||protect&&material(6)<1){
+  if(material(grade-1)<quantity||luckyPercent>0&&material(luckyPercent==15?16:5)<1||protect&&material(6)<1){
    c.message("Thiếu đá hoặc bùa đã chọn");return false;
   }
+  if(luckyPercent==15)ForgeLocal.ready(c);
   if(grade==1)offlineStones-=quantity;else offlineMaterials[grade-2]-=quantity;
-  if(lucky)offlineMaterials[4]--;if(protect)offlineMaterials[5]--;
+  if(luckyPercent==25)offlineMaterials[4]--;else if(luckyPercent==15)supplies.local[5]--;if(protect)offlineMaterials[5]--;
   offlineRanks[index]=ForgeRules.result(expected,random.nextInt(10000)<chance,protect);
-  offlineProgress[index]=0;save();return true;
+  offlineProgress[index]=0;if(luckyPercent==15)ForgeLocal.commit(c);else save();return true;
  }
  boolean fuseStones(int grade,int quantity,int charm){
   if(c.onlineAccount())return false;ForgeLocal.ready(c);
   ForgeExchangeRules.fusion(grade,quantity,charm,grade>=1&&grade<=4?material(grade-1):0,grade>=1&&grade<=4?material(grade):0,supplies.local,c.coins,supplies.settings);
   int successes=0,chance=ForgeExchangeRules.chance(grade,charm,supplies.settings);for(int i=0;i<quantity;i++)if(random.nextInt(10000)<chance)successes++;
   int spent=2*(quantity+successes);if(grade==1)offlineStones-=spent;else offlineMaterials[grade-2]-=spent;
-  offlineMaterials[grade-1]+=successes;supplies.local[0]-=quantity;if(charm>0)supplies.local[charm]-=quantity;
+  offlineMaterials[grade-1]+=successes;supplies.local[0]-=quantity;if(charm>0)supplies.local[6]-=quantity;
   c.coins-=quantity*supplies.settings[4];supplies.successes=successes;supplies.attempts=quantity;
   ForgeLocal.commit(c);return true;
  }

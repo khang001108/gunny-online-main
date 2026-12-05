@@ -13,19 +13,19 @@ try{
  await db.query('insert into gunny_account_admin(user_id,retention_since)values($1,now())',[id]);
  await db.query('update profiles set shopping_money=5000 where id=$1',[id]);
  for(let grade=1;grade<=4;grade++){
-  await db.query("update profiles set coins=900000,stones=100,craft_stones='{100,100,100,100}',forge_supplies='{100,100,100,100,100}' where id=$1",[id]);
-  const payload={grade,quantity:3,charm:2,rate:[10000,9000,7500,6000][grade-1],fee:1000};
+  await db.query("update profiles set coins=900000,stones=100,craft_stones='{100,100,100,100}',forge_supplies='{100,100,100,100,100,100,100}' where id=$1",[id]);
+  const payload={grade,quantity:3,charm:5,rate:[10000,9000,7500,6000][grade-1],fee:1000};
   await craft('fusion2',payload,'fuse'+grade,1);let p=await get();
   ok((grade===1?p.stones:p.craft_stones[grade-2])===92&&p.craft_stones[grade-1]===101,'One success/two failures consume 8 stones and grant 1');
-  ok(p.forge_supplies[0]===97&&p.forge_supplies[2]===97&&p.coins===897000,'Condenser, chosen charm and coins spent on all attempts');
+  ok(p.forge_supplies[0]===97&&p.forge_supplies[6]===97&&p.coins===897000,'Condenser, chosen charm and coins spent on all attempts');
   const before=await snapshot(db);await craft('fusion2',payload,'fuse'+grade,3);assert.deepEqual(await snapshot(db),before);checks++;
  }
  const payload={grade:1,quantity:1,charm:0,rate:10000,fee:1000};
- for(const edit of [{grade:5},{quantity:0},{quantity:1001},{charm:5},{rate:10001},{fee:-1},{extra:true}])await bad(()=>craft('fusion2',{...payload,...edit},'invalid'));
+ for(const edit of [{grade:5},{quantity:0},{quantity:1001},{charm:6},{rate:10001},{fee:-1},{extra:true}])await bad(()=>craft('fusion2',{...payload,...edit},'invalid'));
  await bad(()=>craft('fusion',{grade:1,quantity:1},'legacy'));
- await db.query("update profiles set coins=900000,stones=100,craft_stones='{0,0,0,0}',forge_supplies='{0,0,0,0,0}' where id=$1",[id]);
+ await db.query("update profiles set coins=900000,stones=100,craft_stones='{0,0,0,0}',forge_supplies='{0,0,0,0,0,0,0}' where id=$1",[id]);
  await bad(()=>craft('fusion2',payload,'no-condenser',1));
- await db.query("update profiles set forge_supplies='{100,0,0,0,0}',coins=999 where id=$1",[id]);await bad(()=>craft('fusion2',payload,'no-coins',1));
+ await db.query("update profiles set forge_supplies='{100,0,0,0,0,0,0}',coins=999 where id=$1",[id]);await bad(()=>craft('fusion2',payload,'no-coins',1));
  await db.query('update profiles set coins=900000 where id=$1',[id]);await bad(()=>craft('fusion2',{...payload,charm:1},'no-charm',1));
  await db.query('update profiles set craft_stones[1]=999999 where id=$1',[id]);await bad(()=>craft('fusion2',payload,'full',1));
  await db.query('update profiles set stones=3,craft_stones[1]=0 where id=$1',[id]);await bad(()=>craft('fusion2',payload,'few',1));

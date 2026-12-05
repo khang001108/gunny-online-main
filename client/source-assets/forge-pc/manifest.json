@@ -285,14 +285,173 @@
         23,
         23
       ]
+    },
+    {
+      "asset": "forgepc-fusion-ingredient.png",
+      "original": "57_asset.store.FusionCellBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "45aa62ef5f34943a8ea8c14849e2f5721307f1d4a43ae1c59e818910d08d83cf",
+      "crop": null,
+      "logicalSize": [
+        22,
+        22
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-fusion-down.png",
+      "original": "67_asset.ddtstore.rightArrows.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "be02909fa0320d22e602e8f3a5c1bf8ef7f1565bbfc496a61ffa4530301b9c04",
+      "crop": null,
+      "logicalSize": [
+        16,
+        12
+      ],
+      "rotate": -90,
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-transfer-arrows.png",
+      "original": "7_asset.store.transfArrowBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "588d46153ecc73491619afc7e36872a6af398eaab48af33cb586817bab1da04b",
+      "crop": [
+        0,
+        0,
+        118,
+        65
+      ],
+      "logicalSize": [
+        26,
+        15
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-strength-action.png",
+      "original": "44_asset.store.StrengthBtn.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "e0559bfe631b061baa15f138983506d617b1262ab5317080e97907ef703d4adb",
+      "crop": null,
+      "logicalSize": [
+        78,
+        21
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-luck-scroll.png",
+      "original": "luck-scroll-full-original.png",
+      "source": "Resource/image/unfrightprop/luckscroll/icon.png",
+      "sha256": "c2199fd9f87f3a211db87100a1ddfd09447015be0dcca8acf0cff239c17fd61e",
+      "crop": null,
+      "logicalSize": [
+        23,
+        23
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-fusion-name-field.png",
+      "original": "68_asset.store.fusionBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "8b08e000bb470afbc53e9a9ff14bdfa67a721a3ea0625648134ba740c20bf98e",
+      "crop": [
+        127,
+        289,
+        210,
+        312
+      ],
+      "logicalSize": [
+        42,
+        12
+      ]
+    },
+    {
+      "asset": "forgepc-fusion-rate-field.png",
+      "original": "68_asset.store.fusionBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "8b08e000bb470afbc53e9a9ff14bdfa67a721a3ea0625648134ba740c20bf98e",
+      "crop": [
+        127,
+        318,
+        210,
+        341
+      ],
+      "logicalSize": [
+        42,
+        12
+      ]
+    },
+    {
+      "asset": "forgepc-fusion-preview-cell.png",
+      "original": "68_asset.store.fusionBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "8b08e000bb470afbc53e9a9ff14bdfa67a721a3ea0625648134ba740c20bf98e",
+      "crop": [
+        14,
+        290,
+        64,
+        342
+      ],
+      "logicalSize": [
+        25,
+        26
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-strength-luck15.png",
+      "original": "red-luck15-original.png",
+      "source": "Resource/image/unfrightprop/symbol1/icon.png",
+      "sha256": "045ae18d5ee308e3327a82f45f967c7bb9d5f2edda098478f5d1d6cf2e5c0535",
+      "crop": null,
+      "logicalSize": [
+        23,
+        23
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "forgepc-strength-luck25.png",
+      "original": "red-luck25-original.png",
+      "source": "Resource/image/unfrightprop/symbol3/icon.png",
+      "sha256": "7b7a6e13b181e7ea4e770d3c86f792b442efe463af5a9a840ff1e3dead4a2988",
+      "crop": null,
+      "logicalSize": [
+        23,
+        23
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "shop-pc-buy.png",
+      "original": "pc-buy-original.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/shop.swf:asset.shop.BtnPurchase",
+      "sha256": "27d689bf94322396694d15ad4ec8144693cd32d895c66aecb68905fab11fbc7d",
+      "crop": null,
+      "logicalSize": [
+        66,
+        20
+      ],
+      "preserveAspect": true
+    },
+    {
+      "asset": "shop-pc-buy-wide.png",
+      "original": "pc-buy-original.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/shop.swf:asset.shop.BtnPurchase",
+      "sha256": "27d689bf94322396694d15ad4ec8144693cd32d895c66aecb68905fab11fbc7d",
+      "crop": null,
+      "logicalSize": [
+        37,
+        11
+      ],
+      "preserveAspect": true
     }
   ],
-  "missingOriginalIcons": [
-    "Bùa may mắn 5%",
-    "Bùa may mắn 10%",
-    "Bùa may mắn 20%"
-  ],
-  "notes": "Original PC assets, uniform scaling only. The vertical tab is one complete bitmap, not a state strip. Missing charm icons use text in the original empty slot; no replacement painting. Stone LV5 is catalog strength9.",
+  "missingOriginalIcons": [],
+  "notes": "Original PC artwork only. Dedicated 5/10/20% charm pictures are absent from the source catalog. These grades share the complete original unnumbered luckscroll icon; their actual percentage is a separate native text label. No charm artwork is cropped. Original 15% and 25% icons remain intact.",
   "panelSkins": [
     {
       "asset": "forgepc-fusion-work-skin.png",
@@ -300,15 +459,26 @@
       "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
       "sha256": "8b08e000bb470afbc53e9a9ff14bdfa67a721a3ea0625648134ba740c20bf98e",
       "crop": [
-        244,
-        120,
-        334,
-        280
+        360,
+        36,
+        696,
+        384
       ],
       "logicalSize": [
-        111,
-        168
-      ]
+        136,
+        178
+      ],
+      "ownBorder": true,
+      "recipe": {
+        "crop": [
+          28,
+          42,
+          316,
+          282
+        ],
+        "width": 128,
+        "top": 20
+      }
     },
     {
       "asset": "forgepc-fusion-bag-skin.png",
@@ -322,9 +492,10 @@
         280
       ],
       "logicalSize": [
-        142,
-        168
-      ]
+        136,
+        178
+      ],
+      "ownBorder": true
     },
     {
       "asset": "forgepc-fusion-wide-work-skin.png",
@@ -332,15 +503,26 @@
       "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
       "sha256": "8b08e000bb470afbc53e9a9ff14bdfa67a721a3ea0625648134ba740c20bf98e",
       "crop": [
-        244,
-        120,
-        334,
-        280
+        360,
+        36,
+        696,
+        384
       ],
       "logicalSize": [
-        111,
-        153
-      ]
+        136,
+        159
+      ],
+      "ownBorder": true,
+      "recipe": {
+        "crop": [
+          28,
+          42,
+          316,
+          282
+        ],
+        "width": 112,
+        "top": 16
+      }
     },
     {
       "asset": "forgepc-fusion-wide-bag-skin.png",
@@ -354,9 +536,10 @@
         280
       ],
       "logicalSize": [
-        142,
-        149
-      ]
+        136,
+        159
+      ],
+      "ownBorder": true
     },
     {
       "asset": "forgepc-transfer-work-skin.png",
@@ -370,9 +553,10 @@
         390
       ],
       "logicalSize": [
-        111,
-        168
-      ]
+        136,
+        178
+      ],
+      "ownBorder": true
     },
     {
       "asset": "forgepc-transfer-bag-skin.png",
@@ -386,9 +570,10 @@
         390
       ],
       "logicalSize": [
-        142,
-        168
-      ]
+        136,
+        178
+      ],
+      "ownBorder": true
     },
     {
       "asset": "forgepc-transfer-wide-work-skin.png",
@@ -402,9 +587,10 @@
         390
       ],
       "logicalSize": [
-        111,
-        153
-      ]
+        136,
+        159
+      ],
+      "ownBorder": true
     },
     {
       "asset": "forgepc-transfer-wide-bag-skin.png",
@@ -418,10 +604,79 @@
         390
       ],
       "logicalSize": [
-        142,
-        149
-      ]
+        136,
+        159
+      ],
+      "ownBorder": true
+    },
+    {
+      "asset": "forgepc-strength-work-skin.png",
+      "original": "48_asset.store.strengthBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "6fda8d9a9ac276f924998e95f99846d479c3bbab1bacb06d86cf57db52a1210f",
+      "crop": [
+        12,
+        46,
+        336,
+        390
+      ],
+      "logicalSize": [
+        136,
+        178
+      ],
+      "ownBorder": true
+    },
+    {
+      "asset": "forgepc-strength-bag-skin.png",
+      "original": "48_asset.store.strengthBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "6fda8d9a9ac276f924998e95f99846d479c3bbab1bacb06d86cf57db52a1210f",
+      "crop": [
+        12,
+        46,
+        336,
+        390
+      ],
+      "logicalSize": [
+        136,
+        178
+      ],
+      "ownBorder": true
+    },
+    {
+      "asset": "forgepc-strength-wide-work-skin.png",
+      "original": "48_asset.store.strengthBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "6fda8d9a9ac276f924998e95f99846d479c3bbab1bacb06d86cf57db52a1210f",
+      "crop": [
+        12,
+        46,
+        336,
+        390
+      ],
+      "logicalSize": [
+        136,
+        159
+      ],
+      "ownBorder": true
+    },
+    {
+      "asset": "forgepc-strength-wide-bag-skin.png",
+      "original": "48_asset.store.strengthBG.png",
+      "source": "Source Flash/FlashSV1/ui/vietnam/swf/store.swf",
+      "sha256": "6fda8d9a9ac276f924998e95f99846d479c3bbab1bacb06d86cf57db52a1210f",
+      "crop": [
+        12,
+        46,
+        336,
+        390
+      ],
+      "logicalSize": [
+        136,
+        159
+      ],
+      "ownBorder": true
     }
   ],
-  "panelSkinNotes": "Both panels retain ornamental artwork from their own original PC background: the clean gold floral wing of FusionBG, and the blue rosette of transfBG. Fusion crops exclude all baked dark ingredient silhouettes as well as titles, result labels and arrows. Uniform cover/crop only; no painted or recoloured ornament. The common slot and frame geometry is unchanged."
+  "panelSkinNotes": "Original PC backgrounds and gold rims, equal work/bag panels. Fusion work panels restore the intact native dark ingredient/result silhouette and its original downward arrow. The active sidebar tab opens into the work panel at runtime. Inventory is 5 by 5 with native-size icons."
 }

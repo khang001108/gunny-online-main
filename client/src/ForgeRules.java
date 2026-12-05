@@ -5,10 +5,11 @@ final class ForgeRules {
  static int index(int sex,int kind,int item){if(sex<0||sex>1||kind<0||kind>6||item<0||item>=GarmentCatalog.count(sex,kind))throw new IllegalArgumentException("Sai trang bị");return sex==1&&kind==5&&item>=10?FemaleEyesCatalog.FORGE_BASE+item-10:sex==1&&kind==4&&item>=10?FemaleHairCatalog.FORGE_BASE+item-10:kind==1&&item>=10?MaleSuitCatalog.FORGE_BASE+item-10:sex==0&&kind==5&&item>=10?MaleEyesCatalog.FORGE_BASE+item-10:sex==0&&kind==4&&item>=10?MaleHairCatalog.FORGE_BASE+item-10:sex==0&&kind==6&&item>=10?MaleGlassCatalog.FORGE_BASE+item-10:sex==0&&kind==3&&item>=10?MaleHatCatalog.FORGE_BASE+item-10:sex==0&&kind==2&&item>=10?MaleGarmentCatalog.FORGE_BASE+item-10:sex==1&&kind==6&&item>=10?GlassCatalog.FORGE_BASE+item-10:sex==1&&kind==3&&item>=10?HatCatalog.FORGE_BASE+item-10:kind==0?(item<10?item:130+item-10):sex==1&&kind==2&&item>=10?140+item-10:10+sex*60+(kind-1)*10+item;}
  static int cost(int rank){if(rank<0||rank>=MAX_RANK)throw new IllegalArgumentException("Đã đạt cấp rèn tối đa");return 250*(rank+1);}
  static final int[] BASE_CHANCE={8000,6000,4000,2500,1500,900,500,250,120,60,30,15,8,4,2};
- static int chance(int rank,int grade,int quantity,boolean lucky){
-  if(rank<0||rank>=MAX_RANK||grade<1||grade>5||quantity<1||quantity>3)return 0;
+ static int chance(int rank,int grade,int quantity,boolean lucky){return chance(rank,grade,quantity,lucky?25:0);}
+ static int chance(int rank,int grade,int quantity,int luckyPercent){
+  if(rank<0||rank>=MAX_RANK||grade<1||grade>5||quantity<1||quantity>3||(luckyPercent!=0&&luckyPercent!=15&&luckyPercent!=25))return 0;
   int value=BASE_CHANCE[rank]*(1<<(grade-1))*quantity;
-  return Math.min(10000,lucky?value*125/100:value);
+  return Math.min(10000,value*(100+luckyPercent)/100);
  }
  static int price(int material){return material<5?80*(1<<material):material==5?300:500;}
  static int result(int rank,boolean success,boolean protection){

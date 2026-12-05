@@ -35,7 +35,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     int exchangeGrade=1,exchangeQuantity=1,exchangeCharm,forgeGoodsType,forgeGoodsQuantity,exchangeKind,exchangeSource,exchangeTarget,exchangeRank,exchangeProgress,exchangeTargetRank,exchangeTargetProgress;
     String forgeExchangeKey="",forgeQuote="",forgeGoodsKey="";
     int craftGrade = 1, craftQuantity = 1, craftMaterial;
-    boolean craftLucky, craftProtect;
+    boolean craftLucky, craftProtect;int craftLuckyPercent=25;
     final boolean[] actorWings = new boolean[6];
     boolean tribalCap;
     final boolean[] roomTribal = new boolean[32];
@@ -1134,7 +1134,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             out.writeByte(craftQuantity);
             out.writeBoolean(craftLucky);
             out.writeBoolean(craftProtect);
-            out.writeUTF(economyKey);
+            out.writeUTF(economyKey);if(forgeExchangeVersion>=3)out.writeByte(craftLucky?craftLuckyPercent:0);
         } else if (op.startsWith("chat"))
             chat.write(op, out);
         else if (op.equals("playerinfo")) {
@@ -1423,7 +1423,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         deltaCap = content.indexOf("\"delta\":1") >= 0;
         tribalCap = content.indexOf("\"tribal\":1") >= 0;
         forgeChanceCap = content.indexOf("\"forgechance\":1") >= 0;
-        forgeExchangeVersion=content.indexOf("\"forgeexchange\":2")>=0?2:content.indexOf("\"forgeexchange\":1")>=0?1:0;forgeExchangeCap=forgeExchangeVersion>=2;
+        forgeExchangeVersion=content.indexOf("\"forgeexchange\":3")>=0?3:content.indexOf("\"forgeexchange\":2")>=0?2:content.indexOf("\"forgeexchange\":1")>=0?1:0;forgeExchangeCap=forgeExchangeVersion>=2;
         playerUiCap = content.indexOf("\"playerui\":1") >= 0;
         shotFrames = content.indexOf("\"shotframes\":1") >= 0;
         prefetchCap = shotFrames && content.indexOf("\"prefetch\":1") >= 0;
