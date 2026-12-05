@@ -319,22 +319,7 @@ final class OnlineSocial implements CommandListener {
             else
                 c.pcCenter("Cánh", wingSlot[0] + 12, wingSlot[1] + 9);
             c.vip.badge(infoVip, 172, 54);
-            c.pcCenter(VipRules.need(infoVip) == 0 ? "MAX" : VipRules.within(infoVip) + "/" + VipRules.need(infoVip),
-                    182, 69);
             c.drawLevel(infoExp, 128, 130);
-            // Keep EXP inside the middle column, clear of the new face slot.
-            if (Progression.level(infoExp) == 70) {
-                c.pcCenter("EXP MAX", 173, 140);
-            } else {
-                String progress = Progression.within(infoExp) + "/" + Progression.limit(infoExp);
-                if (c.pcWidth(progress) <= 46) {
-                    c.pcCenter("EXP", 173, 130);
-                    c.pcCenter(progress, 173, 141);
-                } else {
-                    c.pcCenter("" + Progression.within(infoExp) + "/", 173, 130);
-                    c.pcCenter("" + Progression.limit(infoExp), 173, 141);
-                }
-            }
             if (infoStats == null)
                 infoStats = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
             c.img(infoStats, 125, 156);
@@ -348,10 +333,10 @@ final class OnlineSocial implements CommandListener {
             int hp = Progression.baseHp(infoExp) + gear[1] + VipRules.hp(infoWing),
                     energy = 240 + Progression.growth(infoExp, 2) + gear[2];
             for (int i = 0; i < 2; i++) {
-                int y = 203 + i * 8;
-                c.rect(154, y, 65, 7, 0x35271d);
-                c.rect(155, y + 1, 63, 5, i == 0 ? 0xd63832 : 0x3bba53);
-                c.pcText((i == 0 ? "HP " + hp : "TL " + energy), 156, y);
+                int y = 197 + i * 13;
+                c.rect(153, y, 69, 12, 0x35271d);
+                c.rect(154, y + 1, 67, 10, i == 0 ? 0xd63832 : 0x3bba53);
+                c.pcCenter(c.pcShort(i == 0 ? "HP " + hp : "TL " + energy, 65), 187, y + 1);
             }
             int[] b = infoBox(infoFocus);
             if (infoHas(infoFocus))

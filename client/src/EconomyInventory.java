@@ -1,15 +1,16 @@
 import java.io.*;import javax.microedition.rms.RecordStore;
 /** Separate RMS record preserves the original offline inventory and login snapshot. */
 final class EconomyInventory {
+ final ForgeSupplies supplies;
  final PhoneCanvas c;int offlineStones,onlineStones;boolean offlineClear,onlineClear,loaded;final int[] offlineRanks=new int[ForgeRules.SLOTS],onlineRanks=new int[ForgeRules.SLOTS],offlineProgress=new int[ForgeRules.SLOTS],onlineProgress=new int[ForgeRules.SLOTS];
  final int[] offlineMaterials=new int[6],onlineMaterials=new int[6];
  int giftLevel=1,giftBags,vipTickets;long vipUntil;
  int wings,vipSpears;boolean wingEquipped,testCheats,testGod;
  final java.util.Random random=new java.util.Random();
- int material(int type){return type==0?stones():(c.onlineAccount()?onlineMaterials:offlineMaterials)[type-1];}
- EconomyInventory(PhoneCanvas canvas){c=canvas;}
+ int material(int type){if(type>=15&&type<20)return supplies.count(type-15);return type==0?stones():(c.onlineAccount()?onlineMaterials:offlineMaterials)[type-1];}
+ EconomyInventory(PhoneCanvas canvas){c=canvas;supplies=new ForgeSupplies(canvas);}
  void resetOnline(){
-  loaded=false;giftLevel=1;giftBags=vipTickets=0;vipUntil=0;testCheats=testGod=false;wings=vipSpears=0;wingEquipped=false;
+  supplies.reset();loaded=false;giftLevel=1;giftBags=vipTickets=0;vipUntil=0;testCheats=testGod=false;wings=vipSpears=0;wingEquipped=false;
   onlineStones=0;for(int i=0;i<6;i++)onlineMaterials[i]=0;
   onlineClear=false;
   for(int i=0;i<onlineRanks.length;i++)onlineRanks[i]=onlineProgress[i]=0;
@@ -45,6 +46,24 @@ final class EconomyInventory {
   if(lucky)offlineMaterials[4]--;if(protect)offlineMaterials[5]--;
   offlineRanks[index]=ForgeRules.result(expected,random.nextInt(10000)<chance,protect);
   offlineProgress[index]=0;save();return true;
+ }
+ boolean fuseStones(int grade,int quantity,int charm){
+  if(c.onlineAccount())return false;ForgeLocal.ready(c);
+  ForgeExchangeRules.fusion(grade,quantity,charm,grade>=1&&grade<=4?material(grade-1):0,grade>=1&&grade<=4?material(grade):0,supplies.local,c.coins,supplies.settings);
+  int successes=0,chance=ForgeExchangeRules.chance(grade,charm,supplies.settings);for(int i=0;i<quantity;i++)if(random.nextInt(10000)<chance)successes++;
+  int spent=2*(quantity+successes);if(grade==1)offlineStones-=spent;else offlineMaterials[grade-2]-=spent;
+  offlineMaterials[grade-1]+=successes;supplies.local[0]-=quantity;if(charm>0)supplies.local[charm]-=quantity;
+  c.coins-=quantity*supplies.settings[4];supplies.successes=successes;supplies.attempts=quantity;
+  ForgeLocal.commit(c);return true;
+ }
+ boolean transferForge(int kind,int source,int target,int rank,int progress,int targetRank,int targetProgress){
+  if(c.onlineAccount())return false;ForgeLocal.ready(c);
+  if(!GarmentCatalog.valid(c.gender,kind,source)||!GarmentCatalog.valid(c.gender,kind,target)||!c.inventory.owns(kind,source)||!c.inventory.owns(kind,target)||kind==0&&(!ShopCatalog.weapon(source)||!ShopCatalog.weapon(target)))throw new IllegalArgumentException("Chưa sở hữu trang bị");
+  ForgeExchangeRules.transfer(kind,source,target,rank,progress,targetRank,targetProgress);
+  int from=ForgeRules.index(c.gender,kind,source),to=ForgeRules.index(c.gender,kind,target);
+  if(offlineRanks[from]!=rank||offlineProgress[from]!=progress||offlineRanks[to]!=targetRank||offlineProgress[to]!=targetProgress)throw new IllegalArgumentException("Cấp rèn đã thay đổi, hãy chọn lại");
+  if(c.coins<ForgeExchangeRules.TRANSFER_FEE)throw new IllegalArgumentException("Cần 40.000 xu để dịch chuyển");
+  offlineRanks[to]=rank;offlineProgress[to]=0;offlineRanks[from]=1;offlineProgress[from]=0;c.coins-=ForgeExchangeRules.TRANSFER_FEE;ForgeLocal.commit(c);return true;
  }
  boolean forge(int kind,int item,int expected,int expectedProgress){
   return forgeChance(kind,item,expected,1,1,false,false);

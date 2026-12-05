@@ -11,7 +11,7 @@ final class BattleProps {
   "Hồi 3.000 HP cho bản thân khi mất máu, tối đa bằng HP tối đa. Không dùng chung buff khác trong lượt.",
   "Tạm tăng 1.000 hộ giáp đến đầu lượt kế của bản thân. Không dùng chung buff khác trong lượt.",
   "Tăng 1.000 sát thương gốc của các phát bắn trong lượt hiện tại. Không dùng chung buff khác trong lượt.",
-  "Tăng 1.000 hộ giáp trong lượt hiện tại và lượt kế của bản thân.","Ném trúng đồng đội đã ngã để hồi sinh 75% HP tối đa.","Chặn hoàn toàn 3 viên / tia đạn trúng người. Không tính theo lượt người chơi. Chỉ mở Túi quà phó bản: 20% nhận 5-10 cái; không bán."};
+  "Tăng 1.000 hộ giáp trong lượt hiện tại và lượt kế của bản thân.","Ném trúng đồng đội đã ngã để hồi sinh 75% HP tối đa.","Chặn hoàn toàn 3 viên / tia đạn trúng người. Không tính theo lượt người chơi. Nhận từ túi phó bản Lv1-4 (1-4%) hoặc hộp đạo cụ (1%)."};
  static boolean valid(int id){return id>=0&&id<Battle.ITEM_COST.length&&id!=Battle.EMPTY_ITEM;}
  static int availableCount(){return Battle.ITEM_COST.length-1;}
  static int availableId(int index){return index<6?index:index+1;}

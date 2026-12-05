@@ -27,7 +27,7 @@ final class OfflineDungeon {
   if(searching){if(key=='0'||key==-7||key=='n'||key=='N'){searching=guestReady=false;}return;}
   if((key=='0'||key=='n'||key=='N')&&!picker&&!c.net.social.opened){c.dungeon.leaveWaiting();return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupKey(key,dir,ok);
-  else if(!picker && (key=='g' || key=='G'))c.openCheats();
+
   else c.dungeon.keyRoom(false,key,dir,ok);
  }
  void pointer(int x,int y){
@@ -59,7 +59,7 @@ final class OfflineDungeon {
    }
    Battle.Unit u=b.units[0];
    AntCaveRules.placeAlly(b,0);u.weapon=c.equipped;u.experience=c.experience;
-   ForgeRules.apply(u,c.economy.bonuses(),c.economy.ranks());ItemRules.apply(u,c.wornMask);
+   u.wingHp=c.vip.hp();ForgeRules.apply(u,c.economy.bonuses(),c.economy.ranks());ItemRules.apply(u,c.wornMask);
    u.hp=u.maxHp;u.energy=u.maxEnergy;b.refreshAim(u);c.applyOfflineGod();
    for(int slot=2;slot<=4;slot+=2)if(allyAt(slot)>=0)prepareAlly(b,slot);
    if(stage>=3){TribalRules.setup(b,stage-2,difficulty,false);c.observeOffline();c.loadTicks=0;c.mode=14;return;}
@@ -130,5 +130,5 @@ final class OfflineDungeon {
   b.check();
   progress();
  }
- void finish(){if(settled)return;settled=true;if(!skipped&&c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;if(stage==2||stage==6){c.gifts.awardOffline();if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
+ void finish(){if(settled)return;settled=true;if(!skipped&&c.offlineCombat!=null)c.quests.local.finish(c.game,c.offlineCombat,stage>=3?stage+5:stage==1?6:7,false);if(c.game.winner==0){c.wins++;if(stage==2||stage==6){c.gifts.awardOffline(difficulty);if(stage==2&&difficulty==1)c.economy.offlineClear=true;}}c.experience=(int)Math.min(2147483647L,c.experience+(c.game.winner==0?300L:100L));c.economy.save();c.saveExperience();c.saveSettings();}
 }

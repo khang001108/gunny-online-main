@@ -7,7 +7,8 @@ import javax.microedition.lcdui.*;
 final class HomeScreen {
     void releaseArt() {
         background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
-        statusVipRing = statusWing = null;
+        statusVipRing = statusWing = homeLevelIcon = null;
+        homeLevelId = -1;
         statusRingTier = statusWingId = -2;
         statusWingWidth = 44;
         statusWingHeight = 29;
@@ -19,7 +20,8 @@ final class HomeScreen {
     }
 
     Image achievementIcon, homeAvatar, statusShade, statusFont;
-    Image statusVipRing, statusWing;
+    Image statusVipRing, statusWing, homeLevelIcon;
+    int homeLevelId = -1;
     int statusRingTier = -2, statusWingId = -2;
     int statusWingWidth = 44, statusWingHeight = 29;
     int avatarStamp = 0x80000000;
@@ -105,7 +107,7 @@ final class HomeScreen {
     void drawStatusShade() {
         if (statusShade == null) {
             int w = 150 * c.s;
-            int h = 55 * c.s;
+            int h = 60 * c.s;
             int[] pixels = new int[w * h];
 
             for (int y = 0; y < h; y++) {
@@ -115,7 +117,7 @@ final class HomeScreen {
                     if (x > 126 * c.s)
                         alpha = alpha * (w - x) / (24 * c.s);
 
-                    if (y > 43 * c.s)
+                    if (y > 48 * c.s)
                         alpha = alpha * (h - y) / (12 * c.s);
 
                     pixels[y * w + x] = alpha << 24;
@@ -215,18 +217,31 @@ final class HomeScreen {
         // Avatar va ten nhan vat
         drawStatusEffects();
         c.img(homeAvatar, 6, 3);
-        statusText(c.pcShort(c.playerName, 100), 40, 2);
+        c.pcCenter(c.pcShort(c.playerName, 38), 20, 41);
+        int level = Progression.level(c.experience);
+        if (homeLevelIcon == null || homeLevelId != level) {
+            Image source = c.levelIcon(c.experience);
+            if (source != null) {
+                int height = Math.min(source.getHeight(), 20 * c.s);
+                int width = Math.max(1, source.getWidth() * height / source.getHeight());
+                homeLevelIcon = height == source.getHeight() ? source : NativeUi.fit(source, width, height, 0);
+                homeLevelId = level;
+            }
+        }
+        c.img(homeLevelIcon, 40, 0);
+        int expX = homeLevelIcon == null ? 61 : 43 + homeLevelIcon.getWidth() / c.s;
+        statusText("EXP " + c.expProgress(), expX, 5);
 
         // Thanh tich
         if (achievementIcon == null)
             achievementIcon = c.combatRoomArt("achievement-cap");
 
-        c.img(achievementIcon, 39, 15);
-        statusText("Thành tích (A)", 61, 17);
+        c.img(achievementIcon, 39, 20);
+        statusText("Thành tích (A)", 61, 22);
 
         // Online / Offline
-        c.img(modeSwitch, 39, 32);
-        c.oval(57, 37, 4, 4,
+        c.img(modeSwitch, 39, 37);
+        c.oval(57, 42, 4, 4,
             c.onlineAccount() ? 0x39e274 : 0xff4545);
 
         boolean loading = c.net.homeAfterLogin
@@ -235,15 +250,15 @@ final class HomeScreen {
 
         statusText(loading ? "Đang xử lý" :
             (c.onlineAccount() ? "Online (O)" : "Offline (O)"),
-            65, 33);
+            65, 38);
     }
 
     boolean modeSwitchHit(int x, int y) {
-        return x >= 37 && x < 158 && y >= 32 && y < 49;
+        return x >= 37 && x < 158 && y >= 37 && y < 54;
     }
 
     boolean achievementHit(int x, int y) {
-        return x >= 37 && x < 153 && y >= 14 && y < 32;
+        return x >= 37 && x < 153 && y >= 19 && y < 37;
     }
 
     int x(int index) {

@@ -28,6 +28,7 @@ final class ShopScreen {
     }
 
     void open() {
+        if(c.onlineAccount())c.economy.supplies.loaded=false;
         closeCart();
         tab = kind = page = selected = focus = 0;c.vip.trialWing=-2;
         resetTrial();
@@ -520,7 +521,7 @@ final class ShopScreen {
         if(cartSex!=c.gender||cartOnline!=c.onlineAccount()||!ready()&&cartMode==0){closeCart();c.message("Giỏ hàng đã thay đổi. Hãy chọn lại.");return;}
         if(checkedTotal()>c.shoppingMoney){c.message("Chưa đủ tiền mua sắm");return;}
         if(cartMode==1){int w=cartItems[0];closeCart();c.vip.shopFocus=w;c.vip.buy();return;}
-        if(cartMode==2){int m=cartItems[0],quantity=cartQuantity;closeCart();c.stoneShop.confirmCartPurchase(m,quantity);return;}
+        if(cartMode==2){int m=cartItems[0],quantity=cartQuantity;if(m>=15&&cartPrices[0]!=c.stoneShop.price(m)*quantity){cartPrices[0]=c.stoneShop.price(m)*quantity;c.popup.notice("Giá đã thay đổi","Giỏ hàng đã cập nhật giá mới. Kiểm tra lại trước khi mua.");return;}closeCart();c.stoneShop.confirmCartPurchase(m,quantity);return;}
         if(c.onlineAccount()&&c.net.roomId>0){c.message("Mua đồ ở sảnh trước");return;}
         int[] purchase=new int[7];int cloth=-1,hat=-1,glass=-1,hair=-1,eyes=-1,face=-1,suit=-1;
         for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0){

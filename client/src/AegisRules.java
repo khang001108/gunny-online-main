@@ -1,6 +1,6 @@
 /** Dungeon-gift-only shield. Charges count incoming projectiles, never player turns. */
 final class AegisRules {
- static final int ID=15,STOCK=8,REWARD=19,CHANCE=20,MIN=5,MAX=10;
+ static final int ID=15,STOCK=8,REWARD=19,CHANCE=1,MIN=1,MAX=5;
  // Native 64px sprite is placed on the incoming side only.
  static final int CENTER_Y=19,SHIELD_OFFSET=24,SHIELD_HALF=32,BLAST_GAP=4;
  // Save direction independently of actor facing. Splash damage arrives from

@@ -332,7 +332,7 @@ final class DungeonScreen {
    if(item<5)c.stoneShop.drawInfo(item,anchor);
    else if(item==DungeonRewardPreview.WEAPON)c.tooltip.goods("VIP Thương Cổ","Vũ khí","Hoàn thành nhiệm vụ Tà Thần Siêu khó để nhận một lần.",anchor);
    else if(item==DungeonRewardPreview.WING)c.stoneShop.drawInfo(5,anchor);else if(item==DungeonRewardPreview.PROTECT)c.stoneShop.drawInfo(6,anchor);
-   else c.tooltip.goods(c.gifts.name(1),"Quà",c.gifts.dungeonDescription(),anchor);
+   else c.tooltip.goods(c.gifts.name(DungeonGiftRules.type(DungeonGiftRules.level(rewardDifficulty))),"Quà",c.gifts.dungeonDescription(DungeonGiftRules.level(rewardDifficulty)),anchor);
   }
   c.all();c.img(rewardPopupClose,DungeonRewardPreview.CLOSE_X,DungeonRewardPreview.CLOSE_Y);
  }

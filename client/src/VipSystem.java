@@ -45,9 +45,10 @@ final class VipSystem {
     }
 
     int wing() {
-        return c.onlineAccount() ? equipped : -1;
+        return c.onlineAccount() ? equipped : c.offlineVip.wingEquipped;
     }
 
+    int wingOwned(){return c.onlineAccount()?owned:c.offlineVip.wingOwned;}
     int hp() {
         return VipRules.hp(wing());
     }
@@ -300,6 +301,7 @@ final class VipSystem {
             if(c.shoppingMoney>999999-overflow){c.message("Ví xu mua sắm đầy; chưa trừ thẻ VIP");return;}
             if(c.offlineVip.use(selected)){c.shoppingMoney+=overflow;c.inventory.save();c.saveSettings();c.bag.list();c.message("Đã dùng thẻ VIP Offline");}else c.message("Không dùng được thẻ VIP Offline");return;
         }
+        if(!c.onlineAccount()&&op.equals("vipequip")){OfflineVip v=c.offlineVip;if(selected< -1||selected>4||selected>=0&&(v.wingOwned&(1<<selected))==0){c.message("Chưa sở hữu cánh");return;}int old=v.wingEquipped;v.wingEquipped=selected;if(!c.inventory.saveChecked()){v.wingEquipped=old;c.message("Chưa lưu được cánh");return;}c.bag.previewKey="";c.bag.list();c.message(selected<0?"Đã tháo cánh":"Đã trang bị cánh");return;}
         if (!c.onlineAccount() || !c.net.vipCap) {
             c.message("Đăng nhập và cập nhật server VIP");
             return;
@@ -490,7 +492,7 @@ final class VipSystem {
                     lock = c.combatRoomArt("roomlist-lock");
                 c.img(lock, b[0] + 61, b[1] + 24);
             }
-            if ((owned & (1 << i)) != 0) {
+            if ((wingOwned() & (1 << i)) != 0) {
                 c.pcText("Đã có", b[0] + 4, b[1] + 28);
             } else if (VipRules.level(exp()) < VipRules.WING_VIP[i]) {
                 c.pcText("Cần VIP " + VipRules.WING_VIP[i], b[0] + 4, b[1] + 28);
@@ -508,7 +510,8 @@ final class VipSystem {
     void buy() {
         // HF29: validate the selected wing and show the actual rejection reason.
         if(shopFocus<0||shopFocus>=VipRules.WING_PRICE.length)return;
-        if(!c.onlineAccount()||!c.net.vipCap){c.message("Đăng nhập và cập nhật server VIP");return;}
+        if(!c.onlineAccount()){OfflineVip v=c.offlineVip;int w=shopFocus;if(VipRules.level(exp())<VipRules.WING_VIP[w]){c.message("Cần VIP "+VipRules.WING_VIP[w]);return;}if((v.wingOwned&(1<<w))!=0){c.message("Đã sở hữu cánh");return;}int price=VipRules.WING_PRICE[w];if(c.shoppingMoney<price){c.message("Chưa đủ tiền mua sắm");return;}int old=v.wingOwned,oldMoney=c.shoppingMoney;v.wingOwned|=1<<w;c.shoppingMoney-=price;if(!c.inventory.saveChecked()){v.wingOwned=old;c.shoppingMoney=oldMoney;c.message("Chưa lưu được cánh");return;}c.saveSettings();c.bag.list();c.message("Đã mua cánh Offline");return;}
+        if(!c.net.vipCap){c.message("Đăng nhập và cập nhật server VIP");return;}
         if(!loaded){c.message("Chờ tải dữ liệu VIP");return;}
         if (VipRules.level(exp()) < VipRules.WING_VIP[shopFocus]) {
             c.message("Cần VIP " + VipRules.WING_VIP[shopFocus]);

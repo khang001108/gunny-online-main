@@ -1,0 +1,10 @@
+import java.io.*;import javax.microedition.rms.RecordStore;
+/** One durable result image for coins, stones, ranks and the new supplies together. */
+final class ForgeLocal {
+ static final String JOURNAL="gunny-forge-journal2";
+ static final String[] STORES={"gunny-v2","gunny-economy780","gunny-wardrobe","gunny-forge-supplies2"};
+ static void ready(PhoneCanvas c){if(c.onlineAccount())throw new IllegalArgumentException("Chỉ lưu dữ liệu Offline");c.gifts.load();if(c.quests.local.book.payoutId!=0||c.gifts.pendingStone>=0||c.gifts.aegisBefore>=0)throw new IllegalArgumentException("Hãy lưu xong quà trước khi rèn");}
+ static byte[] state(PhoneCanvas c)throws IOException{ByteArrayOutputStream b=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(b);out.writeInt(0x464a5232);QuestLocalPayout p=c.quests.gifts.payout;ByteArrayOutputStream supply=new ByteArrayOutputStream();c.economy.supplies.write(new DataOutputStream(supply));byte[][] data={p.base(0),p.base(2),p.base(3),supply.toByteArray()};for(int i=0;i<data.length;i++){out.writeInt(data[i].length);out.write(data[i]);}out.close();return b.toByteArray();}
+ static void recover()throws IOException{try{if(!OfflineReset.exists(JOURNAL))return;byte[] data=QuestLocalPayout.read(JOURNAL);if(data!=null){DataInputStream in=new DataInputStream(new ByteArrayInputStream(data));if(in.readInt()!=0x464a5232)throw new IOException();byte[][] parts=new byte[STORES.length][];for(int i=0;i<parts.length;i++){int len=in.readInt();if(len<0||len>32768)throw new IOException();parts[i]=new byte[len];in.readFully(parts[i]);}if(in.available()!=0)throw new IOException();for(int i=0;i<parts.length;i++)QuestLocalPayout.write(STORES[i],parts[i]);}RecordStore.deleteRecordStore(JOURNAL);}catch(Exception e){throw new IOException("Chưa lưu xong Tiệm Rèn. Mở lại game.");}}
+ static void commit(PhoneCanvas c){try{QuestLocalPayout.write(JOURNAL,state(c));recover();}catch(Exception e){try{recover();c.loadSettings();c.inventory.load();c.economy.load();c.economy.supplies.load();}catch(Exception failed){c.app.quit();}throw new IllegalArgumentException("Chưa xác nhận được dữ liệu rèn. Kiểm tra túi hoặc mở lại game.");}}
+}

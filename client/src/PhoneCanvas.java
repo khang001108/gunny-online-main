@@ -117,7 +117,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     boolean loadingRequested, randomMap = true;
     static final String[] BOT_NAMES = BotRoster.NAMES;
     static final int[] BOT_SKINS = BotRoster.SKIN, BOT_WEAPONS = BotRoster.WEAPON;
-    static final int[] LOOK_ORDER = { 0, 3, 2, 1, 4, 5 };
+    static final int[] LOOK_ORDER = { 0, 3, 2, 4, 1, 5 };
     // HF84: source body-space neck line, derived from the native face cells.
     static final int[] HAIR_NECK = { 29, 35, 35, 35, 35, 35, 35, 35, 35, 35, 27, 27, 27, 27, 27, 27, 27, 26, 26, 26, 27,
             27, 27, 27, 27, 29, 34 };
@@ -1070,6 +1070,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (!lite)
             background = load("bg0");
         loadPortraits();
+        GiftBoxLocal.recover();
+        ForgeLocal.recover();
         loadSettings();
         loadExperience();
         loadProfile();
@@ -1086,7 +1088,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             throw new IOException("Chưa khôi phục được phần thưởng Offline. Hãy mở lại game.");
         inventory.load();
         economy.load();
+        economy.supplies.load();
         offlineVip.load();
+        gifts.load();
         loadLook();
     }
 
@@ -2012,8 +2016,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                         saveProfile();
                                     }
                                 } else {
-                                    if (offlineCombat != null)
-                                        quests.local.finishPvp(game, offlineCombat, map);
+                                    if (offlineCombat != null){
+                                        int box=-1;
+                                        if(game.winner==0&&!offlineGod){int kind=net.results.pvpKind();int candidate=DailyRewards.pvp(kind,(int)System.currentTimeMillis()^game.seed);try{if(candidate>=0){quests.gifts.payout.prepare(new int[12],candidate);box=candidate;}}catch(Exception ignored){}}
+                                        quests.local.finishPvp(game, offlineCombat, map,box);
+                                        if(box>=0&&quests.gifts.payout.recover())message("Nhận "+GiftBoxRules.NAMES[box]);
+                                    }
                                     if (game.winner == 0)
                                         wins++;
                                     experience = (int) Math.min(2147483647L,
@@ -2477,6 +2485,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                     game.units[i].weapon, actorSkin[i], bot >= 0 ? BotRoster.look(bot) : new int[5]),
                             ranks);
                 }
+                game.units[i].wingHp=i==0?vip.hp():0;
                 ItemRules.apply(game.units[i],
                         i == 0 ? wornMask : localBotIds[i] >= 0 ? BotRoster.mask(localBotIds[i]) : 3);
                 if (training && i > 0)
@@ -5511,6 +5520,26 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         message(freeCamera ? "4 hướng: xem bản đồ • " + keyBindings.name(-6) + ": về NV" : "Đã trở về nhân vật");
     }
 
+    private int offlineCheatCode, offlineCheatMode=-1;
+    private long offlineCheatAt;
+    private boolean offlineCheatKey(int key) {
+        if (onlineAccount() || (mode != 0 && mode != 1) || !cheatAllowed() || popup.opened || typing.active()
+                || quests.guide.opened || quests.guide.tour.active() || quests.opened || offlineLobby.opened
+                || offlineLobby.friendsOverlay || net.social.opened || net.chat.opened || ranking.opened || presentation.settings) {
+            offlineCheatCode=0; return false;
+        }
+        long now=System.currentTimeMillis();
+        if(now-offlineCheatAt>2500L||offlineCheatMode!=mode)offlineCheatCode=0;
+        offlineCheatMode=mode;
+        String code="37791";
+        if(key==code.charAt(offlineCheatCode)) {
+            offlineCheatAt=now;
+            if(++offlineCheatCode==code.length()){offlineCheatCode=0;openCheats();}
+            return true;
+        }
+        offlineCheatCode=key=='3'?1:0;offlineCheatAt=now;
+        return offlineCheatCode!=0;
+    }
     protected synchronized void keyPressed(int key) {
         if (presentation.boot < 2) {
             int mapped = keyBindings.map(key);
@@ -5540,6 +5569,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             repaint();
             return;
         }
+        if(offlineCheatKey(key))return;
         int rawKey = key;
         if (keyBindings.press(key))
             return;
@@ -5578,7 +5608,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         if (!quests.practice.allowedKey(key, dir, ok))
             return;
-        if ((key == 'g' || key == 'G') && mode == 0 && cheatAllowed() && !quests.guide.tour.active()
+        if (onlineAccount() && (key == 'g' || key == 'G') && mode == 0 && cheatAllowed() && !quests.guide.tour.active()
                 && !quests.guide.preview && quests.guide.opened && !quests.opened && !net.social.opened
                 && !ranking.opened) {
             quests.guide.close();
@@ -5651,7 +5681,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             dungeon.keyRewards(key, dir, ok);
             return;
         }
-        if ((key == 'g' || key == 'G') && cheatAllowed() && mode != 9 && mode != 7 && mode != 14 && mode != 5
+        if (onlineAccount() && (key == 'g' || key == 'G') && cheatAllowed() && mode != 9 && mode != 7 && mode != 14 && mode != 5
                 && !presentation.settings && !net.social.opened && !ranking.opened && !net.chat.opened) {
             openCheats();
             return;
@@ -5809,7 +5839,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             }
             return;
         }
-        if ((key == 'g' || key == 'G') && mode != 7 && mode != 9) {
+        if (onlineAccount() && (key == 'g' || key == 'G') && mode != 7 && mode != 9) {
             openCheats();
             return;
         }

@@ -10,8 +10,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     final Battle.DamagePopup[] snapshotDamage = new Battle.DamagePopup[20];
     static final int MAGIC = 0x474e5931;
     int forgeProgressExpected;
-    boolean giftBatchCap;
-    boolean questParcelsCap;
+    boolean giftBatchCap, giftTiersCap, giftBoxesCap;
+    boolean questParcelsCap,attendanceCap;
     boolean questRewardsCap;
     boolean questsCap;
     boolean sulan7912Cap;
@@ -31,7 +31,9 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     boolean deltaCap;
     boolean compactLobby;
     int lobbyVersion;
-    boolean forgeChanceCap;
+    boolean forgeChanceCap,forgeExchangeCap;int forgeExchangeVersion;
+    int exchangeGrade=1,exchangeQuantity=1,exchangeCharm,forgeGoodsType,forgeGoodsQuantity,exchangeKind,exchangeSource,exchangeTarget,exchangeRank,exchangeProgress,exchangeTargetRank,exchangeTargetProgress;
+    String forgeExchangeKey="",forgeQuote="",forgeGoodsKey="";
     int craftGrade = 1, craftQuantity = 1, craftMaterial;
     boolean craftLucky, craftProtect;
     final boolean[] actorWings = new boolean[6];
@@ -1084,6 +1086,14 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             out.writeByte(dungeonDifficulty);
             if (tribalCap)
                 out.writeByte(c.dungeon.draftDungeon);
+        } else if (op.equals("giftboxopen")) {
+            out.writeByte(c.gifts.requestType);out.writeInt(c.gifts.requestQuantity);out.writeUTF(c.gifts.requestKey);
+        } else if (op.equals("giftboxresolve")) {
+            out.writeUTF(c.gifts.overflowKey);out.writeBoolean(c.gifts.convert);
+        } else if (op.equals("giftmanytiers")) {
+            out.writeByte(DungeonGiftRules.tier(c.gifts.requestType));
+            out.writeInt(c.gifts.requestQuantity);
+            out.writeUTF(c.gifts.requestKey);
         } else if (op.equals("giftmany")) {
             out.writeByte(c.gifts.requestType);
             out.writeInt(c.gifts.requestQuantity);
@@ -1107,6 +1117,14 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             out.writeByte(craftMaterial);
             out.writeShort(stoneQuantity);
             out.writeUTF(economyKey);
+        } else if(op.equals("forgestock")) {
+        } else if(op.equals("forgegoods")) {
+            out.writeByte(forgeGoodsType);out.writeShort(forgeGoodsQuantity);out.writeUTF(forgeQuote);out.writeUTF(forgeGoodsKey);
+        } else if(op.equals("fusepc")) {
+            out.writeByte(exchangeGrade);out.writeShort(exchangeQuantity);out.writeByte(exchangeCharm);out.writeUTF(forgeQuote);out.writeUTF(forgeExchangeKey);
+        } else if(op.equals("transferpc")) {
+            out.writeByte(c.gender);out.writeByte(exchangeKind);out.writeByte(exchangeSource);out.writeByte(exchangeTarget);
+            out.writeByte(exchangeRank);out.writeShort(exchangeProgress);out.writeByte(exchangeTargetRank);out.writeShort(exchangeTargetProgress);out.writeUTF(forgeExchangeKey);
         } else if (op.equals("forgechance")) {
             out.writeByte(c.gender);
             out.writeByte(forgeKind);
@@ -1386,6 +1404,9 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             throw new IOException("Cau hinh chi so khong hop le");
         }
         giftBatchCap = content.indexOf("\"giftBatch\":1") >= 0;
+        giftBoxesCap = content.indexOf("\"giftBoxes\":1") >= 0;
+        giftTiersCap = content.indexOf("\"giftTiers\":1") >= 0;
+        attendanceCap=content.indexOf("\"attendance\":1")>=0;
         questParcelsCap = content.indexOf("\"questParcels\":1") >= 0;
         questRewardsCap = content.indexOf("\"questRewards\":2") >= 0;
         questsCap = content.indexOf("\"quests\":1") >= 0;
@@ -1402,6 +1423,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         deltaCap = content.indexOf("\"delta\":1") >= 0;
         tribalCap = content.indexOf("\"tribal\":1") >= 0;
         forgeChanceCap = content.indexOf("\"forgechance\":1") >= 0;
+        forgeExchangeVersion=content.indexOf("\"forgeexchange\":2")>=0?2:content.indexOf("\"forgeexchange\":1")>=0?1:0;forgeExchangeCap=forgeExchangeVersion>=2;
         playerUiCap = content.indexOf("\"playerui\":1") >= 0;
         shotFrames = content.indexOf("\"shotframes\":1") >= 0;
         prefetchCap = shotFrames && content.indexOf("\"prefetch\":1") >= 0;
@@ -2782,6 +2804,14 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     }
                     if (op.equals("angelbuy") || op.equals("angelstock")) {
                         c.angels.read(op, in);
+                    } else if (op.equals("giftboxstock")) {
+                        c.gifts.readBoxStock(in);
+                    } else if (op.equals("giftboxopen")||op.equals("giftboxresolve")) {
+                        readProfile(in);c.experience=in.readInt();c.inventory.read(in);c.vip.read(in);c.angels.read("angelstock",in);
+                        boolean resolving=op.equals("giftboxresolve");int converted=0;if(resolving)converted=in.readInt();else c.gifts.rewards=GiftBag.readPairs(in,28);
+                        c.gifts.readBoxStock(in);c.gifts.requestKey="";if(resolving)c.gifts.converted(converted,c.gifts.convert);else c.gifts.finishBox(c.gifts.requestType);
+                    } else if (op.equals("giftstock")) {
+                        c.gifts.readStock(in);
                     } else if (op.equals("battleachievements")) {
                         c.battleAchievements.read(in);
                     } else if (op.equals("ranking")) {
@@ -2841,12 +2871,13 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                             }
                             deckRevealed = true;
                         }
-                    } else if ((op.equals("giftopen") || op.equals("giftopenexp") || op.equals("giftmany"))) {
+                    } else if ((op.equals("giftopen") || op.equals("giftopenexp") || op.equals("giftmany") || op.equals("giftmanytiers"))) {
                         readProfile(in);
                         c.shoppingMoney = in.readInt();
                         c.experience = in.readInt();
                         c.economy.read(in);
                         c.gifts.read(in, !op.equals("giftopen"));
+                        if(op.equals("giftmanytiers"))c.gifts.readStock(in);
                     } else if (op.startsWith("quest")) {
                         c.quests.read(op, in);
                     } else if (op.startsWith("chat"))
@@ -2880,6 +2911,10 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         c.message(cheatAction == 9 ? "BPOW đã đầy" : "Đã áp dụng cheat test");
                     } else if (op.equals("economy")) {
                         c.economy.read(in);
+                    } else if(op.equals("fusepc")||op.equals("transferpc")||op.equals("forgestock")||op.equals("forgegoods")) {
+                        readProfile(in);c.shoppingMoney=in.readInt();c.economy.read(in);c.economy.supplies.read(in);
+                        if(op.equals("fusepc")||op.equals("transferpc")){forgeExchangeKey="";c.forge.workshop.complete();}
+                        else if(op.equals("forgegoods")){forgeGoodsKey="";c.stoneShop.requestKey="";c.message("Đã mua nguyên liệu rèn");}
                     } else if (op.equals("buystones") || op.equals("forge") || op.equals("buycraft")
                             || op.equals("forgechance")) {
                         readProfile(in);
@@ -3273,6 +3308,9 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 }
                 if (op.equals("forge") || op.equals("forgechance"))
                     c.forge.failed();
+                if(op.equals("fusepc")||op.equals("transferpc"))c.forge.workshop.failed(e instanceof ServerReply);
+                if(op.equals("forgegoods")&&e instanceof ServerReply){forgeGoodsKey="";c.stoneShop.requestKey="";c.economy.supplies.loaded=false;}
+                if(op.equals("forgestock"))c.economy.supplies.loaded=true;
                 if (op.equals("battleachievements"))
                     c.battleAchievements.failed(e.getMessage());
                 social.failed(op, e.getMessage());

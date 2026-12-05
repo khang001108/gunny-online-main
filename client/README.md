@@ -29,7 +29,21 @@ Có thể sửa cả hai địa chỉ. Chọn mạng rồi bấm **Lưu**. Đị
 
 Cài lại bộ cài mới để có màn hình này; chỉ thay JAD không cập nhật được giao diện trong JAR. Hệ điều hành điện thoại có thể hỏi có giữ dữ liệu ứng dụng khi cập nhật.
 
-## Build
+## Dung luyện đá và dịch chuyển cường hóa
+
+Ba mục dùng cùng bố cục Cường hóa: tab dọc bên trái, vùng thao tác ở giữa và khung túi 5×5 bên phải, dùng chung ảnh ô slot, ô tên vật phẩm và nút phân trang. Vùng thao tác và vùng túi dùng nền riêng: Cường hóa giữ nền cũ, Dung luyện dùng nền cam cùng hoa văn vàng gốc, Dịch chuyển dùng nền xanh cùng vòng hoa văn gốc, áp dụng cho cả vùng thao tác và vùng túi. Nhấn `0` để chọn tab bằng phím lên/xuống rồi OK; `*`/`#` đổi mục nhanh, hoặc chạm tab. Bố cục riêng cho cả ba độ phân giải giữ cỡ icon gốc.
+
+- Dung luyện 4 đá cùng cấp: Lv1→2 100%, Lv2→3 90%, Lv3→4 75%, Lv4→5 60%. Mỗi lần bắt buộc 1 Ngưng Tụ; tùy chọn 1 bùa cộng thẳng 5/10/15/20 điểm %, tối đa 100%. Thành công mất 4 đá, nhận 1 đá cấp kế; thất bại chỉ mất 2 đá. Ngưng Tụ, bùa đã chọn và phí 1.000 xu luôn tiêu hao. Ghép nhiều lần cần đủ 4 đá, một Ngưng Tụ và bùa (nếu chọn) cho từng lần; bảng kết quả ghi riêng thành công/thất bại.
+- Shop Đạo cụ bán Ngưng Tụ 50 tiền mua sắm, bùa 5/10/15/20% lần lượt 50/100/150/200. Các nguyên liệu mới hiện trong túi đạo cụ; không dùng bùa 25% cường hóa để thay thế.
+- Dịch chuyển 100%, phí 40.000 **xu vàng**. Chọn hai trang bị cùng loại, nguồn cao hơn nhận. Nguồn về +1; đích nhận cấp của nguồn, tiến độ của cả hai về 0. Không hoán đổi, cộng dồn, chuyển chỉ số gốc hoặc hoàn đá. Có bảng xác nhận; hỗ trợ vũ khí, áo, nón và kính.
+- Online lưu Supabase bằng giao dịch và biên nhận chống trùng, kể cả gửi lại sau khi Admin đổi cấu hình. Offline lưu riêng trên máy, có nhật ký ghi nguyên khối xu/đá/cấp rèn/nguyên liệu để khôi phục sau khi tắt giữa chừng. Web Admin → Tiệm Rèn cho sửa bốn tỷ lệ, phí dung luyện và năm giá nguyên liệu; lưu có hiệu lực ngay, bền qua khởi động lại trong `forge.json` cạnh cấu hình cân bằng. Offline dùng cấu hình mặc định hoặc cấu hình đã tải gần nhất khi Online. Giá đã đổi sẽ yêu cầu tải lại trước giao dịch mới.
+- Cập nhật backend, chạy lại duy nhất `supabase/GUNNY-ALL.sql` rồi dùng bộ cài mới. Máy chủ cần `forgeexchange:2`; yêu cầu dung luyện/dịch chuyển miễn phí của client cũ bị từ chối. Không reset tồn kho cũ.
+
+Nền, tab, ô đặt đồ, mũi tên, nút hành động và icon đá/Ngưng Tụ/bùa 15% lấy từ SRC PC, nguồn và SHA256 trong `source-assets/forge-pc/manifest.json`. Tạo lại bằng `python client/tools/forge_pc_assets.py`. Giữ nguyên tỷ lệ ảnh khi chuẩn bị từng độ phân giải. SRC hiện thiếu icon riêng 5/10/20%; ba mức đó hiện chữ trong ô gốc, không sửa số trên icon 15% hoặc vẽ ảnh thay thế.
+
+Kiểm tra: `ForgeExchangeCheck`, `ForgeWireCheck`, `ForgeExchangeSqlCheck.mjs`, `SingleSqlCheck.mjs`, `CatalogSqlCheck.mjs` và `ForgeWorkshopUiCheck` trên cả ba độ phân giải. Đây là bộ quy tắc thiết kế cho Gunny Java.
+
+## Build bộ cài
 
 Cần Java, Python và thư mục công cụ chứa `ecj.jar`, `proguard.jar` (6.2.2), `cldcapi11.jar`, `midpapi20.jar`:
 

@@ -1030,9 +1030,10 @@ end;$$;
 
 create or replace function public.gunny_finish_dungeon780(p_match uuid,p_winner integer,p_players jsonb,p_difficulty integer)
 returns void language plpgsql security definer set search_path='' as $$
-declare old public.match_results%rowtype;member jsonb;
+declare old public.match_results%rowtype;member jsonb;gift_tier integer;
 begin
- if p_match is null or p_winner is null or p_winner not between 0 and 2 or p_difficulty is null or p_difficulty not in(0,1,2) or p_players is null or jsonb_typeof(p_players)<>'array' or jsonb_array_length(p_players) not between 1 and 3 then raise exception 'Invalid dungeon match';end if;
+ if p_match is null or p_winner is null or p_winner not between 0 and 2 or p_difficulty is null or p_difficulty not in(0,1,2,3) or p_players is null or jsonb_typeof(p_players)<>'array' or jsonb_array_length(p_players) not between 1 and 3 then raise exception 'Invalid dungeon match';end if;
+ gift_tier:=p_difficulty+1;p_difficulty:=least(2,p_difficulty);
  if (select count(distinct value->>'id') from jsonb_array_elements(p_players))<>jsonb_array_length(p_players) then raise exception 'Duplicate participant';end if;
  perform pg_advisory_xact_lock(hashtextextended(p_match::text,780));
  select * into old from public.match_results where id=p_match;
@@ -1046,7 +1047,9 @@ begin
   perform 1 from public.profiles where id=(member->>'id')::uuid and experience>=5250 and (p_difficulty<>2 or dungeon_normal_clear);
   if not found then raise exception 'Dungeon level or difficulty locked';end if;
  end loop;
+ perform set_config('gunny.dungeon_gift_tier',gift_tier::text,true);
  insert into public.match_results(id,winner,players,room_kind,dungeon_difficulty) values(p_match,p_winner,p_players,3,p_difficulty);
+ perform set_config('gunny.dungeon_gift_tier','',true);
  for member in select value from jsonb_array_elements(p_players) loop
   update public.profiles set experience=least(2147483647::bigint,experience::bigint+case when p_winner=0 then 300 else 100 end),wins=wins+case when p_winner=0 then 1 else 0 end,dungeon_normal_clear=dungeon_normal_clear or (p_winner=0 and p_difficulty=1) where id=(member->>'id')::uuid;
  end loop;
@@ -1483,6 +1486,15 @@ end$$;
 
 
 
+-- Additional forge supplies: Ngung Tu, lucky charms 5/10/15/20. Existing stock is preserved.
+alter table public.profiles add column if not exists forge_supplies integer[] not null default array_fill(0,array[5]);
+do $$begin
+ if not exists(select 1 from pg_constraint where conrelid='public.profiles'::regclass and conname='gunny_forge_supplies_valid') then
+  alter table public.profiles add constraint gunny_forge_supplies_valid check(array_ndims(forge_supplies)=1 and array_lower(forge_supplies,1)=1 and cardinality(forge_supplies)=5 and array_position(forge_supplies,null) is null and 0<=all(forge_supplies) and 999999>=all(forge_supplies));
+ end if;
+end $$;
+revoke update(forge_supplies) on public.profiles from public,anon,authenticated;
+
 create table if not exists public.gunny_craft_receipts(
  request_key text primary key,
  user_id uuid not null references public.profiles(id) on delete cascade,
@@ -1507,9 +1519,11 @@ declare
  qty integer;material integer;price integer;owned integer;
  sex integer;kind integer;item integer;rank integer;grade integer;idx integer;
  lucky boolean;protect boolean;chance integer;
+ charm integer;rate integer;fee integer;
+ source_item integer;target_item integer;source_idx integer;target_idx integer;source_progress integer;target_rank integer;target_progress integer;
  rates integer[]:=array[8000,6000,4000,2500,1500,900,500,250,120,60,30,15,8,4,2];
 begin
- if p_user is null or p_action is null or p_action not in('buy','forge')
+ if p_user is null or p_action is null or p_action not in('buy','forge','fusion2','supplybuy','transfer')
   or p_payload is null or jsonb_typeof(p_payload)<>'object'
   or p_key is null or p_key!~'^[A-Za-z0-9_-]{1,64}$'
   or p_roll is null or p_roll not between 0 and 9999 then raise exception 'Invalid crafting request';end if;
@@ -1534,6 +1548,56 @@ begin
   elsif material<5 then update public.profiles set craft_stones[material]=craft_stones[material]+qty where id=p_user;
   elsif material=5 then update public.profiles set lucky_charms=lucky_charms+qty where id=p_user;
   else update public.profiles set protection_charms=protection_charms+qty where id=p_user;end if;
+ elsif p_action='supplybuy' then
+  material:=(p_payload->>'material')::integer;price:=(p_payload->>'price')::integer;
+  if material is null or material not between 0 and 4 or price is null or price not between 0 and 999999 or qty is null or qty not between 1 and 1000
+   or p_payload<>jsonb_build_object('material',material,'quantity',qty,'price',price) then raise exception 'Invalid forge supply purchase';end if;
+  if p.shopping_money<price*qty or p.forge_supplies[material+1]>999999-qty then raise exception 'Insufficient money or forge supply limit';end if;
+  update public.profiles set shopping_money=shopping_money-price*qty,forge_supplies[material+1]=forge_supplies[material+1]+qty where id=p_user;
+ elsif p_action='fusion2' then
+  grade:=(p_payload->>'grade')::integer;charm:=(p_payload->>'charm')::integer;
+  rate:=(p_payload->>'rate')::integer;fee:=(p_payload->>'fee')::integer;
+  if grade is null or grade not between 1 and 4 or qty is null or qty not between 1 and 1000 or charm is null or charm not between 0 and 4
+   or rate is null or rate not between 0 and 10000 or fee is null or fee not between 0 and 999999 or p_roll>qty
+   or p_payload<>jsonb_build_object('grade',grade,'quantity',qty,'charm',charm,'rate',rate,'fee',fee) then raise exception 'Invalid fusion request';end if;
+  owned:=case when grade=1 then p.stones else p.craft_stones[grade-1] end;
+  if owned<4*qty then raise exception 'Insufficient stones for fusion';end if;
+  if p.craft_stones[grade]>999999-qty then raise exception 'Fusion inventory full';end if;
+  if p.forge_supplies[1]<qty or (charm>0 and p.forge_supplies[charm+1]<qty) then raise exception 'Missing condenser or selected lucky charm';end if;
+  if p.coins<fee*qty then raise exception 'Insufficient fusion coins';end if;
+  -- p_roll is the server-generated number of successful attempts, saved in the receipt.
+  if grade=1 then p.stones:=p.stones-2*(qty+p_roll);else p.craft_stones[grade-1]:=p.craft_stones[grade-1]-2*(qty+p_roll);end if;
+  p.craft_stones[grade]:=p.craft_stones[grade]+p_roll;p.forge_supplies[1]:=p.forge_supplies[1]-qty;
+  if charm>0 then p.forge_supplies[charm+1]:=p.forge_supplies[charm+1]-qty;end if;
+  update public.profiles set stones=p.stones,craft_stones=p.craft_stones,forge_supplies=p.forge_supplies,coins=coins-fee*qty where id=p_user;
+ elsif p_action='transfer' then
+  sex:=(p_payload->>'sex')::integer;kind:=(p_payload->>'kind')::integer;
+  source_item:=(p_payload->>'source')::integer;target_item:=(p_payload->>'target')::integer;
+  rank:=(p_payload->>'rank')::integer;source_progress:=(p_payload->>'progress')::integer;
+  target_rank:=(p_payload->>'targetRank')::integer;target_progress:=(p_payload->>'targetProgress')::integer;
+  if sex is null or sex<>p.gender or kind is null or kind not in(0,2,3,6)
+   or source_item is null or target_item is null or source_item=target_item
+   or rank is null or rank not between 1 and 15 or target_rank is null or target_rank<0 or target_rank>=rank
+   or source_progress is null or source_progress<0 or source_progress>=(case when rank=15 then 1 else 250*(rank+1) end)
+   or target_progress is null or target_progress<0 or target_progress>=250*(target_rank+1)
+   or p_payload<>jsonb_build_object('sex',sex,'kind',kind,'source',source_item,'target',target_item,'rank',rank,'progress',source_progress,'targetRank',target_rank,'targetProgress',target_progress)
+   then raise exception 'Invalid enhancement transfer';end if;
+  foreach item in array array[source_item,target_item] loop
+   if item<0 or item>=(case when kind=0 then 20 when sex=0 and kind=6 then 30 when sex=0 and kind=3 then 37 when sex=0 and kind=2 then 52 when sex=1 and kind=2 then 51 when sex=1 and kind=3 then 37 when sex=1 and kind=6 then 32 else 10 end) then raise exception 'Invalid transfer item';end if;
+  if kind=0 then
+   if item=6 or item>19 or (p.owned&(1<<item))=0 then raise exception 'Item not owned';end if;
+   idx:=case when item<10 then item+1 else 131+item-10 end;
+  else
+   if not (case when sex=0 and kind=2 then public.gunny_has_male_cloth(p,item) when sex=0 and kind=3 then public.gunny_has_male_hat(p,item) when sex=0 and kind=6 then public.gunny_has_male_glass(p,item) when sex=1 and kind=2 then public.gunny_has_female_cloth(p,item) when sex=1 and kind=3 then public.gunny_has_female_hat(p,item) when sex=1 and kind=6 then public.gunny_has_female_glass(p,item) else (p.wardrobe[sex*6+kind]&(1<<item))<>0 end) then raise exception 'Item not owned';end if;
+   idx:=case when sex=0 and kind=6 and item>=10 then 300+item-10 when sex=0 and kind=3 and item>=10 then 273+item-10 when sex=0 and kind=2 and item>=10 then 231+item-10 when sex=1 and kind=2 and item>=10 then 141+item-10 when sex=1 and kind=3 and item>=10 then 182+item-10 when sex=1 and kind=6 and item>=10 then 209+item-10 else 11+sex*60+(kind-1)*10+item end;
+  end if;
+   if item=source_item then source_idx:=idx;else target_idx:=idx;end if;
+  end loop;
+  if p.forge_levels[source_idx]<>rank or p.forge_progress[source_idx]<>source_progress
+   or p.forge_levels[target_idx]<>target_rank or p.forge_progress[target_idx]<>target_progress then raise exception 'Forge state changed';end if;
+  if p.coins<40000 then raise exception 'Insufficient transfer coins';end if;
+  update public.profiles set forge_levels[source_idx]=1,forge_progress[source_idx]=0,
+   forge_levels[target_idx]=rank::smallint,forge_progress[target_idx]=0,coins=coins-40000 where id=p_user;
  else
   sex:=(p_payload->>'sex')::integer;kind:=(p_payload->>'kind')::integer;
   item:=(p_payload->>'item')::integer;rank:=(p_payload->>'rank')::integer;
@@ -1655,7 +1719,7 @@ create or replace function public.gunny_tribal(p_action text,p_payload jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  m public.gunny_tribal_matches%rowtype;r public.gunny_tribal_rewards%rowtype;
- mid uuid;uid uuid;stage_no integer;diff integer;win integer;lo integer;hi integer;
+ mid uuid;uid uuid;stage_no integer;diff integer;win integer;gift_tier integer;lo integer;hi integer;
  slot integer;pick_no integer;kind integer;amount integer;position integer;i integer;
  deck integer[]:=array_fill(0,array[18]);positions integer[];member jsonb;result jsonb;
 begin
@@ -1698,7 +1762,11 @@ begin
     deck[positions[position]]:=3;position:=position+1;
    end loop;
   end if;
+  gift_tier:=coalesce((p_payload->>'giftLevel')::integer,diff+1);
+  if gift_tier not between 1 and 4 or least(2,gift_tier-1)<>diff then raise exception 'Invalid gift tier';end if;
+  perform set_config('gunny.dungeon_gift_tier',gift_tier::text,true);
   insert into public.gunny_tribal_matches values(mid,(p_payload->>'run')::uuid,stage_no,diff,win,p_payload->'players',deck,lo,hi,now());
+  perform set_config('gunny.dungeon_gift_tier','',true);
   for member in select value from jsonb_array_elements(p_payload->'players') loop
    update public.profiles set experience=least(2147483647::bigint,experience::bigint+case when win=0 then 150*(diff+1) else 50 end),
     coins=least(999999,coins+case when win=0 then 200*(diff+1) else 0 end),wins=wins+case when win=0 and stage_no=4 then 1 else 0 end
@@ -1821,6 +1889,11 @@ alter table public.profiles
  add column if not exists vip_tickets integer not null default 0 check(vip_tickets between 0 and 999999),
  add column if not exists vip_until bigint not null default 0;
 
+-- New bags retain their actual difficulty. Existing ungraded gift_bags are Lv1.
+alter table public.profiles add column if not exists gift_tiers integer[] not null default array[0,0,0];
+alter table public.profiles drop constraint if exists profiles_gift_tiers_check;
+alter table public.profiles add constraint profiles_gift_tiers_check check(cardinality(gift_tiers)=3 and array_ndims(gift_tiers)=1 and array_lower(gift_tiers,1)=1 and array_position(gift_tiers,null) is null and 0<=all(gift_tiers) and 999999>=all(gift_tiers));
+
 
 create table if not exists public.gunny_gift_receipts(
  user_id uuid not null references public.profiles(id) on delete cascade,
@@ -1842,11 +1915,13 @@ begin
  select * into prior from public.gunny_gift_receipts where user_id=p_user and request_key=p_key;
  if found then if prior.item_type<>p_type then raise exception 'Gift payload mismatch';end if;return prior.result;end if;
  if p_type=0 then
-  lv:=p.gift_level;if lv>70 or p.experience<25*(lv-1)*lv then raise exception 'Not enough level for chest %',lv;end if;
-  stone:=50+floor(random()*51)::integer;coin:=100*lv;
-  update public.profiles set gift_level=gift_level+1,stones=least(999999,stones+stone),coins=least(999999,coins+coin) where id=p_user;
-  r:=jsonb_build_array(jsonb_build_array(1,coin),jsonb_build_array(2,stone));
-  if lv<70 then r:=jsonb_build_array(jsonb_build_array(0,lv+1))||r;end if;
+  lv:=p.gift_level;if lv>70 or p.experience<(array[0,150,350,600,900,1250,1650,2100,2600,3150,3750,4400,5100,5850,6650,7650,8750,9950,11250,12650,14150,15750,17450,19250,21150,23150,25250,27450,29750,32150,34650,37350,40250,43350,46650,50150,53850,57750,61850,66150,70650,75350,80250,85350,90650,96150,101850,107750,113850,120150,126875,134000,141525,149450,157775,166500,175625,185150,195075,205400,217400,230400,244400,259400,275400,292400,310400,329400,349400,370400])[lv] then raise exception 'Not enough level for chest %',lv;end if;
+  stone:=least(999999-p.stones,50+floor(random()*51)::integer);coin:=least(999999-p.coins,100*lv);
+  update public.profiles set gift_level=gift_level+1,stones=stones+stone,coins=coins+coin where id=p_user;
+  r:='[]'::jsonb;
+  if lv<70 then r:=r||jsonb_build_array(jsonb_build_array(0,lv+1));end if;
+  if coin>0 then r:=r||jsonb_build_array(jsonb_build_array(1,coin));end if;
+  if stone>0 then r:=r||jsonb_build_array(jsonb_build_array(2,stone));end if;
  elsif p_type=1 then
   if p.gift_bags<1 then raise exception 'No dungeon gift';end if;
   stone:=20+floor(random()*51)::integer;vip:=random()<0.1;
@@ -1866,15 +1941,36 @@ revoke all on function public.gunny_gift_open(uuid,integer,text) from public,ano
 
 grant execute on function public.gunny_gift_open(uuid,integer,text) to service_role;
 
+-- Specialized expedition gifts and recoverable overflow (service-role only).
+alter table public.profiles add column if not exists special_gifts integer[] not null default array[0,0,0,0];
+alter table public.profiles add column if not exists gift_overflow jsonb not null default '[]'::jsonb;
+alter table public.profiles add column if not exists gift_overflow_key text not null default '';
+alter table public.profiles drop constraint if exists gunny_special_gifts_valid;
+alter table public.profiles add constraint gunny_special_gifts_valid check(cardinality(special_gifts)=4 and array_ndims(special_gifts)=1 and array_lower(special_gifts,1)=1 and array_position(special_gifts,null) is null and 0<=all(special_gifts) and 999999>=all(special_gifts));
+alter table public.profiles drop constraint if exists gunny_gift_overflow_valid;
+alter table public.profiles add constraint gunny_gift_overflow_valid check(jsonb_typeof(gift_overflow)='array' and jsonb_array_length(gift_overflow)<=28 and length(gift_overflow_key)<=110);
+
+
 create or replace function public.gunny_award_final_gift()
 returns trigger language plpgsql security definer set search_path='' as $$
-declare member jsonb;
+declare member jsonb;lv integer;configured text;extra integer;roll integer;
 begin
  if new.winner<>0 then return new;end if;
- if tg_table_name='match_results' then if new.room_kind<>3 then return new;end if;
- else if new.stage<>4 then return new;end if;end if;
- for member in select jsonb_build_object('id',id,'team',0) from (select distinct value->>'id' as id from jsonb_array_elements(new.players) where (value->>'team')::integer=0) players loop
-  if (member->>'team')::integer=0 then update public.profiles set gift_bags=least(999999,gift_bags+1) where id=(member->>'id')::uuid;end if;
+ if tg_table_name='match_results' then
+  if new.room_kind<>3 then return new;end if;
+  lv:=coalesce(new.dungeon_difficulty,0)+1;
+ else
+  if new.stage<>4 then return new;end if;
+  lv:=new.difficulty+1;
+ end if;
+ configured:=current_setting('gunny.dungeon_gift_tier',true);
+ if configured in('1','2','3','4') then lv:=configured::integer;end if;
+ lv:=greatest(1,least(4,lv));
+ for member in select jsonb_build_object('id',id) from (select distinct value->>'id' as id from jsonb_array_elements(new.players) where (value->>'team')::integer=0) players loop
+  if lv=1 then update public.profiles set gift_bags=least(999999,gift_bags+1) where id=(member->>'id')::uuid;
+  else update public.profiles set gift_tiers[lv-1]=least(999999,gift_tiers[lv-1]+1) where id=(member->>'id')::uuid;end if;
+  roll:=floor(random()*100)::integer;extra:=case when roll<45 then 1 when roll<75 then 2 when roll<95 then 3 else 4 end;
+  update public.profiles set special_gifts[extra]=least(999999,special_gifts[extra]+1) where id=(member->>'id')::uuid;
  end loop;return new;
 end;$$;
 
@@ -2096,6 +2192,9 @@ begin
   end loop;
   select * into strict p from public.profiles where id=p_user for update;
   old:=array[p.coins::bigint,p.experience::bigint,p.stones::bigint,p.craft_stones[1]::bigint,p.craft_stones[2]::bigint,p.craft_stones[3]::bigint,p.craft_stones[4]::bigint,p.lucky_charms::bigint,p.protection_charms::bigint,p.vip_cards[1]::bigint,p.gift_bags::bigint,p.shopping_money::bigint];
+  if p_data ? 'parcel_stock' then
+   if k not like 'parcel:%' or jsonb_typeof(p_data->'parcel_stock')<>'array' or jsonb_array_length(p_data->'parcel_stock')<>12 or old is distinct from array(select value::bigint from jsonb_array_elements_text(p_data->'parcel_stock')) then raise exception 'Gift inventory changed; retry opening';end if;
+  end if;
   for i in 1..12 loop
    if old[i]+r[i] > (case when i=2 then 2147483647 else 999999 end) then
     raise exception 'Quest inventory full';
@@ -2118,6 +2217,12 @@ begin
   if expected=0 or unlocks<>expected then raise exception 'Invalid achievement weapon receipt';end if;
   update public.profiles set owned=owned|unlocks where id=p_user;
   if not found then raise exception 'Missing profile';end if;
+ end if;
+ if p_data ? 'box' then
+  if (p_data->>'box') !~ '^[0-3]$' or not (k like 'claim:%' or k like 'match:%' or k like 'attendance:%') then raise exception 'Invalid bonus box';end if;
+  i:=(p_data->>'box')::integer+1;
+  update public.profiles set special_gifts[i]=least(999999,special_gifts[i]+1) where id=p_user and (k like 'match:%' or special_gifts[i]<999999);
+  if not found then raise exception 'Bonus box inventory full';end if;
  end if;
  update public.gunny_quest_books set revision=revision+1,state=p_data->>'state',combat_titles=case when p_data ? 'combat_titles' then array(select value::bigint from jsonb_array_elements_text(p_data->'combat_titles')) else combat_titles end,updated_at=now() where user_id=p_user returning * into b;
  if k not like 'view:%' then insert into public.gunny_quest_receipts(user_id,request_key) values(p_user,k);end if;
@@ -2147,7 +2252,7 @@ begin
   lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;chance:=(p_config->>'vipChance')::integer;
   if lo is null or hi is null or chance is null or lo<1 or hi<lo or hi>300 or chance not between 0 and 100 then raise exception 'Invalid gift config';end if;
   if p.craft_stones[1]::bigint+lo::bigint*p_quantity>999999 then raise exception 'Gift inventory full';end if;
-  with rolls as materialized(select lo+floor(random()*(hi-lo+1))::integer s,case when random()*100<chance then 1+floor(random()*9)::integer else 0 end c,case when random()<0.20 then 5+floor(random()*6)::integer else 0 end a from generate_series(1,p_quantity))
+  with rolls as materialized(select lo+floor(random()*(hi-lo+1))::integer s,case when random()*100<chance then 1+floor(random()*9)::integer else 0 end c,case when random()<0.01 then 1+floor(random()*5)::integer else 0 end a from generate_series(1,p_quantity))
   select sum(s),sum(a),array[count(*) filter(where c=1),count(*) filter(where c=2),count(*) filter(where c=3),count(*) filter(where c=4),count(*) filter(where c=5),count(*) filter(where c=6),count(*) filter(where c=7),count(*) filter(where c=8),count(*) filter(where c=9)] into stone,aegis,cards from rolls;
   if p.craft_stones[1]::bigint+stone>999999 then raise exception 'Gift inventory full';end if;
   if p.angel_counts[9]::bigint+aegis>999999 then raise exception 'Aegis inventory full; gifts not consumed';end if;
@@ -3375,6 +3480,131 @@ begin
 end;$$;
 revoke all on function public.gunny_angels(uuid,text,integer,text,integer) from public,anon,authenticated;
 grant execute on function public.gunny_angels(uuid,text,integer,text,integer) to service_role;
+
+-- Levelled dungeon bags: independent optional rolls, server-authoritative.
+-- Overflow is capped (user is warned before opening); report actual quantities only.
+create or replace function public.gunny_gift_open_tier(p_user uuid,p_level integer,p_quantity integer,p_key text,p_config jsonb)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare p public.profiles%rowtype;prior public.gunny_gift_receipts%rowtype;result jsonb;rewards jsonb:='[]'::jsonb;
+ k text:='tier:'||p_key;lo integer;hi integer;chance integer;stone integer:=0;cards integer[]:=array_fill(0,array[9]);props integer[]:=array_fill(0,array[9]);rates integer[]:=array[3,3,3,1,2,4,1,3,1];i integer;j integer;slot integer;max_qty integer;amount integer;
+begin
+ if p_key is null or length(p_key) not between 1 and 110 or p_level is null or p_level not between 1 and 4 or p_quantity is null or p_quantity not between 1 and 10000 then raise exception 'Invalid gift quantity';end if;
+ select * into strict p from public.profiles where id=p_user for update;
+ select * into prior from public.gunny_gift_receipts where user_id=p_user and request_key=k;
+ if found then if prior.item_type<>p_level or coalesce((prior.result->>'quantity')::integer,0)<>p_quantity then raise exception 'Gift payload mismatch';end if;return prior.result;end if;
+ if (case when p_level=1 then p.gift_bags else p.gift_tiers[p_level-1] end)<p_quantity then raise exception 'Not enough dungeon gifts';end if;
+ lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;chance:=(p_config->>'vipChance')::integer;
+ if lo is null or hi is null or chance is null or lo<1 or hi<lo or hi>300 or chance not between 0 and 100 then raise exception 'Invalid gift config';end if;
+ lo:=lo*(p_level+1)/2;hi:=hi*(p_level+1)/2;max_qty:=case when p_level=4 then 5 else p_level end;
+ for i in 1..p_quantity loop
+  stone:=stone+lo+floor(random()*(hi-lo+1))::integer;
+  if random()*100<chance then slot:=1+floor(random()*9)::integer;cards[slot]:=cards[slot]+1;end if;
+  for j in 1..9 loop
+   if random()*100<rates[j]+p_level-1 then props[j]:=props[j]+1+floor(random()*max_qty)::integer;end if;
+  end loop;
+ end loop;
+ stone:=least(stone,999999-p.craft_stones[1]);p.craft_stones[1]:=p.craft_stones[1]+stone;
+ if stone>0 then rewards:=jsonb_build_array(jsonb_build_array(3,stone));end if;
+ for j in 1..9 loop
+  amount:=least(cards[j],999999-p.vip_cards[j]);p.vip_cards[j]:=p.vip_cards[j]+amount;
+  if amount>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(9+j,amount));end if;
+  amount:=least(props[j],999999-p.angel_counts[j]);p.angel_counts[j]:=p.angel_counts[j]+amount;
+  if amount>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(case when j=9 then 19 else 19+j end,amount));end if;
+ end loop;
+ if p_level=1 then p.gift_bags:=p.gift_bags-p_quantity;else p.gift_tiers[p_level-1]:=p.gift_tiers[p_level-1]-p_quantity;end if;
+ update public.profiles set gift_bags=p.gift_bags,gift_tiers=p.gift_tiers,craft_stones=p.craft_stones,vip_cards=p.vip_cards,angel_counts=p.angel_counts where id=p_user;
+ result:=jsonb_build_object('quantity',p_quantity,'rewards',rewards);insert into public.gunny_gift_receipts(user_id,request_key,item_type,result)values(p_user,k,p_level,result);return result;
+end $$;
+revoke all on function public.gunny_gift_open_tier(uuid,integer,integer,text,jsonb) from public,anon,authenticated;
+grant execute on function public.gunny_gift_open_tier(uuid,integer,integer,text,jsonb) to service_role;
+
+create or replace function public.gunny_gift_box_open(p_user uuid,p_type integer,p_quantity integer,p_key text,p_config jsonb)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare p public.profiles%rowtype; prior public.gunny_gift_receipts%rowtype; k text:='box:'||p_key; result jsonb; rewards jsonb:='[]'::jsonb; excess jsonb:='[]'::jsonb;
+ lv integer; lo integer; hi integer; vip integer; max_qty integer; i integer; j integer; code integer; r integer; g integer; old integer; got integer; amount integer; roll integer; kind integer; item integer; mask integer; pos integer; bits integer[];
+ counts integer[]:=array_fill(0,array[28]); rates integer[]:=array[3,3,3,1,2,4,1,3,1]; prop_rates integer[]:=array[17,17,17,5,10,20,3,10,1]; stone_rates integer[]:=array[50,30,13,5,2]; lows integer[]:=array[20,10,5,2,1]; highs integer[]:=array[70,35,15,8,3];
+begin
+ if p_key is null or length(p_key) not between 1 and 110 or p_type is null or p_type not between 0 and 9 or p_quantity is null or p_quantity not between 1 and 10000 or (p_type in(0,9) and p_quantity<>1) then raise exception 'Invalid gift quantity';end if;
+ select * into strict p from public.profiles where id=p_user for update;
+ select * into prior from public.gunny_gift_receipts where user_id=p_user and request_key=k;
+ if found then if prior.item_type<>p_type or (prior.result->>'quantity')::integer<>p_quantity then raise exception 'Gift payload mismatch';end if;return prior.result;end if;
+ if jsonb_array_length(p.gift_overflow)>0 then raise exception 'Resolve pending gift overflow first';end if;
+ lv:=case when p_type=1 then 1 when p_type between 3 and 5 then p_type-1 else 0 end;
+ if (case when p_type=0 then 1 when p_type=2 then p.vip_tickets when lv=1 then p.gift_bags when lv>1 then p.gift_tiers[lv-1] else p.special_gifts[p_type-5] end)<p_quantity then raise exception 'Not enough dungeon gifts';end if;
+ if p_type=0 then
+  if p.gift_level>70 or p.experience<(array[0,150,350,600,900,1250,1650,2100,2600,3150,3750,4400,5100,5850,6650,7650,8750,9950,11250,12650,14150,15750,17450,19250,21150,23150,25250,27450,29750,32150,34650,37350,40250,43350,46650,50150,53850,57750,61850,66150,70650,75350,80250,85350,90650,96150,101850,107750,113850,120150,126875,134000,141525,149450,157775,166500,175625,185150,195075,205400,217400,230400,244400,259400,275400,292400,310400,329400,349400,370400])[p.gift_level] then raise exception 'Level chest locked';end if;
+  counts[2]:=100*p.gift_level;counts[3]:=50+floor(random()*51)::integer;
+ elsif p_type=2 then counts[11]:=p_quantity;
+ elsif lv>0 then
+  lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;vip:=(p_config->>'vipChance')::integer;
+  if lo is null or hi is null or vip is null or lo<1 or hi<lo or hi>300 or vip not between 0 and 100 then raise exception 'Invalid gift config';end if;
+  lo:=lo*(lv+1)/2;hi:=hi*(lv+1)/2;max_qty:=case when lv=4 then 5 else lv end;
+  for i in 1..p_quantity loop
+   counts[4]:=counts[4]+lo+floor(random()*(hi-lo+1))::integer;
+   if random()*100<vip then j:=11+floor(random()*9)::integer;counts[j]:=counts[j]+1;end if;
+   for j in 1..9 loop
+    if random()*100<rates[j]+lv-1 then code:=case when j=9 then 19 else 19+j end;counts[code+1]:=counts[code+1]+1+floor(random()*max_qty)::integer;end if;
+   end loop;
+  end loop;
+ elsif p_type=6 then
+  for i in 1..p_quantity loop
+   r:=floor(random()*100)::integer;j:=1;while j<9 and r>=prop_rates[j] loop r:=r-prop_rates[j];j:=j+1;end loop;
+   code:=case when j=9 then 19 else 19+j end;counts[code+1]:=counts[code+1]+1+floor(random()*5)::integer;
+  end loop;
+ elsif p_type=7 then
+  for i in 1..p_quantity loop
+   r:=floor(random()*100)::integer;j:=1;while j<5 and r>=stone_rates[j] loop r:=r-stone_rates[j];j:=j+1;end loop;
+   code:=case when j<=2 then j+1 else j+3 end;counts[code+1]:=counts[code+1]+lows[j]+floor(random()*(highs[j]-lows[j]+1))::integer;
+  end loop;
+ elsif p_type=8 then
+  for i in 1..p_quantity loop if random()<0.9 then counts[2]:=counts[2]+500+floor(random()*1501)::integer;else counts[10]:=counts[10]+10+floor(random()*41)::integer;end if;end loop;
+ else
+  roll:=floor(random()*3)::integer;kind:=case when roll=2 then 7 else 4+roll end;
+  amount:=case when kind=4 then case when p.gender=0 then 32 else 27 end when kind=5 then case when p.gender=0 then 31 else 28 end else case when p.gender=0 then 21 else 23 end end;
+  item:=1+floor(random()*(amount-1))::integer;mask:=1<<(item%32);
+  if kind<>7 and item<10 then bits:=p.wardrobe;pos:=p.gender*6+kind;
+  else pos:=item/32+1;bits:=case when kind=4 then case when p.gender=0 then p.male_hair else p.female_hair end when kind=5 then case when p.gender=0 then p.male_eyes else p.female_eyes end else case when p.gender=0 then p.male_face else p.female_face end end;end if;
+  if (bits[pos]&mask)<>0 then counts[10]:=50;
+  else bits[pos]:=bits[pos]|mask;
+   if kind<>7 and item<10 then p.wardrobe:=bits;
+   elsif kind=4 then if p.gender=0 then p.male_hair:=bits;else p.female_hair:=bits;end if;
+   elsif kind=5 then if p.gender=0 then p.male_eyes:=bits;else p.female_eyes:=bits;end if;
+   else if p.gender=0 then p.male_face:=bits;else p.female_face:=bits;end if;end if;
+   rewards:=jsonb_build_array(jsonb_build_array(28,kind*100+item));
+  end if;
+ end if;
+ for code in 1..27 loop
+  amount:=counts[code+1];if amount=0 then continue;end if;
+  g:=case when code=2 then 0 when code=3 then 1 when code between 6 and 8 then code-4 else -1 end;
+  j:=case when code=19 then 9 when code between 20 and 27 then code-19 else 0 end;
+  old:=case when g=0 then p.stones when g>0 then p.craft_stones[g] when j>0 then p.angel_counts[j] when code between 10 and 18 then p.vip_cards[code-9] when code=1 then p.coins else p.shopping_money end;
+  got:=least(amount,greatest(0,999999-old));
+  if g=0 then p.stones:=p.stones+got;elsif g>0 then p.craft_stones[g]:=p.craft_stones[g]+got;elsif j>0 then p.angel_counts[j]:=p.angel_counts[j]+got;elsif code between 10 and 18 then p.vip_cards[code-9]:=p.vip_cards[code-9]+got;elsif code=1 then p.coins:=p.coins+got;else p.shopping_money:=p.shopping_money+got;end if;
+  if got>0 then rewards:=rewards||jsonb_build_array(jsonb_build_array(code,got));end if;
+  if amount>got then excess:=excess||jsonb_build_array(jsonb_build_array(code,amount-got));end if;
+ end loop;
+ if p_type=0 then p.gift_level:=p.gift_level+1;if p.gift_level<=70 then rewards:=jsonb_build_array(jsonb_build_array(0,p.gift_level))||rewards;end if;elsif p_type=2 then p.vip_tickets:=p.vip_tickets-p_quantity;elsif lv=1 then p.gift_bags:=p.gift_bags-p_quantity;elsif lv>1 then p.gift_tiers[lv-1]:=p.gift_tiers[lv-1]-p_quantity;else p.special_gifts[p_type-5]:=p.special_gifts[p_type-5]-p_quantity;end if;
+ update public.profiles set gift_level=p.gift_level,vip_tickets=p.vip_tickets,gift_bags=p.gift_bags,gift_tiers=p.gift_tiers,special_gifts=p.special_gifts,gift_overflow=excess,gift_overflow_key=case when jsonb_array_length(excess)>0 then p_key else '' end,stones=p.stones,craft_stones=p.craft_stones,angel_counts=p.angel_counts,vip_cards=p.vip_cards,coins=p.coins,shopping_money=p.shopping_money,wardrobe=p.wardrobe,male_hair=p.male_hair,female_hair=p.female_hair,male_eyes=p.male_eyes,female_eyes=p.female_eyes,male_face=p.male_face,female_face=p.female_face where id=p_user;
+ result:=jsonb_build_object('quantity',p_quantity,'rewards',rewards);insert into public.gunny_gift_receipts(user_id,request_key,item_type,result)values(p_user,k,p_type,result);return result;
+end $$;
+revoke all on function public.gunny_gift_box_open(uuid,integer,integer,text,jsonb) from public,anon,authenticated;
+grant execute on function public.gunny_gift_box_open(uuid,integer,integer,text,jsonb) to service_role;
+
+create or replace function public.gunny_gift_box_resolve(p_user uuid,p_key text,p_convert boolean)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare p public.profiles%rowtype; prior public.gunny_gift_receipts%rowtype; k text:='boxresolve:'||p_key; result jsonb; amount bigint:=0; granted integer:=0;
+begin
+ if p_key is null or length(p_key) not between 1 and 110 or p_convert is null then raise exception 'Invalid conversion';end if;
+ select * into strict p from public.profiles where id=p_user for update;
+ select * into prior from public.gunny_gift_receipts where user_id=p_user and request_key=k;
+ if found then return prior.result;end if;
+ if p.gift_overflow_key<>p_key or jsonb_array_length(p.gift_overflow)=0 then raise exception 'Gift overflow changed';end if;
+ if p_convert then select coalesce(sum((v->>1)::bigint*100),0) into amount from jsonb_array_elements(p.gift_overflow) v where (v->>0)::integer<>1;granted:=least(amount,greatest(0,999999-p.coins))::integer;end if;
+ update public.profiles set coins=coins+granted,gift_overflow='[]'::jsonb,gift_overflow_key='' where id=p_user;
+ result:=jsonb_build_object('coins',granted,'convert',p_convert);insert into public.gunny_gift_receipts(user_id,request_key,item_type,result)values(p_user,k,0,result);return result;
+end $$;
+revoke all on function public.gunny_gift_box_resolve(uuid,text,boolean) from public,anon,authenticated;
+grant execute on function public.gunny_gift_box_resolve(uuid,text,boolean) to service_role;
 
 -- Revalidate the current bodies only after all additive schema changes exist.
 -- Any syntax/schema error aborts this whole transaction, including earlier changes.

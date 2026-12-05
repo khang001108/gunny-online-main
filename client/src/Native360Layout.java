@@ -378,6 +378,7 @@ final class Native360Layout {
     }
 
     int pointerX(int px, int py) {
+        if(c.mode==18)return px;
         if(nativePopup)return px;
         int x = px / c.s, y = py / c.s;
         if (c.mode >= 1 && c.mode <= 4) {
@@ -389,6 +390,7 @@ final class Native360Layout {
     }
 
     int pointerY(int px, int py) {
+        if(c.mode==18)return py;
         if(nativePopup)return py;
         int x = px / c.s, y = py / c.s;
         if (c.mode >= 1 && c.mode <= 4) {

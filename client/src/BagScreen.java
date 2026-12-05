@@ -46,6 +46,7 @@ final class BagScreen {
         info = false;
         heldSource = wingHeld = -1;
         c.quests.gifts.refresh();
+        c.gifts.invalidateStock();
         list();
     }
 
@@ -53,7 +54,7 @@ final class BagScreen {
         count = c.bagLayout.fill(tab, filter, kinds, items);
         if(tab==0)for(int i=0;i<AngelRules.COUNT&&count<kinds.length;i++)if(c.angels.count(i)>0){kinds[count]=ANGEL_KIND;items[count++]=i;}
         if (tab == 0)
-            for (int type = 0; type < 3; type++)
+            for (int type = 0; type < GiftBoxRules.END; type++)
                 if (c.gifts.visible(type) && count < kinds.length) {
                     kinds[count] = GIFT_KIND;
                     items[count++] = type;
@@ -61,14 +62,14 @@ final class BagScreen {
         if (tab == 0) {
             QuestParcel[] parcels = c.quests.gifts.items();
             for (int i = 0; i < parcels.length && count < kinds.length; i++)
-                if (parcels[i] != null) {
+                if (QuestParcel.groupHead(parcels,i)) {
                     kinds[count] = QUEST_GIFT_KIND;
                     items[count++] = parcels[i].id;
                 }
         }
         if (tab == 0)
-            for (int type = 0; type < 7; type++)
-                if (c.economy.material(type) > 0 && count < kinds.length) {
+            for (int type = 0; type < 20; type++)
+                if ((type<7||type>=15)&&c.economy.material(type) > 0 && count < kinds.length) {
                     kinds[count] = STONE_KIND;
                     items[count++] = type;
                 }
@@ -78,9 +79,9 @@ final class BagScreen {
                     kinds[count] = VIP_KIND;
                     items[count++] = type;
                 }
-        if (tab == 1 && c.onlineAccount())
+        if (tab == 1)
             for (int type = 0; type < 6 && count < kinds.length; type++)
-                if (type == 5 ? c.economy.wings > 0 : (c.vip.owned & (1 << type)) != 0) {
+                if (type == 5 ? c.onlineAccount() && c.economy.wings > 0 : (c.vip.wingOwned() & (1 << type)) != 0) {
                     kinds[count] = WING_KIND;
                     items[count++] = type;
                 }
@@ -251,6 +252,7 @@ final class BagScreen {
     }
 
     void draw() {
+        c.economy.supplies.refresh();
         list();
         load();
         c.all();
@@ -283,10 +285,13 @@ final class BagScreen {
                     c.pcText("Đeo", x + 1, y + 16);
             } else if (id < count && kinds[id] == GIFT_KIND) {
                 c.img(c.gifts.icon(items[id]), x + 1, y + 1);
+                if(GiftBoxRules.special(items[id]))c.pcText(new String[]{"DC","Đá","Xu","TT"}[items[id]-6],x+1,y+1);
+                if(DungeonGiftRules.bag(items[id]))c.pcText("L"+DungeonGiftRules.tier(items[id]),x+11,y+1);
                 c.pcText(items[id] == 0 ? "Lv" + c.gifts.value(0) : GiftBag.quantity(c.gifts.value(items[id])), x + 1,
                         y + 16);
             } else if (id < count && kinds[id] == STONE_KIND) {
                 c.img(c.stoneShop.icon(items[id]), x + 1, y + 1);
+                if(items[id]>=16&&items[id]!=18)c.pcText((items[id]-15)*5+"%",x+1,y+3);
                 if (items[id] < 5)
                     c.pcText("L" + (items[id] + 1), x + 12, y + 1);
                 c.pcText(GiftBag.quantity(c.economy.material(items[id])), x + 1, y + 16);
@@ -302,7 +307,6 @@ final class BagScreen {
         else
             c.pcCenter("Cánh", wb[0] + 12, wb[1] + 9);
 
-        c.vip.progress();
         drawStats();
         drawTabs();
         c.img(female, 17, 203); // cao thấp thanh chọn giới tính
@@ -326,8 +330,10 @@ final class BagScreen {
     void drawStats() {
         if (statsPanel == null)
             statsPanel = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
-        c.drawLevel(c.experience, 44, 130);
-        c.pcText(c.wideLayout!=null?c.pcShort(c.expProgress(),34):"EXP " + c.pcShort(c.expProgress(), 58), 72, 140); // cao thấp thanh exp
+        int vipExp = c.vip.exp();
+        c.vip.badge(vipExp, 44, 135);
+        String vipProgress = VipRules.need(vipExp) == 0 ? "MAX" : VipRules.within(vipExp) + "/" + VipRules.need(vipExp);
+        c.pcText(c.pcShort(vipProgress, 47), 67, 137);
         c.img(statsPanel, 41, 156); // cao thấp thanh công thủ may
         int base = Progression.bonus(c.experience);
         int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(), c.gender, c.look[0], c.look[1],
@@ -352,10 +358,10 @@ final class BagScreen {
         int[] colors = { 0xd63832, 0x3bba53 };
         String[] labels = { "HP " + hp, "TL " + energy };
         for (int i = 0; i < 2; i++) {
-            int y = 203 + i * 8; // cao thấp thanh máu, TL
-            c.rect(70, y, 65, 7, 0x35271d);
-            c.rect(71, y + 1, 63, 5, colors[i]);
-            c.pcText(c.pcShort(labels[i], 62), 72, y);
+            int y = 197 + i * 13;
+            c.rect(69, y, 69, 12, 0x35271d);
+            c.rect(70, y + 1, 67, 10, colors[i]);
+            c.pcCenter(c.pcShort(labels[i], 65), 103, y + 1);
         }
     }
 
@@ -441,7 +447,7 @@ final class BagScreen {
 
         if (infoKind == GIFT_KIND) {
             String desc = infoItem == 0 ? "Thưởng: hòm Lv" + (c.gifts.value(0) + 1) + ", xu, đá Lv1 x50-100"
-                    : infoItem == 1 ? c.gifts.dungeonDescription() : "Quy đổi thành 1 thẻ VIP 1 (+100 EXP khi dùng).";
+                    : GiftBoxRules.special(infoItem) ? GiftBoxRules.desc(infoItem) : DungeonGiftRules.bag(infoItem) ? c.gifts.dungeonDescription(DungeonGiftRules.tier(infoItem)) : "Quy đổi thành 1 thẻ VIP 1 (+100 EXP khi dùng).";
             c.tooltip.goods(c.gifts.name(infoItem), infoItem == 0 ? "Hòm Lv" + c.gifts.value(0) : "Quà", desc,
                     box(focus));
             return;
@@ -731,7 +737,7 @@ final class BagScreen {
             heldSource = -1;
             info = false;
             int type = items[page * PAGE + focus];
-            if (type > 0 && c.gifts.value(type) > 1)
+            if (GiftBoxRules.special(type) || DungeonGiftRules.bag(type) || type > 0 && c.gifts.value(type) > 1)
                 c.quests.gifts.useLegacy(type);
             else
                 c.gifts.use(type);
