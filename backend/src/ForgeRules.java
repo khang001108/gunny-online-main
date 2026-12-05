@@ -7,7 +7,7 @@ final class ForgeRules {
  static final int[] BASE_CHANCE={8000,6000,4000,2500,1500,900,500,250,120,60,30,15,8,4,2};
  static int chance(int rank,int grade,int quantity,boolean lucky){return chance(rank,grade,quantity,lucky?25:0);}
  static int chance(int rank,int grade,int quantity,int luckyPercent){
-  if(rank<0||rank>=MAX_RANK||grade<1||grade>5||quantity<1||quantity>3||(luckyPercent!=0&&luckyPercent!=15&&luckyPercent!=25))return 0;
+  if(rank<0||rank>=MAX_RANK||grade<1||grade>5||quantity<1||quantity>3||(luckyPercent!=0&&luckyPercent!=15&&luckyPercent!=25&&luckyPercent!=40))return 0;
   int value=BASE_CHANCE[rank]*(1<<(grade-1))*quantity;
   return Math.min(10000,value*(100+luckyPercent)/100);
  }

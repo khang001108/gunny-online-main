@@ -1423,7 +1423,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         deltaCap = content.indexOf("\"delta\":1") >= 0;
         tribalCap = content.indexOf("\"tribal\":1") >= 0;
         forgeChanceCap = content.indexOf("\"forgechance\":1") >= 0;
-        forgeExchangeVersion=content.indexOf("\"forgeexchange\":3")>=0?3:content.indexOf("\"forgeexchange\":2")>=0?2:content.indexOf("\"forgeexchange\":1")>=0?1:0;forgeExchangeCap=forgeExchangeVersion>=2;
+        forgeExchangeVersion=content.indexOf("\"forgeexchange\":4")>=0?4:content.indexOf("\"forgeexchange\":3")>=0?3:content.indexOf("\"forgeexchange\":2")>=0?2:content.indexOf("\"forgeexchange\":1")>=0?1:0;forgeExchangeCap=forgeExchangeVersion>=2;
         playerUiCap = content.indexOf("\"playerui\":1") >= 0;
         shotFrames = content.indexOf("\"shotframes\":1") >= 0;
         prefetchCap = shotFrames && content.indexOf("\"prefetch\":1") >= 0;

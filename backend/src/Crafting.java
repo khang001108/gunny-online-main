@@ -49,7 +49,7 @@ final class Crafting {
             payload.put("lucky",lucky);payload.put("protect",protect);
         }
         String key=in.readUTF();
-        if(op.equals("forgechance")&&in.available()>0){int percent=in.readUnsignedByte();if(in.available()!=0||(percent!=0&&percent!=15&&percent!=25)||Boolean.TRUE.equals(payload.get("lucky"))!=(percent>0))throw new IllegalArgumentException("Sai vé cường hóa");payload.put("luckyPercent",percent);}
+        if(op.equals("forgechance")&&in.available()>0){int percent=in.readUnsignedByte();if(in.available()!=0||(percent!=0&&percent!=15&&percent!=25&&percent!=40)||Boolean.TRUE.equals(payload.get("lucky"))!=(percent>0))throw new IllegalArgumentException("Sai vé cường hóa");payload.put("luckyPercent",percent);}
         if(!key.matches("[A-Za-z0-9_-]{1,64}"))throw new IllegalArgumentException("Sai mã giao dịch rèn");
         if(!quoted.isEmpty()&&!quoted.equals(ForgeAdmin.quote(ForgeAdmin.active))&&!server.store.craftingRecorded(session.id,action,payload,key))throw new IllegalArgumentException("Cấu hình hoặc giá đã đổi. Mở lại Tiệm Rèn để tải giá mới.");
         int roll=server.random.nextInt(10000);

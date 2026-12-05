@@ -322,13 +322,13 @@ class CloudStore {
                     throw new IllegalArgumentException("Sai trang bị");
                 if(p.forgeLevels[index]!=rank)throw new IllegalArgumentException("Cấp rèn đã thay đổi");
                 int stones=grade==1?p.stones:p.craftStones[grade-2];
-                int charms=luckyPercent==15?p.forgeSupplies[5]:p.luckyCharms;
+                int charms=luckyPercent==40?Math.min(p.forgeSupplies[5],p.luckyCharms):luckyPercent==15?p.forgeSupplies[5]:p.luckyCharms;
                 if(lucky&&charms<1&&protect&&p.protectionCharms<1)throw new IllegalArgumentException("Đã hết bùa may mắn và bùa bảo vệ.");
                 if(lucky&&charms<1)throw new IllegalArgumentException("Đã hết vé Cường hóa "+luckyPercent+"%.");
                 if(protect&&p.protectionCharms<1)throw new IllegalArgumentException("Đã hết bùa bảo vệ.");
                 if(stones<quantity)throw new IllegalArgumentException("Chưa đủ đá cường hóa.");
                 if(grade==1)p.stones-=quantity;else p.craftStones[grade-2]-=quantity;
-                if(luckyPercent==25)p.luckyCharms--;else if(luckyPercent==15)p.forgeSupplies[5]--;if(protect)p.protectionCharms--;
+                if(luckyPercent==25||luckyPercent==40)p.luckyCharms--;if(luckyPercent==15||luckyPercent==40)p.forgeSupplies[5]--;if(protect)p.protectionCharms--;
                 p.forgeLevels[index]=ForgeRules.result(rank,roll<chance,protect);
                 p.forgeProgress[index]=0;
             }else throw new IllegalArgumentException("Sai thao tác");

@@ -1606,7 +1606,7 @@ begin
   if sex is null or sex<>p.gender or kind is null or kind not in(0,2,3,6)
    or item is null or (item<0 or item>=(case when kind=0 then 20 when sex=0 and kind=6 then 30 when sex=0 and kind=3 then 37 when sex=0 and kind=2 then 52 when sex=1 and kind=2 then 51 when sex=1 and kind=3 then 37 when sex=1 and kind=6 then 32 else 10 end)) or rank is null or rank not between 0 and 14
    or grade is null or grade not between 1 and 5 or qty is null or qty not between 1 and 3
-   or lucky is null or protect is null or lucky_percent is null or lucky_percent not in(0,15,25) or lucky<>(lucky_percent>0)
+   or lucky is null or protect is null or lucky_percent is null or lucky_percent not in(0,15,25,40) or lucky<>(lucky_percent>0)
    or p_payload<>jsonb_build_object('sex',sex,'kind',kind,'item',item,'rank',rank,
           'grade',grade,'quantity',qty,'lucky',lucky,'protect',protect)||(case when p_payload ? 'luckyPercent' then jsonb_build_object('luckyPercent',lucky_percent) else '{}'::jsonb end) then raise exception 'Invalid forge request';end if;
   if kind=0 then
@@ -1618,7 +1618,7 @@ begin
   end if;
   if p.forge_levels[idx]<>rank then raise exception 'Forge level changed';end if;
   owned:=case when grade=1 then p.stones else p.craft_stones[grade-1] end;
-  material:=case when lucky_percent=15 then p.forge_supplies[6] else p.lucky_charms end;
+  material:=case when lucky_percent=40 then least(p.forge_supplies[6],p.lucky_charms) when lucky_percent=15 then p.forge_supplies[6] else p.lucky_charms end;
   if lucky and material<1 and protect and p.protection_charms<1 then raise exception 'Insufficient lucky and protection charms';end if;
   if lucky and material<1 then raise exception 'Insufficient lucky charms';end if;
   if protect and p.protection_charms<1 then raise exception 'Insufficient protection charms';end if;
@@ -1627,8 +1627,8 @@ begin
   if grade=1 then update public.profiles set stones=stones-qty where id=p_user;
   else update public.profiles set craft_stones[grade-1]=craft_stones[grade-1]-qty where id=p_user;end if;
   update public.profiles set
-   lucky_charms=lucky_charms-case when lucky_percent=25 then 1 else 0 end,
-   forge_supplies[6]=forge_supplies[6]-case when lucky_percent=15 then 1 else 0 end,
+   lucky_charms=lucky_charms-case when lucky_percent in(25,40) then 1 else 0 end,
+   forge_supplies[6]=forge_supplies[6]-case when lucky_percent in(15,40) then 1 else 0 end,
    protection_charms=protection_charms-case when protect then 1 else 0 end,
    forge_levels[idx]=(case when p_roll<chance then rank+1 when rank>=5 and not protect then rank-1 else rank end)::smallint,
    forge_progress[idx]=0 where id=p_user;

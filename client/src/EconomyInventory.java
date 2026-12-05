@@ -40,14 +40,14 @@ final class EconomyInventory {
   if(!ForgeRules.allowed(kind)||!c.inventory.owns(kind,item)||offlineRanks[index]!=expected||chance==0){
    c.message("Trang bị hoặc cấp rèn đã thay đổi");return false;
   }
-  if(material(grade-1)<quantity||luckyPercent>0&&material(luckyPercent==15?16:5)<1||protect&&material(6)<1){
+  if(material(grade-1)<quantity||(luckyPercent==15||luckyPercent==40)&&material(16)<1||(luckyPercent==25||luckyPercent==40)&&material(5)<1||protect&&material(6)<1){
    c.message("Thiếu đá hoặc bùa đã chọn");return false;
   }
-  if(luckyPercent==15)ForgeLocal.ready(c);
+  if(luckyPercent==15||luckyPercent==40)ForgeLocal.ready(c);
   if(grade==1)offlineStones-=quantity;else offlineMaterials[grade-2]-=quantity;
-  if(luckyPercent==25)offlineMaterials[4]--;else if(luckyPercent==15)supplies.local[5]--;if(protect)offlineMaterials[5]--;
+  if(luckyPercent==25||luckyPercent==40)offlineMaterials[4]--;if(luckyPercent==15||luckyPercent==40)supplies.local[5]--;if(protect)offlineMaterials[5]--;
   offlineRanks[index]=ForgeRules.result(expected,random.nextInt(10000)<chance,protect);
-  offlineProgress[index]=0;if(luckyPercent==15)ForgeLocal.commit(c);else save();return true;
+  offlineProgress[index]=0;if(luckyPercent==15||luckyPercent==40)ForgeLocal.commit(c);else save();if(offlineRanks[index]>expected){c.quests.refreshLocal();int[] d=new int[QuestData.COUNT];d[QuestData.FORGE]=1;c.quests.local.book.apply(d);c.quests.local.save();}return true;
  }
  boolean fuseStones(int grade,int quantity,int charm){
   if(c.onlineAccount())return false;ForgeLocal.ready(c);

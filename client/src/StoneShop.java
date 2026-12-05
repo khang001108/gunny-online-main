@@ -6,6 +6,9 @@ final class StoneShop {
  static final int CONFIRM_PURCHASE=5;
  static final String[] NAMES={"Đá cấp 1","Đá cấp 2","Đá cấp 3","Đá cấp 4","Đá cấp 5",
      "Vé Cường hóa 25%","Bùa bảo vệ","Thiên sứ thánh","Thiên sứ khiết","Thiên sứ sát","Thiên sứ hồi sinh","Xuyên giáp","Đảo gió","Nguyên tử","Khiên phòng hộ","Ngưng Tụ","Vé Cường hóa 15%","Bùa Dung luyện 25%"};
+ // Display positions only: preserve all material IDs and network payloads.
+ static final int[] ORDER={0,1,2,3,4,16,5,6,7,8,9,10,11,12,13,14,15,17};
+ int selectedType(){return ORDER[focus];}
  final PhoneCanvas c;
  int focus;
  private int confirmedType,confirmedQuantity=1,requestType=-1,requestQuantity;
@@ -18,7 +21,7 @@ final class StoneShop {
  int quantity(){return 1;}
  int stock(int type){return type>=7&&type<15?c.angels.count(type-7):c.economy.material(type);}
  int price(int type){return type>=15?c.economy.supplies.price(supplyType(type)):type>=7?AngelRules.PRICES[type-7]:ForgeRules.price(type);}
- int price(){return price(focus);}
+ int price(){return price(selectedType());}
  Image icon(int type){
   if(type>=0&&type<5){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-stone-"+type);return icons[type];}
   if(type==5||type==16){if(icons[type]==null)icons[type]=c.combatRoomArt("forgepc-strength-luck"+(type==5?25:15));return icons[type];}
@@ -33,20 +36,20 @@ final class StoneShop {
   c.pcCenter("ĐẠO CỤ & NGUYÊN LIỆU",229,68);
   int first=focus/6*6;
   for(int cell=0;cell<6&&first+cell<NAMES.length;cell++){
-   int type=first+cell;int[] box=c.shop.box(cell);int x=box[0],y=box[1];
+   int type=ORDER[first+cell];int[] box=c.shop.box(cell);int x=box[0],y=box[1];
    c.img(c.shop.card,x,y);c.img(icon(type),x+3,y+8);
    if(type==5||type==16||type==17){c.pcText(c.pcShort(type==17?"Dung luyện":"Cường hóa",box[2]-29),x+28,y+1);c.pcText((type==16?15:25)+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
    c.pcText(""+price(type),x+43,y+26);
-   if(focus==type&&c.shop.focus<6)c.drawItemSelection(x,y,box[2],box[3],false);
+   if(focus==first+cell&&c.shop.focus<6)c.drawItemSelection(x,y,box[2],box[3],false);
   }
   c.img(c.shop.previous,151,213);c.img(c.shop.next,284,213);
-  c.pcCenter("Có "+stock(focus)+" • "+(focus/6+1)+"/"+((NAMES.length+5)/6),229,214);
+  c.pcCenter("Có "+stock(selectedType())+" • "+(focus/6+1)+"/"+((NAMES.length+5)/6),229,214);
  }
  void buy(){
   if(c.net.pending.length()>0||c.net.operation.equals("buycraft"))return;
   if(c.net.roomId>0){c.message("Rời phòng trước khi mua vật liệu");return;}
   if(c.onlineAccount()&&!c.net.forgeChanceCap){c.message("Cập nhật máy chủ cường hóa");return;}
-  final int type=focus;
+  final int type=selectedType();
   c.typing.open("Số lượng mua (1-1000)","1",4,true,false,new InlineText.Done(){public void accept(String value){quantity(type,value);}});
  }
  void quantity(int type,String value){
@@ -94,7 +97,7 @@ final class StoneShop {
  void info(int type){infoType=infoType==type?-1:type;}
  void drawInfo(int type,int[] anchor){c.tooltip.goods(NAMES[type],type<5?"Đá Lv"+(type+1):"Bùa",description(type),anchor);}
  void key(int key,int dir,boolean ok){
-  if(key==-6){info(focus);return;}
+  if(key==-6){info(selectedType());return;}
 
   if(infoType>=0){infoType=-1;if(key==-6||key==-7||ok)return;}
   if(key==-7){c.shop.leave();return;}

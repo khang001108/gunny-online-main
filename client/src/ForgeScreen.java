@@ -23,9 +23,9 @@ final class ForgeScreen {
     Image frame, stone, stoneSmall, left, inventoryPanel, cell, equipTab, equipment, material, percent, on, off, action, fill,
             success, slotSuccess, continuousText, stoneLabel, hammer;
     int grade=1,quantity=1;
-    boolean lucky,protect;int luckyPercent=25;
-    int luckyValue(){return lucky?luckyPercent:0;}
-    void cycleLucky(){if(!lucky){lucky=true;luckyPercent=15;}else if(luckyPercent==15)luckyPercent=25;else lucky=false;requestKey="";}
+    boolean lucky15,lucky25,protect;
+    int luckyValue(){return (lucky15?15:0)+(lucky25?25:0);}
+    void cycleLucky(){if(focus==10)lucky25=!lucky25;else lucky15=!lucky15;requestKey="";}
     boolean info;int step,stoneSelection;final int[] ownedGrades=new int[5];int gradeCount;
     boolean continuous, running;
     long nextAt, animStart, successUntil, riseStart;
@@ -210,10 +210,12 @@ final class ForgeScreen {
             if(count>0)centerIcon(c.bag.itemIcon(kind,item),contentX(40),workY(72),51,46);
             if(c.economy.material(grade-1)>0)centerIcon(c.stoneShop.icon(grade-1),contentX(115),workY(72),51,46);
             drawUpgradeFx(now);c.pcCenter("+"+expected,contentX(67),workY(108));c.pcCenter("x"+c.economy.material(grade-1),contentX(141),workY(108));
-            rateBar(ForgeRules.chance(expected,grade,quantity,luckyValue()));workHint(running?"Nhấn để dừng":step==0?"Chọn trang bị":step==1?"Chọn đá cường hóa":"Chọn bùa và cường hóa");
-            c.img(lucky?on:off,contentX(40),workY(157));c.img(luckyPercent==15?lucky15Icon:luckyIcon,contentX(54),workY(157));c.pcText(c.pcShort("May "+luckyPercent+"% ("+c.economy.material(luckyPercent==15?16:5)+")",98),contentX(69),workY(158));
+            rateBar(ForgeRules.chance(expected,grade,quantity,luckyValue()));
+            c.img(lucky15?on:off,contentX(40),workY(157)-12);c.img(lucky15Icon,contentX(54),workY(157)-12);c.pcText(c.pcShort("May 15% ("+c.economy.material(16)+")",98),contentX(69),workY(157)-11);
+            c.img(lucky25?on:off,contentX(40),workY(157));c.img(luckyIcon,contentX(54),workY(157));c.pcText(c.pcShort("May 25% ("+c.economy.material(5)+")",98),contentX(69),workY(158));
             c.img(protect?on:off,contentX(40),workY(173));c.img(protectIcon,contentX(54),workY(173));c.pcText(c.pcShort("Bảo vệ ("+c.economy.material(6)+")",98),contentX(69),workY(174));
-            if(focus==7&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(155),128,14);
+            if(focus==7&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(157)-13,128,12);
+            if(focus==10&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(155),128,14);
             if(focus==8&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(171),128,14);
             c.img(continuous?on:off,contentX(40),workY(187));c.pcText("Liên tục",contentX(67),workY(187));if(focus==2&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(185),128,13);
             actionButton(running?"Dừng":"Cường hóa",focus==1);
@@ -224,7 +226,7 @@ final class ForgeScreen {
                 gridSlot(n,icon,amount,focus==0&&i==(step==1?stoneSelection:selection)&&(step==1?gradeCount:count)>0);
             }
             pages(page,step==1?gradeCount:count);
-            if(info&&step==2&&(focus==7||focus==8||focus==9))c.stoneShop.drawInfo(focus==7?5:focus==8?6:grade-1,new int[]{contentX(115),workY(72),51,46});
+            if(info&&step==2&&(focus==7||focus==8||focus==9||focus==10))c.stoneShop.drawInfo(focus==7?16:focus==10?5:focus==8?6:grade-1,new int[]{contentX(115),workY(72),51,46});
             else if(info&&step==1&&gradeCount>0)c.stoneShop.drawInfo(ownedGrades[stoneSelection]-1,new int[]{gridX(stoneSelection),gridRowY(stoneSelection),25,25});
             else if(info&&count>0)c.tooltip.draw(kind,item,new int[]{gridX(selection%PAGE_SIZE),gridRowY(selection%PAGE_SIZE),25,25});
         }finally{endPage();}
@@ -248,10 +250,10 @@ final class ForgeScreen {
     }
 
     String materialError() {
-        boolean noLucky=lucky&&c.economy.material(luckyPercent==15?16:5)<1;
+        boolean no15=lucky15&&c.economy.material(16)<1,no25=lucky25&&c.economy.material(5)<1;boolean noLucky=no15||no25;
         boolean noProtect=protect&&c.economy.material(6)<1;
         if(noLucky&&noProtect)return "Đã hết bùa may mắn và bùa bảo vệ.";
-        if(noLucky)return "Đã hết vé đỏ Cường hóa "+luckyPercent+"%.";
+        if(noLucky)return "Đã hết vé đỏ Cường hóa "+(no15&&no25?"15% và 25":no15?"15":"25")+"%.";
         if(noProtect)return "Đã hết bùa bảo vệ.";
         if(c.economy.material(grade-1)<quantity)return "Chưa đủ đá cường hóa Lv"+grade+".";
         return null;
@@ -269,7 +271,7 @@ final class ForgeScreen {
         if (sending() || c.net.pending.length() > 0)
             return;
         if(!checkMaterials())return;
-        if(c.onlineAccount()&&luckyValue()==15&&c.net.forgeExchangeVersion<3){c.popup.notice("Cường hóa","Cần cập nhật máy chủ cho vé đỏ 15%.");return;}
+        if(c.onlineAccount()&&(lucky15&&c.net.forgeExchangeVersion<3||luckyValue()==40&&c.net.forgeExchangeVersion<4)){c.popup.notice("Cường hóa","Cần cập nhật máy chủ cho bùa đã chọn.");return;}
         if (c.onlineAccount()) {
             if (requestKey.length() == 0)
                 requestKey = c.nextEconomyKey();
@@ -278,7 +280,7 @@ final class ForgeScreen {
             c.net.forgeExpected = expected;
             c.net.forgeProgressExpected = expectedProgress;
             c.net.economyKey = requestKey;
-            c.net.craftGrade=grade;c.net.craftQuantity=quantity;c.net.craftLucky=lucky;c.net.craftLuckyPercent=luckyValue();c.net.craftProtect=protect;
+            c.net.craftGrade=grade;c.net.craftQuantity=quantity;c.net.craftLucky=luckyValue()>0;c.net.craftLuckyPercent=luckyValue();c.net.craftProtect=protect;
             c.net.request("forgechance");
         } else if (c.economy.forgeChance(kind,item,expected,grade,quantity,luckyValue(),protect))
             complete();
@@ -287,7 +289,7 @@ final class ForgeScreen {
     }
 
     void complete() {
-        if(c.onlineAccount()&&luckyValue()==15)c.economy.supplies.loaded=false;
+        if(c.onlineAccount()&&lucky15)c.economy.supplies.loaded=false;
         int before = expected, beforeProgress = expectedProgress,
                 from = before >= ForgeRules.MAX_RANK ? 100 : beforeProgress * 100 / ForgeRules.cost(before);
         confirm = 0;
@@ -345,7 +347,7 @@ final class ForgeScreen {
     }
 
     void key(int key, int dir, boolean ok) {
-        if(key=='*'||key=='#'){changeTab(workshop.nextTab(tab,key=='*'?1:-1));return;}
+        if(key=='*'||key=='#'||key=='p'||key=='P'||key=='l'||key=='L'){changeTab(workshop.nextTab(tab,key=='*'||key=='l'||key=='L'?1:-1));return;}
         if(key=='0'){info=false;tabsFocused=!tabsFocused;tabSelection=tab;return;}
         if(tabsFocused){if(key==-7||dir==2){tabsFocused=false;return;}if(dir==4||dir==8)tabSelection=workshop.nextTab(tabSelection,dir==4?-1:1);else if(ok)changeTab(tabSelection);return;}
         if(tab>0){workshop.key(key,dir,ok);return;}
@@ -355,15 +357,16 @@ final class ForgeScreen {
         if(!sending()&&!running){
 
 
-            if(key=='l'||key=='L'){cycleLucky();focus=7;requestKey="";return;}
+            if(key=='l'||key=='L'){focus=7;cycleLucky();requestKey="";return;}
+            if(key=='k'||key=='K'){focus=10;cycleLucky();return;}
             if(key=='p'||key=='P'){protect=!protect;focus=8;requestKey="";return;}
         }
-        if(key==-6&&(focus==7||focus==8||focus==9)){info=!info;return;}
-        if(focus>=7&&focus<=9){
-            if(dir==4)focus=focus==9?0:focus==7?9:7;
-            else if(dir==8)focus=focus==9?7:focus==7?8:2;
+        if(key==-6&&(focus==7||focus==8||focus==9||focus==10)){info=!info;return;}
+        if(focus>=7&&focus<=10){
+            if(dir==4)focus=focus==9?0:focus==7?9:focus==10?7:10;
+            else if(dir==8)focus=focus==9?7:focus==7?10:focus==10?8:2;
             else if(dir==1||dir==2){if(focus==9&&!sending()&&!running){step=1;focus=0;info=false;}else focus=0;}
-            else if(ok&&!sending()&&!running){if(focus==7)cycleLucky();else if(focus==8)protect=!protect;else{step=1;focus=0;info=false;}requestKey="";}
+            else if(ok&&!sending()&&!running){if(focus==7||focus==10)cycleLucky();else if(focus==8)protect=!protect;else{step=1;focus=0;info=false;}requestKey="";}
             else if(key==-7)leave();
             return;
         }
@@ -458,10 +461,11 @@ final class ForgeScreen {
         if(slot>=0){int id=(step==1?0:page*PAGE_SIZE)+slot;if(step==1){if(id<gradeCount){stoneSelection=id;key(10,0,true);}}else if(id<count){select(id);if(step==0)key(10,0,true);focus=0;}return;}
         if(step<2)return;
         if(!sending()&&!running&&x>=39&&x<170){
-            if(y>=workY(155)&&y<workY(155)+14){cycleLucky();focus=7;requestKey="";return;}
+            if(y>=workY(157)-13&&y<workY(157)-1){focus=7;cycleLucky();return;}
+            if(y>=workY(157)-1&&y<workY(173)-1){focus=10;cycleLucky();return;}
             if(y>=workY(171)&&y<workY(171)+14){protect=!protect;focus=8;requestKey="";return;}
             if(y>=workY(185)&&y<workY(198)){focus=2;toggle();return;}
-            if(x>=115&&y>=workY(72)&&y<workY(72)+53||y>=workY(140)&&y<workY(140)+12){step=1;focus=0;info=false;return;}
+            if(x>=115&&y>=workY(72)&&y<workY(72)+53){step=1;focus=0;info=false;return;}
         }
         if(x>=64&&x<142&&y>=workY(198)&&y<workY(198)+21){focus=1;upgrade();}
     }

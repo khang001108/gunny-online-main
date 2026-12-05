@@ -34,7 +34,7 @@ final class NativePopup {
   int maxHeight=c.wideLayout==null?224:164;
   visibleRows=Math.min(rows,(maxHeight-64)/13);
   if(rows>visibleRows)visibleRows=Math.max(1,(maxHeight-77)/13);
-  height=Math.max(88,64+visibleRows*13+(rows>visibleRows?13:0));
+  height=Math.max(88,64+visibleRows*13+(rows>visibleRows?13:0)+(fusionHint()?18:0));
   left=(320-width)/2;top=((c.wideLayout==null?240:180)-height)/2;
   scroll=Battle.clamp(scroll,0,Math.max(0,rows-visibleRows));
  }
@@ -57,12 +57,16 @@ final class NativePopup {
   c.all();if(c.wideLayout!=null)c.wideLayout.direct=true;
   try{
    c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);c.img(close,left+width-25,top+5);
-   for(int row=0;row<visibleRows;row++)c.pcText(lines[scroll+row],left+14,top+31+row*13);
+   if(fusionHint()){int x=left+14,y=top+31;String label="Dung luyện sẽ mất:";c.pcText(label,x,y);x+=c.pcWidth(label)+5;if(c.walletCoin==null)c.walletCoin=c.combatRoomArt("wallet-coin");c.img(c.walletCoin,x,y-1);c.pcText(""+c.forge.workshop.feeAmount(),x+14,y);}
+   else for(int row=0;row<visibleRows;row++)c.pcText(lines[scroll+row],left+14,top+31+row*13);
    if(rows>visibleRows)c.pcCenter("Chạm trên / dưới để cuộn  "+(scroll+1)+"/"+(rows-visibleRows+1),160,top+height-44);
    for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(choices[i],bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}
   }finally{if(c.wideLayout!=null)c.wideLayout.direct=false;}
  }
  boolean soloHint(){return opened&&action==DungeonScreen.CONFIRM_SOLO;}
+ boolean fusionHint(){return opened&&action==ForgeWorkshop.CONFIRM&&c.mode==18&&c.forge.tab==1;}
+ boolean hasHint(){return soloHint()||fusionHint();}
+ String hintLabel(){return fusionHint()?"Không hiện lại trong ngày":"Không nhắc nữa";}
  int hintY(){return top+height-49;}
  static final int RANGE=-48;
  int rangePage; boolean rangeFromPause;
@@ -87,16 +91,18 @@ final class NativePopup {
   if(rangeOpen()){if(!rangeBattle())closeRange(false);else ForceTableHF48.draw(c,rangePage);return;}
   if(c.gifts.showing){c.gifts.draw();return;}
   render(title,text,options,hintFocused?-1:selected);
-  if(soloHint()){
+  if(hasHint()){
    if(checkOn==null){checkOn=c.combatRoomArt("auth-check-on");checkOff=c.combatRoomArt("auth-check-off");}
    int x=left+20,y=hintY();
-   c.img(skipHint?checkOn:checkOff,x,y);
-   c.pcText("Không nhắc nữa",x+15,y+1);
+   if(fusionHint()&&c.wideLayout!=null)c.wideLayout.direct=true;
+   if(fusionHint()){c.rect(x,y,10,10,0x79532c);c.rect(x+1,y+1,8,8,0xf4e8c5);if(skipHint)c.img(checkOn,x,y);}else c.img(skipHint?checkOn:checkOff,x,y);
+   c.pcText(hintLabel(),x+15,y+1);
    if(hintFocused)c.drawSelectionGlow(x-2,y-2,16,14);
+   if(fusionHint()&&c.wideLayout!=null)c.wideLayout.direct=false;
   }
  }
  void choose(){
-  if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1;opened=false;if(apply)c.forge.workshop.submit();return;}
+  if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1,remember=fusionHint()&&skipHint;opened=false;if(apply){if(remember)c.forge.workshop.rememberFeeToday();c.forge.workshop.submit();}return;}
   if(action==Attendance.CALLBACK){int choice=selected;opened=false;if(choice==0)c.quests.attendance.claim();return;}
   if(action==QuestInventory.USE||action==QuestInventory.QUANTITY||action==QuestInventory.RETRY||action==QuestInventory.OVERFLOW||action==QuestInventory.QUEST_OVERFLOW){int callback=action,index=selected;opened=false;c.quests.gifts.choose(callback,index);return;}
   if(action==OfflineReset.CONFIRM){boolean reset=selected==1;dismiss();if(reset&&c.presentation.canResetOffline()){try{OfflineReset.schedule();c.app.quit();}catch(Exception e){notice("Khôi phục","Không lưu được yêu cầu. Dữ liệu vẫn giữ nguyên.");}}return;}
@@ -130,7 +136,7 @@ final class NativePopup {
   if(rows>visibleRows&&(dir==4||dir==8)){scroll=Battle.clamp(scroll+(dir==4?-1:1),0,rows-visibleRows);return;}
   if(action==4&&key==-6&&c.notices.hasAppeal()){c.notices.appeal();return;}
   if(key==-7){if(action!=2&&action!=4)dismiss();return;}
-  if(soloHint()){
+  if(hasHint()){
    if(dir==4){hintFocused=true;return;}
    if(dir==8){hintFocused=false;return;}
    if(hintFocused&&(ok||key==-6)){skipHint=!skipHint;return;}
@@ -149,7 +155,7 @@ final class NativePopup {
   layout(title,text,options);
   if(action==4&&c.notices.hasAppeal()&&x>=48&&x<272&&y>=135&&y<150){c.notices.appeal();return;}
   if(x>=left+width-25&&x<left+width-4&&y>=top+5&&y<top+25){if(action!=2&&action!=4)dismiss();return;}
-  if(soloHint()&&x>=left+18&&x<left+38+c.pcWidth("Không nhắc nữa")&&y>=hintY()-2&&y<hintY()+14){
+  if(hasHint()&&x>=left+18&&x<left+38+c.pcWidth(hintLabel())&&y>=hintY()-2&&y<hintY()+14){
    skipHint=!skipHint;
    hintFocused=true;
    return;

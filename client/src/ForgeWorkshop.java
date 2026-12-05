@@ -1,7 +1,15 @@
 import javax.microedition.lcdui.Image;
+import javax.microedition.rms.RecordStore;
+import java.io.*;
 /** Native PC store artwork, fitted proportionally once at build time for each handset. */
 final class ForgeWorkshop {
  static final int CONFIRM=-84;
+ static final String FEE_STORE="gunny-fusion-fee-day";
+ int skippedFeeDay=-1;boolean feeDayLoaded;
+ int feeAmount(){return c.economy.supplies.settings[4]*quantity;}
+ int today(){return QuestBook.day(System.currentTimeMillis());}
+ boolean skipFeeToday(){if(!feeDayLoaded){feeDayLoaded=true;try{RecordStore r=RecordStore.openRecordStore(FEE_STORE,true);try{if(r.getNumRecords()>0)skippedFeeDay=new DataInputStream(new ByteArrayInputStream(r.getRecord(1))).readInt();}finally{r.closeRecordStore();}}catch(Exception ignored){}}return skippedFeeDay==today();}
+ void rememberFeeToday(){skippedFeeDay=today();feeDayLoaded=true;try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream data=new DataOutputStream(bytes);data.writeInt(skippedFeeDay);byte[] b=bytes.toByteArray();RecordStore r=RecordStore.openRecordStore(FEE_STORE,true);try{if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);}finally{r.closeRecordStore();}}catch(Exception ignored){}}
  final ForgeScreen forge;final PhoneCanvas c;
  int grade=1,quantity=1,charm,selection,focus,stage,sourceKind,source=-1,target=-1;
  int sourceRank,sourceProgress,targetRank,targetProgress;
@@ -60,26 +68,63 @@ final class ForgeWorkshop {
 
    }
    forge.pages(selection/pageSize(),size);
+   if(forge.info)drawInfo();
   }finally{forge.endPage();}
  }
+ // Same black item tooltip used by the Strengthen tab and the bag.
+ int[] infoAnchor(){
+  if(focus==0){int n=selection%pageSize();return new int[]{forge.gridX(n),forge.gridRowY(n),25,25};}
+  if(forge.tab==1&&(focus==3||focus==4))return new int[]{forge.contentX(focus==4?40:59),suppliesY(),focus==4?16:30,16};
+  return new int[]{forge.contentX(69),actionY(),68,20};
+ }
+ void drawInfo(){
+  int[] anchor=infoAnchor();
+  if(forge.tab==1){
+   int type=focus==0?FUSION_ITEMS[selection]:focus==3?17:focus==4?15:-1;
+   if(type>=0&&type<5){
+    String detail=type==4?"Đá Lv5 là cấp tối đa.":"Dung luyện 4 đá Lv"+(type+1)+" thành 1 đá Lv"+(type+2)+".";
+    if(type<4){int chance=ForgeExchangeRules.chance(type+1,charm,c.economy.supplies.settings);detail+="\nTỷ lệ: "+formatChance(chance)+"%.";}
+    c.tooltip.goods(StoneShop.NAMES[type],"Đá cường hóa",detail+"\nCó: "+c.economy.material(type),anchor);return;
+   }
+   if(type==15||type==17){c.tooltip.goods(StoneShop.NAMES[type],type==15?"Nguyên liệu":"Bùa dung luyện",c.stoneShop.description(type),anchor);return;}
+   c.tooltip.goods("Dung luyện đá","Tiệm rèn","4 đá cùng cấp + 1 Ngưng Tụ.\nTỷ lệ: "+rate()+"%.\nBùa vàng: +25 điểm %.\nTối đa 100%.\nThất bại mất 2 đá.\nPhí: "+c.economy.supplies.settings[4]+" xu/lần.\nBùa, xu và Ngưng Tụ vẫn tiêu hao.\nQ: đổi số lần.",anchor);return;
+  }
+  if(focus==0&&count>0){c.tooltip.draw(kinds[selection],items[selection],anchor);return;}
+  c.tooltip.goods("Di chuyển cường hóa","Tiệm rèn","Hai trang bị cùng loại.\nNguồn phải có cấp cao hơn món nhận.\nNguồn về +1.\nChuyển cấp rèn sang món nhận.\nTiến độ về 0.\nPhí: 40.000 xu.\nKhông hoán đổi hay hoàn đá.",anchor);
+ }
+ String formatChance(int chance){return chance/100+(chance%100==0?"":"."+(chance%100<10?"0":"")+chance%100);}
  void workRow(int normal,String text,int rowFocus){c.pcText(c.pcShort(text,128),forge.contentX(40),forge.workY(normal));if(focus==rowFocus&&!forge.tabsFocused)c.drawSelectionGlow(forge.contentX(39),forge.workY(normal)-1,106,13);}
  int workTop(){return forge.panelY();}
  int actionY(){return workTop()+(forge.compact()?(forge.tab==1?136:132):151);}
- int suppliesY(){return workTop()+(forge.compact()?111:125);}
+ int rateY(){return resultY()+result.getHeight()/c.s;}
+ int suppliesY(){return workTop()+(forge.compact()?118:133);}
+ int feeX(){return 86;}
+ void drawFusionFx(int rx,int ry,int rw,int rh){
+  long now=System.currentTimeMillis();if(now>=forge.successUntil||now<forge.animStart)return;
+  int elapsed=(int)(now-forge.animStart),frame=Math.min(5,elapsed*6/1100);
+  c.part(forge.glow,frame*60,0,60,60,rx+rw/2-30,ry+rh/2-30,false);
+  for(int i=0;i<4;i++){int phase=(elapsed/100+i*2)%8;int dx=phase<3?phase*20:phase<5?40:phase<7?40-(phase-4)*20:0;int dy=phase<3?0:phase<5?(phase-2)*20:phase<7?40:20;c.img(forge.star,rx+rw/2-23+dx,ry+rh/2-23+dy);}
+ }
+ void fusionRateBar(){int x=feeX(),y=suppliesY()+3,chance=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);c.img(forge.percent,forge.contentX(x),y);int w=76*chance/10000;if(w>0)c.part(forge.fill,0,0,w,6,forge.contentX(x+3),y+2,false);c.pcCenter("Tỉ lệ: "+formatChance(chance)+"%",forge.contentX(x+41),y);}
+
  int resultX(){return forge.contentX(35)+67-result.getWidth()/c.s/2;}
  int resultY(){return workTop()+(forge.compact()?85:99)-result.getHeight()/c.s/2;}
  int ingredientX(int i){return forge.contentX((forge.compact()?50:40)+i*(forge.compact()?28:34));}
  void drawFusion(){
-  int y=workTop();c.pcCenter("Dung luyện vật phẩm",forge.contentX(103),y+5);
+  int y=workTop();
   int owned=c.economy.material(grade-1),ingredientsY=y+(forge.compact()?20:23);
   for(int i=0;i<4;i++){int x=ingredientX(i);c.img(ingredient,x,ingredientsY);if(owned>i)forge.centerIcon(smallStones[grade-1],x,ingredientsY,22,22);}
   int rx=resultX(),ry=resultY(),rw=result.getWidth()/c.s,rh=result.getHeight()/c.s;
-  c.img(result,rx,ry);forge.centerIcon(stones[grade],rx,ry,rw,rh);
-  int supply=suppliesY();
-  forge.centerIcon(smallSupplies[0],forge.contentX(40),supply,22,22);
-  c.pcCenter(c.pcShort(c.economy.supplies.settings[4]*quantity+" xu",72),forge.contentX(103),supply+6);
-  forge.centerIcon(c.stoneShop.icon(17),forge.contentX(145),supply,22,22);if(charm==5)c.img(forge.on,forge.contentX(156),supply+12);
-  if(!forge.tabsFocused){if(focus==2)c.drawSelectionGlow(forge.contentX(65),supply,76,22);else if(focus==3||focus==4)c.drawSelectionGlow(forge.contentX(focus==4?40:145),supply,22,22);}
+  c.img(result,rx,ry);forge.centerIcon(stones[grade],rx,ry,rw,rh);drawFusionFx(rx,ry,rw,rh);
+  fusionRateBar();
+  int supply=suppliesY(),fee=feeX();
+  forge.centerIcon(smallSupplies[0],forge.contentX(40),supply,16,16);
+  // Draw an opaque unchecked box even if the original off atlas is transparent.
+  c.rect(forge.contentX(59),supply+3,10,10,0x79532c);
+  c.rect(forge.contentX(60),supply+4,8,8,0xf4e8c5);
+  if(charm==5)c.img(forge.on,forge.contentX(59),supply+3);
+  forge.centerIcon(c.stoneShop.icon(17),forge.contentX(70),supply,16,16);
+  if(!forge.tabsFocused){if(focus==2)c.drawSelectionGlow(forge.contentX(fee),supply,168-fee,16);else if(focus==3)c.drawSelectionGlow(forge.contentX(58),supply,28,16);else if(focus==4)c.drawSelectionGlow(forge.contentX(40),supply,16,16);}
  }
 
  void drawTransfer(){
@@ -91,7 +136,7 @@ final class ForgeWorkshop {
   c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+103);
   c.pcCenter("Chi phí: 40.000 xu",forge.contentX(103),y+119);
  }
- void pick(){if(forge.tab==1){if(selection<4)grade=selection+1;else if(selection==4)c.popup.notice("Đá Lv5","Lv5 là cấp tối đa.");else if(selection==6){charm=charm==0?5:0;}else c.popup.notice("Ngưng Tụ",c.stoneShop.description(15));return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
+ void pick(){if(forge.tab==1){if(selection<4)grade=selection+1;else if(selection==4)forge.info=true;else if(selection==6){charm=charm==0?5:0;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
  void quantity(){if(locked())return;c.typing.open("Số lần dung luyện (1-1000)",""+quantity,4,true,false,new InlineText.Done(){public void accept(String value){try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();quantity=n;}catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}}});}
  void check(){
   if(c.net.roomId>0)throw new IllegalArgumentException("Rời phòng trước khi rèn");
@@ -107,11 +152,10 @@ final class ForgeWorkshop {
  void confirm(){
   if(sending())return;
   if(requestKey.length()>0){submit();return;}
+  if(forge.tab==1){if(System.currentTimeMillis()<forge.nextAt)return;try{check();if(skipFeeToday()){submit();return;}c.popup.open("Dung luyện đá","Phí dung luyện: "+feeAmount()+" xu",new String[]{"Hủy","Thực hiện"},CONFIRM);}catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}return;}
   try{
-   check();String detail=forge.tab==1?
-    "Dung luyện "+quantity+" lần | Tỷ lệ "+rate()+"%\nMỗi lần: 4 đá Lv"+grade+" + 1 Ngưng Tụ.\nBùa: "+(charm>0?"may mắn "+charm*5+"% / lần.":"không dùng.")+"\nPhí: "+c.economy.supplies.settings[4]+" xu / lần | Tổng: "+(c.economy.supplies.settings[4]*quantity)+" xu.\nThành công: nhận 1 đá Lv"+(grade+1)+".\nThất bại: mất 2 đá, giữ lại 2 đá.\nNgưng Tụ, bùa và xu vẫn tiêu hao.":
-    "Nguồn: "+c.bag.itemName(sourceKind,source)+"\n+"+sourceRank+" → +1\nNhận: "+c.bag.itemName(sourceKind,target)+"\n+"+targetRank+" → +"+sourceRank+"\nPhí: 40.000 xu. Tiến độ về 0.\nChỉ chuyển cấp cường hóa.\nKhông hoán đổi, cộng dồn hay hoàn đá.";
-   c.popup.open(forge.tab==1?"Dung luyện đá":"Dịch chuyển cường hóa",detail,new String[]{"Hủy","Thực hiện"},CONFIRM);
+   check();String detail="Nguồn: "+c.bag.itemName(sourceKind,source)+"\n+"+sourceRank+" → +1\nNhận: "+c.bag.itemName(sourceKind,target)+"\n+"+targetRank+" → +"+sourceRank+"\nPhí: 40.000 xu. Tiến độ về 0.\nChỉ chuyển cấp cường hóa.\nKhông hoán đổi, cộng dồn hay hoàn đá.";
+   c.popup.open("Dịch chuyển cường hóa",detail,new String[]{"Hủy","Thực hiện"},CONFIRM);
   }catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}
  }
  void submit(){
@@ -125,35 +169,49 @@ final class ForgeWorkshop {
     c.net.exchangeRank=sourceRank;c.net.exchangeProgress=sourceProgress;c.net.exchangeTargetRank=targetRank;c.net.exchangeTargetProgress=targetProgress;
     c.net.forgeExchangeKey=requestKey;c.net.request(sentOperation);
    }else{
-    if(forge.tab==1)c.economy.fuseStones(grade,quantity,charm);
+    if(forge.tab==1){if(!c.economy.fuseStones(grade,quantity,charm))return;}
     else c.economy.transferForge(sourceKind,source,target,sourceRank,sourceProgress,targetRank,targetProgress);
     complete();
    }
   }catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}
  }
- void complete(){requestKey="";sentOperation="";source=target=-1;stage=selection=focus=0;forge.refresh();ForgeSupplies stock=c.economy.supplies;c.popup.notice(forge.tab==1?"Kết quả dung luyện":"Dịch chuyển thành công",forge.tab==1?"Thành công: "+stock.successes+"/"+stock.attempts+". Thất bại: "+(stock.attempts-stock.successes)+". Đã nhận "+stock.successes+" đá cấp kế, tiêu hao "+2*(stock.attempts+stock.successes)+" đá nguyên liệu. Ngưng Tụ, bùa đã chọn và xu đã trừ theo số lần.":"Món nguồn về +1. Món nhận đã nhận cấp cường hóa. Phí: 40.000 xu.");}
+ void complete(){
+  boolean fusion=sentOperation.equals("fusepc")||sentOperation.length()==0&&forge.tab==1;
+  requestKey="";sentOperation="";source=target=-1;stage=0;forge.refresh();ForgeSupplies stock=c.economy.supplies;
+  if(fusion){
+   if(stock.attempts<1||stock.successes<0||stock.successes>stock.attempts){c.popup.notice("Tiệm rèn","Kết quả dung luyện không hợp lệ. Hãy tải lại túi.");return;}
+   focus=1;forge.info=false;forge.animStart=System.currentTimeMillis();forge.nextAt=forge.animStart+1100;
+   forge.resultKind=stock.successes>0?1:-1;forge.successUntil=stock.successes>0?forge.animStart+1100:0;forge.resultUntil=forge.animStart+1800;
+   if(stock.attempts==1)c.message(stock.successes==1?"Nhận 1 đá Lv"+(grade+1):"Thất bại: mất 2 đá");
+   else c.message("Thành công: "+stock.successes+" / Thất bại: "+(stock.attempts-stock.successes));
+   return;
+  }
+  selection=focus=0;c.popup.notice("Dịch chuyển thành công","Món nguồn về +1. Món nhận đã nhận cấp cường hóa. Phí: 40.000 xu.");
+ }
  void failed(boolean definitive){if(definitive){requestKey="";sentOperation="";c.economy.supplies.loaded=false;if(forge.tab==2){source=target=-1;stage=selection=0;}}focus=1;}
  void key(int key,int dir,boolean ok){
   if(locked()){if(ok&&!sending())submit();else if(!sending()&&key==-7)forge.leave();return;}
+  if(key==-6){forge.info=!forge.info;return;}
+  if(forge.info){forge.info=false;if(key==-7||ok)return;}
   if(forge.tab==1&&(key=='q'||key=='Q')){quantity();return;}
   if(key==-7){if(forge.tab==2&&stage>0){reset();return;}forge.leave();return;}
-  if(key==-6){if(focus==0&&forge.tab==1){int type=FUSION_ITEMS[selection];c.popup.notice(StoneShop.NAMES[type],c.stoneShop.description(type));}else if(focus==0&&forge.tab==2&&count>0)c.popup.notice("Trang bị",c.bag.itemName(kinds[selection],items[selection])+" +"+rank(kinds[selection],items[selection]));else c.popup.notice("Tiệm rèn",forge.tab==1?"4 đá cùng cấp và 1 Ngưng Tụ mỗi lần. Chọn một bùa tùy ý ở túi bên phải; tối đa 100%. Thất bại mất 2 đá; Ngưng Tụ, bùa và xu vẫn tiêu hao. Chạm tiền hoặc nhấn Q để đổi số lần.":"Nguồn cao hơn món nhận cùng loại. Phí 40.000 xu. Nguồn về +1, không hoán đổi.");return;}
   if(key==32){focus=focus==0?1:0;return;}
   if(dir!=0){
    if(focus==0){int size=forge.tab==1?FUSION_ITEMS.length:count;if(dir==4){if(selection>=ForgeScreen.GRID_COLUMNS)selection-=ForgeScreen.GRID_COLUMNS;else focus=1;}else if(dir==8){if(selection+ForgeScreen.GRID_COLUMNS<size)selection+=ForgeScreen.GRID_COLUMNS;else focus=1;}else selection=Battle.clamp(selection+(dir==1?-1:1),0,Math.max(0,size-1));}
    else if(forge.tab==1){if(dir==2)focus=0;else if(dir==1){forge.tabsFocused=true;forge.tabSelection=forge.tab;}else if(dir==4)focus=focus==1?2:focus==2?3:focus==3?4:0;else focus=focus==4?3:focus==3?2:1;}
    else if(dir==4)focus=0;else if(dir==1||dir==2)focus=focus==1?(dir==1?2:3):1;else focus=0;
-  }else if(ok){if(focus==0)pick();else if(focus==1)confirm();else if(forge.tab==1){if(focus==2)quantity();else if(focus==3)charm=charm==0?5:0;else c.popup.notice("Ngưng Tụ",c.stoneShop.description(15));}else{selection=Battle.clamp(selection+(focus==2?-pageSize():pageSize()),0,Math.max(0,count-1));focus=0;}}
+  }else if(ok){if(focus==0)pick();else if(focus==1)confirm();else if(forge.tab==1){if(focus==2)quantity();else if(focus==3)charm=charm==0?5:0;else forge.info=true;}else{selection=Battle.clamp(selection+(focus==2?-pageSize():pageSize()),0,Math.max(0,count-1));focus=0;}}
  }
  void pointer(int x,int y){
   if(locked()){if(!sending()&&x>=forge.contentX(69)&&x<forge.contentX(137)&&y>=actionY()&&y<actionY()+20)submit();return;}
+  if(forge.info){forge.info=false;return;}
   if(x>=289&&y<(forge.compact()?25:33)){forge.leave();return;}
   x-=ForgeScreen.CONTENT_OFFSET_X; // Match the translated content, not the fixed sidebar/header.
   if(x>=69&&x<137&&y>=actionY()&&y<actionY()+20){focus=1;confirm();return;}
   int slot=forge.gridIndex(x+ForgeScreen.CONTENT_OFFSET_X,y);if(slot>=0){int index=selection/pageSize()*pageSize()+slot;if(index<(forge.tab==1?FUSION_ITEMS.length:count)){selection=index;focus=0;pick();}return;}
   if(y>=forge.navY()&&y<forge.navY()+16){if(x>=178&&x<207||x>=286&&x<312){selection=Battle.clamp(selection+(x<207?-pageSize():pageSize()),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;}return;}
   if(x<39||x>=170)return;
-  if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+22){if(x>=145&&x<167){focus=3;charm=charm==0?5:0;}else if(x>=40&&x<62){focus=4;c.popup.notice("Ngưng Tụ",c.stoneShop.description(15));}else if(x>=65&&x<141){focus=2;quantity();}return;}
+  if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+16){if(x>=58&&x<86){focus=3;charm=charm==0?5:0;}else if(x>=40&&x<57){focus=4;forge.info=true;}else if(x>=feeX()&&x<170){focus=2;quantity();}return;}
   else if(forge.tab==2&&y>=workTop()+36&&y<workTop()+83){if(x>=40&&x<86)reset();else if(x>=120&&x<166&&source>=0){stage=1;focus=0;}}
  }
 }
