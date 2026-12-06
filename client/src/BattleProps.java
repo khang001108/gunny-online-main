@@ -17,20 +17,23 @@ final class BattleProps {
  static int availableId(int index){return index<6?index:index+1;}
  static int availableIndex(int id){return id<6?id:id-1;}
  static boolean angel(int id){return AngelRules.is(id);}
- static boolean angelUsed(Battle b){
-  if(b.nuclearShot)return true;
+ static boolean angelUsed(Battle b){return exclusiveUsed(b);}
+ static boolean exclusiveItem(int id){return id==1||angel(id)||id==NUCLEAR;}
+ static boolean propBlocked(Battle b,int id){return exclusiveUsed(b)||id==4&&turnBuff(b);}
+ static boolean exclusiveUsed(Battle b){
+  if(b.fly||b.freezeShot||b.angelShot>0||b.nuclearShot)return true;
   // Turn history is part of every snapshot; itemUsed persists for the match.
-  for(int i=0;i<b.usedPropCount;i++)if(angel(b.usedPropHistory[i]-11)||b.usedPropHistory[i]==20)return true;
+  for(int i=0;i<b.usedPropCount;i++)if(b.usedPropHistory[i]==4||exclusiveItem(b.usedPropHistory[i]-11))return true;
   return false;
  }
  static boolean turnBuff(Battle b){
   return b.usedPropCount>0||b.extra>0||b.triple||b.boost>0||b.pow||b.fly
     ||b.freezeShot||b.piercingShot||b.nuclearShot||b.units[b.active].assist;
  }
- static final String ANGEL_ONLY="Không ghép Nguyên tử / Thiên sứ với buff khác trong một lượt.";
+ static final String ANGEL_ONLY="Đạo cụ ném dùng riêng một lượt, không ghép buff hoặc đổi vũ khí.";
  static String blocked(Battle b,int actor,int id){
   Battle.Unit u=b.units[actor];
-  if((angel(id)||id==NUCLEAR)&&turnBuff(b)||!angel(id)&&id!=NUCLEAR&&angelUsed(b))return ANGEL_ONLY;
+  if(exclusiveItem(id)&&turnBuff(b)||exclusiveUsed(b))return ANGEL_ONLY;
   if(AngelRules.stock(id)&&u.angelCounts[AngelRules.index(id)]<1)return "Không có vật phẩm này.";
   if(id==WIND&&b.wind==0)return "Gió đang lặng, chưa cần đảo gió.";
   if(id==PIERCE&&(b.piercingShot||b.fly||b.freezeShot))return "Xuyên giáp đã bật hoặc đang dùng bay / đạn băng.";

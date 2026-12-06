@@ -69,14 +69,14 @@ final class Battle {
     int enemyOf(int actor){if(TribalRules.active(this))return TribalRules.target(this,actor);if(dungeonStage==2&&units[actor].npc==3){int target=raidTarget(actor);if(target>=0)return target;}int best=actor==0?1:0,distance=99999;for(int i=0;i<unitCount;i++)if(i!=actor&&units[i].hp>0&&(!teams||units[i].team!=units[actor].team)){int d=Math.abs(units[i].x-units[actor].x);if(d<distance){distance=d;best=i;}}return best;}
     static int targetY(Unit u){return u.y-(u.npc>=TribalRules.SULAN?30:u.npc==3?42:u.npc>0?16:12);}
     static boolean hitsUnit(Unit u,int x,int y){int dx=x-u.x,dy=y-targetY(u);if(u.npc==0)return dx*dx+dy*dy<70;int rx=u.npc>=TribalRules.SULAN?22:u.npc==3?25:16,ry=u.npc>=TribalRules.SULAN?31:u.npc==3?43:15;if(Math.abs(dx)>rx||Math.abs(dy)>ry)return false;return dx*dx*ry*ry+dy*dy*rx*rx<=rx*rx*ry*ry;}
-    static int gravity(Ball b){return b.angel>0?11:b.nuclear?11:(b.weapon==TribalRules.SPIRIT_SHOT||b.weapon==TribalRules.SPEAR_SHOT||b.weapon==TribalRules.CHIEF_SHOT||b.weapon==TribalRules.FIRE_SHOT)?20:TribalRules.payload(b.weapon)?6:b.fly||b.freeze?11:b.weapon==4?14:b.weapon==2?10:b.weapon==7?12:11;}
+    static int gravity(Ball b){return (b.weapon==TribalRules.SPIRIT_SHOT||b.weapon==TribalRules.SPEAR_SHOT||b.weapon==TribalRules.CHIEF_SHOT||b.weapon==TribalRules.FIRE_SHOT)?20:TribalRules.payload(b.weapon)?6:b.weapon==4?14:b.weapon==2?10:b.weapon==7?12:11;}
     static int windStep(int wind,Ball b){return b.weapon==AntCaveRules.QUEEN_ARROW||TribalRules.payload(b.weapon)?0:wind/(b.fly||b.freeze?7:b.weapon==4?11:b.weapon==2?5:b.weapon==7?8:b.weapon==1?9:7);}
     // PC-inspired calibration. 1 distance unit = 32 logical pixels. 30-degree
     // reference table (VNG 2011), plus the 95/80 and 100/81 super-high anchors.
     // Integer-only lookup; no allocations, floating point or extra network data.
     static final int[] PC_SPEED={120,120,120,138,184,230,276,323,369,415,461,507,553,599,645,697,745,790,833,874,912,960,1005,1048,1089,1131,1176,1220,1262,1304,1347,1390,1431,1472,1513,1553,1593,1635,1675,1715,1755,1794,1833,1871,1909,1947,1985,2022,2059,2096,2132,2169,2206,2242,2279,2315,2350,2384,2417,2453,2488,2523,2557,2589,2615,2642,2673,2716,2754,2786,2819,2850,2882,2900,2917,2933,2950,2966,2982,2999,3015,3031,3047,3062,3078,3094,3109,3125,3140,3156,3171,3186,3201,3216,3231,3246,3281,3315,3349,3382,3415};
     static final int TRIPLE_SPREAD=2;
-    boolean pcProjectile(Ball b){return b.angel==0&&WeaponCatalog.valid(b.weapon)&&!b.fly&&!b.freeze&&units[b.owner].npc==0;}
+    boolean pcProjectile(Ball b){return WeaponCatalog.valid(b.weapon)&&units[b.owner].npc==0;}
     static int pcSpeed(int power,int g){
         int v=PC_SPEED[clamp(power,0,100)];
         // Preserve each weapon's gravity while matching its reference range.
@@ -225,7 +225,7 @@ final class Battle {
     }
     static int propCost(int id){return id==0||id==1?110:id==2?90:id==3||id==4?150:0;}
     boolean prop(int id){
-        if(!input()||id<0||id>5||BattleProps.angelUsed(this))return false;Unit u=units[active];int cost=propCost(id);
+        if(!input()||id<0||id>5||BattleProps.propBlocked(this,id))return false;Unit u=units[active];int cost=propCost(id);
         if(u.energy<cost||freezeShot&&(id==0||id==1||id==2||id==4||id==5))return false;
         if(id==0){if(extra>2)return false;extra+=2;fly=false;}
         else if(id==1){if(triple)return false;triple=true;fly=false;}
@@ -245,6 +245,7 @@ final class Battle {
         }
         return true;
     }
+    boolean changeWeapon(int id){if(!input()||charging||!WeaponCatalog.valid(id)||BattleProps.exclusiveUsed(this))return false;ItemRules.weapon(units[active],id);return true;}
     boolean ally(int actor,int other){return actor==other||teams&&units[actor].team==units[other].team;}
     boolean item(int slot){
         if(!input()||charging||slot<0||slot>=3)return false;Unit u=units[active];int id=u.kit[slot];

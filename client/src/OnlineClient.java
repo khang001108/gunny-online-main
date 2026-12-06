@@ -339,6 +339,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     }
 
     synchronized void command(int kind, int arg) {
+        if(kind==5&&BattleProps.exclusiveUsed(c.game)){c.message(BattleProps.ANGEL_ONLY);return;}
         if (phase != 1 || sequenceResync || chunks.frames != null || chunks.ownPending || chunks.waitingForNext
                 || repairGround || groundAwaiting || departure.paused || replay.playing && !replay.own || !localTurn()
                 || queueCount >= 254 || c.game.pendingNext || SulanRules.active(c.game) && c.powCutinTicks > 0)
@@ -388,7 +389,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     c.message(e.getMessage());
                     return;
                 }
-                ItemRules.weapon(b.units[b.active], arg);
+                b.changeWeapon(arg);
             }
         } else
             arg = motion.input(kind, arg, sequence + 1);

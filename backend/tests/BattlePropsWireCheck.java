@@ -41,6 +41,12 @@ public final class BattlePropsWireCheck {
     r.command(host,7,8,0);ok(u.itemUsed==0&&u.hp==1000&&u.energy==energy,"server rejects angel after other buff without spending");
     b.beginTurn(0);r.command(host,8,8,0);ok(u.itemUsed==1&&b.angelShot==10&&u.hp==1000&&host.profile.angelCounts[0]==1,"server arms angel on fresh turn without instant heal/debit");energy=u.energy;
     r.command(host,9,3,2);r.command(host,10,8,1);ok(b.boost==0&&u.itemUsed==1&&u.energy==energy,"server rejects subsequent ordinary buff and second angel");
+    b.beginTurn(0);u.kit[0]=1;u.itemUsed=0;u.energy=1000;u.rage=100;host.arsenal=true;host.profile.owned|=1<<4;
+    r.command(host,11,8,0);ok(b.freezeShot,"server arms ice as exclusive throw");energy=u.energy;int weapon=u.weapon,hp=u.hp;
+    r.command(host,12,3,3);r.command(host,13,3,5);r.command(host,14,5,4);
+    ok(b.freezeShot&&!b.pow&&u.hp==hp&&u.energy==energy&&u.rage==100&&u.weapon==weapon,"authoritative ice blocks healing, POW and weapon switching without debit");
+    b.beginTurn(0);u.flyCooldown=0;u.itemUsed=0;u.energy=1000;r.command(host,15,3,4);ok(b.fly,"server arms exclusive plane");energy=u.energy;
+    r.command(host,16,3,2);r.command(host,17,8,0);ok(b.fly&&!b.freezeShot&&b.boost==0&&u.itemUsed==0&&u.energy==energy,"plane cannot be canceled into damage buff or ice");
    }
   }
   System.out.println("PASS BattlePropsWireCheck: "+checks+" checks, actual TCP and server snapshot exported");

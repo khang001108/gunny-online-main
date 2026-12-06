@@ -48,7 +48,7 @@ public final class BattlePropsCheck {
   var bytes=new ByteArrayOutputStream();BattleProps.write(new DataOutputStream(bytes),b);Battle restored=fresh(0);restored.ballCount=1;restored.balls[0]=new Battle.Ball();restored.blastCount=1;restored.blasts[0]=new Battle.Blast();var in=new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));BattleProps.read(in,restored);
   ok(in.available()==0&&restored.nuclearShot&&restored.piercingShot&&restored.balls[0].nuclear&&restored.balls[0].pierce&&restored.blasts[0].nuclear&&restored.units[1].armorBuff==1000,"wire round trip preserves statuses and effect types");
   byte[] truncated=bytes.toByteArray();boolean rejected=false;try{BattleProps.read(new DataInputStream(new ByteArrayInputStream(truncated,0,truncated.length-1)),restored);}catch(IOException expected){rejected=true;}ok(rejected,"truncated trailer rejected");
-  ok(GameRelease.EPOCH==79&&!GameRelease.accepts(0x474e5978),"old client cannot silently decode new snapshots");
+  ok(GameRelease.EPOCH==81&&!GameRelease.accepts(0x474e5980),"old client cannot silently predict new throw physics");
   for(int i=0;i<BotRoster.COUNT;i++){int[] kit={BotRoster.item(i,0),BotRoster.item(i,1),BotRoster.item(i,2)};ok(Battle.validKit(kit),"every bot retains a valid distinct kit");}
   System.out.println("PASS BattlePropsCheck: "+checks+" checks");
  }

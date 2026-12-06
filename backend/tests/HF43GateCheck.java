@@ -27,6 +27,7 @@ public class HF43GateCheck {
     rejected(old.frame(GameRelease.LEGACY_MAGIC,1,"",login));check(old.closed(),"Legacy socket released after update message");
     check(server.sessions.isEmpty(),"Legacy login creates no session");check(!server.limits.containsKey("auth:127.0.0.1"),"Old login blocked before account authentication");
    }
+   try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF80_MAGIC,1,"",login));check(prior.closed(),"HF80 old throw prediction receives readable update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF79_MAGIC,1,"",login));check(prior.closed(),"Previous 7.9.22 release receives the readable update message");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF43_MAGIC,1,"",login));check(prior.closed(),"HF43 socket rejected with update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF44_MAGIC,1,"",login));check(prior.closed(),"HF44 socket rejected with update notice");}

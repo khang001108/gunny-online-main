@@ -5058,7 +5058,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     boolean propDisabled(int i, Battle.Unit u) {
-        return BattleProps.angelUsed(game) || u.energy < Battle.propCost(i) || i == 4 && u.flyCooldown > 0
+        return BattleProps.propBlocked(game,i) || u.energy < Battle.propCost(i) || i == 4 && u.flyCooldown > 0
                 || i == 3 && (u.heals <= 0 || u.hp >= u.maxHp) || i == 0 && game.extra > 2 || i == 1 && game.triple
                 || i == 2 && game.boost >= 100 || game.freezeShot && (i == 0 || i == 1 || i == 2 || i == 4);
     }
@@ -6149,7 +6149,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void useProp(int id) {
         if (quests.lab.active)
             quests.lab.refill();
-        if (BattleProps.angelUsed(game)) {
+        if (BattleProps.propBlocked(game,id)) {
             message(BattleProps.ANGEL_ONLY);
             return;
         }

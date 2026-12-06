@@ -1,0 +1,30 @@
+[
+  {
+    "id": 0,
+    "name": "Hộp đạo cụ",
+    "file": "package11.png",
+    "source": "Resource/image/unfrightprop/package11/icon.png",
+    "sha256": "d811511a57e6d8f78955df812df09d5b6becace3e092a4419e015f7c464748cd"
+  },
+  {
+    "id": 1,
+    "name": "Hộp đá",
+    "file": "package4.png",
+    "source": "Resource/image/unfrightprop/package4/icon.png",
+    "sha256": "dba15947d89c94ceb83e734eedc8420d168a0e45374631a02e449631bab7aff9"
+  },
+  {
+    "id": 2,
+    "name": "Hộp tài lộc",
+    "file": "package7.png",
+    "source": "Resource/image/unfrightprop/package7/icon.png",
+    "sha256": "8774aa7d0a5d7ca51440e49fe25b119443677f3951a00229cd677a6f2739324d"
+  },
+  {
+    "id": 3,
+    "name": "Hộp thời trang",
+    "file": "fantasypackage.png",
+    "source": "Resource/image/unfrightprop/fantasypackage/icon.png",
+    "sha256": "873bd890bf1173a98433d62b5801333915489aeb052efa37b0b78eb18ef19437"
+  }
+]

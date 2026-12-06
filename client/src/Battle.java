@@ -221,14 +221,11 @@ final class Battle {
     }
 
     static int gravity(Ball b) {
-        return b.angel > 0 ? 11
-                : b.nuclear ? 11
-                        : (b.weapon == TribalRules.SPIRIT_SHOT || b.weapon == TribalRules.SPEAR_SHOT
+        return (b.weapon == TribalRules.SPIRIT_SHOT || b.weapon == TribalRules.SPEAR_SHOT
                                 || b.weapon == TribalRules.CHIEF_SHOT || b.weapon == TribalRules.FIRE_SHOT)
                                         ? 20
                                         : TribalRules.payload(b.weapon) ? 6
-                                                : b.fly || b.freeze ? 11
-                                                        : b.weapon == 4 ? 14
+                                                : b.weapon == 4 ? 14
                                                                 : b.weapon == 2 ? 10 : b.weapon == 7 ? 12 : 11;
     }
 
@@ -250,7 +247,7 @@ final class Battle {
     static final int TRIPLE_SPREAD = 2;
 
     boolean pcProjectile(Ball b) {
-        return b.angel == 0 && WeaponCatalog.valid(b.weapon) && !b.fly && !b.freeze && units[b.owner].npc == 0;
+        return WeaponCatalog.valid(b.weapon) && units[b.owner].npc == 0;
     }
 
     static int pcSpeed(int power, int g) {
@@ -846,7 +843,7 @@ final class Battle {
     }
 
     boolean prop(int id) {
-        if (!input() || id < 0 || id > 5 || BattleProps.angelUsed(this))
+        if (!input() || id < 0 || id > 5 || BattleProps.propBlocked(this,id))
             return false;
         Unit u = units[active];
         int cost = propCost(id);
@@ -921,6 +918,11 @@ final class Battle {
                 usedPropHistory[usedPropCount++] = id;
         }
         return true;
+    }
+
+    boolean changeWeapon(int id) {
+        if (!input() || charging || !WeaponCatalog.valid(id) || BattleProps.exclusiveUsed(this)) return false;
+        ItemRules.weapon(units[active],id); return true;
     }
 
     boolean ally(int actor, int other) {

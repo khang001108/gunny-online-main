@@ -4,7 +4,7 @@
 
 Sau khi chọn bật/tắt âm thanh, game phát lại logo `intro-logo` và hiệu ứng mờ dần gốc khoảng 2,1 giây trước khi vào luồng Offline hiện tại. Khôi phục đường chuyển trạng thái bị bỏ qua; không thay ảnh hoặc cơ chế đăng nhập. Quay lại MIDlet đang mở không phát lại intro. `UiStartupIntroCheck` kiểm tra ảnh thực tế, bàn phím/chạm, bật/tắt nhạc, chặn vào game trước intro và resume trên E72/E6.
 
-Rà soát lực ném hiện tại (chưa đổi vật lý): máy bay, đạn băng và cả bốn Thiên sứ dùng công thức cũ; Nguyên tử dùng bảng lực vũ khí với trọng lực 11; Xuyên giáp giữ đường đạn vũ khí; Dẫn đường giữ lực phóng vũ khí nhưng tự chỉnh hướng gần mục tiêu. Các buff còn lại không tạo vật ném riêng. Ở góc 45°, lực 50, không gió và đáp ngang độ cao phóng, lựu đạn/Nguyên tử đi 400 pixel logic, máy bay/đạn băng/Thiên sứ đi 156 pixel. Địa hình, độ cao, gió và mục tiêu có thể làm điểm chạm thực tế khác phép đo này.
+HF81 đã đồng bộ máy bay, đạn băng, Nguyên tử và bốn Thiên sứ sang bảng lực, trọng lực và gió của vũ khí đang cầm. Các đạo cụ ném khóa ghép buff hai chiều và đổi vũ khí đến lượt sau; phím bắn ném đúng vật đã chọn. Luyện tập tự do mở từ NPC được cả khi yêu cầu tải nhiệm vụ chạy nền. Bốn hộp đạo cụ/đá/tài lộc/thời trang dùng artwork gốc riêng; hộp thưởng được phân trang cùng các ô phần thưởng, không còn dòng chữ tràn mép dưới. Xem `../docs/HF81-throws-practice.md` về nguồn ảnh và kiểm tra. Cập nhật cả backend và client HF81, không cần SQL.
 
 ## Xác nhận nhận thưởng Online
 

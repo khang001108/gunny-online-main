@@ -1,14 +1,15 @@
 import java.io.*;import javax.microedition.lcdui.Image;import javax.microedition.rms.RecordStore;
 /** Levelled expedition bags. Offline rewards use a recoverable inventory journal. */
 final class GiftBag {
- final PhoneCanvas c;final Image[] art=new Image[3];Image gold;boolean loaded,showing,stockLoaded;long stockRetry;
+ final PhoneCanvas c;final Image[] art=new Image[3],boxArt=new Image[4];Image gold;boolean loaded,showing,stockLoaded;long stockRetry;
  int level=1,bags,tickets,requestType,requestQuantity=1,rewardPage;long until;String requestKey="";int[] rewards=new int[0];int aegisBefore=-1,aegisAfter;
  static final int MARK=0x47465432;final int[] tiers=new int[3],onlineTiers=new int[3];int onlineLo=10,onlineHi=35,onlineVip=10;
  final int[] special=new int[4],onlineSpecial=new int[4];int[] overflow=new int[0]; boolean convert,overflowPrompted;String overflowKey="";
  int pendingStone=-1,pendingStoneAfter;final int[] before=new int[AngelRules.COUNT],after=new int[AngelRules.COUNT];
  GiftBag(PhoneCanvas canvas){c=canvas;}
- void releaseArt(){for(int i=0;i<art.length;i++)art[i]=null;gold=null;showing=false;}
- Image icon(int type){int k=DungeonGiftRules.bag(type)||GiftBoxRules.special(type)?1:type;if(art[k]==null)art[k]=c.combatRoomArt("gift786-"+k);return art[k];}
+ void releaseArt(){for(int i=0;i<boxArt.length;i++)boxArt[i]=null;for(int i=0;i<art.length;i++)art[i]=null;gold=null;showing=false;}
+ Image boxIcon(int index){if(index<0||index>=boxArt.length)return null;if(boxArt[index]==null)boxArt[index]=c.combatRoomArt("gift-box-"+index);return boxArt[index];}
+ Image icon(int type){if(GiftBoxRules.special(type))return boxIcon(type-6);int k=DungeonGiftRules.bag(type)||GiftBoxRules.special(type)?1:type;if(art[k]==null)art[k]=c.combatRoomArt("gift786-"+k);return art[k];}
  void resetOnline(){stockLoaded=false;stockRetry=0;onlineLo=10;onlineHi=35;onlineVip=10;for(int i=0;i<3;i++)onlineTiers[i]=0;for(int i=0;i<4;i++)onlineSpecial[i]=0;overflow=new int[0];overflowKey="";loaded=false;requestKey="";}
  void invalidateStock(){stockLoaded=false;stockRetry=0;overflowPrompted=false;}
  void tick(){if(c.onlineAccount()){if(c.mode==8&&c.net.giftTiersCap&&!stockLoaded&&System.currentTimeMillis()>=stockRetry&&!c.net.busy&&c.net.pending.length()==0){stockRetry=System.currentTimeMillis()+10000;c.net.request(c.net.giftBoxesCap?"giftboxstock":"giftstock");}}else if(pendingStone>=0)recoverLoot();if(c.mode==8&&!c.popup.opened&&!c.typing.active()&&!overflowPrompted&&(!c.onlineAccount()||stockLoaded)){if(!c.onlineAccount())load();if(overflow.length>0)offerOverflow();}}

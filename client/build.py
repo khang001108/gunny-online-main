@@ -45,8 +45,8 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '80':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.23 HF80 (native key binding popup and updated download page). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '81':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.23 HF81 (shared throw ballistics and isolated practice). Update client and server together.')
 downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7923-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.

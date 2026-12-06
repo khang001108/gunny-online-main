@@ -285,7 +285,6 @@ final class BagScreen {
                     c.pcText("Đeo", x + 1, y + 16);
             } else if (id < count && kinds[id] == GIFT_KIND) {
                 c.img(c.gifts.icon(items[id]), x + 1, y + 1);
-                if(GiftBoxRules.special(items[id]))c.pcText(new String[]{"DC","Đá","Xu","TT"}[items[id]-6],x+1,y+1);
                 if(DungeonGiftRules.bag(items[id]))c.pcText("L"+DungeonGiftRules.tier(items[id]),x+11,y+1);
                 c.pcText(items[id] == 0 ? "Lv" + c.gifts.value(0) : GiftBag.quantity(c.gifts.value(items[id])), x + 1,
                         y + 16);
