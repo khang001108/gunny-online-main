@@ -59,7 +59,8 @@ final class Ranking793 {
                 custom[i] = in.readBoolean();
                 mask[i] = in.readUnsignedByte();
                 for (int k = 0; k < 6; k++) look[i][k] = in.readUnsignedByte();
-                if (sex[i] > 1 || skin[i] > 9) throw new IOException("Sai nhân vật");
+                if (sex[i] > 1 || !GarmentCatalog.valid(sex[i], 1, skin[i]))
+                    throw new IOException("Sai ảnh nhân vật xếp hạng");
             }
         }
         for (int i = 0; i < n; i++) levels[i] = heads[i] = null;
@@ -142,6 +143,14 @@ final class Ranking793 {
     }
 
     void close() { opened = false; }
+
+    void failed() {
+        opened = false;
+        count = selected = 0;
+        poll = System.currentTimeMillis();
+        releaseArt();
+        c.popup.notice("Xếp hạng", "Chưa tải được bảng xếp hạng. Thử mở lại sau.");
+    }
 
     void key(int key, int dir, boolean ok) {
         if (key == -7) { close(); return; }

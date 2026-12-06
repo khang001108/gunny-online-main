@@ -2,6 +2,8 @@
 
 ## Gán phím · 7.9.23
 
+Bản sửa bảng xếp hạng: đọc ID nguyên bộ theo `GarmentCatalog` (gồm bộ 10–15 dùng chung nam/nữ), thay giới hạn cũ 0–9. Lỗi dữ liệu trong phản hồi bảng xếp hạng chỉ đóng bảng và báo thử lại; không hủy phiên TCP hoặc hồ sơ đang đăng nhập. `RankingLoginFixture` + `RankingLoginUiCheck` kiểm tra bằng TCP thật với đủ 32 tổ hợp giới tính/nguyên bộ và phản hồi lỗi, không cần đổi SQL.
+
 Thiết lập → Gán phím mở bảng vàng ngay trên Canvas, có danh sách phân trang, chọn bằng phím hoặc chạm. Chọn một chức năng để mở popup nhận phím thô từ bàn phím/tay cầm qua giả lập; Esc hoặc nút Hủy bỏ lần gán. Mục trùng phím đã gán riêng bị từ chối. Nút Mặc định khôi phục toàn bộ. Giữ nguyên định dạng RMS `gunny-keybindings` phiên bản 1 nên cấu hình cũ vẫn được nạp.
 
 Modal nhận phím trước các phím tắt gameplay, không truyền bấm/nhả vào trận bên dưới; chờ nhả phím OK dùng mở popup trước khi nhận phím mới. Khung vàng và nút dùng artwork có sẵn, bố cục vừa E72/E6 và bản 640×360 dùng tại máy. Kiểm tra bằng `KeyBindingsUiCheck` trên ba độ phân giải.

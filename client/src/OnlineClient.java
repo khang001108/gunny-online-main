@@ -1530,6 +1530,16 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             c.loadLook();
     }
 
+    void readRanking(DataInputStream in) {
+        // TCP has already buffered the complete reply. A malformed optional
+        // leaderboard must not discard a valid authenticated player session.
+        try {
+            c.ranking.read(in);
+        } catch (IOException invalidRanking) {
+            c.ranking.failed();
+        }
+    }
+
     void readLobby(DataInputStream in) throws IOException {
         int soloSeconds = -1;
         boolean soloExpired = false;
@@ -2815,7 +2825,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     } else if (op.equals("battleachievements")) {
                         c.battleAchievements.read(in);
                     } else if (op.equals("ranking")) {
-                        c.ranking.read(in);
+                        readRanking(in);
                     } else if (op.equals("loadpct")) {
                         in.readUnsignedByte();
                     } else if (op.equals("autocards")) {
