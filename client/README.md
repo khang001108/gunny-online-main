@@ -1,5 +1,17 @@
 # Client Java ME
 
+## Intro mở game và kiểm tra đạo cụ ném
+
+Sau khi chọn bật/tắt âm thanh, game phát lại logo `intro-logo` và hiệu ứng mờ dần gốc khoảng 2,1 giây trước khi vào luồng Offline hiện tại. Khôi phục đường chuyển trạng thái bị bỏ qua; không thay ảnh hoặc cơ chế đăng nhập. Quay lại MIDlet đang mở không phát lại intro. `UiStartupIntroCheck` kiểm tra ảnh thực tế, bàn phím/chạm, bật/tắt nhạc, chặn vào game trước intro và resume trên E72/E6.
+
+Rà soát lực ném hiện tại (chưa đổi vật lý): máy bay, đạn băng và cả bốn Thiên sứ dùng công thức cũ; Nguyên tử dùng bảng lực vũ khí với trọng lực 11; Xuyên giáp giữ đường đạn vũ khí; Dẫn đường giữ lực phóng vũ khí nhưng tự chỉnh hướng gần mục tiêu. Các buff còn lại không tạo vật ném riêng. Ở góc 45°, lực 50, không gió và đáp ngang độ cao phóng, lựu đạn/Nguyên tử đi 400 pixel logic, máy bay/đạn băng/Thiên sứ đi 156 pixel. Địa hình, độ cao, gió và mục tiêu có thể làm điểm chạm thực tế khác phép đo này.
+
+## Xác nhận nhận thưởng Online
+
+`questclaim3` có phần kết quả receipt cuối phản hồi: `0x52` và boolean cho biết giao dịch vừa được áp dụng hay đã nhận trước đó. Client chỉ báo nhận quà mới khi server xác nhận; phản hồi từ server cũ thiếu phần này hiện thông báo trung tính. Trạng thái Online vẫn lấy theo tài khoản trên server, không dùng RMS máy để quyết định trả thưởng. Điểm danh đồng thời lấy kết quả từ giao dịch đã lưu thay vì trạng thái trước giao dịch. Cần cập nhật backend và client, không đổi SQL.
+
+`QuestClaimReceiptCheck` kiểm tra retry, khác phiên bản giao thức, nhiều yêu cầu đồng thời và đổi ngày thật trên server. `QuestReinstallFixture` + `QuestReinstallUiCheck` chạy TCP thật với hai JVM/RMS sạch: E6 nhận 10 nhiệm vụ rồi E72 đăng nhập cùng tài khoản, so sánh ví/túi quà và gửi lại phiếu cũ. Đây là kiểm tra local; chưa xác nhận tài khoản người báo đã thực sự được cộng quà lặp trên production.
+
 ## Gán phím · 7.9.23
 
 Bản sửa bảng xếp hạng: đọc ID nguyên bộ theo `GarmentCatalog` (gồm bộ 10–15 dùng chung nam/nữ), thay giới hạn cũ 0–9. Lỗi dữ liệu trong phản hồi bảng xếp hạng chỉ đóng bảng và báo thử lại; không hủy phiên TCP hoặc hồ sơ đang đăng nhập. `RankingLoginFixture` + `RankingLoginUiCheck` kiểm tra bằng TCP thật với đủ 32 tổ hợp giới tính/nguyên bộ và phản hồi lỗi, không cần đổi SQL.

@@ -7,7 +7,7 @@ final class GamePresentation {
  static final String[] SOUND_CHOICES={"Bật","Tắt"};
  // A fresh launch asks once; resume keeps the existing canvas and selection.
  void askSound(boolean lite){boot=0;music=!lite;if(lite){effects=true;showFps=true;}}
- void confirmSound(){save();boot=2;}
+ void confirmSound(){save();intro=System.currentTimeMillis();boot=1;}
  GamePresentation(PhoneCanvas canvas){c=canvas;try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);if(r.getNumRecords()>0){byte[] b=r.getRecord(1);music=b[0]!=0;effects=b[1]!=0;skipSoloDungeonHint=b.length>2&&b[2]!=0;showFps=b.length>3&&b[3]!=0;}r.closeRecordStore();}catch(Exception ignored){}}
  int gearX(){return c.mode==10||c.mode==16&&c.net.roomId>0&&c.net.roomKind!=1?147:253;}
  void save(){try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);byte[] b={(byte)(music?1:0),(byte)(effects?1:0),(byte)(skipSoloDungeonHint?1:0),(byte)(showFps?1:0)};if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);r.closeRecordStore();}catch(Exception ignored){}}
