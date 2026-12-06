@@ -1,5 +1,11 @@
 # Client Java ME
 
+## Gán phím · 7.9.23
+
+Thiết lập → Gán phím mở bảng vàng ngay trên Canvas, có danh sách phân trang, chọn bằng phím hoặc chạm. Chọn một chức năng để mở popup nhận phím thô từ bàn phím/tay cầm qua giả lập; Esc hoặc nút Hủy bỏ lần gán. Mục trùng phím đã gán riêng bị từ chối. Nút Mặc định khôi phục toàn bộ. Giữ nguyên định dạng RMS `gunny-keybindings` phiên bản 1 nên cấu hình cũ vẫn được nạp.
+
+Modal nhận phím trước các phím tắt gameplay, không truyền bấm/nhả vào trận bên dưới; chờ nhả phím OK dùng mở popup trước khi nhận phím mới. Khung vàng và nút dùng artwork có sẵn, bố cục vừa E72/E6 và bản 640×360 dùng tại máy. Kiểm tra bằng `KeyBindingsUiCheck` trên ba độ phân giải.
+
 ## Đạn và hiệu ứng nổ thường / Bpow trên E72
 
 Tám vũ khí đang mở dùng đúng cặp Common/Special trong tài nguyên gốc: Lựu đạn 101/111, Pháo 161/171, Tủ thuốc 341/351, Lu gạch 381/391, Tủ lạnh 321/331, Phi tiêu 121/131, Giỏ đồ 401/411, Sấm sét 141/151. Tủ lạnh bắn thường dùng TV; khi Bpow dùng tủ lạnh. VIP Thương Cổ dùng Bpow pike2 `492`, nổ thường/Bpow `481`/`491`; giữ nguyên giáo thường 32 hướng và điểm cầm hiện tại. Bpow Thương Cổ dùng cùng nhịp quay với Bpow Tủ lạnh (16 hướng, 10 bước tuổi đạn mỗi hướng).
@@ -51,16 +57,16 @@ Cần Java, Python và thư mục công cụ chứa `ecj.jar`, `proguard.jar` (6
 python client/build.py --tools D:/gunny/GunnyNokia/tools
 ```
 
-Script biên dịch CLDC 1.1 / MIDP 2.0, preverify và cập nhật hai JAR/JAD 7.9.22 trong `public/downloads`. Cần giữ các bộ cài hiện tại làm nguồn tài nguyên khi build. `client/build` chỉ chứa file sinh ra.
+Script biên dịch CLDC 1.1 / MIDP 2.0, preverify và cập nhật hai JAR/JAD 7.9.23 trong `public/downloads`. Cần giữ các bộ cài hiện tại làm nguồn tài nguyên khi build. `client/build` chỉ chứa file sinh ra.
 
 ## Kiểm thử màn hình và lưu cấu hình
 
 Cần thêm `microemulator.jar`, `mmapi.jar` trong thư mục công cụ:
 
 ```powershell
-javac --release 17 -encoding UTF-8 -cp 'public/downloads/Gunny-E6-Online-7922.jar;D:/gunny/GunnyNokia/tools/microemulator.jar' -d client/build/test client/tests/ServerSettingsCheck.java
-java -Djava.awt.headless=true -cp 'client/build/test;public/downloads/Gunny-E72-2009-Online-7922.jar;D:/gunny/GunnyNokia/tools/microemulator.jar;D:/gunny/GunnyNokia/tools/mmapi.jar' ServerSettingsCheck 1
-java -Djava.awt.headless=true -cp 'client/build/test;public/downloads/Gunny-E6-Online-7922.jar;D:/gunny/GunnyNokia/tools/microemulator.jar;D:/gunny/GunnyNokia/tools/mmapi.jar' ServerSettingsCheck 2
+javac --release 17 -encoding UTF-8 -cp 'public/downloads/Gunny-E6-Online-7923.jar;D:/gunny/GunnyNokia/tools/microemulator.jar' -d client/build/test client/tests/ServerSettingsCheck.java
+java -Djava.awt.headless=true -cp 'client/build/test;public/downloads/Gunny-E72-2009-Online-7923.jar;D:/gunny/GunnyNokia/tools/microemulator.jar;D:/gunny/GunnyNokia/tools/mmapi.jar' ServerSettingsCheck 1
+java -Djava.awt.headless=true -cp 'client/build/test;public/downloads/Gunny-E6-Online-7923.jar;D:/gunny/GunnyNokia/tools/microemulator.jar;D:/gunny/GunnyNokia/tools/mmapi.jar' ServerSettingsCheck 2
 ```
 
 Cổng client 22123 là cổng bên ngoài của `gunny-xubi`. Cổng lắng nghe bên trong container có thể vẫn là 22122 nếu Docker ánh xạ `22123:22122/tcp`; thay đổi này không sửa cấu hình máy chủ đang chạy.

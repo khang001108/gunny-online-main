@@ -3143,9 +3143,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             battleAchievements.draw();
             popup.draw();
             typing.draw();
+            keyBindings.draw();
         }
         if (mode != 14 && !offlineLobby.searching && !net.soloSearching() && presentation.boot == 2 && toastTicks > 0
-                && !popup.opened && (!quests.opened || toast.startsWith("Đã nhận")) && !quests.guide.opened
+                && !popup.opened && !keyBindings.opened && (!quests.opened || toast.startsWith("Đã nhận")) && !quests.guide.opened
                 && !((mode == 1 || mode == 5) && combatTitles.size > 0))
             drawBattleNotice();
         // HF32: forge result above the toast; interactive modal dialogs stay
@@ -5543,6 +5544,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         return offlineCheatCode!=0;
     }
     protected synchronized void keyPressed(int key) {
+        if (keyBindings.opened) {
+            keyBindings.press(key);
+            repaint();
+            return;
+        }
         if (presentation.boot < 2) {
             int mapped = keyBindings.map(key);
             presentation.key(mapped, direction(mapped), fire(mapped));
@@ -6085,6 +6091,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void keyReleased(int key) {
+        if (keyBindings.release(key)) return;
         if (presentation.boot < 2)
             return;
         if (keyBindings.capture >= 0)
@@ -6116,6 +6123,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void keyRepeated(int key) {
+        if (keyBindings.opened) {
+            if (keyBindings.capture < 0 && direction(keyBindings.map(key)) != 0) keyPressed(key);
+            return;
+        }
         if (presentation.boot < 2)
             return;
         if (typing.active()) {
@@ -6276,6 +6287,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void pointerPressed(int px, int py) {
+        if (keyBindings.opened) {
+            keyBindings.pointer((px - ox) / s, (py - oy) / s);
+            repaint();
+            return;
+        }
         if (wideLayout != null && (px < 0 || py < 0 || px >= 640 || py >= 360))
             return;
         int mappedX = pointerX(px, py), mappedY = pointerY(px, py);
@@ -6618,6 +6634,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void pointerDragged(int x, int y) {
+        if (keyBindings.opened) return;
         if (wideLayout != null && (x < 0 || y < 0 || x >= 640 || y >= 360))
             return;
         if (presentation.boot < 2)
@@ -6672,6 +6689,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void pointerReleased(int x, int y) {
+        if (keyBindings.opened) { pressTouch=-1;held=cameraHeld=fireKey=0;return; }
         if (presentation.boot < 2)
             return;
         if (popup.rangeOpen()) {

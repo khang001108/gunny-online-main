@@ -29,7 +29,7 @@ overrides = {}
 if manifest_path.exists():
     overrides = {m['map']:m for m in json.loads(manifest_path.read_text(encoding='utf-8'))['maps'] if m['map']<12 and 'source_layers' in m}
 archives = [zipfile.ZipFile(ROOT.parent / 'public/downloads' / name) for name in
-            ('Gunny-E72-2009-Online-7922.jar', 'Gunny-E6-Online-7922.jar')]
+            ('Gunny-E72-2009-Online-7923.jar', 'Gunny-E6-Online-7923.jar')]
 try:
     for number in range(12):
         if number in overrides:

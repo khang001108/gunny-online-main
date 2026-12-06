@@ -21,7 +21,7 @@ try:
     for marker in (b'HUD_MERGED_REVISION_3',b'HUD_CAMERA_Y',b'teamNameCached',b'retryPackedWingsAfterLoading'):
         if marker not in code:
             raise ValueError('Compiled PhoneCanvas.class lacks '+marker.decode())
-    for name in ('Gunny-E72-2009-Online-7922.jar','Gunny-E6-Online-7922.jar'):
+    for name in ('Gunny-E72-2009-Online-7923.jar','Gunny-E6-Online-7923.jar'):
         path=root.parent/'public/downloads'/name
         if read_class(path)!=code:
             raise ValueError(name+' contains a different PhoneCanvas.class')

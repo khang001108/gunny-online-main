@@ -38,17 +38,17 @@ if args.tools is None:parser.error('--tools is required for compilation')
 restore_missing(root.parent/'public/downloads')
 tools = args.tools.resolve()
 # Fail before compilation if the release files were not overlaid together.
-APP_VERSION = "7.9.22"
+APP_VERSION = "7.9.23"
 for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/GameRelease.java'):
     if not release_source.is_file():
         raise SystemExit('Missing release source: '+str(release_source))
     release_text = release_source.read_text(encoding='utf-8-sig')
     version = re.search(r'\bVERSION\s*=\s*"([^"]+)"', release_text)
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
-    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '79':
-        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.22 HF79 (repeatable practice room, Guard and consumable cheat). Update client and server together.')
+    if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '80':
+        raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.23 HF80 (native key binding popup and updated download page). Update client and server together.')
 downloads = root.parent/'public/downloads'
-release_hashes = downloads/'Gunny-7922-SHA256.txt'
+release_hashes = downloads/'Gunny-7923-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
 if not args.code_only:
     release_hashes.unlink(missing_ok=True)
@@ -184,7 +184,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         # Shared artwork stays at its native pixel density; profile 3 selects a separate 640x360 layout.
         if wide: overlays["screen.dat"] = b"\x03"
         overlays.update(audio_assets)
-        seed = next((p for p in (jar, downloads/(seed_name+'.jar'), downloads/(name.replace('7922','7921')+'.jar'), downloads/(name.replace('7922','7920')+'.jar'), downloads/(name.replace('7922','7918')+'.jar'), downloads/(name.replace('7922','7917')+'.jar')) if p.is_file()), None)
+        seed = next((p for p in (jar, downloads/(seed_name+'.jar'), downloads/(name.replace('7923','7922')+'.jar'), downloads/(name.replace('7923','7921')+'.jar'), downloads/(name.replace('7923','7920')+'.jar'), downloads/(name.replace('7923','7918')+'.jar'), downloads/(name.replace('7923','7917')+'.jar')) if p.is_file()), None)
         if seed is None:
             raise SystemExit('Missing handset asset seed: '+name)
         with zipfile.ZipFile(seed) as original, zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as output:
@@ -305,7 +305,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 if entry.filename.endswith('.class') and installed.read(entry.filename)!=code.read(entry.filename):
                     raise SystemExit('Sai ma nguon trong JAR: '+str(jar))
         jad = downloads/(name+'.jad')
-        jad_seed = next((p for p in (jad, downloads/(seed_name+'.jad'), downloads/(name.replace('7922','7921')+'.jad'), downloads/(name.replace('7922','7920')+'.jad'), downloads/(name.replace('7922','7918')+'.jad'), downloads/(name.replace('7922','7917')+'.jad')) if p.is_file()), None)
+        jad_seed = next((p for p in (jad, downloads/(seed_name+'.jad'), downloads/(name.replace('7923','7922')+'.jad'), downloads/(name.replace('7923','7921')+'.jad'), downloads/(name.replace('7923','7920')+'.jad'), downloads/(name.replace('7923','7918')+'.jad'), downloads/(name.replace('7923','7917')+'.jad')) if p.is_file()), None)
         if jad_seed is None:
             raise SystemExit('Missing handset JAD seed: '+name)
         text = jad_seed.read_text(encoding="utf-8").lstrip("\x00\r\n").replace(":22122", ":22123")

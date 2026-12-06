@@ -59,7 +59,7 @@ def main():
         subprocess.run([args.ffmpeg,'-v','error','-nostdin','-i',str(root/'assets-audio'/track['resource']),'-f','null','-'], check=True)
         report['original_mp3_bytes'] += len(raw)
         report['tracks'].append({'track':number,'seconds':round(after,3),'bytes':track['bytes']})
-    for model in ('Gunny-E6-Online-7922','Gunny-E72-2009-Online-7922'):
+    for model in ('Gunny-E6-Online-7923','Gunny-E72-2009-Online-7923'):
         with zipfile.ZipFile(root.parent/'public/downloads'/(model+'.jar')) as jar:
             assert {n for n in jar.namelist() if n.endswith('.mp3')} == set(assets)
             assert all(jar.read(n) == data for n,data in assets.items())

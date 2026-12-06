@@ -282,7 +282,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 || op.equals("dungeonteam")) && !c.dungeon.levelAllowed(op.equals("tribalcreate") ? 1 : 0))
             return false;
         if ((op.equals("tribalcreate") || op.equals("tribalresume")) && (!tribal797Cap || !sulan7912Cap)) {
-            c.message("Cập nhật máy chủ 7.9.22 để chơi Tà Thần mới.");
+            c.message("Cập nhật máy chủ 7.9.23 để chơi Tà Thần mới.");
             return false;
         }
         guard.start();

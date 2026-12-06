@@ -23,10 +23,11 @@ public class HF43GateCheck {
    server.tcpOnly=true;server.startTcp("127.0.0.1",0,16);int port=server.tcpPort();String token;
    try(var old=new Peer(port)){
     var health=old.frame(GameRelease.LEGACY_MAGIC,0,"",null);String json=new String(health.body,StandardCharsets.UTF_8);
-    check(health.status==200&&GameRelease.healthError(json)==null&&json.contains("\"minVersion\":\"7.9.22\""),"Public pre-login health identifies exact required release");
+    check(health.status==200&&GameRelease.healthError(json)==null&&json.contains("\"minVersion\":\"7.9.23\""),"Public pre-login health identifies exact required release");
     rejected(old.frame(GameRelease.LEGACY_MAGIC,1,"",login));check(old.closed(),"Legacy socket released after update message");
     check(server.sessions.isEmpty(),"Legacy login creates no session");check(!server.limits.containsKey("auth:127.0.0.1"),"Old login blocked before account authentication");
    }
+   try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF79_MAGIC,1,"",login));check(prior.closed(),"Previous 7.9.22 release receives the readable update message");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF43_MAGIC,1,"",login));check(prior.closed(),"HF43 socket rejected with update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF44_MAGIC,1,"",login));check(prior.closed(),"HF44 socket rejected with update notice");}
    try(var prior=new Peer(port)){rejected(prior.frame(GameRelease.HF45_MAGIC,1,"",login));check(prior.closed(),"HF45 socket rejected with update notice");}

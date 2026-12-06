@@ -19,7 +19,7 @@ import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "7.9.22"
+VERSION = "7.9.23"
 PROJECT = "mnquwasxacifkktmckdv"
 MIGRATION = ROOT / "supabase/GUNNY-ALL.sql"
 

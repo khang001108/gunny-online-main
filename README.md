@@ -1,6 +1,10 @@
-# Gunny Java 7.9.22
+# Gunny Java 7.9.23
 
 Repo hiện tại chứa backend, client Java ME và bộ cài E72/E6 cùng phiên bản.
+
+7.9.23 / HF80: gán phím bằng popup vàng trên Canvas, có popup nhận phím mới và nút Mặc định. Mã phím đã lưu vẫn dùng lại. Trang `/download/` hiển thị dung lượng ZIP/JAR lấy trực tiếp từ file, yêu cầu nền tảng, gợi ý máy và bốn ảnh trong game. Các gợi ý RAM/thiết bị không phải benchmark trên máy thật.
+
+Bản 640×360 vẫn build cục bộ theo quy tắc bộ cài, nhưng trang web ngừng phát hành và trả HTTP 410 cho ZIP/JAR/JAD của bản này, kể cả đường dẫn lồng. E72/E6 vẫn tải ZIP và giữ tương thích link OTA cũ. Nâng cấp client và backend cùng phiên bản; bản này không thay đổi SQL.
 
 | Thư mục / file | Mục đích |
 |---|---|

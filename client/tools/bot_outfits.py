@@ -20,7 +20,7 @@ def main():
     trim_source=(ROOT/'src/HairArt.java').read_text(encoding='utf-8')
     trim=[[v.strip()=='true' for v in row.split(',')] for row in re.findall(r'\{([^{}]+)\}',re.search(r'TRIM=\{(.*?)\};',trim_source,re.S).group(1))]
     manifest=[]
-    for scale,stem in [(1,'Gunny-E72-2009-Online-7922'),(2,'Gunny-E6-Online-7922')]:
+    for scale,stem in [(1,'Gunny-E72-2009-Online-7923'),(2,'Gunny-E6-Online-7923')]:
         out=ROOT/f'assets{scale}'
         with zipfile.ZipFile(ROOT.parent/'public/downloads'/(stem+'.jar')) as jar:
             def load(name):
