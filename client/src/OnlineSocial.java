@@ -510,7 +510,7 @@ final class OnlineSocial implements CommandListener {
     }
 
     int rowExperience(int index) {
-        return tab == 2 ? Progression.botExperience(index) : experience[index];
+        return tab == 2 ? (offlineInvite && !c.onlineAccount() ? Progression.matchedBotExperience(index, c.experience) : Progression.botExperience(index)) : experience[index];
     }
 
     // The old four-tab full-screen list has been retired. Always use the

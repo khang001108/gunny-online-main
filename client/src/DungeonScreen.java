@@ -374,7 +374,7 @@ final class DungeonScreen {
    c.img(seatPortraits[seat],avatarX,avatarY);
    c.all();
    c.img(c.weapons[c.botWeapon(bot)],weaponX,weaponY);
-   c.drawLevel(Progression.botExperience(bot),levelX,levelY);
+   c.drawLevel(Progression.matchedBotExperience(bot,c.experience),levelX,levelY);
    n.chat.roomSpeech.head(actor,x+42,y+26);
    if(c.offlineDungeon.localGuest&&seat==0)c.img(c.roomHost,x+4,labelY);else c.img(c.roomReady,x+12,y+27);
    return;

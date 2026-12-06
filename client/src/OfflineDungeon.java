@@ -96,7 +96,7 @@ final class OfflineDungeon {
   bot.dead = false;
   bot.hp = bot.maxHp;
   bot.weapon = c.botWeapon(ally);
-  bot.experience = Progression.botExperience(ally);
+  bot.experience = Progression.matchedBotExperience(ally,c.experience);
   int[] ranks=new int[ForgeRules.SLOTS];int rank=Progression.botForgeRank(bot.experience);for(int i=0;i<ranks.length;i++)ranks[i]=rank;
   ForgeRules.apply(bot,ForgeRules.equipped(ranks,c.actorSex[slot],BotRoster.mask(ally),bot.weapon,c.actorSkin[slot],BotRoster.look(ally)),ranks);ItemRules.apply(bot,BotRoster.mask(ally));bot.hp=bot.maxHp;bot.energy=bot.maxEnergy;
   battle.refreshAim(bot);
