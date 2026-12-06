@@ -68,7 +68,7 @@ final class BagScreen {
                 }
         }
         if (tab == 0)
-            for (int type = 0; type < 20; type++)
+            for (int type = 0; type < StoneShop.NAMES.length; type++)
                 if ((type<7||type>=15)&&c.economy.material(type) > 0 && count < kinds.length) {
                     kinds[count] = STONE_KIND;
                     items[count++] = type;
@@ -291,7 +291,7 @@ final class BagScreen {
                         y + 16);
             } else if (id < count && kinds[id] == STONE_KIND) {
                 c.img(c.stoneShop.icon(items[id]), x + 1, y + 1);
-                if(items[id]>=16&&items[id]!=18)c.pcText((items[id]-15)*5+"%",x+1,y+3);
+                if(items[id]==16||items[id]==17)c.pcText((items[id]==16?15:25)+"%",x+1,y+3);
                 if (items[id] < 5)
                     c.pcText("L" + (items[id] + 1), x + 12, y + 1);
                 c.pcText(GiftBag.quantity(c.economy.material(items[id])), x + 1, y + 16);

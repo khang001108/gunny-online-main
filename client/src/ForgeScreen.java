@@ -141,7 +141,7 @@ final class ForgeScreen {
     int gridY(){return compact()?36:70;}
     int rowPitch(){return compact()?25:28;}
     int gridIndex(int x,int y){int col=(x-gridX(0))/26,row=(y-gridY())/rowPitch();if(x<gridX(0)||y<gridY()||col>=GRID_COLUMNS||row>=5||(x-gridX(0))%26>=25||(y-gridY())%rowPitch()>=25)return -1;return row*GRID_COLUMNS+col;}
-    int navY(){return compact()?162:210;}
+    int navY(){return compact()?161:208;}
     int workY(int y){
         int top=panelY();
         if(y<72)return top+(compact()?4:5)+y-57;
@@ -153,7 +153,7 @@ final class ForgeScreen {
         if(y<198)return top+(compact()?116:130)+y-185;
         return top+(compact()?132:151)+y-198;
     }
-    int gridX(int n){return contentX(177)+n%GRID_COLUMNS*26;}
+    int gridX(int n){return contentX(178)+n%GRID_COLUMNS*26;}
     int gridRowY(int n){return gridY()+n/GRID_COLUMNS*rowPitch();}
     /** Each native PC panel includes its own rim, rather than the strengthen rim. */
     Image panelSkin(Image border,Image skin){
@@ -196,7 +196,18 @@ final class ForgeScreen {
         c.g.drawImage(icon,c.ox+x*c.s+(width*c.s-icon.getWidth())/2,c.oy+y*c.s+(height*c.s-icon.getHeight())/2,20);
     }
     void gridSlot(int n,Image icon,String amount,boolean selected){int x=gridX(n),y=gridRowY(n);c.img(cell,x,y);centerIcon(icon,x,y,25,25);if(amount!=null)c.pcText(amount,x+1,y+16);if(selected&&!tabsFocused)c.drawSelectionGlow(x,y,25,25);}
-    void pages(int page,int total){c.img(c.bag.pagePrevious,contentX(181),navY());c.pcCenter((page+1)+"/"+Math.max(1,(total+PAGE_SIZE-1)/PAGE_SIZE),contentX(242),navY()+2);c.img(c.bag.pageNext,contentX(290),navY());}
+    int pageDirection(int x,int y){
+        if(y<navY()-2||y>=navY()+15)return 0;
+        if(Math.abs(x-contentX(192))<=12)return -1;
+        if(Math.abs(x-contentX(292))<=12)return 1;
+        return 0;
+    }
+    void pages(int page,int total){
+        Image prev=c.bag.pagePrevious,next=c.bag.pageNext;
+        if(prev!=null)c.img(prev,contentX(192)-prev.getWidth()/(2*c.s),navY());
+        c.pcCenter((page+1)+"/"+Math.max(1,(total+PAGE_SIZE-1)/PAGE_SIZE),contentX(242),navY()+2);
+        if(next!=null)c.img(next,contentX(292)-next.getWidth()/(2*c.s),navY());
+    }
     void rateBar(int chance){c.img(percent,contentX(62),workY(123));int w=76*chance/10000;if(w>0)c.part(fill,0,0,w,6,contentX(65),workY(125),false);c.pcCenter("Tỉ lệ: "+chance/100+(chance%100==0?"":"."+(chance%100<10?"0":"")+chance%100)+"%",contentX(103),workY(123));}
     void actionButton(String label,boolean selected){c.img(action,contentX(64),workY(198));if(selected&&!tabsFocused)c.drawSelectionGlow(contentX(64),workY(198),78,21);}
     void workHint(String value){c.pcCenter(c.pcShort(value,128),contentX(103),workY(140));}
@@ -456,7 +467,7 @@ final class ForgeScreen {
         if(tab>0){workshop.pointer(x,y);return;}
         if(x>=289&&y<(compact()?25:33)){leave();return;}
         x-=CONTENT_OFFSET_X; // Translate touch into the original content coordinates.
-        if(y>=navY()&&y<navY()+16){if(x>=178&&x<207){if(step!=1)select(Math.max(0,(page-1)*PAGE_SIZE));return;}if(x>=286&&x<312){if(step!=1&&(page+1)*PAGE_SIZE<count)select((page+1)*PAGE_SIZE);return;}}
+        int direction=pageDirection(x+CONTENT_OFFSET_X,y);if(direction!=0){if(step!=1){int target=(page+direction)*PAGE_SIZE;if(target>=0&&target<count)select(target);}return;}
         int slot=gridIndex(x+CONTENT_OFFSET_X,y);
         if(slot>=0){int id=(step==1?0:page*PAGE_SIZE)+slot;if(step==1){if(id<gradeCount){stoneSelection=id;key(10,0,true);}}else if(id<count){select(id);if(step==0)key(10,0,true);focus=0;}return;}
         if(step<2)return;

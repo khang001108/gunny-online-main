@@ -209,7 +209,7 @@ final class ForgeWorkshop {
   x-=ForgeScreen.CONTENT_OFFSET_X; // Match the translated content, not the fixed sidebar/header.
   if(x>=69&&x<137&&y>=actionY()&&y<actionY()+20){focus=1;confirm();return;}
   int slot=forge.gridIndex(x+ForgeScreen.CONTENT_OFFSET_X,y);if(slot>=0){int index=selection/pageSize()*pageSize()+slot;if(index<(forge.tab==1?FUSION_ITEMS.length:count)){selection=index;focus=0;pick();}return;}
-  if(y>=forge.navY()&&y<forge.navY()+16){if(x>=178&&x<207||x>=286&&x<312){selection=Battle.clamp(selection+(x<207?-pageSize():pageSize()),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;}return;}
+  int direction=forge.pageDirection(x+ForgeScreen.CONTENT_OFFSET_X,y);if(direction!=0){selection=Battle.clamp(selection+direction*pageSize(),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;return;}
   if(x<39||x>=170)return;
   if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+16){if(x>=58&&x<86){focus=3;charm=charm==0?5:0;}else if(x>=40&&x<57){focus=4;forge.info=true;}else if(x>=feeX()&&x<170){focus=2;quantity();}return;}
   else if(forge.tab==2&&y>=workTop()+36&&y<workTop()+83){if(x>=40&&x<86)reset();else if(x>=120&&x<166&&source>=0){stage=1;focus=0;}}
