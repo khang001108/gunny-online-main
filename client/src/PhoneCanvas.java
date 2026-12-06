@@ -742,6 +742,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void startPowCutin() {
         resetPowWorld();
         powCutinActor = game.active;
+        vip.preparePowBack(powCutinActor);
         powCutinLeft = game.units[powCutinActor].x - cameraX < 160;
 
         if (!lite && fxRadial == null)
@@ -794,7 +795,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         if (lite) {
             int x = powCutinLeft ? 20 : 220;
-            vip.back(vip.actorExp(powCutinActor), -1, x + 40, 170, 3, true);
+            vip.back(vip.actorExp(powCutinActor), vip.actorWing(powCutinActor), x + 40, 170, 3, true);
             img(powCutin, x, 70);
             return;
         }
@@ -803,7 +804,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         int x = Battle.clamp(powLightX, 72, 248) - 40,
                 effectFrame = Math.min(19, (age - 30) * 20 / Math.max(1, POW_CUTIN_TIME - 42));
-        vip.back(vip.actorExp(powCutinActor), -1, x + 40, Battle.clamp(powLightY, 72, 168) + 72, 3, true);
+        vip.back(vip.actorExp(powCutinActor), vip.actorWing(powCutinActor), x + 40, Battle.clamp(powLightY, 72, 168) + 72, 3, true);
         if (age >= 42 && powCutinTicks > 7)
             img(powCutin, x, Battle.clamp(powLightY, 72, 168) - 50);
     }
@@ -1907,6 +1908,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                         angels.tick();
                         offlineLobby.tick();
                         forge.tick();
+                        shop.tickPurchases();
                         if (mode == 5 && !offlineTest && !quests.practice.active && net != null)
                             net.results.tick();
                         tickLoading();

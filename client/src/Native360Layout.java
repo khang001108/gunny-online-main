@@ -304,7 +304,7 @@ final class Native360Layout {
         direct=true;
         try{
             box(s.confirmFrame,33,2,254,176);
-            c.pcCenter(s.cartMode==2?"Mua "+s.cartQuantity+" vật phẩm":"Xác nhận mua",160,10);
+            c.pcCenter(s.cartMode==2?"Chọn số lượng mua":"Xác nhận mua",160,10);
             c.img(s.close,262,7);control(262,17,21,19,262,7,21,19);
             if(s.cartPages()>1){
                 c.img(s.previous,49,8);c.img(s.next,228,8);
@@ -319,7 +319,7 @@ final class Native360Layout {
                 c.img(c.bag.slot,73,y+1);
                 Image icon=s.cartIcon(i);
                 if(icon!=null)c.img(icon,73+(25-icon.getWidth()/c.s)/2,y+1+(27-icon.getHeight()/c.s)/2);
-                c.pcText(c.pcShort(s.cartName(i),100),103,y+9);c.img(s.money,206,y+9);c.pcText(""+s.cartPrices[i],220,y+9);
+                c.pcText(s.cartLabel(i),103,y+9);c.img(s.money,206,y+9);c.pcText(""+s.cartPrices[i],220,y+9);
                 if(s.cartCursor==i)c.drawSelectionGlowPhase(48,y,224,29,0);
                 control(48,ShopScreen.CART_TOP+row*ShopScreen.CART_ROW,224,ShopScreen.CART_ROW,48,y,224,29);
             }

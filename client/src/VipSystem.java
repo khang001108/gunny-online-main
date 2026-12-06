@@ -22,6 +22,7 @@ final class VipSystem {
     final Image[][] battleRings = new Image[3][2];
     final Image[] badges = new Image[10], wingIcons = new Image[6], cardIcons = new Image[2];
     Image progress, fill;
+    Image powWingImage;int powWingId=-1;
     int barFrom, barTo;
     long barAt;
     static final int[] SIZE = { 72, 44, 24, 144 };
@@ -76,6 +77,7 @@ final class VipSystem {
             wingIcons[i] = null;
         cardIcons[0] = cardIcons[1] = null;
         progress = fill = sparkle = null;
+        powWingImage=null;powWingId=-1;
     }
 
     void releaseLoadingArt() {
@@ -208,6 +210,15 @@ final class VipSystem {
         for(int k=0;k<3;k++)if((mask&(1<<k))!=0&&rings[k][3]==null)
             rings[k][3]=preloadSmall("vip-ring-hf18-"+k+"-1",pixelBytes,true);
     }
+    void preparePowBack(int actor){
+        int lv=VipRules.level(actorExp(actor));
+        if(lv>0){int k=(lv-1)/3;if(rings[k][3]==null){try{rings[k][3]=c.combatRoomArt("vip-ring-hf18-"+k+"-1");}catch(OutOfMemoryError low){}}}
+        int wing=actorWing(actor);
+        if(wing<0||wing>=6)return;
+        if(powWingImage!=null&&powWingId==wing)return;
+        powWingImage=null;powWingId=-1;
+        try{powWingImage=c.combatRoomArt("wing796-static-"+wing+"-112");if(powWingImage!=null)powWingId=wing;}catch(OutOfMemoryError low){}
+    }
     void prepareBattle(){
         if(battleReady)return;
         int wingMask=0,ringMask=0;
@@ -241,6 +252,7 @@ final class VipSystem {
     }
 
     void releaseLargeEffects() {
+        powWingImage=null;powWingId=-1;
         if(battleReady&&battleScreen())return;
         for (int i = 0; i < 3; i++){
             rings[i][0] = rings[i][3] = null;
@@ -380,6 +392,10 @@ final class VipSystem {
         int lv = VipRules.level(xp);
         if (lv > 0)
             ring((lv - 1) / 3, context, (int) (System.currentTimeMillis() / 75 % 16), x, feet);
+        if(context==3){
+            if(wing>=0&&wing==powWingId&&powWingImage!=null)c.img(powWingImage,x-56,feet-84);
+            return;
+        }
         if (wing >= 0 && wing < 6 && context < 3) {
             int size = WING_SIZE[context], h = WING_HEIGHT[context];
 

@@ -133,6 +133,7 @@ final class OnlineWaitingRoom {
     }
 
     String waitText() {
+        if(net.roomKind==0)return net.queueSeconds()+"s • "+(net.host?c.keyBindings.name('h')+": đấu bot":"Chờ chủ phòng");
         int votes = 0, people = 0;
         for (int i = 0; i < net.count; i += 2)
             if (net.present[i] && !net.bots[i]) {
@@ -557,7 +558,8 @@ final class OnlineWaitingRoom {
             return;
         }
         if ((key == 'h' || key == 'H') && net.waitBotCap && net.queueSeconds() > 0 && !net.inBattle) {
-            net.request("botvote");
+            if(net.roomKind==0&&!net.host)c.message("Chờ chủ phòng chọn đấu bot");
+            else net.request("botvote");
             return;
         }
         if (dir != 0) {
@@ -639,7 +641,8 @@ final class OnlineWaitingRoom {
             }
         }
         if (!versus() && net.waitBotCap && net.queueSeconds() > 0 && !net.inBattle && y >= 203 && x < 145) {
-            net.request("botvote");
+            if(net.roomKind==0&&!net.host)c.message("Chờ chủ phòng chọn đấu bot");
+            else net.request("botvote");
             return;
         }
         if (versus()) {

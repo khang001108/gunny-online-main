@@ -76,6 +76,7 @@ final class ForgeScreen {
         if (sending() || index < 0 || index >= count)
             return;
         running = false;
+        resultUntil=successUntil=riseStart=0;
         selection = index;
         page = index / PAGE_SIZE;
         confirm = 0;
@@ -119,18 +120,41 @@ final class ForgeScreen {
 
     int shownPercent(){return percent();}
     void previewStone(){if(step==1&&gradeCount>0){grade=ownedGrades[stoneSelection];quantity=1;requestKey="";}}
+    void drawForgeBurst(int cx,int cy,long now,long start){
+        if(now<start||now-start>=1100)return;
+        int elapsed=(int)(now-start),frame=Math.min(5,elapsed*6/1100);
+        c.part(glow,frame*60,0,60,60,cx-30,cy-30,false);
+        for(int i=0;i<4;i++){
+            int p=(elapsed/100+i*2)%8;
+            int dx=p<3?-24+p*24:p<5?24:p<7?24-(p-4)*24:-24;
+            int dy=p<3?-20:p<5?-20+(p-2)*20:p<7?20:0;
+            c.img(star,cx+dx-5,cy+dy-5);
+        }
+    }
+    void drawRankRise(int rank,int cx,int cy,long now,long start){
+        if(rank<=0||rank>=strength.length||now<start||now-start>=1100)return;
+        if(strength[rank]==null)strength[rank]=c.combatRoomArt("strength780-"+rank);
+        Image icon=strength[rank];
+        if(icon==null)return;
+        int w=icon.getWidth()/c.s,h=icon.getHeight()/c.s;
+        int y=cy+6-(int)((now-start)*18/1100);
+        c.img(icon,cx-w/2,y-h/2);
+    }
     void drawUpgradeFx(long now){
-        if(now>=successUntil)return;
-        int elapsed=(int)(now-animStart),frame=Math.min(5,elapsed*6/1100);
-        c.part(glow,frame*60,0,60,60,contentX(44),workY(65),false);
-        for(int i=0;i<4;i++){int p=(elapsed/100+i*2)%8;int x=p<3?21+p*24:p<5?69:p<7?69-(p-4)*24:21;int y=p<3?68:p<5?68+(p-2)*20:p<7?108:88;c.img(star,contentX(x+24),workY(y));}
+        if(now<animStart)return;
+        int cx=contentX(40)+51/2,cy=workY(72)+46/2;
+        if(now<successUntil)drawForgeBurst(cx,cy,now,animStart);
+        drawRankRise(riseRank,cx,cy,now,riseStart);
     }
 
     void drawResultOverlay() {
         long now=System.currentTimeMillis();
         if(now>=resultUntil)return;
         c.all();if(compact())c.wideLayout.direct=true;
-        c.img(resultKind>0?resultSuccess:resultFailure,16,(compact()?30:54)-(int)Math.min(10,Math.max(0L,now-animStart)/130));
+        // Keep the rising rank readable below the success banner; failed and
+        // fusion outcomes retain their original placement.
+        int y=resultKind>0&&tab!=1?(compact()?8:32):(compact()?30:54);
+        c.img(resultKind>0?resultSuccess:resultFailure,16,Math.max(0,y-(int)Math.min(10,Math.max(0L,now-animStart)/130)));
         endPage();
     }
 
@@ -310,13 +334,14 @@ final class ForgeScreen {
         animTo = 100;
         animStart = System.currentTimeMillis();
         nextAt = animStart + 1100;
-        if (expected > before) {
-            successUntil = animStart + 1100;
+        riseStart=0;
+        if (expected != before) {
             riseStart = animStart;
             riseRank = expected;
         }
+        if (expected > before) successUntil = animStart + 1100;
         resultKind=expected>before?1:-1;resultUntil=animStart+1800;if(resultKind<0)successUntil=0;
-        c.message(expected > before ? "Trang bị +" + expected : expected<before?"Giảm xuống +"+expected:"Giữ cấp +"+expected);
+        c.toastTicks=0; // outcome art and the new rank already communicate the result
     }
 
     void failed() {
@@ -354,7 +379,7 @@ final class ForgeScreen {
 
     void changeTab(int value){
         if(sending()||workshop.locked()){c.message("Chờ xác nhận giao dịch trước");return;}
-        running=false;info=false;resultUntil=successUntil=0;tab=value;tabSelection=value;tabsFocused=false;workshop.reset();refresh();
+        running=false;info=false;resultUntil=successUntil=riseStart=0;tab=value;tabSelection=value;tabsFocused=false;workshop.reset();refresh();
     }
 
     void key(int key, int dir, boolean ok) {

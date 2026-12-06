@@ -13,6 +13,7 @@ final class ForgeWorkshop {
  final ForgeScreen forge;final PhoneCanvas c;
  int grade=1,quantity=1,charm,selection,focus,stage,sourceKind,source=-1,target=-1;
  int sourceRank,sourceProgress,targetRank,targetProgress;
+ long transferFxStart,transferFxUntil;int fxKind,fxSource=-1,fxTarget=-1,fxRank;
  final int[] kinds=new int[ForgeRules.SLOTS],items=new int[ForgeRules.SLOTS];int count;
  String requestKey="",sentOperation="",requestQuote="";
  static final int[] FUSION_ITEMS={0,1,2,3,4,15,17};
@@ -24,7 +25,7 @@ final class ForgeWorkshop {
  int pageSize(){return ForgeScreen.PAGE_SIZE;}
  boolean sending(){return c.net.operation.equals("fusepc")||c.net.operation.equals("transferpc")||c.net.pending.equals("fusepc")||c.net.pending.equals("transferpc");}
  boolean locked(){return sending()||requestKey.length()>0;}
- void reset(){if(locked())return;selection=focus=stage=0;source=target=-1;quantity=1;}
+ void reset(){if(locked())return;selection=focus=stage=0;source=target=-1;quantity=1;transferFxUntil=0;}
  int rank(int kind,int item){return ForgeRules.rank(c.economy.ranks(),c.gender,kind,item);}
  int progress(int kind,int item){return c.economy.progress()[ForgeRules.index(c.gender,kind,item)];}
  String rate(){int n=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);return n/100+(n%100==0?"":"."+(n%100<10?"0":"")+n%100);}
@@ -143,16 +144,31 @@ final class ForgeWorkshop {
   }
  }
 
+ boolean transferFxActive(){return fxSource>=0&&fxTarget>=0&&System.currentTimeMillis()<transferFxUntil;}
+ void startTransferFx(){
+  fxKind=sourceKind;fxSource=source;fxTarget=target;fxRank=sourceRank;
+  transferFxStart=System.currentTimeMillis();transferFxUntil=transferFxStart+1100;
+  forge.animStart=transferFxStart;forge.successUntil=0;forge.riseStart=0;
+  forge.resultKind=1;forge.resultUntil=transferFxStart+1800;forge.info=false;c.toastTicks=0;
+ }
  void drawTransfer(){
-  int y=workTop();c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+8);
-  c.img(transferSlot,forge.contentX(40),y+36);c.img(transferSlot,forge.contentX(120),y+36);c.img(arrows,forge.contentX(90),y+51);
-  if(source>=0)forge.centerIcon(c.bag.itemIcon(sourceKind,source),forge.contentX(40),y+36,46,47);else c.pcCenter("Trang bị",forge.contentX(63),y+54);
-  if(target>=0)forge.centerIcon(c.bag.itemIcon(sourceKind,target),forge.contentX(120),y+36,46,47);else c.pcCenter("Trang bị",forge.contentX(143),y+54);
-  c.pcCenter(source<0?"Nguồn":"+"+sourceRank,forge.contentX(63),y+85);c.pcCenter(target<0?"Nhận":"+"+targetRank,forge.contentX(143),y+85);
+  int y=workTop(),sx=forge.contentX(40),tx=forge.contentX(120),sy=y+36;
+  boolean fx=transferFxActive();long now=System.currentTimeMillis();
+  c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+8);
+  c.img(transferSlot,sx,sy);c.img(transferSlot,tx,sy);c.img(arrows,forge.contentX(90),y+51);
+  if(fx||source>=0)forge.centerIcon(c.bag.itemIcon(fx?fxKind:sourceKind,fx?fxSource:source),sx,sy,46,47);else c.pcCenter("Trang bị",forge.contentX(63),y+54);
+  if(fx||target>=0)forge.centerIcon(c.bag.itemIcon(fx?fxKind:sourceKind,fx?fxTarget:target),tx,sy,46,47);else c.pcCenter("Trang bị",forge.contentX(143),y+54);
+  c.pcCenter(fx?"+1":source<0?"Nguồn":"+"+sourceRank,forge.contentX(63),y+85);
+  c.pcCenter(fx?"+"+fxRank:target<0?"Nhận":"+"+targetRank,forge.contentX(143),y+85);
   c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+103);
   c.pcCenter("Chi phí: 40.000 xu",forge.contentX(103),y+119);
+  if(fx){
+   forge.drawForgeBurst(tx+23,sy+23,now,transferFxStart);
+   forge.drawRankRise(fxRank,tx+23,sy+23,now,transferFxStart);
+   forge.drawRankRise(1,sx+23,sy+23,now,transferFxStart);
+  }
  }
- void pick(){if(forge.tab==1){if(selection<4)grade=selection+1;else if(selection==4)forge.info=true;else if(selection==6){charm=charm==0?5:0;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
+ void pick(){if(forge.tab==2&&transferFxActive())return;if(forge.tab==1){if(selection<4)grade=selection+1;else if(selection==4)forge.info=true;else if(selection==6){charm=charm==0?5:0;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
  void quantity(){if(locked())return;c.typing.open("Số lần dung luyện (1-1000)",""+quantity,4,true,false,new InlineText.Done(){public void accept(String value){try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();quantity=n;}catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}}});}
  void check(){
   if(c.net.roomId>0)throw new IllegalArgumentException("Rời phòng trước khi rèn");
@@ -166,7 +182,7 @@ final class ForgeWorkshop {
   }
  }
  void confirm(){
-  if(sending())return;
+  if(sending()||forge.tab==2&&transferFxActive())return;
   if(requestKey.length()>0){submit();return;}
   if(forge.tab==1){if(System.currentTimeMillis()<forge.nextAt)return;try{check();if(skipFeeToday()){submit();return;}c.popup.open("Dung luyện đá","Phí dung luyện: "+feeAmount()+" xu",new String[]{"Hủy","Thực hiện"},CONFIRM);}catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}return;}
   try{
@@ -193,6 +209,7 @@ final class ForgeWorkshop {
  }
  void complete(){
   boolean fusion=sentOperation.equals("fusepc")||sentOperation.length()==0&&forge.tab==1;
+  if(!fusion)startTransferFx();
   requestKey="";sentOperation="";source=target=-1;stage=0;forge.refresh();ForgeSupplies stock=c.economy.supplies;
   if(fusion){
    if(stock.attempts<1||stock.successes<0||stock.successes>stock.attempts){c.popup.notice("Tiệm rèn","Kết quả dung luyện không hợp lệ. Hãy tải lại túi.");return;}
@@ -202,7 +219,7 @@ final class ForgeWorkshop {
    else c.message("Thành công: "+stock.successes+" / Thất bại: "+(stock.attempts-stock.successes));
    return;
   }
-  selection=focus=0;c.popup.notice("Dịch chuyển thành công","Món nguồn về +1. Món nhận đã nhận cấp cường hóa. Phí: 40.000 xu.");
+  selection=focus=0;
  }
  void failed(boolean definitive){if(definitive){requestKey="";sentOperation="";c.economy.supplies.loaded=false;if(forge.tab==2){source=target=-1;stage=selection=0;}}focus=1;}
  void key(int key,int dir,boolean ok){

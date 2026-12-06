@@ -29,7 +29,7 @@ final class GamePresentation {
  void tick(){if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(!music||boot==0){silence();return;}play(musicTrack());}
  boolean searching(){return c.onlineAccount()?c.net.roomId>0&&c.net.phase==0&&(c.net.matchQueued||c.net.roomKind==1&&c.net.waitingSeconds>0):offlineSearch>0;}
  void toggleSearch(){if(!searching()&&c.requireWeapon())return;if(c.onlineAccount()){if(c.net.roomKind==1){c.net.request("leave");return;}if(c.net.host)c.net.request("start");return;}if(offlineSearch>0)offlineSearch=0;else offlineSearch=System.currentTimeMillis();}
- void bot(){if(c.onlineAccount()){if(c.net.queueSeconds()>0)c.net.request("botvote");}else{offlineSearch=0;c.chosenAllyBot=c.game.rand(BotRoster.COUNT);c.training=false;c.loadingRequested=true;c.resetPending=true;}}
+ void bot(){if(c.onlineAccount()){if(c.net.roomKind==0&&!c.net.host){c.message("Chờ chủ phòng chọn đấu bot");return;}if(c.net.queueSeconds()>0)c.net.request("botvote");}else{offlineSearch=0;c.chosenAllyBot=c.game.rand(BotRoster.COUNT);c.training=false;c.loadingRequested=true;c.resetPending=true;}}
  // The versus background has a dedicated left status frame (5,175)-(149,229).
  // Keep the countdown inside it, below the room ID and away from the portraits.
  static final int SOLO_QUEUE_X=5,SOLO_QUEUE_Y=193,SOLO_QUEUE_W=144,SOLO_QUEUE_H=35;
@@ -58,7 +58,7 @@ final class GamePresentation {
   c.part(searchDigits,sec/10*17,0,17,21,qx+13,qy+7,false);
   c.part(searchDigits,sec%10*17,0,17,21,qx+30,qy+7,false);
   c.img(searchText,qx+65,qy+3);
-  c.pcCenter(c.keyBindings.name('h')+": đấu bot • "+c.keyBindings.name(32)+": hủy",qx+128,qy+21);
+  c.pcCenter(c.onlineAccount()&&c.net.roomKind==0&&!c.net.host?"Chờ chủ phòng chọn bot":c.keyBindings.name('h')+": đấu bot • "+c.keyBindings.name(32)+": hủy",qx+128,qy+21);
  }
 
  void draw(){if(boot<2){c.all();c.rect(0,0,320,240,0);if(boot==0){c.popup.render(SOUND_TITLE,SOUND_MESSAGE,SOUND_CHOICES,music?0:1);return;}if(logo==null)logo=c.combatRoomArt("intro-logo");c.img(logo,40,55);int t=(int)(System.currentTimeMillis()-intro);if(t>900){int[] shade=new int[320*c.s];for(int y=0;y<240*c.s;y++){int alpha=Battle.clamp((t-900)*255/700-(240-y/c.s)*2,0,255);for(int x=0;x<shade.length;x++)shade[x]=alpha<<24;c.g.drawRGB(shade,0,shade.length,c.ox,c.oy+y,shade.length,1,true);}}if(t>2100)boot=2;return;}if(gear==null)gear=c.combatRoomArt("settings-icon");if(c.keyBindings.capture>=0){c.keyBindings.draw();return;}if(settings){if(settingsPanel==null){settingsPanel=c.combatRoomArt("settings743-popup");checkOn=c.combatRoomArt("settings743-on");checkOff=c.combatRoomArt("settings743-off");settingsClose=c.combatRoomArt("bag715-close");}

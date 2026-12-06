@@ -40,18 +40,13 @@ final class StoneShop {
    c.img(c.shop.card,x,y);c.img(icon(type),x+3,y+8);
    if(type==5||type==16||type==17){c.pcText(c.pcShort(type==17?"Dung luyện":"Cường hóa",box[2]-29),x+28,y+1);c.pcText((type==16?15:25)+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
    c.pcText(""+price(type),x+43,y+26);
+   if(c.shop.pickedProps[type]>0)c.pcText("("+c.shop.pickedProps[type]+")",x+3,y+26);
    if(focus==first+cell&&c.shop.focus<6)c.drawItemSelection(x,y,box[2],box[3],false);
   }
   c.img(c.shop.previous,151,213);c.img(c.shop.next,284,213);
   c.pcCenter("Có "+stock(selectedType())+" • "+(focus/6+1)+"/"+((NAMES.length+5)/6),229,214);
  }
- void buy(){
-  if(c.net.pending.length()>0||c.net.operation.equals("buycraft"))return;
-  if(c.net.roomId>0){c.message("Rời phòng trước khi mua vật liệu");return;}
-  if(c.onlineAccount()&&!c.net.forgeChanceCap){c.message("Cập nhật máy chủ cường hóa");return;}
-  final int type=selectedType();
-  c.typing.open("Số lượng mua (1-1000)","1",4,true,false,new InlineText.Done(){public void accept(String value){quantity(type,value);}});
- }
+ void buy(){c.shop.openPropCart();}
  void quantity(int type,String value){
   try{int count=Integer.parseInt(value);if(count<1||count>1000||type<0||type>=NAMES.length)throw new NumberFormatException();if(c.mode==6&&c.shop.tab==3)c.shop.openStoneCart(type,count);}
   catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập số nguyên từ 1 đến 1000.");}
@@ -112,7 +107,7 @@ final class StoneShop {
   else if(dir==2){if(local%2==0&&focus+1<NAMES.length)focus++;else if((page+1)*6<NAMES.length&&local%2==1){focus=(page+1)*6;}}
   else if(dir==4){if(local>=2)focus-=2;else{c.shop.focus=19;return;}}
   else if(dir==8){if(local+2<6&&focus+2<NAMES.length)focus+=2;else{c.shop.focus=local%2==0?12:13;return;}}
-  else if(ok)buy();
+  else if(ok)c.shop.chooseProp(selectedType());
   c.shop.focus=focus%6;
  }
  boolean pointer(int x,int y){
@@ -120,7 +115,7 @@ final class StoneShop {
   for(int cell=0;cell<6&&first+cell<NAMES.length;cell++){
    int[] b=c.shop.box(cell);
    if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]){
-    focus=first+cell;c.shop.focus=cell;buy();return true;
+    focus=first+cell;c.shop.focus=cell;c.shop.chooseProp(selectedType());return true;
    }
   }
   return false;
