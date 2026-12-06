@@ -304,7 +304,7 @@ final class Native360Layout {
         direct=true;
         try{
             box(s.confirmFrame,33,2,254,176);
-            c.pcCenter(s.cartMode==2?"Chọn số lượng mua":"Xác nhận mua",160,10);
+            c.pcCenter("Xác nhận mua",160,10);
             c.img(s.close,262,7);control(262,17,21,19,262,7,21,19);
             if(s.cartPages()>1){
                 c.img(s.previous,49,8);c.img(s.next,228,8);

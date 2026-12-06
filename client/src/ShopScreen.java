@@ -142,7 +142,22 @@ final class ShopScreen {
         pickedWear[kind]=pickedWear[kind]==i?-1:i;rebuildCart();
     }
     int propCount(){int n=0;for(int i=0;i<pickedProps.length;i++)if(pickedProps[i]>0)n++;return n;}
-    void chooseProp(int type){if(batchBuying||type<0||type>=pickedProps.length)return; pickedProps[type]=pickedProps[type]>0?0:1;}
+    void chooseProp(final int type){
+        if(batchBuying||cartOpen||c.typing.active()||type<0||type>=pickedProps.length)return;
+        c.stoneShop.infoType=-1;
+        final boolean online=c.onlineAccount();
+        c.typing.open(c.pcShort("Số lượng: "+StoneShop.NAMES[type]+" (0: bỏ)",196),
+                pickedProps[type]>0?""+pickedProps[type]:"1",4,true,false,new InlineText.Done(){
+            public void accept(String value){
+                if(c.mode!=6||tab!=3||cartOpen||batchBuying||online!=c.onlineAccount())return;
+                try{
+                    int n=Integer.parseInt(value);
+                    if(n<0||n>1000)throw new NumberFormatException();
+                    pickedProps[type]=n;
+                }catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000. Nhập 0 để bỏ món.");}
+            }
+        });
+    }
     int buyCount(){return tab==3?propCount():tab<2&&!wingCategory()?amount():0;}
     void trial(int index) {
         selected = index;
@@ -471,14 +486,6 @@ final class ShopScreen {
         }
         showCart();
     }
-    void editPropQuantity(final int row){
-        c.typing.open(c.pcShort("Số lượng: "+cartName(row),215),""+cartQty[row],4,true,false,new InlineText.Done(){public void accept(String value){
-            if(!cartOpen||cartMode!=2||row>=cartCount)return;
-            try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();
-                cartQty[row]=n;cartPrices[row]=c.stoneShop.price(cartItems[row])*n;pickedProps[cartItems[row]]=n;checkedMask|=1<<row;
-            }catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập số nguyên từ 1 đến 1000.");}
-        }});
-    }
     void checkout() {
         if(tab==2)return;
         if(tab==3){openPropCart();return;}
@@ -516,7 +523,7 @@ final class ShopScreen {
             confirmCard=NativeUi.fit(card,224*c.s,29*c.s,5*c.s);
         }
         if(c.wideLayout!=null){c.wideLayout.cart();return;}
-        c.all();c.img(confirmFrame,33,12);c.pcCenter(cartMode==2?"Chọn số lượng mua":"Xác nhận mua",160,21);c.img(close,262,17);
+        c.all();c.img(confirmFrame,33,12);c.pcCenter("Xác nhận mua",160,21);c.img(close,262,17);
         for(int row=0;row<CART_ROWS;row++){
             int i=cartPage*CART_ROWS+row,y=CART_TOP+row*CART_ROW;
             if(i>=cartCount)break;
@@ -549,13 +556,12 @@ final class ShopScreen {
         if(cartCursor<cartCount)cartPage=cartCursor/CART_ROWS;
     }
     void cartActivate(){
-        if(cartCursor<cartCount){if(cartMode==2)editPropQuantity(cartCursor);else checkedMask^=1<<cartCursor;}
+        if(cartCursor<cartCount)checkedMask^=1<<cartCursor;
         else if(cartCursor==cartCount)confirmCart();else closeCart();
     }
     void cartKey(int key,int dir,boolean ok){
         if(key==-7||key==27||key=='0'){closeCart();return;}
         if(dir!=0)cartMove(dir);
-        else if(key==-6&&cartMode==2&&cartCursor<cartCount)checkedMask^=1<<cartCursor;
         else if(ok||key==-6)cartActivate();
     }
     boolean within(int x,int y,int bx,int by,int w,int h){return x>=bx&&x<bx+w&&y>=by&&y<by+h;}
@@ -566,7 +572,7 @@ final class ShopScreen {
         if(within(x,y,248,166,24,17)){cartMovePage(1);return;}
         if(x>=48&&x<272&&y>=CART_TOP&&y<CART_TOP+CART_ROWS*CART_ROW){
             int i=cartPage*CART_ROWS+(y-CART_TOP)/CART_ROW;
-            if(i<cartCount){cartCursor=i;if(cartMode==2&&x<72)checkedMask^=1<<i;else cartActivate();}
+            if(i<cartCount){cartCursor=i;cartActivate();}
         }
     }
     void cartMovePage(int delta){cartPage=Battle.clamp(cartPage+delta,0,cartPages()-1);cartCursor=cartPage*CART_ROWS;}

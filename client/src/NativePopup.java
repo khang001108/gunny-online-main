@@ -32,9 +32,10 @@ final class NativePopup {
    remaining=remaining.substring(Math.min(remaining.length(),end+(end==newline?1:0))).trim();
   }
   int maxHeight=c.wideLayout==null?224:164;
-  visibleRows=Math.min(rows,(maxHeight-64)/13);
-  if(rows>visibleRows)visibleRows=Math.max(1,(maxHeight-77)/13);
-  height=Math.max(88,64+visibleRows*13+(rows>visibleRows?13:0)+(fusionHint()?18:0));
+  int hintSpace=forgeHint()?18:0;
+  visibleRows=Math.min(rows,(maxHeight-64-hintSpace)/13);
+  if(rows>visibleRows)visibleRows=Math.max(1,(maxHeight-77-hintSpace)/13);
+  height=Math.max(88,64+visibleRows*13+(rows>visibleRows?13:0)+hintSpace);
   left=(320-width)/2;top=((c.wideLayout==null?240:180)-height)/2;
   scroll=Battle.clamp(scroll,0,Math.max(0,rows-visibleRows));
  }
@@ -58,15 +59,21 @@ final class NativePopup {
   try{
    c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);c.img(close,left+width-25,top+5);
    if(fusionHint()){int x=left+14,y=top+31;String label="Dung luyện sẽ mất:";c.pcText(label,x,y);x+=c.pcWidth(label)+5;if(c.walletCoin==null)c.walletCoin=c.combatRoomArt("wallet-coin");c.img(c.walletCoin,x,y-1);c.pcText(""+c.forge.workshop.feeAmount(),x+14,y);}
-   else for(int row=0;row<visibleRows;row++)c.pcText(lines[scroll+row],left+14,top+31+row*13);
-   if(rows>visibleRows)c.pcCenter("Chạm trên / dưới để cuộn  "+(scroll+1)+"/"+(rows-visibleRows+1),160,top+height-44);
+   else for(int row=0;row<visibleRows;row++){
+    String line=lines[scroll+row];int x=left+14,y=top+31+row*13;
+    if(transferHint()&&line.equals("Phí: 40.000")){String label="Phí:";c.pcText(label,x,y);x+=c.pcWidth(label)+5;if(c.walletCoin!=null)c.img(c.walletCoin,x,y-1);c.pcText("40.000",x+14,y);}
+    else c.pcText(line,x,y);
+   }
+   if(rows>visibleRows)c.pcCenter("Chạm trên / dưới để cuộn  "+(scroll+1)+"/"+(rows-visibleRows+1),160,top+height-(forgeHint()?62:44));
    for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(choices[i],bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}
   }finally{if(c.wideLayout!=null)c.wideLayout.direct=false;}
  }
  boolean soloHint(){return opened&&action==DungeonScreen.CONFIRM_SOLO;}
  boolean fusionHint(){return opened&&action==ForgeWorkshop.CONFIRM&&c.mode==18&&c.forge.tab==1;}
- boolean hasHint(){return soloHint()||fusionHint();}
- String hintLabel(){return fusionHint()?"Không hiện lại trong ngày":"Không nhắc nữa";}
+ boolean transferHint(){return opened&&action==ForgeWorkshop.CONFIRM&&c.mode==18&&c.forge.tab==2;}
+ boolean forgeHint(){return fusionHint()||transferHint();}
+ boolean hasHint(){return soloHint()||forgeHint();}
+ String hintLabel(){return forgeHint()?"Không hiện lại trong ngày":"Không nhắc nữa";}
  int hintY(){return top+height-49;}
  static final int RANGE=-48;
  int rangePage; boolean rangeFromPause;
@@ -94,15 +101,15 @@ final class NativePopup {
   if(hasHint()){
    if(checkOn==null){checkOn=c.combatRoomArt("auth-check-on");checkOff=c.combatRoomArt("auth-check-off");}
    int x=left+20,y=hintY();
-   if(fusionHint()&&c.wideLayout!=null)c.wideLayout.direct=true;
-   if(fusionHint()){c.rect(x,y,10,10,0x79532c);c.rect(x+1,y+1,8,8,0xf4e8c5);if(skipHint)c.img(checkOn,x,y);}else c.img(skipHint?checkOn:checkOff,x,y);
+   if(forgeHint()&&c.wideLayout!=null)c.wideLayout.direct=true;
+   if(forgeHint()){c.rect(x,y,10,10,0x79532c);c.rect(x+1,y+1,8,8,0xf4e8c5);if(skipHint)c.img(checkOn,x,y);}else c.img(skipHint?checkOn:checkOff,x,y);
    c.pcText(hintLabel(),x+15,y+1);
    if(hintFocused)c.drawSelectionGlow(x-2,y-2,16,14);
-   if(fusionHint()&&c.wideLayout!=null)c.wideLayout.direct=false;
+   if(forgeHint()&&c.wideLayout!=null)c.wideLayout.direct=false;
   }
  }
  void choose(){
-  if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1,remember=fusionHint()&&skipHint;opened=false;if(apply){if(remember)c.forge.workshop.rememberFeeToday();c.forge.workshop.submit();}return;}
+  if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1,rememberFusion=fusionHint()&&skipHint,rememberTransfer=transferHint()&&skipHint;opened=false;if(apply){if(rememberFusion)c.forge.workshop.rememberFeeToday();if(rememberTransfer)c.forge.workshop.rememberTransferToday();c.forge.workshop.submit();}return;}
   if(action==Attendance.CALLBACK){int choice=selected;opened=false;if(choice==0)c.quests.attendance.claim();return;}
   if(action==QuestInventory.USE||action==QuestInventory.QUANTITY||action==QuestInventory.RETRY||action==QuestInventory.OVERFLOW||action==QuestInventory.QUEST_OVERFLOW){int callback=action,index=selected;opened=false;c.quests.gifts.choose(callback,index);return;}
   if(action==OfflineReset.CONFIRM){boolean reset=selected==1;dismiss();if(reset&&c.presentation.canResetOffline()){try{OfflineReset.schedule();c.app.quit();}catch(Exception e){notice("Khôi phục","Không lưu được yêu cầu. Dữ liệu vẫn giữ nguyên.");}}return;}
@@ -133,7 +140,7 @@ final class NativePopup {
   if(c.gifts.showing){if(key=='9'){c.gifts.nextRewards();return;}if(ok||key==-6||key==-7){c.gifts.showing=false;dismiss();}return;}
   if(action==GameEntry.CHOOSE&&key=='0'){dismiss();return;}
   layout(title,text,options);
-  if(rows>visibleRows&&(dir==4||dir==8)){scroll=Battle.clamp(scroll+(dir==4?-1:1),0,rows-visibleRows);return;}
+  if(rows>visibleRows&&(dir==4||dir==8)&&(!forgeHint()||!hintFocused)){int next=Battle.clamp(scroll+(dir==4?-1:1),0,rows-visibleRows);if(next!=scroll||!forgeHint()){scroll=next;return;}hintFocused=true;return;}
   if(action==4&&key==-6&&c.notices.hasAppeal()){c.notices.appeal();return;}
   if(key==-7){if(action!=2&&action!=4)dismiss();return;}
   if(hasHint()){

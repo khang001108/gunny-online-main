@@ -4,12 +4,15 @@ import java.io.*;
 /** Native PC store artwork, fitted proportionally once at build time for each handset. */
 final class ForgeWorkshop {
  static final int CONFIRM=-84;
- static final String FEE_STORE="gunny-fusion-fee-day";
+ static final String FEE_STORE="gunny-fusion-fee-day",TRANSFER_FEE_STORE="gunny-transfer-fee-day";
+ int skippedTransferDay=-1;boolean transferDayLoaded;
  int skippedFeeDay=-1;boolean feeDayLoaded;
  int feeAmount(){return c.economy.supplies.settings[4]*quantity;}
  int today(){return QuestBook.day(System.currentTimeMillis());}
  boolean skipFeeToday(){if(!feeDayLoaded){feeDayLoaded=true;try{RecordStore r=RecordStore.openRecordStore(FEE_STORE,true);try{if(r.getNumRecords()>0)skippedFeeDay=new DataInputStream(new ByteArrayInputStream(r.getRecord(1))).readInt();}finally{r.closeRecordStore();}}catch(Exception ignored){}}return skippedFeeDay==today();}
  void rememberFeeToday(){skippedFeeDay=today();feeDayLoaded=true;try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream data=new DataOutputStream(bytes);data.writeInt(skippedFeeDay);byte[] b=bytes.toByteArray();RecordStore r=RecordStore.openRecordStore(FEE_STORE,true);try{if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);}finally{r.closeRecordStore();}}catch(Exception ignored){}}
+ boolean skipTransferToday(){if(!transferDayLoaded){transferDayLoaded=true;try{RecordStore r=RecordStore.openRecordStore(TRANSFER_FEE_STORE,true);try{if(r.getNumRecords()>0)skippedTransferDay=new DataInputStream(new ByteArrayInputStream(r.getRecord(1))).readInt();}finally{r.closeRecordStore();}}catch(Exception ignored){}}return skippedTransferDay==today();}
+ void rememberTransferToday(){skippedTransferDay=today();transferDayLoaded=true;try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream data=new DataOutputStream(bytes);data.writeInt(skippedTransferDay);byte[] b=bytes.toByteArray();RecordStore r=RecordStore.openRecordStore(TRANSFER_FEE_STORE,true);try{if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);}finally{r.closeRecordStore();}}catch(Exception ignored){}}
  final ForgeScreen forge;final PhoneCanvas c;
  int grade=1,quantity=1,charm,selection,focus,stage,sourceKind,source=-1,target=-1;
  int sourceRank,sourceProgress,targetRank,targetProgress;
@@ -25,7 +28,7 @@ final class ForgeWorkshop {
  int pageSize(){return ForgeScreen.PAGE_SIZE;}
  boolean sending(){return c.net.operation.equals("fusepc")||c.net.operation.equals("transferpc")||c.net.pending.equals("fusepc")||c.net.pending.equals("transferpc");}
  boolean locked(){return sending()||requestKey.length()>0;}
- void reset(){if(locked())return;selection=focus=stage=0;source=target=-1;quantity=1;transferFxUntil=0;}
+ void reset(){if(locked())return;selection=focus=stage=0;source=target=-1;quantity=1;if(forge.tab==1)grade=1;transferFxUntil=0;}
  int rank(int kind,int item){return ForgeRules.rank(c.economy.ranks(),c.gender,kind,item);}
  int progress(int kind,int item){return c.economy.progress()[ForgeRules.index(c.gender,kind,item)];}
  String rate(){int n=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);return n/100+(n%100==0?"":"."+(n%100<10?"0":"")+n%100);}
@@ -161,14 +164,19 @@ final class ForgeWorkshop {
   c.pcCenter(fx?"+1":source<0?"Nguồn":"+"+sourceRank,forge.contentX(63),y+85);
   c.pcCenter(fx?"+"+fxRank:target<0?"Nhận":"+"+targetRank,forge.contentX(143),y+85);
   c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+103);
-  c.pcCenter("Chi phí: 40.000 xu",forge.contentX(103),y+119);
+  String feeLabel="Chi phí:",feeText="40.000";
+  int feeWidth=c.pcWidth(feeLabel)+5+14+c.pcWidth(feeText),feeLeft=forge.contentX(103)-feeWidth/2,feeY=y+119;
+  c.pcText(feeLabel,feeLeft,feeY);feeLeft+=c.pcWidth(feeLabel)+5;
+  if(c.walletCoin!=null)c.img(c.walletCoin,feeLeft,feeY-1);
+  c.pcText(feeText,feeLeft+14,feeY);
   if(fx){
    forge.drawForgeBurst(tx+23,sy+23,now,transferFxStart);
    forge.drawRankRise(fxRank,tx+23,sy+23,now,transferFxStart);
    forge.drawRankRise(1,sx+23,sy+23,now,transferFxStart);
   }
  }
- void pick(){if(forge.tab==2&&transferFxActive())return;if(forge.tab==1){if(selection<4)grade=selection+1;else if(selection==4)forge.info=true;else if(selection==6){charm=charm==0?5:0;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
+ void previewFusionStone(){if(selection>=0&&selection<4)grade=selection+1;}
+ void pick(){if(forge.tab==2&&transferFxActive())return;if(forge.tab==1){if(selection<4){previewFusionStone();focus=3;}else if(selection==6){focus=3;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
  void quantity(){if(locked())return;c.typing.open("Số lần dung luyện (1-1000)",""+quantity,4,true,false,new InlineText.Done(){public void accept(String value){try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();quantity=n;}catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}}});}
  void check(){
   if(c.net.roomId>0)throw new IllegalArgumentException("Rời phòng trước khi rèn");
@@ -186,7 +194,7 @@ final class ForgeWorkshop {
   if(requestKey.length()>0){submit();return;}
   if(forge.tab==1){if(System.currentTimeMillis()<forge.nextAt)return;try{check();if(skipFeeToday()){submit();return;}c.popup.open("Dung luyện đá","Phí dung luyện: "+feeAmount()+" xu",new String[]{"Hủy","Thực hiện"},CONFIRM);}catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}return;}
   try{
-   check();String detail="Nguồn: "+c.bag.itemName(sourceKind,source)+"\n+"+sourceRank+" → +1\nNhận: "+c.bag.itemName(sourceKind,target)+"\n+"+targetRank+" → +"+sourceRank+"\nPhí: 40.000 xu. Tiến độ về 0.\nChỉ chuyển cấp cường hóa.\nKhông hoán đổi, cộng dồn hay hoàn đá.";
+   check();if(skipTransferToday()){submit();return;}String detail="Nguồn: "+c.bag.itemName(sourceKind,source)+"\n+"+sourceRank+" → +1\nNhận: "+c.bag.itemName(sourceKind,target)+"\n+"+targetRank+" → +"+sourceRank+"\nPhí: 40.000\nTiến độ về 0. Chỉ chuyển cấp rèn.\nKhông hoán đổi, cộng dồn hay hoàn đá.";
    c.popup.open("Dịch chuyển cường hóa",detail,new String[]{"Hủy","Thực hiện"},CONFIRM);
   }catch(IllegalArgumentException e){c.popup.notice("Tiệm rèn",e.getMessage());}
  }
@@ -228,10 +236,15 @@ final class ForgeWorkshop {
   if(forge.info){forge.info=false;if(key==-7||ok)return;}
   if(forge.tab==1&&(key=='q'||key=='Q')){quantity();return;}
   if(key==-7){if(forge.tab==2&&stage>0){reset();return;}forge.leave();return;}
-  if(key==32){focus=focus==0?1:0;return;}
+  if(key==32){focus=focus==0?(forge.tab==1?3:1):0;if(forge.tab==1&&focus==0)previewFusionStone();return;}
   if(dir!=0){
-   if(focus==0){int size=forge.tab==1?FUSION_ITEMS.length:count;if(dir==4){if(selection>=ForgeScreen.GRID_COLUMNS)selection-=ForgeScreen.GRID_COLUMNS;else focus=1;}else if(dir==8){if(selection+ForgeScreen.GRID_COLUMNS<size)selection+=ForgeScreen.GRID_COLUMNS;else focus=1;}else selection=Battle.clamp(selection+(dir==1?-1:1),0,Math.max(0,size-1));}
-   else if(forge.tab==1){if(dir==2)focus=0;else if(dir==1){forge.tabsFocused=true;forge.tabSelection=forge.tab;}else if(dir==4)focus=focus==1?2:focus==2?3:focus==3?4:0;else focus=focus==4?3:focus==3?2:1;}
+   if(focus==0){int size=forge.tab==1?FUSION_ITEMS.length:count;if(dir==4){if(selection>=ForgeScreen.GRID_COLUMNS)selection-=ForgeScreen.GRID_COLUMNS;else focus=forge.tab==1?3:1;}else if(dir==8){if(selection+ForgeScreen.GRID_COLUMNS<size)selection+=ForgeScreen.GRID_COLUMNS;else focus=forge.tab==1?3:1;}else selection=Battle.clamp(selection+(dir==1?-1:1),0,Math.max(0,size-1));if(forge.tab==1&&focus==0)previewFusionStone();}
+   else if(forge.tab==1){
+    if(dir==8)focus=1;
+    else if(dir==4){focus=focus==1?3:0;if(focus==0)previewFusionStone();}
+    else if(dir==1){if(focus==3)focus=2;else if(focus==2)focus=4;else{forge.tabsFocused=true;forge.tabSelection=forge.tab;}}
+    else if(dir==2){focus=focus==4?2:focus==2?3:0;if(focus==0)previewFusionStone();}
+   }
    else if(dir==4)focus=0;else if(dir==1||dir==2)focus=focus==1?(dir==1?2:3):1;else focus=0;
   }else if(ok){if(focus==0)pick();else if(focus==1)confirm();else if(forge.tab==1){if(focus==2)quantity();else if(focus==3)charm=charm==0?5:0;else forge.info=true;}else{selection=Battle.clamp(selection+(focus==2?-pageSize():pageSize()),0,Math.max(0,count-1));focus=0;}}
  }
@@ -242,7 +255,7 @@ final class ForgeWorkshop {
   x-=ForgeScreen.CONTENT_OFFSET_X; // Match the translated content, not the fixed sidebar/header.
   if(x>=69&&x<137&&y>=actionY()&&y<actionY()+20){focus=1;confirm();return;}
   int slot=forge.gridIndex(x+ForgeScreen.CONTENT_OFFSET_X,y);if(slot>=0){int index=selection/pageSize()*pageSize()+slot;if(index<(forge.tab==1?FUSION_ITEMS.length:count)){selection=index;focus=0;pick();}return;}
-  int direction=forge.pageDirection(x+ForgeScreen.CONTENT_OFFSET_X,y);if(direction!=0){selection=Battle.clamp(selection+direction*pageSize(),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;return;}
+  int direction=forge.pageDirection(x+ForgeScreen.CONTENT_OFFSET_X,y);if(direction!=0){selection=Battle.clamp(selection+direction*pageSize(),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;if(forge.tab==1)previewFusionStone();return;}
   if(x<39||x>=170)return;
   if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+16){
    if(x>=charmIconX()&&x<charmCheckX()+10){focus=3;charm=charm==0?5:0;}

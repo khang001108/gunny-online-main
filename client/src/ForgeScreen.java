@@ -202,7 +202,6 @@ final class ForgeScreen {
         c.img(tab==0?left:themeLeft,contentX(35),panelY());c.img(tab==0?inventoryPanel:themeInventory,contentX(174),panelY());
         c.img(nameField,contentX(178),panelY()+2);c.pcText(c.pcShort(name,120),contentX(181),panelY()+7);
         workshop.activeTab();
-        c.pcText("0/*",12,compact()?164:214);
     }
     void endPage(){if(compact())c.wideLayout.direct=false;}
     Image fittedIcon(Image source,int width,int height){
