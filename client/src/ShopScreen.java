@@ -5,7 +5,9 @@ final class ShopScreen {
 
     final PhoneCanvas c;
     int tab, kind, page, selected, focus, trialMask, trialSkin, trialWeapon;
-    boolean trialCustom;int extraCloth=-1,sentCloth=-1,extraHat=-1,sentHat=-1,extraGlass=-1,sentGlass=-1,extraHair=-1,sentHair=-1,extraEyes=-1,sentEyes=-1,extraFace=-1,sentFace=-1,extraSuit=-1,sentSuit=-1;
+    boolean trialCustom, previewArmed;
+    int pickedWing=-1; String trialLabel="";
+    int extraCloth=-1,sentCloth=-1,extraHat=-1,sentHat=-1,extraGlass=-1,sentGlass=-1,extraHair=-1,sentHair=-1,extraEyes=-1,sentEyes=-1,extraFace=-1,sentFace=-1,extraSuit=-1,sentSuit=-1;
     final int[] cart = new int[7], sentCart = new int[7], trialLook = new int[6];
     Image frame, card, cartArt, buyArt,buyArtWide, previous, next, money, coin, close;
     Image curtain, subTab, activeSubTab, narrowSubTab,narrowActiveSubTab,goldBuy;
@@ -38,7 +40,7 @@ final class ShopScreen {
         tab = kind = page = selected = focus = 0;c.vip.trialWing=-2;
         for(int i=0;i<pickedWear.length;i++)pickedWear[i]=-1;
         for(int i=0;i<pickedProps.length;i++)pickedProps[i]=0;
-        resetTrial();previewSelected();
+        pickedWing=-1;resetTrial();
         if (c.onlineAccount() && c.net.shopCap && !c.net.busy && c.net.pending.length() == 0) {
             c.inventory.onlineLoaded = false;
             c.net.request("shop");
@@ -46,6 +48,7 @@ final class ShopScreen {
     }
 
     void resetTrial() {
+        previewArmed=false;trialLabel="";
         trialMask = c.wornMask;
         trialSkin = c.skin;
         trialWeapon = c.equipped;
@@ -135,6 +138,14 @@ final class ShopScreen {
         if(tab>=2||selected<0||selected>=count())return;
         if(wingCategory()){c.vip.shopFocus=selected;if(c.vip.trialWing!=selected){c.vip.trialWing=selected;c.bag.previewKey="";}}
         else trial(selected);
+        trialLabel=wingCategory()?c.vip.wingName(selected):name(kind,item(selected));
+    }
+    void activateWear(){
+        if(tab>=2||selected<0||selected>=count())return;
+        if(!previewArmed){previewSelected();previewArmed=true;return;}
+        if(wingCategory()){
+            if((c.vip.wingOwned()&(1<<selected))==0) pickedWing=pickedWing==selected?-1:selected;
+        }else chooseWear();
     }
     void chooseWear(){
         if(tab>=2||wingCategory()||selected<0||selected>=count())return;
@@ -158,7 +169,7 @@ final class ShopScreen {
             }
         });
     }
-    int buyCount(){return tab==3?propCount():tab<2&&!wingCategory()?amount():0;}
+    int buyCount(){return tab==3?propCount():wingCategory()?(pickedWing>=0&&(c.vip.wingOwned()&(1<<pickedWing))==0?1:0):tab<2?amount():0;}
     void trial(int index) {
         selected = index;
         int i = item(index);
@@ -208,8 +219,8 @@ final class ShopScreen {
         int shownWing = previewWing();
         if (shownWing >= 0) c.img(c.vip.wingIcon(shownWing),17,165);
         else c.pcCenter("Cánh",28,173);
-        if (tab < 2 && !wingCategory())
-            c.pcCenter(c.pcShort(name(kind, item(selected)), 68), 77, 182);
+        if (tab < 2 && trialLabel.length()>0)
+            c.pcCenter(c.pcShort(trialLabel, 68), 77, 182);
         for(int i=0;i<TAB_VALUES.length;i++){int value=TAB_VALUES[i],x=151+i*40;c.img(mainTabs[value==3?2:value==2?3:value][tab==value?1:0],x,38);}
         if (tab == 2) {
             c.exchangePanel.draw();
@@ -342,7 +353,7 @@ final class ShopScreen {
                 chooseCategory(value);
         } else if (focus < 6) {
             if(tab==3)c.stoneShop.focus=c.stoneShop.focus/6*6+focus;
-            else if(tab<2){selected = page * 6 + focus;previewSelected();}
+            else if(tab<2){int next=page*6+focus;if(next!=selected)previewArmed=false;selected=next;if(wingCategory())c.vip.shopFocus=selected;}
         }
     }
 
@@ -355,6 +366,7 @@ final class ShopScreen {
     }
 
     void move(int dir) {
+        previewArmed=false;
         if (headerFocus()) {
             if(dir==1||dir==2){int at=0;for(int i=0;i<TAB_VALUES.length;i++)if(TAB_VALUES[i]==tab)at=i;at=Battle.clamp(at+(dir==1?-1:1),0,TAB_VALUES.length-1);focus=TAB_IDS[at];hover();}
             else if(dir==8){focus=tab==3?c.stoneShop.focus%6:tab==2?17:categoryFocus();}
@@ -438,8 +450,8 @@ final class ShopScreen {
 
     void chooseCategory(int k) {
         kind = k;
-        page = selected = 0;
-        c.vip.info=false;if(wingCategory())c.vip.shopFocus=0;previewSelected();
+        page = selected = 0;previewArmed=false;
+        c.vip.info=false;if(wingCategory())c.vip.shopFocus=0;
     }
 
     void selectTab(int value) {
@@ -491,15 +503,16 @@ final class ShopScreen {
         if(tab==3){openPropCart();return;}
         if(c.net.busy||c.net.pending.length()>0)return;
         if(wingCategory()){
-            int w=c.vip.shopFocus;
-            if(w<0||w>=VipRules.WING_PRICE.length)return;
-            if(!c.onlineAccount()||!c.net.vipCap||!c.vip.loaded||(c.vip.owned&(1<<w))!=0){c.vip.buy();return;}
+            int w=pickedWing;
+            if(w<0||w>=VipRules.WING_PRICE.length){c.message("OK hai lần: chọn cánh cần mua");return;}
+            if((c.vip.wingOwned()&(1<<w))!=0){pickedWing=-1;c.message("Đã sở hữu cánh");return;}
+            if(c.onlineAccount()&&(!c.net.vipCap||!c.vip.loaded)){c.message("Chờ tải dữ liệu VIP");return;}
             beginCart(1);addCart(-1,w,VipRules.WING_PRICE[w]);showCart();return;
         }
         if(!ready()){c.message("Chờ tải shop hoặc cập nhật server 7.1.8");return;}
         if(c.onlineAccount()&&c.net.roomId>0){c.message("Mua đồ ở sảnh trước");return;}
         rebuildCart();
-        if(amount()==0){c.message("OK: chọn trang bị hoặc thời trang cần mua");return;}
+        if(amount()==0){c.message("OK hai lần: chọn trang bị hoặc thời trang cần mua");return;}
         beginCart(0);
         for(int k=0;k<8;k++){
             int item=pickedWear[k];
@@ -674,8 +687,7 @@ final class ShopScreen {
             return;
         if (focus < 6) {
             if(tab==3){chooseProp(c.stoneShop.selectedType());}
-            else if(wingCategory()){selected=focus;previewSelected();}
-            else if(tab<2){selected=page*6+focus;previewSelected();chooseWear();}
+            else if(tab<2){int next=page*6+focus;if(next!=selected)previewArmed=false;selected=next;activateWear();}
         }
         else if (headerFocus())
             selectTab(focus == 19 ? 3 : focus == 18 ? 2 : focus - 6);
@@ -683,7 +695,7 @@ final class ShopScreen {
             chooseCategory(categories()[categoryIndex(focus)]);
         else if (focus == 12 || focus == 13) {
             page = Battle.clamp(page + (focus == 12 ? -1 : 1), 0, (count() - 1) / 6);
-            selected = page * 6;previewSelected();
+            selected = page * 6;previewArmed=false;
         } else if (focus == 14)
             checkout();
         else if (focus == 15)
@@ -692,14 +704,14 @@ final class ShopScreen {
             exchange();
         else if (focus == WING_FOCUS) {
             // Chỉ tháo cánh trong phòng thử, không gửi lệnh vipequip lên server.
-            c.vip.trialWing = -1;
+            c.vip.trialWing = -1;previewArmed=false;trialLabel="";
             c.bag.info = false;
             c.vip.info = false;
         }
-        else if(focus==29){trialMask&=~128;rebuildCart();}
+        else if(focus==29){previewArmed=false;trialLabel="";trialMask&=~128;rebuildCart();}
         else if (focus >= 20&&focus<=26) {
             int k = BagScreen.WORN[focus - 20];
-            trialMask = ItemRules.maskAfter(trialMask, k, true);
+            previewArmed=false;trialLabel="";trialMask = ItemRules.maskAfter(trialMask, k, true);
             trialCustom = (trialMask & 2) == 0;
             rebuildCart();
         }
@@ -791,6 +803,7 @@ final class ShopScreen {
             if (valid(id)) {
                 int[] b = box(id);
                 if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {
+                    if(focus!=id)previewArmed=false;
                     focus = id;
                     hover();
                     activate();

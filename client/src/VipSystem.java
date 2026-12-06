@@ -517,10 +517,11 @@ final class VipSystem {
                 c.img(c.shop.money, b[0] + 29, b[1] + 27);
                 c.pcText("" + VipRules.WING_PRICE[i], b[0] + 43, b[1] + 27);
             }
+            if(c.shop.pickedWing==i&&(wingOwned()&(1<<i))==0)c.pcText("(1)",b[0]+3,b[1]+26);
             if (i == shopFocus)
                 c.drawItemSelection(b[0], b[1], b[2], b[3], false);
         }
-        c.pcCenter("Cần cấp VIP • OK: thử • B: mua", 229, 217);
+        c.pcCenter("OK: thử/chọn • B: mua", 229, 217);
     }
 
     void buy() {

@@ -3,7 +3,7 @@ import javax.microedition.lcdui.Graphics;
 import java.util.Vector;
 /** Original static portraits and an allocation-free, preloaded 19-frame arrow. */
 final class GuideDialog {
- final PhoneCanvas c;final QuestScreen q;final TutorialTour tour;boolean[] emphasis;boolean opened,replay,preview;int previewIndex;int completed=-1;int id,npc,page,talkCounter;String[][] pages;long started;Image arrow;String[] coachLines;String coachText;int coachStep=-1;
+ final PhoneCanvas c;final QuestScreen q;final TutorialTour tour;boolean[] emphasis;boolean opened,replay,preview,manualReplay;int previewIndex;int completed=-1;int id,npc,page,talkCounter;String[][] pages;long started;Image arrow;String[] coachLines;String coachText;int coachStep=-1;
  static final String[] COACH={"~Bạn dùng trái / phải để di chuyển nhé. Di chuyển sẽ tốn thể lực.","~Bạn thử dùng lên / xuống để chỉnh góc, nhớ quan sát gió nhé.","~Bạn giữ Enter để căn lực, thả ra để bắn nhé.","Không sao đâu, bạn thử lại nhé! Bot sẽ đợi đến khi bạn bắn trúng.","~R: hồi 10% máu, tốn 150 thể lực.","~Q: liên kích; W: ba tia; E: +50% công. Mỗi buff tốn thể lực.","Hay quá! Bạn thử hạ Bot bằng kỹ năng vừa học nhé."};
  GuideDialog(PhoneCanvas canvas,QuestScreen screen){c=canvas;q=screen;tour=new TutorialTour(c,q,this);}
  void open(int story,boolean again){if(c.mode==0)q.opened=false;id=story;npc=GuideData.NPC[id];replay=again;show(tour.story(id));if(target()==GuideData.HALL)c.lobbySelection=2;}
@@ -20,7 +20,7 @@ final class GuideDialog {
  void previewMove(int delta){previewIndex=(previewIndex+delta+previewCount())%previewCount();showPreview();}
  void previewKey(int key,int dir,boolean ok){if(key==-7||key=='0'){close();c.message("Đã thoát test NPC; tiến trình không đổi");}else if(dir==1||dir==4)previewMove(-1);else if(dir==2||dir==8)previewMove(1);else if(ok||key==-6)next();}
  void previewPointer(int x,int y){int vy=panelY()==3?121:75;if(y>=vy+27&&y<vy+49){if(x<104)previewMove(-1);else if(x<214)previewMove(1);else close();}else if(y>=panelY()&&y<panelY()+115)next();}
- void close(){opened=false;preview=false;pages=null;q.features.feature=-1;}
+ void close(){opened=false;preview=false;manualReplay=false;pages=null;q.features.feature=-1;}
  void confirmed(int story){completed=story;}
  void tick(){if(completed<0||opened||c.offlineLobby.opened||c.mode==19||c.net.busy||c.net.pending.length()>0)return;int story=completed;completed=-1;q.awaiting=false;if(story==1&&!replay){if(c.onlineAccount())tour.onlineHall=true;else tour.begin();}if(story==0){if(q.available(1)&&!q.seen(1))open(1,false);return;}if(story==1)navigate(GuideData.TARGET[story]);}
  int target(){if(preview||id<0||c.mode!=0||c.offlineLobby.opened||q.opened||c.net.chat.opened||c.presentation.settings)return 0;

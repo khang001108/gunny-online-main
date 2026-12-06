@@ -5596,6 +5596,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             repaint();
             return;
         }
+        if (quests.guide.opened && quests.guide.manualReplay) {
+            if (key == 27) quests.guide.close();
+            else quests.key(key, dir, ok);
+            repaint();
+            return;
+        }
         if (key == -7 || key == '0' || key == 27) {
             if (quests.guide.opened && !quests.guide.preview && quests.features.feature >= 0) {
                 quests.features.finish();
@@ -6331,6 +6337,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (mode == 1 && quests.practice.lockBattle() && !quests.guide.opened && !quests.opened && x >= 248 && y < 9
                 && fireKey == 0 && pressTouch != 1 && !game.charging) {
             popup.pause();
+            return;
+        }
+        if (quests.guide.opened && quests.guide.manualReplay) {
+            quests.pointer(x, y);
+            repaint();
             return;
         }
         if (quests.lab.pointer(x, y))
