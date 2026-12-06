@@ -1536,123 +1536,55 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void cheat() {
-        if (!cheatAllowed())
-            return;
-        if (cheatSelection == 5) {
-            if (returnMode != 0 || net.inBattle || net.roomId != 0 || net.busy || net.pending.length() > 0) {
-                message("Về sảnh để test hội thoại NPC");
-                return;
-            }
-            mode = 0;
-            quests.opened = false;
-            quests.guide.startPreview();
-            return;
-        }
+        if (!cheatAllowed()) return;
         if (onlineAccount()) {
-            net.requestCheat(cheatSelection);
-            return;
+            if (cheatSelection == 5) {
+                if (returnMode != 0 || net.inBattle || net.roomId != 0 || net.busy || net.pending.length() > 0) {
+                    message("Về sảnh để test hội thoại NPC"); return;
+                }
+                mode = 0; quests.opened = false; quests.guide.startPreview(); return;
+            }
+            net.requestCheat(cheatSelection); return;
         }
         switch (cheatSelection) {
             case 0:
-                coins = shoppingMoney = 999999;
-                economy.offlineStones = 999999;
-                for (int i = 0; i < economy.offlineMaterials.length; i++)
-                    economy.offlineMaterials[i] = 999999;
-                for (int i = 0; i < offlineVip.cards.length; i++)
-                    offlineVip.cards[i] = Math.min(999999, offlineVip.cards[i] + 999);
-                economy.save();
-                inventory.save();
-                saveSettings();
-                if (!offlineVip.save()) {
-                    message("Chưa lưu được thẻ VIP Offline");
-                    return;
-                }
-                bag.list();
-                break;
+                coins = (int)Math.min(999999L,(long)coins+100000L);
+                shoppingMoney = (int)Math.min(999999L,(long)shoppingMoney+100000L);
+                inventory.save(); saveSettings();
+                message("Đã cộng xu và tiền mua sắm (tối đa 999999)"); return;
             case 1:
-                experience = Progression.experienceForLevel(70);
-                for (int kind = 0; kind <= 6; kind++)
-                    if (ForgeRules.allowed(kind))
-                        for (int item = 0; item < GarmentCatalog.count(gender, kind); item++)
-                            if (inventory.owns(kind, item)) {
-                                int at = ForgeRules.index(gender, kind, item);
-                                economy.offlineRanks[at] = 15;
-                                economy.offlineProgress[at] = 0;
-                            }
-                economy.save();
-                saveExperience();
-                if (returnMode == 1 && !game.over && game.units[0].hp > 0) {
-                    Battle.Unit u = game.units[0];
-                    u.experience = experience;
-                    ForgeRules.apply(u, economy.bonuses(), economy.ranks());
-                    ItemRules.stats(u, wornMask);
-                    u.hp = Math.min(u.hp, u.maxHp);
-                    u.energy = Math.min(u.energy, u.maxEnergy);
-                    applyOfflineGod();
-                }
-                break;
-            case 2:
                 offlineGod = !offlineGod;
-                if (returnMode == 1)
-                    applyOfflineGod();
-                break;
-            case 3:
-                if (returnMode != 1 || !offlineDungeon.active || game.over || AntCaveRules.dying(game)) {
-                    message("Chỉ dùng khi đang đánh phó bản Offline");
-                    return;
-                }
-                mode = returnMode;
-                offlineDungeon.skipStage();
-                return;
-            case 4:
-                if (returnMode != 1 || game.active != 0 || !game.input() || game.pow) {
-                    message("Chỉ nạp BPOW khi đến lượt của bạn");
-                    return;
-                }
-                game.units[0].rage = 100;
-                break;
-            case 6:
+                if (returnMode == 1) applyOfflineGod();
+                message(offlineGod ? "Đã bật bất tử" : "Đã tắt bất tử"); return;
+            case 2:
                 for (int i = 0; i < WeaponCatalog.COUNT; i++)
-                    if (WeaponCatalog.valid(i))
-                        owned |= 1 << i;
-                saveSettings();
-                bag.list();
-                break;
-            case 7:
-                angels.load();
-                int[] oldCounts = new int[AngelRules.COUNT];
-                System.arraycopy(angels.offline, 0, oldCounts, 0, oldCounts.length);
-                for (int i = 0; i < AngelRules.COUNT; i++)
-                    angels.offline[i] = Math.max(999, angels.offline[i]);
-                if (!angels.save(false, shoppingMoney, shoppingMoney)) {
-                    System.arraycopy(oldCounts, 0, angels.offline, 0, oldCounts.length);
-                    return;
-                }
-                for (int a = 0; a < game.unitCount; a++)
-                    if (a == 0 || game.units[a].human)
-                        for (int i = 0; i < AngelRules.COUNT; i++)
-                            game.units[a].angelCounts[i] = angels.offline[i];
-                bag.list();
-                break;
-            default:
-                return;
+                    if (WeaponCatalog.valid(i)) owned |= 1 << i;
+                saveSettings(); bag.list();
+                message("Đã mở khóa vũ khí"); return;
+            case 3:
+                int old = offlineVip.cards[0];
+                offlineVip.cards[0] = Math.min(999999, old+10);
+                if (!offlineVip.save()) { offlineVip.cards[0]=old; message("Chưa lưu được thẻ VIP"); return; }
+                bag.list(); message("Đã thêm thẻ VIP 1"); return;
+            default: return;
         }
-        message("Đã áp dụng cheat Offline");
     }
 
-    int cheatOptions() {
-        return 8;
-    }
+    int cheatOptions() { return onlineAccount()?8:4; }
+    int cheatTop() { return onlineAccount()?CHEAT_TOP:86; }
+    int cheatCloseY() { return onlineAccount()?213:173; }
 
     void drawCheats() {
-        panel(30, 24, 260, 208);
-        center(onlineAccount() ? "CHEAT ONLINE • ADMIN" : "CHEAT OFFLINE", 160, 32);
-        String[] names = { "FULL ĐÁ + BÙA + TIỀN + VIP", "FULL LV70 + CƯỜNG HÓA +15",
-                "BẤT TỬ: " + ((onlineAccount() ? economy.testGod : offlineGod) ? "BẬT" : "TẮT"), "QUA ẢI PHÓ BẢN",
-                "FULL BPOW", "TEST NPC • BỎ QUA TIẾN TRÌNH", "MỞ KHÓA TOÀN BỘ VŨ KHÍ", "MỞ KHÓA TẤT CẢ ĐẠO CỤ" };
+        boolean online=onlineAccount();
+        panel(30, online?24:65, 260, online?208:124);
+        center(online ? "CHEAT ONLINE • ADMIN" : "CHEAT OFFLINE", 160, online?32:73);
+        String[] names = online ? new String[]{ "FULL ĐÁ + BÙA + TIỀN + VIP", "FULL LV70 + CƯỜNG HÓA +15",
+                "BẤT TỬ: " + (economy.testGod ? "BẬT" : "TẮT"), "QUA ẢI PHÓ BẢN",
+                "FULL BPOW", "TEST NPC • BỎ QUA TIẾN TRÌNH", "MỞ KHÓA TOÀN BỘ VŨ KHÍ", "MỞ KHÓA TẤT CẢ ĐẠO CỤ" }
+                : new String[]{ "+100000 xu & +100000 tiền", "Bất tử: " + (offlineGod?"BẬT":"TẮT"), "Mở khóa tất cả vũ khí", "+10 thẻ VIP Lv1" };
         for (int i = 0; i < names.length; i++)
-            button(names[i], 40, CHEAT_TOP + i * CHEAT_STEP, 240, CHEAT_HEIGHT, cheatSelection == i);
-        pcCenter("OK: áp dụng • Phím phải: đóng", 160, 216);
+            button(names[i], 40, cheatTop() + i * CHEAT_STEP, 240, CHEAT_HEIGHT, cheatSelection == i);
+        pcCenter("OK: áp dụng • Phím phải: đóng", 160, cheatCloseY()+3);
     }
 
     void loadProfile() {
@@ -2474,6 +2406,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                         : Progression.botExperience(localBotIds[i] >= 0 ? localBotIds[i]
                                 : i == 2 && chosenAllyBot >= 0 ? chosenAllyBot
                                         : actorSex[i] * 4 + Math.max(0, game.units[i].botStyle));
+                if (i > 0 && ((game.explicitHumans || game.teams) ? !game.units[i].human : !game.hotseat) && !training && !offlineTest && !quests.practice.active && !offlineDungeon.active) {
+                    int botId = localBotIds[i] >= 0 ? localBotIds[i] : actorSex[i] * 4 + Math.max(0, game.units[i].botStyle);
+                    game.units[i].experience = Progression.matchedBotExperience(botId, experience);
+                }
                 if (i == 0)
                     ForgeRules.apply(game.units[i], economy.bonuses(), economy.ranks());
                 else {
@@ -3521,7 +3457,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             pcText(pcShort(allyMode == 1 ? BOT_NAMES[chosenAllyBot] : "Người 2", 84), 114, 79);
             img(roomMate, 132, 97);
             img(weapons[botWeapon(chosenAllyBot)], 115, 143);
-            drawLevel(Progression.botExperience(chosenAllyBot), 179, 96);
+            drawLevel(allyMode==1?Progression.matchedBotExperience(chosenAllyBot,experience):Progression.botExperience(chosenAllyBot), 179, 96);
             img(roomReady, 112, 125);
         }
         g.translate(0, 28 * s);
@@ -6481,11 +6417,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         if (mode == 9) {
-            if (x >= 40 && x < 280 && y >= CHEAT_TOP && y < CHEAT_TOP + cheatOptions() * CHEAT_STEP
-                    && (y - CHEAT_TOP) % CHEAT_STEP < CHEAT_HEIGHT) {
-                cheatSelection = (y - CHEAT_TOP) / CHEAT_STEP;
+            if (x >= 40 && x < 280 && y >= cheatTop() && y < cheatTop() + cheatOptions() * CHEAT_STEP
+                    && (y - cheatTop()) % CHEAT_STEP < CHEAT_HEIGHT) {
+                cheatSelection = (y - cheatTop()) / CHEAT_STEP;
                 cheat();
-            } else if (y >= 213)
+            } else if (y >= cheatCloseY())
                 mode = returnMode;
             return;
         }

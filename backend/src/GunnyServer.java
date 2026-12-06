@@ -143,8 +143,15 @@ final BattleLobbyCache lobbyCache=new BattleLobbyCache();boolean emptyKit;boolea
             for(Session member:members)if(member!=null){member.armed=false;member.ready=false;member.cardsReady=false;member.resultAck=member.resolution=member.delivered=member.chunkDelivered=-1;member.checkpointRoom=member.checkpointTurn=-1;}
             refreshWaiting();
         }
+        // Use the lowest human level in mixed-level rooms; never change real players or dungeon mobs.
+        void balancePvpBots(){
+            if(kind==3)return;
+            int exp=host.profile.experience;
+            for(Session member:members)if(member!=null)exp=Math.min(exp,member.profile.experience);
+            for(int i=0;i<count;i++){Avatar a=avatars[i];if(a!=null&&a.bot&&a.owner==null&&a.botId>=0)a.experience=Progression.matchedBotExperience(a.botId,exp);}
+        }
         void refreshWaiting(){if(kind==2)closedSlots=0;queued=false;botVotes=0;if(kind!=1)queueSince=0;for(int i=0;i<count;i++)avatars[i]=avatar(members[i],i);if(customAllies)for(int i=2;i<count;i++)if(members[i]==null){avatars[i].bot=i==2&&allyBot>=0||i==3&&enemyBot>=0;if(avatars[i].bot){int b=i==2?allyBot:enemyBot;avatars[i].experience=Progression.botExperience(b);avatars[i].name=BOT_NAMES[b];avatars[i].sex=BotRoster.SEX[b];avatars[i].skin=BOT_SKINS[b];avatars[i].weapon=WEAPONS[b];avatars[i].botId=b;avatars[i].custom=BotRoster.custom(b);avatars[i].wornMask=BotRoster.mask(b);avatars[i].look=MaleFaceCatalog.parts(BotRoster.look(b));}else avatars[i].name="Đang chờ";}for(int i=0;i<count;i++)if(members[i]==null&&selectedBots[i]>=0){int b=selectedBots[i];Avatar a=avatars[i];a.botId=b;a.experience=Progression.botExperience(b);a.name=BOT_NAMES[b];a.sex=BotRoster.SEX[b];a.skin=BOT_SKINS[b];a.weapon=WEAPONS[b];a.custom=BotRoster.custom(b);a.wornMask=BotRoster.mask(b);a.look=MaleFaceCatalog.parts(BotRoster.look(b));a.bot=true;a.owner=null;}
-        if(TribalDungeon.is(this))TribalDungeon.waiting(this);else if(kind==3)Dungeon780.waiting(this);resolveMap();}
+        balancePvpBots();if(TribalDungeon.is(this))TribalDungeon.waiting(this);else if(kind==3)Dungeon780.waiting(this);resolveMap();}
         boolean cardSeat(int seat){if(kind==3)return seat%2==0;return !customAllies||kind!=0||seat%2==Math.max(0,slot(host))%2;}
         boolean occupiedSeat(int seat){return members[seat]!=null||selectedBots[seat]>=0||seat==2&&(bot>=0||allyBot>=0)||seat==3&&enemyBot>=0;}
         int cardPlayers(){int n=0;for(int i=0;i<count;i++)if(cardSeat(i)&&occupiedSeat(i))n++;return n;}

@@ -256,7 +256,7 @@ final class OnlineWaitingRoom {
             }
             if(player)c.vip.back(c.vip.exp(),c.vip.wing(),x+(team?14:26),y+h,team?1:0,false);
             c.img(portraits[actor],x,y);
-            c.drawLevel(player?c.experience:Progression.botExperience(b),x+(team?14:35),y-4);
+            c.drawLevel(player?c.experience:Progression.matchedBotExperience(b,c.experience),x+(team?14:35),y-4);
         }catch(Exception ignored){}
     }
     void drawLocal(){load();c.all();if(c.offlineLobby.kind==1)drawTeams();else drawClassic();}

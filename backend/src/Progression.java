@@ -11,6 +11,8 @@ final class Progression {
  static final int[] BOT_LEVELS=BotRoster.LEVEL;
  static int botForgeRank(int exp){return Math.min(15,level(exp)/4);}
  static int botExperience(int bot){return experienceForLevel(BOT_LEVELS[Math.max(0,Math.min(BotRoster.COUNT-1,bot))]);}
+ // PvP only: keep roster identity, but match its combat level to the weakest human.
+ static int matchedBotExperience(int bot,int playerExp){int lv=level(playerExp);int original=level(botExperience(bot));return experienceForLevel(Math.max(lv,Math.min(Math.min(70,lv+3),original)));}
  static int within(int exp){int lv=level(exp);return lv==70?0:Math.max(0,exp-XP[lv-1]);}
  static int limit(int exp){int lv=level(exp);return lv==70?0:XP[lv]-XP[lv-1];}
  static int windLimit(int exp){return Math.min(30,9+level(exp));}
