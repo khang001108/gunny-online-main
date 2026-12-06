@@ -63,7 +63,7 @@ final class RewardCards780 {
   if(result.online()){
    n.rewardRequest("claim780",selected);
   }else{
-   if(!c.offlineDungeon.active){if(amount[selected]==0)rollPvp(selected);if(!grantPvp(selected))return;taken[selected]=true;offlinePicks++;reveal(selected);return;}
+   if(!c.offlineDungeon.active){if(amount[selected]==0)rollPvp(selected);if(!grantPvp(selected))return;taken[selected]=true;offlinePicks++;reveal(selected);c.offlineLobby.rewardChat();return;}
    taken[selected]=true;
    rollExpedition(selected);int t=type[selected],a=amount[selected];
    if(t==1)c.economy.offlineStones=Math.min(999999,c.economy.offlineStones+a);

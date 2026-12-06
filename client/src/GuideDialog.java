@@ -9,13 +9,13 @@ final class GuideDialog {
  void open(int story,boolean again){if(c.mode==0)q.opened=false;id=story;npc=GuideData.NPC[id];replay=again;show(tour.story(id));if(target()==GuideData.HALL)c.lobbySelection=2;}
  void greet(int who,boolean random){id=-1;npc=who;replay=true;show(random?GuideData.RANDOM[(int)((System.currentTimeMillis()/1000+(++talkCounter)*17L)%GuideData.RANDOM.length)]:GuideData.GREET[who]);}
  void show(String text){Vector groups=new Vector(),marks=new Vector();int start=0;while(start<=text.length()){int end=text.indexOf('|',start);if(end<0)end=text.length();String sentence=text.substring(start,end);boolean strong=sentence.startsWith("~");if(strong)sentence=sentence.substring(1);String[] lines=strong?wrapStrong(sentence,180):q.wrap(sentence,180);int n=Math.max(1,(lines.length+3)/4);for(int p=0;p<n;p++){int count=Math.min(4,lines.length-p*4);String[] row=new String[count];System.arraycopy(lines,p*4,row,0,count);groups.addElement(row);marks.addElement(new Boolean(strong));}if(end==text.length())break;start=end+1;}pages=new String[groups.size()][];groups.copyInto(pages);emphasis=new boolean[pages.length];for(int i=0;i<pages.length;i++)emphasis[i]=((Boolean)marks.elementAt(i)).booleanValue();page=0;opened=true;started=System.currentTimeMillis();q.preload();}
- int previewCount(){return GuideData.STORY.length+COACH.length+GuideData.GREET.length+GuideData.RANDOM.length+TutorialTour.TEXT.length+1;}
+ int previewCount(){return GuideData.STORY.length+COACH.length+GuideData.GREET.length+GuideData.RANDOM.length+TutorialTour.TEXT.length+1+5;}
  void startPreview(){completed=-1;preview=true;previewIndex=0;showPreview();}
  void showPreview(){int n=previewIndex;id=-1;replay=true;
   if(n<GuideData.STORY.length){npc=GuideData.NPC[n];show(tour.story(n));return;}n-=GuideData.STORY.length;
   if(n<COACH.length){npc=1;show(COACH[n]);return;}n-=COACH.length;
   if(n<GuideData.GREET.length){npc=n;show(GuideData.GREET[n]);return;}n-=GuideData.GREET.length;
-  if(n<GuideData.RANDOM.length){npc=n%GuideData.ROLES.length;show(GuideData.RANDOM[n]);return;}n-=GuideData.RANDOM.length;if(n<TutorialTour.TEXT.length){npc=TutorialTour.TEXT_NPC[n];show(TutorialTour.TEXT[n]);return;}npc=0;show(TutorialTour.dungeon());
+  if(n<GuideData.RANDOM.length){npc=n%GuideData.ROLES.length;show(GuideData.RANDOM[n]);return;}n-=GuideData.RANDOM.length;if(n<TutorialTour.TEXT.length){npc=TutorialTour.TEXT_NPC[n];show(TutorialTour.TEXT[n]);return;}n-=TutorialTour.TEXT.length;if(n==0){npc=0;show(TutorialTour.dungeon());return;}int[] extra={FeatureGuide.FUSION,FeatureGuide.TRANSFER,FeatureGuide.PROPS,FeatureGuide.ATTENDANCE,FeatureGuide.REWARDS};int f=extra[n-1];npc=n<=3?1:0;show(q.features.lesson(f));
  }
  void previewMove(int delta){previewIndex=(previewIndex+delta+previewCount())%previewCount();showPreview();}
  void previewKey(int key,int dir,boolean ok){if(key==-7||key=='0'){close();c.message("Đã thoát test NPC; tiến trình không đổi");}else if(dir==1||dir==4)previewMove(-1);else if(dir==2||dir==8)previewMove(1);else if(ok||key==-6)next();}

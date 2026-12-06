@@ -10,20 +10,22 @@ final class OfflineDungeon {
  void tickRoom(long now){if(active||localRoomId<=0||picker||c.dungeon.rewardsOpen||c.net.social.opened||c.popup.opened||c.offlineLobby.friendsOverlay||c.typing.active())return;
   if(searching){if(now>=searchUntil){searching=guestReady=false;begin();}return;}
   if(guestReady&&now>=readyAt){fillGuestAllies();searching=true;searchUntil=now+1000+now%4001;c.net.waiting.releaseArt();return;}
-  if(!guestReady&&now>=nextJoin){nextJoin=now+2300+now%1800;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+i*2)))==0){int b=(localRoomId+i+(int)(now%BotRoster.COUNT))%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;roomSpeaker=2+i*2;roomLine="Sẵn sàng rồi!";roomLineUntil=now+3400;break;}}
-  if(!guestReady&&now>=nextRoomChat){nextRoomChat=now+6500;int i=chatIndex++%2,b=allies[i];if(b>=0){roomSpeaker=2+i*2;roomLine="Chiến thôi!";roomLineUntil=now+3400;}}
+  if(!guestReady&&now>=nextJoin){nextJoin=now+2300+now%1800;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+i*2)))==0){int b=(localRoomId+i+(int)(now%BotRoster.COUNT))%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.variant(b,BotDialogue.READY);roomLineUntil=now+3400;break;}}
+  if(!guestReady&&now>=nextRoomChat){nextRoomChat=now+6500;int i=chatIndex++%2,b=allies[i];if(b>=0){roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.pickContext(b,BotDialogue.GO,true);roomLineUntil=now+3400;}}
  }
  void fillGuestAllies(){if(!localGuest)return;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+2*i)))==0){int b=(localRoomId+i)%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;}}
- void readyGuest(){if(searching)return;guestReady=!guestReady;if(guestReady){fillGuestAllies();long now=System.currentTimeMillis();readyAt=now+3400;roomSpeaker=2;roomLine="Sẵn sàng rồi, chiến thôi!";roomLineUntil=readyAt;nextRoomChat=readyAt+1000;}}
+ void readyGuest(){if(searching)return;guestReady=!guestReady;if(guestReady){fillGuestAllies();long now=System.currentTimeMillis();readyAt=now+3400;roomSpeaker=2;roomLine=c.offlineLobby.dialogue.variant(allies[0],BotDialogue.READY_GO);roomLineUntil=readyAt;nextRoomChat=readyAt+1000;}}
  void draw(){
   if(searching){c.net.waiting.drawSoloSearch();return;}
   c.dungeon.drawRoom(false);
   if(!picker&&!c.dungeon.rewardsOpen&&System.currentTimeMillis()<roomLineUntil)c.net.chat.roomSpeech.drawLocalSpeech(roomSpeaker,roomLine,false);
   if(picker)c.dungeon.drawPicker();
+  else if(c.dungeon.rewardsOpen)c.dungeon.drawRewardPopup();
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.drawInvitePopup();
   if(c.toastTicks>0)c.drawBattleNotice();
  }
  void key(int key,int dir,boolean ok){
+  if(c.dungeon.rewardsOpen){c.dungeon.keyRewards(key,dir,ok);return;}
   if(searching){if(key=='0'||key==-7||key=='n'||key=='N'){searching=guestReady=false;}return;}
   if((key=='0'||key=='n'||key=='N')&&!picker&&!c.net.social.opened){c.dungeon.leaveWaiting();return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupKey(key,dir,ok);
@@ -31,6 +33,7 @@ final class OfflineDungeon {
   else c.dungeon.keyRoom(false,key,dir,ok);
  }
  void pointer(int x,int y){
+  if(c.dungeon.rewardsOpen){c.dungeon.pointerRewards(x,y);return;}
   if(searching){if(y>=212&&x<149)searching=guestReady=false;return;}
   if(c.net.social.offlineInvite && c.net.social.opened)c.net.social.popupPointer(x,y);
   else c.dungeon.pointerRoom(false,x,y);

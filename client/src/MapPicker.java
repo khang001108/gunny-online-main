@@ -189,7 +189,7 @@ final class MapPicker {
             if (c.dungeon.draftDungeon == i)
                 c.drawSelectionGlow(x - 2, 29, 86, 176);
         }
-        boolean tribal = c.onlineAccount() && c.dungeon.draftDungeon == 1;
+        boolean tribal = c.dungeon.draftDungeon == 1;
         c.part(frame, 223, 17, 78, 14, 223, 31, false);
         c.pcCenter("Mức độ", 262, 34);
         // Remove the PvP frame's baked-in 8/12/15-second buttons.
@@ -211,12 +211,12 @@ final class MapPicker {
     }
 
     private void drawDungeonDescription() {
-        String description = c.onlineAccount() && c.dungeon.draftDungeon == 1
+        String description = c.dungeon.draftDungeon == 1
                 ? "Hạ 20 lính bộ lạc, đánh bại anh em Bulan và Sulan hai dạng. Tổ đội 1-3 người."
                 : DUNGEON_DESCRIPTION;
         String[] lines = c.quests.wrap(description, 90);
-        for (int row = 0; row < lines.length && row < 6; row++)
-            c.pcText(c.pcShort(lines[row] + (row == 5 && lines.length > 6 ? "..." : ""), 90), 216, 143 + row * 11);
+        for (int row = 0; row < lines.length && row < 5; row++)
+            c.pcText(c.pcShort(lines[row] + (row == 4 && lines.length > 5 ? "..." : ""), 90), 216, 143 + row * 11);
     }
 
     void smallText(String text, int center, int y) {

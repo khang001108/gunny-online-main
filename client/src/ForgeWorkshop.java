@@ -17,7 +17,7 @@ final class ForgeWorkshop {
  String requestKey="",sentOperation="",requestQuote="";
  static final int[] FUSION_ITEMS={0,1,2,3,4,15,17};
  final Image[][] tabArt=new Image[3][2];final Image[] stones=new Image[5],smallStones=new Image[5],smallSupplies=new Image[5];
- Image ingredient,result,arrows,transferSlot,fusionAction,transferAction;
+ Image ingredient,result,arrows,transferSlot,fusionAction,transferAction,fusionPercent,fusionFill;
  ForgeWorkshop(ForgeScreen f){forge=f;c=f.c;}
  int height(){return c.wideLayout==null?240:180;}
  int top(){return forge.gridY();}
@@ -29,7 +29,7 @@ final class ForgeWorkshop {
  int progress(int kind,int item){return c.economy.progress()[ForgeRules.index(c.gender,kind,item)];}
  String rate(){int n=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);return n/100+(n%100==0?"":"."+(n%100<10?"0":"")+n%100);}
  void refresh(){count=0;for(int kind=0;kind<7;kind++)if(ForgeRules.allowed(kind)&&(stage==0||kind==sourceKind))for(int item=0;item<GarmentCatalog.count(c.gender,kind);item++)if(c.inventory.owns(kind,item)&&(kind!=0||ShopCatalog.weapon(item))&&(stage==0?rank(kind,item)>0:item!=source&&rank(kind,item)<sourceRank)){kinds[count]=kind;items[count++]=item;}selection=Math.min(selection,Math.max(0,count-1));}
- void releaseArt(){ingredient=result=arrows=transferSlot=fusionAction=transferAction=null;for(int i=0;i<5;i++)stones[i]=smallStones[i]=smallSupplies[i]=null;for(int i=0;i<3;i++)tabArt[i][0]=tabArt[i][1]=null;}
+ void releaseArt(){ingredient=result=arrows=transferSlot=fusionAction=transferAction=fusionPercent=fusionFill=null;for(int i=0;i<5;i++)stones[i]=smallStones[i]=smallSupplies[i]=null;for(int i=0;i<3;i++)tabArt[i][0]=tabArt[i][1]=null;}
  void load(){if(stones[0]!=null)return;for(int i=0;i<5;i++){stones[i]=c.combatRoomArt("forgepc-stone-"+i);smallStones[i]=NativeUi.fit(stones[i],16*c.s,16*c.s,0);if(i==0)smallSupplies[0]=c.stoneShop.icon(15);}for(int i=0;i<3;i++)for(int j=0;j<2;j++)tabArt[i][j]=c.combatRoomArt("forgepc-tab-"+i+"-"+j);
   ingredient=c.combatRoomArt("forgepc-fusion-ingredient");result=NativeUi.fit(forge.equipment,45*c.s,44*c.s,3*c.s);arrows=c.combatRoomArt("forgepc-transfer-arrows");transferSlot=NativeUi.fit(forge.equipment,46*c.s,47*c.s,3*c.s);fusionAction=c.combatRoomArt("forgepc-fusion-action");transferAction=c.combatRoomArt("forgepc-transfer-action");}
  // Original open-ended PC tabs touch each other and meet the workspace rim.
@@ -74,7 +74,7 @@ final class ForgeWorkshop {
  // Same black item tooltip used by the Strengthen tab and the bag.
  int[] infoAnchor(){
   if(focus==0){int n=selection%pageSize();return new int[]{forge.gridX(n),forge.gridRowY(n),25,25};}
-  if(forge.tab==1&&(focus==3||focus==4))return new int[]{forge.contentX(focus==4?40:59),suppliesY(),focus==4?16:30,16};
+  if(forge.tab==1&&(focus==3||focus==4))return new int[]{forge.contentX(focus==4?fusionSupplyX():charmIconX()),suppliesY(),focus==4?16:charmCheckX()+10-charmIconX(),16};
   return new int[]{forge.contentX(69),actionY(),68,20};
  }
  void drawInfo(){
@@ -98,18 +98,30 @@ final class ForgeWorkshop {
  int actionY(){return workTop()+(forge.compact()?(forge.tab==1?136:132):151);}
  int rateY(){return resultY()+result.getHeight()/c.s;}
  int suppliesY(){return workTop()+(forge.compact()?118:133);}
- int feeX(){return 86;}
+ static final int FUSION_RATE_W=68;
+ int feeX(){return 68;}
+ int fusionSupplyX(){return 40;}
+ int charmIconX(){return 139;}
+ int charmCheckX(){return 156;}
  void drawFusionFx(int rx,int ry,int rw,int rh){
   long now=System.currentTimeMillis();if(now>=forge.successUntil||now<forge.animStart)return;
   int elapsed=(int)(now-forge.animStart),frame=Math.min(5,elapsed*6/1100);
   c.part(forge.glow,frame*60,0,60,60,rx+rw/2-30,ry+rh/2-30,false);
   for(int i=0;i<4;i++){int phase=(elapsed/100+i*2)%8;int dx=phase<3?phase*20:phase<5?40:phase<7?40-(phase-4)*20:0;int dy=phase<3?0:phase<5?(phase-2)*20:phase<7?40:20;c.img(forge.star,rx+rw/2-23+dx,ry+rh/2-23+dy);}
  }
- void fusionRateBar(){int x=feeX(),y=suppliesY()+3,chance=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);c.img(forge.percent,forge.contentX(x),y);int w=76*chance/10000;if(w>0)c.part(forge.fill,0,0,w,6,forge.contentX(x+3),y+2,false);c.pcCenter("Tỉ lệ: "+formatChance(chance)+"%",forge.contentX(x+41),y);}
+ void fusionRateBar(){
+  if(fusionPercent==null){fusionPercent=NativeUi.fit(forge.percent,FUSION_RATE_W*c.s,10*c.s,3*c.s);fusionFill=NativeUi.fit(forge.fill,(FUSION_RATE_W-6)*c.s,6*c.s,2*c.s);}
+  int x=feeX(),y=suppliesY()+3,chance=ForgeExchangeRules.chance(grade,charm,c.economy.supplies.settings);
+  c.img(fusionPercent,forge.contentX(x),y);int w=(FUSION_RATE_W-6)*chance/10000;
+  if(w>0)c.part(fusionFill,0,0,w,6,forge.contentX(x+3),y+2,false);
+  String value=formatChance(chance)+"%",label="Tỉ lệ: "+value;
+  if(c.pcWidth(label)>FUSION_RATE_W-2)label=value;
+  c.pcCenter(label,forge.contentX(x+FUSION_RATE_W/2),y);
+ }
 
  int resultX(){return forge.contentX(35)+67-result.getWidth()/c.s/2;}
  int resultY(){return workTop()+(forge.compact()?85:99)-result.getHeight()/c.s/2;}
- int ingredientX(int i){return forge.contentX((forge.compact()?50:40)+i*(forge.compact()?28:34));}
+ int ingredientX(int i){return forge.contentX((forge.compact()?51:41)+i*(forge.compact()?28:34));}
  void drawFusion(){
   int y=workTop();
   int owned=c.economy.material(grade-1),ingredientsY=y+(forge.compact()?20:23);
@@ -118,13 +130,17 @@ final class ForgeWorkshop {
   c.img(result,rx,ry);forge.centerIcon(stones[grade],rx,ry,rw,rh);drawFusionFx(rx,ry,rw,rh);
   fusionRateBar();
   int supply=suppliesY(),fee=feeX();
-  forge.centerIcon(smallSupplies[0],forge.contentX(40),supply,16,16);
+  forge.centerIcon(smallSupplies[0],forge.contentX(fusionSupplyX()),supply,16,16);
+  forge.centerIcon(c.stoneShop.icon(17),forge.contentX(charmIconX()),supply,16,16);
   // Draw an opaque unchecked box even if the original off atlas is transparent.
-  c.rect(forge.contentX(59),supply+3,10,10,0x79532c);
-  c.rect(forge.contentX(60),supply+4,8,8,0xf4e8c5);
-  if(charm==5)c.img(forge.on,forge.contentX(59),supply+3);
-  forge.centerIcon(c.stoneShop.icon(17),forge.contentX(70),supply,16,16);
-  if(!forge.tabsFocused){if(focus==2)c.drawSelectionGlow(forge.contentX(fee),supply,168-fee,16);else if(focus==3)c.drawSelectionGlow(forge.contentX(58),supply,28,16);else if(focus==4)c.drawSelectionGlow(forge.contentX(40),supply,16,16);}
+  c.rect(forge.contentX(charmCheckX()),supply+3,10,10,0x79532c);
+  c.rect(forge.contentX(charmCheckX()+1),supply+4,8,8,0xf4e8c5);
+  if(charm==5)c.img(forge.on,forge.contentX(charmCheckX()),supply+3);
+  if(!forge.tabsFocused){
+   if(focus==2)c.drawSelectionGlow(forge.contentX(fee),supply,FUSION_RATE_W,16);
+   else if(focus==3)c.drawSelectionGlow(forge.contentX(charmIconX()),supply,charmCheckX()+10-charmIconX(),16);
+   else if(focus==4)c.drawSelectionGlow(forge.contentX(fusionSupplyX()),supply,16,16);
+  }
  }
 
  void drawTransfer(){
@@ -211,7 +227,12 @@ final class ForgeWorkshop {
   int slot=forge.gridIndex(x+ForgeScreen.CONTENT_OFFSET_X,y);if(slot>=0){int index=selection/pageSize()*pageSize()+slot;if(index<(forge.tab==1?FUSION_ITEMS.length:count)){selection=index;focus=0;pick();}return;}
   int direction=forge.pageDirection(x+ForgeScreen.CONTENT_OFFSET_X,y);if(direction!=0){selection=Battle.clamp(selection+direction*pageSize(),0,Math.max(0,(forge.tab==1?FUSION_ITEMS.length:count)-1));focus=0;return;}
   if(x<39||x>=170)return;
-  if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+16){if(x>=58&&x<86){focus=3;charm=charm==0?5:0;}else if(x>=40&&x<57){focus=4;forge.info=true;}else if(x>=feeX()&&x<170){focus=2;quantity();}return;}
+  if(forge.tab==1&&y>=suppliesY()&&y<suppliesY()+16){
+   if(x>=charmIconX()&&x<charmCheckX()+10){focus=3;charm=charm==0?5:0;}
+   else if(x>=fusionSupplyX()&&x<fusionSupplyX()+17){focus=4;forge.info=true;}
+   else if(x>=feeX()&&x<feeX()+FUSION_RATE_W){focus=2;quantity();}
+   return;
+  }
   else if(forge.tab==2&&y>=workTop()+36&&y<workTop()+83){if(x>=40&&x<86)reset();else if(x>=120&&x<166&&source>=0){stage=1;focus=0;}}
  }
 }
