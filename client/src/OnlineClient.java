@@ -2379,20 +2379,23 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             if (!b.pendingNext && !b.over) {
                 beginPrediction();
                 if (b.input()) {
-                    if (!frame(c.held & 15)) {
+                    long aimNow = System.currentTimeMillis();
+                    int input = c.aimFrameMask(aimNow);
+                    if (!frame(input)) {
                         b.tickVisuals();
                         if (processingSince == 0)
                             processingSince = System.currentTimeMillis();
                         return;
                     }
-                    if ((c.held & 1) != 0)
+                    if ((input & 1) != 0)
                         b.move(-1);
-                    if ((c.held & 2) != 0)
+                    if ((input & 2) != 0)
                         b.move(1);
-                    if ((c.held & 4) != 0)
+                    if ((input & 4) != 0)
                         b.adjustAngle(1);
-                    if ((c.held & 8) != 0)
+                    if ((input & 8) != 0)
                         b.adjustAngle(-1);
+                    c.aimKeys.consume(input & 12, aimNow);
                 }
                 b.tick();
             }

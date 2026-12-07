@@ -902,6 +902,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     Image aimSector;
     int aimSectorMin = -1, aimSectorMax = -1;
     int held, fireKey, pressTouch = -1, frame, shootSound, hitSound, oldWin;
+    final AimKeyRepeat aimKeys = new AimKeyRepeat();
+    int aimTurn = -1, aimActor = -1;
+    int miniDragTurn = -1, miniDragActor = -1;
+    boolean miniDragWasFree, miniMapReturning;
     boolean started, twoPlayers, resetPending;
     String toast = "";
     int toastTicks, wins, buffFlash;
@@ -1772,6 +1776,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     synchronized void suspend() {
         presentation.silence();
         running = false;
+        endMiniMap(false);
+        miniMapReturning = false;
+        clearAimInput();
         cameraHeld = held = 0;
         if (onlineBattle()) {
             if (fireKey != 0 && game.charging)
@@ -1814,6 +1821,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Called under the canvas lock: no asset reload, HP/terrain/physics mutation or
     // ACK.
     void hf39ResetPlayback() {
+        clearAimInput();
         pacer.reset();
         tribalArt.resetVisualClock();
     }
@@ -1844,6 +1852,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                         if (mode == 5 && !offlineTest && !quests.practice.active && net != null)
                             net.results.tick();
                         tickLoading();
+                        syncAimInput();
                         if (muzzleTicks > 0)
                             muzzleTicks--;
                         if (resetPending) {
@@ -1914,10 +1923,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                     game.move(-1);
                                 if ((held & 2) != 0)
                                     game.move(1);
-                                if ((held & 4) != 0)
-                                    game.adjustAngle(1);
-                                if ((held & 8) != 0)
-                                    game.adjustAngle(-1);
+                                long aimNow = System.currentTimeMillis();
+                                int aim = aimFrameMask(aimNow) & 12;
+                                if (aim != 0) {
+                                    game.adjustAngle(aim == 4 ? 1 : -1);
+                                    aimKeys.consume(aim, aimNow);
+                                }
                             }
                             game.tick();
                             quests.lab.tick();
@@ -2255,6 +2266,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
 
+        endMiniMap(false);
+        clearAimInput();
         freeCamera = cameraReturning = cameraOnPlayer = false;
         cameraHeld = 0;
         onlineGround = null;
@@ -2527,6 +2540,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         resetPending = loadingRequested = false;
         presentation.offlineSearch = 0;
         resetPowWorld();
+        endMiniMap(false);
+        clearAimInput();
         freeCamera = cameraReturning = cameraOnPlayer = false;
         cameraHeld = 0;
         onlineGround = null;
@@ -2569,6 +2584,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Camera only: do not change flight, burst timing or the shared server state.
     void resetShotCamera() {
         cameraTurn = -1;
+        miniMapReturning = false;
         shotCameraGap = shotCameraVX = shotCameraVY = 0;
         shotCameraHeld = shotCameraFlying = slowShotReturn = false;
     }
@@ -2690,7 +2706,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void followCamera() {
+        if (pressTouch == 4 && (miniDragTurn != game.turn || miniDragActor != game.active
+                || !miniMapAvailable())) endMiniMap(false);
+        if (miniMapReturning && (!battleControlsVisible() || game.busy() || game.pendingNext)) {
+            miniMapReturning = cameraReturning = false;
+        }
         if (cameraActor != game.active || cameraTurn != game.turn) {
+            miniMapReturning = false;
             slowShotReturn = shotCameraHeld || slowShotReturn;
             cameraTurn = game.turn;
             shotCameraGap = 0;
@@ -2723,7 +2745,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             cameraX = cameraApproach(cameraX, x);
             cameraY = cameraApproach(cameraY, y);
             if (cameraX == x && cameraY == y)
-                cameraReturning = false;
+                miniMapReturning = cameraReturning = false;
             return;
         }
         if (!SulanRules.stomping(game) && !SulanRules.cinematic(game)
@@ -5446,11 +5468,92 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         return from + (diff < 0 ? -step : step);
     }
 
+    // Only the direction pulse is sent to async simulation, not the physical hold.
+    void clearAimInput() {
+        aimKeys.reset();
+        held &= ~12;
+    }
+
+    void syncAimInput() {
+        if (aimTurn != game.turn || aimActor != game.active) {
+            clearAimInput();
+            aimTurn = game.turn;
+            aimActor = game.active;
+        }
+        if (mode != 1 || freeCamera || popup.opened || presentation.settings || keyBindings.opened
+                || quests.lab.itemsOpen || emotions.opened || typing.active() || net.chat.opened
+                || net.chat.roomSpeech.modal() || !battleControlsVisible())
+            clearAimInput();
+    }
+
+    void holdBattleDirection(int dir) {
+        syncAimInput();
+        if ((dir & 12) != 0) {
+            if (!battleControlsVisible() || freeCamera || mode != 1) return;
+            if ((held & dir) == 0 && (!onlineBattle() || net.asyncTurns))
+                aimKeys.press(dir, System.currentTimeMillis());
+            held = (held & 3) | dir;
+        } else held |= dir;
+    }
+
+    int aimFrameMask(long now) {
+        syncAimInput();
+        return (held & 3) | aimKeys.peek(held, now);
+    }
+
+    boolean miniMapHit(int x, int y) {
+        return x >= 249 && x < 319 && y >= 9 && y < 43;
+    }
+
+    boolean miniMapAvailable() {
+        return mode == 1 && battleControlsVisible() && !game.charging && fireKey == 0 && pressTouch != 1
+                && !popup.opened && !presentation.settings && !keyBindings.opened && !typing.active()
+                && !emotions.opened && !quests.lab.itemsOpen
+                && !quests.practice.lockBattle() && !quests.guide.opened && !quests.opened
+                && !quests.guide.tour.locked() && !net.chat.opened && !net.chat.roomSpeech.modal();
+    }
+
+    void moveMiniMap(int x, int y) {
+        int mx = Battle.clamp(x - 249, 0, 69), my = Battle.clamp(y - 9, 0, 33);
+        cameraX = Battle.clamp(mx * Battle.W / 69 - 160, 0, Battle.W - 320);
+        cameraY = Battle.clamp(my * Battle.H / 33 - viewHeight() / 2, 0, Math.max(0, Battle.H - viewHeight()));
+    }
+
+    void startMiniMap(int x, int y) {
+        if (!miniMapAvailable()) return;
+        clearAimInput();
+        if (cameraTurn != game.turn || cameraActor != game.active) followCamera();
+        miniDragWasFree = freeCamera;
+        miniDragTurn = game.turn;
+        miniDragActor = game.active;
+        freeCamera = true;
+        miniMapReturning = cameraReturning = false;
+        cameraHeld = held = 0;
+        pressTouch = 4;
+        moveMiniMap(x, y);
+        repaint();
+    }
+
+    void endMiniMap(boolean returnToPlayer) {
+        if (pressTouch != 4) return;
+        pressTouch = -1;
+        cameraHeld = 0;
+        if (returnToPlayer && miniDragTurn == game.turn && miniDragActor == game.active && battleControlsVisible()) {
+            freeCamera = miniDragWasFree;
+            miniMapReturning = cameraReturning = !freeCamera;
+            if (!freeCamera) cameraOnPlayer = true;
+        } else miniMapReturning = freeCamera = cameraReturning = false;
+        miniDragTurn = miniDragActor = -1;
+    }
+
     void toggleCamera() {
         if (game.charging && isLocalTurn()) {
             message("Thả phím bắn trước khi xem camera.");
             return;
         }
+        if (pressTouch == 4) { endMiniMap(true); return; }
+        clearAimInput();
+        miniMapReturning = false;
         freeCamera = !freeCamera;
         cameraHeld = held = fireKey = 0;
         cameraReturning = !freeCamera;
@@ -5764,7 +5867,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             }
             if (dir != 0) {
                 if (isLocalTurn())
-                    held |= dir;
+                    holdBattleDirection(dir);
                 return;
             }
             if (key == 'b' || key == 'B') {
@@ -5956,7 +6059,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         if (dir != 0) {
-            held |= dir;
+            holdBattleDirection(dir);
             return;
         }
         if (ok) {
@@ -6039,6 +6142,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (keyBindings.capture >= 0)
             return;
         key = keyBindings.map(key);
+        aimKeys.release(direction(key));
         if (freeCamera) {
             cameraHeld &= ~direction(key);
             if (mode == 1)
@@ -6278,6 +6382,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (quests.guide.opened && quests.guide.manualReplay) {
             quests.pointer(x, y);
             repaint();
+            return;
+        }
+        // The minimap overlaps the practice D shortcut at y=30..42; give its
+        // actual map area priority, never the pause/settings header above it.
+        if (mode == 1 && miniMapHit(x, y) && !quests.lab.itemsOpen && !quests.guide.opened
+                && !quests.opened && !quests.guide.tour.locked() && !presentation.settings
+                && !net.chat.opened && !net.chat.roomSpeech.modal() && !emotions.opened
+                && !quests.practice.lockBattle()) {
+            startMiniMap(x, y);
             return;
         }
         if (quests.lab.pointer(x, y))
@@ -6576,11 +6689,26 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         int direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 4 : 8);
         if (freeCamera)
             cameraHeld = direction;
-        else
-            held = direction;
+        else {
+            int old = held & 12;
+            if (old != 0 && old != direction) aimKeys.release(old);
+            held &= direction;
+            holdBattleDirection(direction);
+        }
     }
 
     protected synchronized void pointerDragged(int x, int y) {
+        if (pressTouch == 4) {
+            if (!miniMapAvailable() || miniDragTurn != game.turn || miniDragActor != game.active) {
+                endMiniMap(false);
+                return;
+            }
+            int mx = wideLayout == null ? pointerX(x, y) : x;
+            int my = wideLayout == null ? pointerY(x, y) : y;
+            moveMiniMap((mx - ox) / s, (my - oy) / s);
+            repaint();
+            return;
+        }
         if (keyBindings.opened) return;
         if (wideLayout != null && (x < 0 || y < 0 || x >= 640 || y >= 360))
             return;
@@ -6630,12 +6758,15 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             int tx = (x - ox) / s, ty = (y - oy) / s;
             if (quests.practice.allowedTouch(tx, ty))
                 touchDirection(tx, ty);
-            else
+            else {
+                aimKeys.release(held & 12);
                 held = 0;
+            }
         }
     }
 
     protected synchronized void pointerReleased(int x, int y) {
+        if (pressTouch == 4) { endMiniMap(true); repaint(); return; }
         if (keyBindings.opened) { pressTouch=-1;held=cameraHeld=fireKey=0;return; }
         if (presentation.boot < 2)
             return;
@@ -6678,6 +6809,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 activateLobby();
             return;
         }
+        aimKeys.release(held & 12);
         cameraHeld = held = 0;
         if (pressTouch == 1 && mode == 1 && (onlineBattle() || game.charging))
             releaseShot();
