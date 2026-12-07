@@ -9,7 +9,7 @@ public final class HF45BalanceAdminCheck {
   Map<String,Object> gear=Map.of("level",70,"weapon",8,"weaponRank",15,"armorRank",15,"hatRank",15,"glassesRank",15,"wingHp",0);
   var a=BalanceAdmin.actor(gear,cfg);Battle.Unit u=BalancePvpCheck.gear(70,8,15,125);ok(a.get("attack")==Battle.baseDamage(u.weapon)+u.attackBonus&&a.get("defense")==u.defense&&a.get("luck")==u.luck&&a.get("hp")==u.maxHp,"preview matches authoritative gear");
   Map<String,Object> input=new HashMap<>(Map.of("attacker",gear,"defender",gear,"extra",2,"boost",2,"triple",1,"pow",0,"pvp",1,"impactPct",100));
-  var p=BalanceAdmin.preview(input,cfg);System.out.println(Json.write(p));var h=Json.obj(p.get("hit"));ok(Json.num(h,"projectiles",0)==15,"15 hit combo");ok(Json.num(h,"normal",0)>1000,"no aggregate raw nerf");ok(Json.num(h,"remainingHp",0)>0,"equal turn guard");
+  var p=BalanceAdmin.preview(input,cfg);System.out.println(Json.write(p));var h=Json.obj(p.get("hit"));ok(Json.num(h,"projectiles",0)==15,"15 hit combo");ok(Json.num(h,"normal",0)>1000,"no aggregate raw nerf");ok(Json.num(h,"turnCap",-1)==0,"no equal-turn guard");
   input.put("pvp",0);ok(Json.num(Json.obj(BalanceAdmin.preview(input,cfg).get("hit")),"turnCap",-1)==0,"PvE no guard");
   input.put("npcMode",2);input.put("npcSettings",Map.of("stage",6,"npc",15,"difficulty",2,"party",1));var npc=BalanceAdmin.preview(input,cfg);ok(Json.num(Json.obj(npc.get("attacker")),"attack",-1)==DungeonBalance.attack(6,15,2),"PvE actual boss stats");ok(Json.num(Json.obj(npc.get("hit")),"projectiles",0)==1,"boss ordinary hit without player buffs");
   int[] draft=cfg.clone();draft[2]=2000;ok(BalanceAdmin.actor(gear,draft).get("defense")==u.defense+500,"preview uses draft");ok(BalanceSettings.values[2]==1500,"preview does not mutate active");

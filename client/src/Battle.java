@@ -679,7 +679,7 @@ final class Battle {
     }
 
     boolean input() {
-        return !(TribalRules.active(this) && tribalFx > 0) && units[active].frozen != 2 && !over && !pendingNext
+        return units[active].hp > 0 && !units[active].dead && !(TribalRules.active(this) && tribalFx > 0) && units[active].frozen != 2 && !over && !pendingNext
                 && !busy()
                 && !AntCaveRules.dying(this) && !AntCaveRules.introducing(this) && !AntCaveRules.summoning(this)
                 && (humanTurn() || botActing);
@@ -1134,8 +1134,10 @@ final class Battle {
                     if (u.god) {
                         spawn(n, n, unitCount > 6 ? 6 : unitCount);
                         u.vy = 0;
-                    } else
+                    } else {
                         u.hp = 0;
+                        markFallen(u);
+                    }
                 }
             } else
                 u.vy = 0;
@@ -1232,7 +1234,7 @@ final class Battle {
         check();
         if (over || ending() || pendingNext || TribalRules.active(this) && tribalFx > 0 || AntCaveRules.dying(this))
             return;
-        if (TribalRules.active(this) && units[active].hp <= 0) {
+        if ((dungeonStage == 0 && !laboratory || TribalRules.active(this)) && units[active].hp <= 0) {
             next();
             return;
         }
@@ -1514,7 +1516,7 @@ final class Battle {
                     damage = SulanRules.damage(this, b, i, damage);
                 if (u.god)
                     damage = 0;
-                if (lightBotDamage(b.owner, i))
+                if (damage > 0 && lightBotDamage(b.owner, i))
                     damage = Math.min(60, Math.max(1, damage / 10));
                 if (u.freezeTurns > 0) {
                     u.freezeTurns = u.frozen = 0;
@@ -1532,6 +1534,7 @@ final class Battle {
                 int hpBefore = u.hp;
                 int received = Math.min(u.hp, damage);
                 u.hp = Math.max(0, u.hp - damage);
+                markFallen(u);
                 if (SulanRules.active(this))
                     SulanRules.hit(this, i, received);
                 if (u.hp > 0 && u.npc >= 4) {
@@ -1582,11 +1585,19 @@ final class Battle {
         return false;
     }
 
+    void markFallen(Unit u) {
+        if (u.hp > 0 || u.dead || u.maxHp <= 0 || (TribalRules.active(this) && u.npc > 0)) return;
+        u.hp = 0;
+        u.dead = true;
+        u.deathX = clamp(u.x, 12, W - 12);
+        u.deathY = clamp(u.y, 40, H - 4);
+    }
+
     void check() {
         if (laboratory)
             return;
         for (int i = 0; i < unitCount; i++)
-            if (units[i].god)
+            if (units[i].god && units[i].hp > 0 && !units[i].dead)
                 units[i].hp = units[i].maxHp;
         if (over || ending())
             return;
@@ -1670,7 +1681,7 @@ final class Battle {
         else
             do {
                 next = (next + 1) % unitCount;
-            } while (units[next].hp <= 0);
+            } while (units[next].hp <= 0 || units[next].dead);
         beginTurn(next);
     }
 
@@ -1850,6 +1861,7 @@ final class Battle {
                     BattleProps.guard(enemy, hit);
                     hit = AngelRules.absorb(enemy, hit);
                     enemy.hp = Math.max(0, enemy.hp - hit);
+                    markFallen(enemy);
                     showDamage(enemy, hit, special);
                     if (combatObserver != null)
                         combatObserver.strike(active, target, Math.min(hpBefore, hit), special, hpBefore);
@@ -1911,7 +1923,8 @@ final class Battle {
                 BattleProps.guard(enemy, hit);
                 hit = AngelRules.absorb(enemy, hit);
                 int hpBefore = enemy.hp;
-                enemy.hp -= hit;
+                enemy.hp = Math.max(0, enemy.hp - hit);
+                markFallen(enemy);
                 showDamage(enemy, hit, special);
                 damage[i] += hit;
                 if (combatObserver != null)

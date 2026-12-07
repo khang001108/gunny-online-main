@@ -87,8 +87,9 @@ final class OnlineChunks {
             if(!sceneReceived){net.predicting=false;net.c.game.pendingNext=false;net.c.powShotPending=false;net.c.powCutinTicks=0;}
             sceneReceived=true;
         }
-        // HF38: do not simulate Sulan projectiles using incomplete client snapshots.
-        if(SulanRules.active(net.c.game)&&(segment.kind==2||segment.kind==3||segment.kind==4||segment.kind==SULAN_SCENE_CHUNK)){
+        // Every modern shot uses authoritative frames, including the firing client.
+        // Keep local prediction only for aim/charge/input segments.
+        if(segment.kind==2||segment.kind==3||segment.kind==4||segment.kind==SULAN_SCENE_CHUNK){
             if(!hf38ServerAction){
                 net.predicting=false;net.c.game.pendingNext=false;
                 net.c.powShotPending=false;net.c.powCutinTicks=0;net.c.game.trailCount=0;

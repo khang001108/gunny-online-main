@@ -174,7 +174,7 @@ final class Battle {
     boolean ending(){return !over&&winner>=0;}
     void finishMatch(int side){if(over||ending())return;if(combatObserver!=null)combatObserver.endTurn();finishPower();winner=side;charging=pendingNext=false;settle=RESULT_DELAY_TICKS;}
     boolean busy(){return ballCount>0||bursts>0||settle>0||ending()||dungeonStage==2&&AntCaveRules.dying(this);}
-    boolean input(){return !(TribalRules.active(this)&&tribalFx>0)&&units[active].frozen!=2&&!over&&!pendingNext&&!busy()
+    boolean input(){return units[active].hp>0&&!units[active].dead&&!(TribalRules.active(this)&&tribalFx>0)&&units[active].frozen!=2&&!over&&!pendingNext&&!busy()
             &&!AntCaveRules.dying(this)&&!AntCaveRules.introducing(this)&&!AntCaveRules.summoning(this)
             &&(humanTurn()||botActing);}
     static int clamp(int value,int low,int high){return Math.max(low,Math.min(high,value));}
@@ -290,7 +290,7 @@ final class Battle {
             Unit u=units[n];if(u.hp<=0||TribalRules.active(this)&&TribalRules.perched(this,u))continue;
             if(!ground.solid(u.x-2,u.y+1)&&!ground.solid(u.x+2,u.y+1)){
                 u.vy+=44;int dy=Math.max(1,u.vy/256),surface=ground.surface(u.x,u.y+1);
-                u.y=Math.min(surface,u.y+dy);if(u.y==surface)u.vy=0;if(u.y>H+20){if(u.god){spawn(n,n,unitCount>6?6:unitCount);u.vy=0;}else u.hp=0;}
+                u.y=Math.min(surface,u.y+dy);if(u.y==surface)u.vy=0;if(u.y>H+20){if(u.god){spawn(n,n,unitCount>6?6:unitCount);u.vy=0;}else {u.hp=0;markFallen(u);}}
             }else u.vy=0;
             refreshAim(u);
         }
@@ -312,7 +312,7 @@ final class Battle {
         if(wasBusy)check();
         if(settle>0){if(--settle==0){check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(!SulanRules.npcTurn(this)){next();return;}}if(!SulanRules.npcTurn(this))return;}
         if(busy()){if(SulanRules.npcTurn(this))SulanRules.tickAI(this);return;}check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;
-        if(TribalRules.active(this)&&units[active].hp<=0){next();return;}
+        if((dungeonStage==0||TribalRules.active(this))&&units[active].hp<=0){next();return;}
         if(dungeonStage>0&&!TribalRules.active(this)&&units[active].hp<=0&&units[active].npc>0){
             int peer=AntCaveRules.firstAnt(this,units[active].npc);
             if(peer<0){next();return;}
@@ -404,10 +404,10 @@ final class Battle {
                 damage=CombatBalance.damage(this,b.owner,i,damage,b.x,b.y,b.age,b.launchSerial,b.pierce);
                 if(SulanRules.active(this))damage=SulanRules.damage(this,b,i,damage);
                 if(u.god)damage=0;
-                if(lightBotDamage(b.owner,i))damage=Math.min(60,Math.max(1,damage/10));
+                if(damage>0&&lightBotDamage(b.owner,i))damage=Math.min(60,Math.max(1,damage/10));
                 if(u.freezeTurns>0){u.freezeTurns=u.frozen=0;damage=damage/2;}
                 damage=CombatBalance.limitTurnDamage(this,b.owner,i,damage);BattleProps.guard(u,damage);damage=AngelRules.absorb(u,damage);
-                int hpBefore=u.hp;int received=Math.min(u.hp,damage);u.hp=Math.max(0,u.hp-damage);
+                int hpBefore=u.hp;int received=Math.min(u.hp,damage);u.hp=Math.max(0,u.hp-damage);markFallen(u);
                 if(SulanRules.active(this))SulanRules.hit(this,i,received);
                 if(u.hp>0&&u.npc>=4){u.flashTicks=24;u.lastBuff=0;}
                 if(u.hp>0&&u.npc==3){botPhase=AntCaveRules.QUEEN_HIT;u.flashTicks=24;}
@@ -432,8 +432,9 @@ final class Battle {
         }
         return false;
     }
+    void markFallen(Unit u){if(u.hp>0||u.dead||u.maxHp<=0||TribalRules.active(this)&&u.npc>0)return;u.hp=0;u.dead=true;u.deathX=clamp(u.x,12,W-12);u.deathY=clamp(u.y,40,H-4);}
     void check(){
-        for(int i=0;i<unitCount;i++)if(units[i].god)units[i].hp=units[i].maxHp;
+        for(int i=0;i<unitCount;i++)if(units[i].god&&units[i].hp>0&&!units[i].dead)units[i].hp=units[i].maxHp;
         if(over||ending())return;
         if(TribalRules.active(this)){TribalRules.check(this);return;}
         boolean left=false,right=false;
@@ -447,7 +448,7 @@ final class Battle {
         if(!left||!right)finishMatch(!left?(!right?2:1):0);
     }
     void finishPower(){Unit u=units[active];if(u.pendingPower>=0){u.lastPower=u.pendingPower;u.pendingPower=-1;}}
-    void next(){check();if(over||ending()||busy()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(combatObserver!=null)combatObserver.endTurn();finishPower();if(deferNext){pendingNext=true;charging=false;return;}Unit previous=units[active];if(previous.invisible>0)previous.invisible--;if(previous.frozen==2){previous.freezeTurns=Math.max(0,previous.freezeTurns-1);previous.frozen=previous.freezeTurns>0?1:0;}int next=active;if(TribalRules.active(this))next=TribalRules.nextActor(this,active);else if(dungeonStage>0)next=AntCaveRules.nextActor(this,active);else do{next=(next+1)%unitCount;}while(units[next].hp<=0);beginTurn(next);}
+    void next(){check();if(over||ending()||busy()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(combatObserver!=null)combatObserver.endTurn();finishPower();if(deferNext){pendingNext=true;charging=false;return;}Unit previous=units[active];if(previous.invisible>0)previous.invisible--;if(previous.frozen==2){previous.freezeTurns=Math.max(0,previous.freezeTurns-1);previous.frozen=previous.freezeTurns>0?1:0;}int next=active;if(TribalRules.active(this))next=TribalRules.nextActor(this,active);else if(dungeonStage>0)next=AntCaveRules.nextActor(this,active);else do{next=(next+1)%unitCount;}while(units[next].hp<=0||units[next].dead);beginTurn(next);}
     void beginTurn(int actor){
         AngelRules.turn(this,actor);BattleProps.turn(this,actor);
         active=actor;turn++;if(combatObserver!=null)combatObserver.turn(actor);for(int i=0;i<pvpTurnDamage.length;i++)pvpTurnDamage[i]=0;
@@ -512,7 +513,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(u.weapon)+u.attackBonus),target=enemyOf(active);
                 boolean special=CombatBalance.special(this,active,target,raw,enemy.x,enemy.y,0);
                 int hit=CombatBalance.damage(this,active,target,raw,enemy.x,enemy.y,0);
-                int hpBefore=enemy.hp;BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);enemy.hp=Math.max(0,enemy.hp-hit);
+                int hpBefore=enemy.hp;BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);enemy.hp=Math.max(0,enemy.hp-hit);markFallen(enemy);
                 showDamage(enemy,hit,special);
                 if(combatObserver!=null)combatObserver.strike(active,target,Math.min(hpBefore,hit),special,hpBefore);
                 damage[active]+=hit;
@@ -547,7 +548,7 @@ final class Battle {
                 int raw=Math.max(1,baseDamage(ant.weapon)+ant.attackBonus);
                 boolean special=CombatBalance.special(this,i,target,raw,enemy.x,enemy.y,0);
                 int hit=Math.min(enemy.hp,CombatBalance.damage(this,i,target,raw,enemy.x,enemy.y,0));
-                BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);int hpBefore=enemy.hp;enemy.hp-=hit;showDamage(enemy,hit,special);damage[i]+=hit;
+                BattleProps.guard(enemy,hit);hit=AngelRules.absorb(enemy,hit);int hpBefore=enemy.hp;enemy.hp=Math.max(0,enemy.hp-hit);markFallen(enemy);showDamage(enemy,hit,special);damage[i]+=hit;
                 if(combatObserver!=null)combatObserver.strike(i,target,hit,special,hpBefore);
                 if(enemy.hp==0)kills[i]++;
             }

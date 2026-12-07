@@ -21,14 +21,8 @@ final class CombatBalance {
  // Only actual critical hits are red; passive penetration must not flash as a critical.
  static boolean special(Battle b,int owner,int target,int raw,int x,int y,int age){return special(b,owner,target,raw,x,y,age,-1);}
  static boolean special(Battle b,int owner,int target,int raw,int x,int y,int age,int serial){return raw>0&&roll(b,owner,target,x,y,age,serial)<critChance(attackLuck(b,owner,target));}
- // A comparable opponent at full HP gets a chance to respond. Stronger gear/level can still one-shot weaker opponents.
- static int limitTurnDamage(Battle b,int owner,int target,int value){
-  if(BalanceSettings.values[13]>=100||value<=0||b.dungeonStage!=0||b.ally(owner,target))return value;
-  Battle.Unit a=b.units[owner],v=b.units[target];if(!a.statsEnabled||!v.statsEnabled)return value;
-  int attackA=Battle.baseDamage(a.weapon)+a.attackBonus,attackV=Battle.baseDamage(v.weapon)+v.attackBonus;
-  if(Progression.level(a.experience)>Progression.level(v.experience)+5||attackA*100>Math.max(1,attackV)*125||a.maxHp*100>v.maxHp*125)return value;
-  int allowed=Math.max(0,v.maxHp*BalanceSettings.values[13]/100-b.pvpTurnDamage[target]);int hit=Math.min(value,allowed);b.pvpTurnDamage[target]+=Math.min(v.hp,hit);return hit;
- }
+ // No per-turn PvP damage cap. Keep this method for source compatibility.
+ static int limitTurnDamage(Battle b,int owner,int target,int value){return value;}
  static int firstWeight(Battle.Unit u){return u.hp>0?Math.max(0,u.luck)+1:0;}
  static int firstActor(Battle b){int total=0;for(int i=0;i<b.unitCount;i++)total+=firstWeight(b.units[i]);if(total<=0)return 0;int roll=b.rand(total);for(int i=0;i<b.unitCount;i++){roll-=firstWeight(b.units[i]);if(roll<0)return i;}return 0;}
 }

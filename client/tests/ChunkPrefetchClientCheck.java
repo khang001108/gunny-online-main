@@ -61,13 +61,26 @@ public final class ChunkPrefetchClientCheck {
    boolean gapRejected=false;
    try{net.chunks.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(packets[1])),true,turn);}catch(java.io.IOException expected){gapRejected=true;}
    check((gapRejected||net.chunks.recovering)&&net.chunks.received==-1,"Out-of-order segment is never acknowledged");
-   // Local player reconciles nonterminal snapshots without entering the display buffer.
+   // Local aim is predicted, but actual shot chunks must be played from the server.
    net.chunks.reset();net.chunks.recovering=false;net.predicting=true;net.predictedTurn=turn;net.myActor=c.game.active;net.controls[c.game.active]=true;
    c.game.pendingNext=c.game.over=false;
-   for(int i=0;i<count;i++)net.chunks.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(packets[i])),true,turn);
-   check(net.chunks.frames==null&&net.chunks.queued.isEmpty()&&net.chunks.ownPending,"P1 bypasses remote buffering while local shot is running");
-   c.game.pendingNext=true;net.chunks.finish();
-   check(!net.chunks.ownPending&&net.chunks.completed==count-1,"P1 reconciles only when local shot finishes");
+   boolean hasShot=false;
+   for(byte[] packet:packets){int k=packet.length>9?packet[9]&255:0;if(k==2||k==3||k==4||k==5)hasShot=true;}
+   if(hasShot){
+    int index=0,steps=0;boolean authoritative=false;
+    while(index<count||net.chunks.frames!=null){
+     if(++steps>10000)throw new AssertionError("Local authoritative playback stalled");
+     if(index<count&&net.chunks.cached()>=-1)net.chunks.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(packets[index++])),true,turn);
+     if(!authoritative&&net.chunks.hf38ServerAction){authoritative=true;check(!net.predicting,"Shot prediction disabled");}
+     if(net.chunks.frames!=null){net.chunks.waitingSince=System.currentTimeMillis()-5000;net.animate();}
+    }
+    check(authoritative&&!net.chunks.ownPending&&net.chunks.completed==count-1,"P1 plays authoritative shot frames through terminal state");
+   }else{
+    for(int i=0;i<count;i++)net.chunks.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(packets[i])),true,turn);
+    check(net.chunks.frames==null&&net.chunks.queued.isEmpty()&&net.chunks.ownPending,"P1 still predicts aim-only segments");
+    c.game.pendingNext=true;net.chunks.finish();
+    check(!net.chunks.ownPending&&net.chunks.completed==count-1,"P1 reconciles aim-only turn");
+   }
    if(mode.equals("walk"))check(maxX>minX,"Remote walking remains continuous with simulated packet delay");
    else{check(visible>0,"Projectile is visible during remote playback");check(explosions>0,"Remote playback includes impact explosion");}
    check(net.revision==input.readInt(),"Playback applies exactly the server terrain impacts");

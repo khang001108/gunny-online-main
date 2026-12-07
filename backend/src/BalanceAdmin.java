@@ -28,7 +28,7 @@ final class BalanceAdmin {
   if(!pvp&&input.containsKey("npcMode")){int mode=number(input,"npcMode",0,2);if(mode!=0){Map<String,Integer> npc=npc(Json.obj(input.get("npcSettings")));if(mode==1){b=npc;}else{a=npc;extra=boost=0;triple=pow=false;}}}
   int distance=number(input,"impactPct",35,100),count=(1+extra)*(triple?3:1),raw=CombatBalance.projectileDamage(a.get("attack"),boost,triple,extra,pow,pvp)*distance/100;
   int normal=CombatBalance.mitigate(raw,b.get("defense"),a.get("luck"),cfg),crit=normal*150/100,chance=CombatBalance.critChance(a.get("luck"),cfg);
-  boolean equal=pvp&&cfg[13]<100&&a.get("level")<=b.get("level")+5&&a.get("attack")*100<=b.get("attack")*125&&a.get("hp")*100<=b.get("hp")*125;
+  boolean equal=false; // Per-turn damage cap removed; retain response field for old admin UI.
   int cap=equal?b.get("hp")*cfg[13]/100:Integer.MAX_VALUE;int low=Math.min(cap,normal*count),high=Math.min(cap,crit*count),mean=Math.min(cap,(int)((long)count*(normal*10000L+(crit-normal)*(long)chance)/10000));
   return Map.of("attacker",a,"defender",b,"hit",Map.ofEntries(Map.entry("projectiles",count),Map.entry("raw",raw),Map.entry("normal",normal),Map.entry("critical",crit),Map.entry("critBasisPoints",chance),Map.entry("penetrationPct",CombatBalance.penetration(a.get("luck"),cfg)),Map.entry("minTotal",low),Map.entry("maxTotal",high),Map.entry("estimateTotal",mean),Map.entry("remainingHp",Math.max(0,b.get("hp")-mean)),Map.entry("turnCap",equal?cap:0)));
  }

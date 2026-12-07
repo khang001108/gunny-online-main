@@ -354,11 +354,10 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             else if (kind == 2) {
                 Battle.Unit u = b.units[b.active];
                 arg = -(1 + u.angle * 128 + u.power);
-                if (SulanRules.active(b) && chunksCap) {
+                if (chunksCap && !liveCap) {
                     if (!b.charging)
                         return;
-                    // HF38: aim/charge are predicted; flight/POW/transform are server playback
-                    // only.
+                    // Aim/charge remain responsive; authoritative shot frames apply every HP change.
                     b.charging = false;
                     b.pendingNext = true;
                     resolutionSeen = false;
