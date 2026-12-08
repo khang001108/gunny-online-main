@@ -1,41 +1,36 @@
-# E6 PAK — kiểm tra ngày 08/12/2026
+# E6 PAK v2 — sửa tốc độ cho máy thật, 08/12/2026
 
-Nguồn: E6 7.9.23 hiện hành; SHA-256 JAR nguồn `080707cb46131b54ed462821f5dca902089b8f5bc4b059ed59718ccccd3004e4`. Không sửa bộ cài chuẩn, mã nguồn client thường hoặc backend. Bản thử có tên MIDlet khác và cùng GameRelease/giao thức.
+Bản sửa tiếp theo phản hồi E6 thật chạy 8–10 FPS và chuyển cảnh chậm. Đây là bản cài song song **Gunny Java E6 PAK**, cùng game 7.9.23. Không sửa backend, gameplay, giao thức, độ phân giải, màu, kích thước hay bỏ hiệu ứng.
 
-## Đóng gói
+## Các thay đổi cụ thể
 
-| Mục | Kết quả |
-| --- | ---: |
-| JAR thường | 163.971.383 byte (156,38 MiB) |
-| JAR thử PAK | khoảng 962 nghìn byte (0,92 MiB), giảm 99,41% |
-| Tài nguyên ngoài JAR | 3.313 |
-| Tài nguyên bootstrap giữ trong JAR | 17 |
-| PAK chia nhóm | 56, tối đa 3 MiB/shard |
-| Tổng dữ liệu PAK | 158.078.233 byte |
-| Chỉ mục | 109.435 byte |
-| Atlas vũ khí/cánh giữ nguyên cấu trúc | 92 tài nguyên PNG/DAT |
-| Giảm dung lượng PNG độc nhất | 5.664.579 byte, chỉ nhận RGBA giống tuyệt đối |
+- UI thường dùng nằm lại trong JAR: 305 tài nguyên, khoảng 4 MiB dữ liệu chưa nén. JAR khoảng 4,85 MiB; không ép dưới 1 MiB nếu làm thẻ nhớ phải đọc liên tục.
+- 3.025 tài nguyên ngoài JAR, chia 313 PAK theo map/trang bị. Shard mục tiêu 512 KiB; tài nguyên lớn đứng riêng và bắt đầu ở offset 0. Bỏ shard trùng hoàn toàn.
+- Bộ đọc giữ tối đa 4 con trỏ nhàn rỗi, buffer 16 KiB/con trỏ. Hai luồng audio/game thuê con trỏ riêng. Tiến trong stream hoặc quay lại phần còn trong buffer không mở lại file; ra khỏi buffer về phía trước mới skip, lùi xa mới mở lại stream.
+- CRC dùng bảng tra 256 mục. Không còn vòng lặp 8 bit cho mỗi byte. Ordinary Play chỉ liệt kê thư mục một lần; kiểm dung lượng khi mở PAK và CRC khi đọc từng tài nguyên. SHA-256 vẫn bắt buộc với file mới tải; nút Kiểm tra lại quét/sửa toàn bộ file, kể cả hỏng cùng dung lượng.
+- Không đẩy hàng trăm cập nhật Form vào hàng đợi giao diện khi kiểm danh sách PAK.
+- Cache ảnh 1 MiB, cache ô ảnh/glyph bất biến 1 MiB. Ảnh bị cắt/đảo một lần, các khung sau dùng drawImage; ảnh mutable luôn vẽ trực tiếp. Cache dùng lookup 4 ô, không quét 256 ô cho mỗi ký tự.
+- Cache tư thế trên nền dốc 384 KiB: giữ đúng kết quả phép xoay gốc, bỏ phần viền hoàn toàn trong suốt, lưu lại điểm neo vật lý. Các frame đi bộ lặp lại không phải chạy lại vòng xoay pixel. Không lượng tử hóa góc hoặc giảm frame animation.
+- Chế độ hiện FPS có thêm U/P cả offline: thời gian cập nhật/vẽ, giúp phân biệt nghẽn CPU vẽ với đọc file trên E6.
 
-JAR nhỏ hơn chủ yếu do dữ liệu chuyển ra ngoài. Tổng dữ liệu cần chép vẫn khoảng 152 MiB trước nén ZIP. Không đánh đồng giảm JAR với giảm 99% RAM hoặc tổng dung lượng.
+## Kiểm chứng
 
-## Thực thi trên giả lập
+Giao diện chọn folder: `PakFolderPickerCheck` đạt **46 kiểm tra** trên Form/List MIDP và filesystem JSR75 thật. Kiểm nút chọn thư mục, duyệt ổ/đi vào folder/lên cấp, chỉ hiện thư mục, tên có dấu/khoảng trắng, lưu và nạp lại cấu hình, hủy không đổi lựa chọn, thư mục không tồn tại và bỏ kết quả bất đồng bộ đến muộn sau khi hủy. `cold` vẫn đạt **174 kiểm tra** ở heap 32 MiB sau thay đổi UI. Bản UI này dùng nguyên dữ liệu PAK v2.
 
-Dùng MicroEmulator thật + extension JSR75 chính thức; đọc file ngoài JAR qua `Connector.open(file://...)`. Client biên dịch CLDC1.1/MIDP2 bằng ECJ + preverify ProGuard, không đóng gói API giả lập vào JAR.
+Nguồn gốc JAR thường SHA-256: `080707cb46131b54ed462821f5dca902089b8f5bc4b059ed59718ccccd3004e4`. Bộ cài thường được giữ nguyên.
 
-- **PakRuntimeCheck full: 9.279 kiểm tra đạt.** Đọc/kiểm CRC toàn bộ 3.313 tài nguyên. DAT/MP3 giữ byte gốc; PNG sau nén được so kích thước và RGBA bằng bộ giải mã MIDP của giả lập. Kiểm SHA-256 với 10 vector chunk/padding, chỉ mục hỏng, giới hạn tên file, LRU và đóng stream.
-- Intro, tạo nhân vật, đại sảnh, phòng luyện tập, trận trên map 0/40/12 và 20 lần resume chạy được. Mỗi map có 100 khung hình sau nạp: **0 lần mở PAK mới**. Không can thiệp vị trí spawn/đạn/chỉ số.
-- **PakDownloadCheck: 21 kiểm tra đạt** với HTTP cục bộ và filesystem JSR75 thật: tải lần đầu, không tải lại shard không đổi, sai SHA-256, file thiếu/thừa byte, catalog HTTP404, hỏng file cùng dung lượng, sửa lại, hủy tải, giữ catalog cũ và chỉ kích hoạt bộ hoàn chỉnh.
-- **PakRuntimeCheck cold: 173 kiểm tra đạt ở heap 32 MiB.** RAM JVM dùng khoảng 10,42 MiB ở màn hình đầu, 18,13 MiB khi đã tạo nhân vật/vào đại sảnh. Giới hạn cache là 512 KiB; chỉ mục có chi phí RAM riêng.
-- Ba trận được kiểm ở heap 96 MiB; RAM dùng cao nhất khoảng 66,85 MiB trong bài kiểm tra, trở về khoảng 22,11 MiB sau khi rời trận. Các số này gồm giả lập/JVM, không phải RAM đo trên Nokia. Bản đồ và terrain đang hoạt động vẫn chiếm RAM lớn.
-- **PakAudioMemoryCheck:** bài menu 773.956 byte; đường đọc cũ giữ gần 970 KiB thêm trong phép đo này, đường streaming không giữ nguyên bài (thay đổi heap nhỏ, chịu nhiễu GC). Rewind đầu bài và mark/reset giữa bài khớp byte, không rò FileConnection. Chưa kết luận RAM nội bộ hoặc khả năng phát MP3 của codec Nokia thật.
-- 191/200 class cũ giữ nguyên bytecode, gồm Battle và GameRelease; các class thay đổi là điểm nối đọc tài nguyên, bootstrap, audio và metadata dòng của hai inner class PhoneCanvas. Backend không đổi.
+Các bài kiểm tra dùng MicroEmulator và JSR75 thật, không giả lập asset bằng byte array trong JAR. Kết quả cuối được chạy với JAR đã ECJ compile + ProGuard CLDC preverify:
 
-## Giới hạn đã biết
+- `device`: so pixel của crop/alpha/clip và cả 8 transform với drawRegion trực tiếp; kiểm mutable image không bị cache sai; kiểm ngân sách cache. Đọc 512 KiB từng byte chỉ gọi đọc file native 32 lần. 40 lần đổi tài nguyên cùng PAK không mở thêm FileConnection. Hai con trỏ nhạc/game và mark/reset không làm lệch nhau. 200 lần vẽ cùng ô chỉ cắt 1 lần.
+- `full`: kiểm mọi tài nguyên trong chỉ mục; DAT/MP3 khớp byte gốc, PNG đổi encoding được so RGBA bằng decoder MIDP. Mở intro, tạo nhân vật, sảnh, NPC/luyện tập, trận map 0/40/12 và 20 lần resume. 100 khung hình đã nóng mỗi map không yêu cầu đọc tài nguyên mới.
+- Kiểm tư thế dốc: 2 hướng, 4 độ dốc, 9 frame; ảnh cache khớp pixel và điểm neo với đường vẽ cũ. 90 lần vẽ 9 tư thế đi bộ chỉ tính xoay 9 lần.
+- `download`: HTTP cục bộ + JSR75 kiểm tải thiếu/thừa byte/sai hash, cancel, catalog404, sửa file hỏng và giữ bộ cũ khi cập nhật lỗi.
+- `cold`: mở tới sảnh ở heap JVM 32 MiB; không hash-scan toàn bộ PAK lúc Play. Trận được kiểm ở heap 96 MiB. Các ngân sách cache không phải giới hạn tổng RAM; terrain/map đang dùng vẫn chiếm bộ nhớ lớn.
 
-- Chưa thử trên Nokia E6 thật. Giả lập mở được không chứng minh thiết bị thật hết OOM hoặc không hỏi quyền đọc file.
-- Chưa công bố tăng FPS so với bản thường. Mục tiêu xác nhận ở bản này là không có đọc PAK/mạng trong các khung hình trận đã kiểm; số FPS cần so trên cùng máy/cảnh. PAK không thay đổi renderer.
-- Auto download đã chạy qua HTTP thử cục bộ; chưa đưa `publish/` lên máy chủ thật, chưa gắn URL mặc định, chưa kiểm tra TLS/codec của máy Nokia. Cập nhật cần được quản trị viên cung cấp ở một URL tĩnh.
-- JSR75 không có seek-read theo offset; chia shard giới hạn lượng skip. Không nạp nguyên PAK để giả lập seek.
-- PNGQuant bị ràng buộc pixel: ảnh không đạt bị loại; OxiPNG dùng nén lossless. Không ghép bản đồ/trang phục thành atlas lớn. Giữ các atlas đang hoạt động để tránh tăng RAM.
+Các giá trị đo trên JVM chỉ kiểm được regression, không phải tốc độ CPU/codec/file system của E6. **Chưa đo được FPS sau sửa trên Nokia thật. Không tuyên bố đã tăng từ 8–10 lên một mức FPS cụ thể.** Bộ ZIP này cần được chạy lại trên E6 người dùng đang có để xác nhận tốc độ thực tế.
 
-Lệnh chạy lại ở `README.md`. Báo cáo build đầy đủ cùng SHA-256 tài nguyên nguồn ở `build-report.json`.
+## Cài bản sửa
+
+Cần **JAR và trọn thư mục GunnyE6PAK v2 cùng ZIP**; chỉ thay JAR rồi giữ PAK v1 sẽ không tương thích. Giữ cùng tên app để cập nhật bộ thử, không cần xóa profile. Nút Kiểm tra lại cố ý chậm vì đọc SHA toàn bộ bộ dữ liệu; không dùng nó cho mỗi lần mở game bình thường.
+
+Auto update có sẵn nhưng chưa được đưa dữ liệu lên máy chủ. Công cụ build và source đều ở client/pak và client/build_pak.py; output chỉ là bộ sinh ra. Tham khảo README/HUONG-DAN và build-report.json trong ZIP.

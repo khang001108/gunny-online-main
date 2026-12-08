@@ -32,13 +32,16 @@ final class PakInstaller {
  }
  PakCatalog ensure(byte[] data,boolean force)throws IOException{
   PakCatalog c=PakCatalog.parse(data);String id=PakHash.hex(PakHash.digest(data));byte[] mark=PakSettings.get("gpak-verified");String expected=dir+id;boolean verified=!force&&mark!=null&&new String(mark,"UTF-8").equals(expected);
-  for(int p=0;p<c.packs.length;p++){say("Kiểm tra PAK "+(p+1)+"/"+c.packs.length);boolean valid=PakFiles.size(dir+c.packs[p])==c.sizes[p];if(valid&&!verified)valid=PakHash.equal(PakFiles.hash(dir+c.packs[p]),c.hashes[p]);if(!valid)download(c,p);}
+  // Ordinary startup lists files once; length and CRC are checked when each shard/resource is opened.
+  // Do not SHA-scan ~150 MiB on an ARM phone before showing the first game screen.
+  java.util.Hashtable inventory=null;if(!force)try{inventory=PakFiles.inventory(dir);}catch(IOException unsupported){}
+  for(int p=0;p<c.packs.length;p++){say("Kiểm tra PAK "+(p+1)+"/"+c.packs.length);boolean valid=inventory!=null?inventory.containsKey(c.packs[p]):PakFiles.size(dir+c.packs[p])==c.sizes[p];if(valid&&force)valid=PakHash.equal(PakFiles.hash(dir+c.packs[p]),c.hashes[p]);if(!valid)download(c,p);}
   check();String name=id+".gpi";if(PakFiles.size(dir+name)!=data.length)PakFiles.write(dir+name,data);else if(!PakHash.equal(PakHash.digest(PakFiles.read(dir+name,PakCatalog.MAX_CATALOG)),PakHash.digest(data)))PakFiles.write(dir+name,data);
   // RecordStore.setRecord is the commit point; immutable previous release files are retained.
-  PakSettings.put("gpak-active",PakSettings.strings(dir,name,false));PakSettings.put("gpak-verified",expected.getBytes("UTF-8"));return c;
+  PakSettings.put("gpak-active",PakSettings.strings(dir,name,false));PakSettings.put("gpak-verified",(force||verified?expected:expected+":crc-on-read").getBytes("UTF-8"));return c;
  }
  PakCatalog install(boolean update,boolean force)throws IOException{
-  PakFiles.mkdir(dir);final PakInstaller self=this;finished=false;touched=System.currentTimeMillis();Thread watchdog=new Thread(new Runnable(){public void run(){while(!self.finished&&!self.cancelled){try{Thread.sleep(500);}catch(Exception ignored){}if(self.network!=null&&System.currentTimeMillis()-self.touched>30000){self.cancel();break;}}}});watchdog.start();
+  PakReaders.clear();PakFiles.mkdir(dir);final PakInstaller self=this;finished=false;touched=System.currentTimeMillis();Thread watchdog=new Thread(new Runnable(){public void run(){while(!self.finished&&!self.cancelled){try{Thread.sleep(500);}catch(Exception ignored){}if(self.network!=null&&System.currentTimeMillis()-self.touched>30000){self.cancel();break;}}}});watchdog.start();
   try{
    byte[] old=current();if(update&&url.length()>0){try{byte[] next=remote();return ensure(next,force);}catch(IOException failed){check();say("Chưa cập nhật được; kiểm tra bộ đang có...");}}
    return ensure(old,force);
