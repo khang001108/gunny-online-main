@@ -36,9 +36,15 @@ public final class GunnyMIDlet extends MIDlet {
             }
             Display.getDisplay(this).setCurrent(game);game.start();
         }catch(Throwable ex){
-            Alert alert=new Alert("Gunny Java","Không mở được game: "+ex.toString()+". Hãy dùng đúng bản cho màn hình máy.",null,AlertType.ERROR);
+            if(game!=null){try{game.stop();}catch(Throwable ignored){}game=null;}
+            System.gc();
+            Alert alert=new Alert("Gunny Java",startupMessage(ex),null,AlertType.ERROR);
             alert.setTimeout(Alert.FOREVER);Display.getDisplay(this).setCurrent(alert);
         }
+    }
+    static String startupMessage(Throwable error){
+        if(error instanceof OutOfMemoryError)return "Không đủ bộ nhớ RAM để mở game (OutOfMemoryError). Đóng ứng dụng khác hoặc khởi động lại máy rồi thử lại.";
+        return "Không mở được game: "+error.toString()+". Hãy thử mở lại hoặc cài lại đúng bộ cài.";
     }
     protected void pauseApp(){if(game!=null)game.suspend();}
     protected void destroyApp(boolean unconditional){if(game!=null)game.stop();}

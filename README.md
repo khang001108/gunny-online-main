@@ -2,6 +2,8 @@
 
 Repo hiện tại chứa backend, client Java ME và bộ cài E72/E6 cùng phiên bản.
 
+Sửa khởi động E72 thiếu RAM: hoãn nạp HUD/đạn/vệt đạn tới Loading, nạp ảnh màn hình khi cần, giải phóng cache trận khi rời trận và báo đúng lỗi RAM. `ColdStartMemoryCheck` vượt qua mở game → intro → tạo nhân vật → đại sảnh → đăng nhập và 20 lần resume ở heap giả lập 8 MiB; chưa xác nhận trên Nokia thật của người báo. Giữ nguyên tài nguyên đồ họa, dữ liệu người chơi và giao thức HF81; không cần SQL. Chi tiết: [bộ nhớ khởi động](docs/STARTUP-MEMORY-E72.md).
+
 7.9.23 / HF81: máy bay, đạn băng, Nguyên tử và bốn Thiên sứ dùng cùng bảng lực, trọng lực theo vũ khí và hệ số gió với đạn vũ khí. Đạo cụ ném dùng riêng một lượt, khóa ghép buff hai chiều và đổi vũ khí. Sửa mở luyện tập tự do từ NPC khi đang tải nhiệm vụ; hộp thưởng có bốn icon gốc riêng trong túi và bảng nhiệm vụ. Cần nâng cấp cả backend và client (wire epoch 81); không đổi SQL. Chi tiết: [HF81](docs/HF81-throws-practice.md).
 
 Intro logo và hiệu ứng mờ dần gốc sau bước chọn âm thanh vẫn được giữ.

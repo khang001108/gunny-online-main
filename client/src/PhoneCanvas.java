@@ -979,28 +979,6 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         s = input.readUnsignedByte();
         if (s == 3) { s = 2; wideLayout = new Native360Layout(this); }
         input.close();
-        font = load("font");
-        if (!lite) {
-            fireImage = load("fire");
-            powImage = load("pow");
-            stickImage = load("stick");
-        }
-        flightProjectile = load("flight-projectile");
-        hudPowerTicks = load("hud-power-ticks");
-        fxDamage = load("fx-damage-digits");
-        fxDamageBackground = load("fx-damage-background");
-        try {
-            fxDamageSpecial = load("hf42-damage-red");
-        } catch (IOException missing) {
-            fxDamageSpecial = fxDamage;
-        }
-        lobbyHallLabel = load("lobby-hall-label");
-        lobbyBag = load("lobby-bag");
-        lobbyShop = load("lobby-shop");
-        lobbyFight = load("lobby-arena");
-        for (int i = 0; i < 5; i++)
-            for (int state = 0; state < 2; state++)
-                lobbyMenu[i * 2 + state] = load("lobby-menu" + i + "-" + state);
         input = new DataInputStream(getClass().getResourceAsStream("/font.dat"));
         int count = input.readUnsignedShort();
         glyphs = new char[count];
@@ -1024,56 +1002,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 glyphVietnamese[code - 0x1e80] = i;
         }
         army.load();
-        army.preload();
-        for (int i = 0; i < 2; i++)
-            hero[i] = load("hero" + i);
-        for (int i = 0; i < thumbs.length; i++)
-            thumbs[i] = load("thumb" + i);
         for (int i = 0; i < WeaponCatalog.COUNT; i++)
             if (enabledWeapon(i))
                 weapons[i] = load("weapon" + i);
-        for (int i = 0; i < WeaponCatalog.COUNT; i++)
-            if (enabledWeapon(i)) {
-                bullets[i] = load("bullet" + i);
-                trailArt[i] = load("trail" + i);
-            }
         for (int i = 0; i < 6; i++)
             propArt[i] = load("prop" + i);
-        hudHealthFrame = load("hud-health-frame");
-        hudHealthFill = load("hud-health-fill");
-        hudEnergyFill = load("hud-energy-fill");
-        hudPowerFrame = load("hud-power-frame");
-        hudPowerFill = load("hud-power-fill");
-        hudAngle = load("hud-angle");
-        hudTomb = load("hud-tomb");
-        hudPowRing = load("hud-pow-ring");
-        hudPowReady = load("hud-pow-ready");
-        hudPowLabel = load("hud-pow-label");
-        hudPropSlot = load("hud-prop-slot");
-        hudActiveBuffs = combatRoomArt("hud-active-buffs");
-        hudPowerLast = load("hud-power-last");
-        hudPowAura = load("hud-pow-aura");
-        hudAngleJoin = load("hud-angle-join");
-        hudWindTitle = load("hud-wind-title");
-        hudWindLast = load("hud-wind-last");
-        hudWindArrow = load("hud-wind-arrow");
-        hudPass = load("hud-pass");
-        hudCountDown = load("hud-countdown");
-        hudMapFrame = load("hud-map-frame");
-        hudMapTitle = load("hud-map-title");
-        hudMapGrid = load("hud-map-grid");
-        hudMapSettings = load("hud-map-settings");
-        hudMapClose = load("hud-map-close");
-        hudPortraitHP = load("hud-portrait-hp");
-        hudYourTurn = load("hud-your-turn");
-        hudSelectGlow = load("hud-select-glow");
-        hudResultWin = load("hud-result-win");
-        hudResultLose = load("hud-result-lose");
-        hudResultTie = load("hud-result-tie");
-        smallTitle = load("title_small");
-        lobbyBackground = load("lobby");
-        if (!lite)
-            background = load("bg0");
         loadPortraits();
         GiftBoxLocal.recover();
         ForgeLocal.recover();
@@ -1082,11 +1015,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         loadProfile();
         loadBag();
         owned |= quests.local.book.unlockedWeapons();
-        loadLook();
-        if (!hasProfile) {
-            mode = 7;
-            loadCreation();
-        }
+        if (!hasProfile) mode = 7;
         net = new OnlineClient(this);
         dungeon = new DungeonScreen(this);
         if (!quests.gifts.payout.recover())
@@ -1097,6 +1026,69 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         offlineVip.load();
         gifts.load();
         loadLook();
+    }
+
+    // Decode battle-only images during Loading, not at MIDlet construction.
+    void loadBattleBase() throws IOException {
+        if (flightProjectile == null) flightProjectile = load("flight-projectile");
+        if (hudPowerTicks == null) hudPowerTicks = load("hud-power-ticks");
+        if (fxDamage == null) fxDamage = load("fx-damage-digits");
+        if (fxDamageBackground == null) fxDamageBackground = load("fx-damage-background");
+        try {
+            if (fxDamageSpecial == null) fxDamageSpecial = load("hf42-damage-red");
+        } catch (IOException missing) {
+            fxDamageSpecial = fxDamage;
+        }
+        if (hudHealthFrame == null) hudHealthFrame = load("hud-health-frame");
+        if (hudHealthFill == null) hudHealthFill = load("hud-health-fill");
+        if (hudEnergyFill == null) hudEnergyFill = load("hud-energy-fill");
+        if (hudPowerFrame == null) hudPowerFrame = load("hud-power-frame");
+        if (hudPowerFill == null) hudPowerFill = load("hud-power-fill");
+        if (hudAngle == null) hudAngle = load("hud-angle");
+        if (hudTomb == null) hudTomb = load("hud-tomb");
+        if (hudPowRing == null) hudPowRing = load("hud-pow-ring");
+        if (hudPowReady == null) hudPowReady = load("hud-pow-ready");
+        if (hudPowLabel == null) hudPowLabel = load("hud-pow-label");
+        if (hudPropSlot == null) hudPropSlot = load("hud-prop-slot");
+        if(hudActiveBuffs==null) hudActiveBuffs = load("hud-active-buffs");
+        if (hudPowerLast == null) hudPowerLast = load("hud-power-last");
+        if (hudPowAura == null) hudPowAura = load("hud-pow-aura");
+        if (hudAngleJoin == null) hudAngleJoin = load("hud-angle-join");
+        if (hudWindTitle == null) hudWindTitle = load("hud-wind-title");
+        if (hudWindLast == null) hudWindLast = load("hud-wind-last");
+        if (hudWindArrow == null) hudWindArrow = load("hud-wind-arrow");
+        if (hudPass == null) hudPass = load("hud-pass");
+        if (hudCountDown == null) hudCountDown = load("hud-countdown");
+        if (hudMapFrame == null) hudMapFrame = load("hud-map-frame");
+        if (hudMapTitle == null) hudMapTitle = load("hud-map-title");
+        if (hudMapGrid == null) hudMapGrid = load("hud-map-grid");
+        if (hudMapSettings == null) hudMapSettings = load("hud-map-settings");
+        if (hudMapClose == null) hudMapClose = load("hud-map-close");
+        if (hudPortraitHP == null) hudPortraitHP = load("hud-portrait-hp");
+        if (hudYourTurn == null) hudYourTurn = load("hud-your-turn");
+        if (hudSelectGlow == null) hudSelectGlow = load("hud-select-glow");
+        if (hudResultWin == null) hudResultWin = load("hud-result-win");
+        if (hudResultLose == null) hudResultLose = load("hud-result-lose");
+        if (hudResultTie == null) hudResultTie = load("hud-result-tie");
+    }
+
+    void releaseBattleBase() {
+        flightProjectile = hudPowerTicks = fxDamage = fxDamageBackground = fxDamageSpecial = hudHealthFrame = hudHealthFill = hudEnergyFill = hudPowerFrame = hudPowerFill = hudAngle = hudTomb = hudPowRing = hudPowReady = hudPowLabel = hudPropSlot = hudActiveBuffs = hudPowerLast = hudPowAura = hudAngleJoin = hudWindTitle = hudWindLast = hudWindArrow = hudPass = hudCountDown = hudMapFrame = hudMapTitle = hudMapGrid = hudMapSettings = hudMapClose = hudPortraitHP = hudYourTurn = hudSelectGlow = hudResultWin = hudResultLose = hudResultTie = null;
+        for (int i=0;i<bullets.length;i++) bullets[i]=trailArt[i]=null;
+    }
+
+    void loadHomeBase() {
+        if (lobbyHallLabel != null && lobbyMenu[9] != null) return;
+        try {
+            if(lobbyHallLabel==null) lobbyHallLabel = load("lobby-hall-label");
+            for (int i = 0; i < 5; i++)
+                for (int state = 0; state < 2; state++)
+                    if(lobbyMenu[i*2+state]==null) lobbyMenu[i * 2 + state] = load("lobby-menu" + i + "-" + state);
+        } catch (IOException failure) { throw new RuntimeException(failure.getMessage()); }
+    }
+
+    void loadLegacyLobbyArt() {
+        if(lobbyBackground==null) lobbyBackground=combatRoomArt("lobby");
     }
 
     Image load(String name) throws IOException {
@@ -2060,6 +2052,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         System.gc();
         try {
+            loadBattleBase();
             combatTitles.prepare();
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
@@ -2101,7 +2094,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             tribalArt.preloadBattle();
         vip.prepareBattle();
         if (game.dungeonStage >= 3)
-            mask |= (1 << 0) | (1 << 5);
+            mask |= (1 << 0) | (1 << 5) | (1 << 8);
+        try {
+            for (int w=0;w<WeaponCatalog.COUNT;w++) if((mask&(1<<w))!=0 && (!combatWeapons.ready(w)||game.dungeonStage>=3&&(w==0||w==5||w==8))) {
+                if(bullets[w]==null) bullets[w]=load("bullet"+w);
+                if(trailArt[w]==null) trailArt[w]=load("trail"+w);
+            }
+        } catch (IOException failure) { throw new RuntimeException(failure.getMessage()); }
         for (int w = 0; w < 10; w++)
             if ((mask & (1 << w)) != 0) {
                 if (Runtime.getRuntime().freeMemory() < (s == 1 ? 1024 : 3072) * 1024)
@@ -2176,6 +2175,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Only call when leaving the encounter, never when opening a pause/menu
     // overlay.
     void releaseBattleArt() {
+        releaseBattleBase();
         if (wideLayout != null) wideLayout.releaseArt();
         resetShotCamera();
         hudParticipantMask = 0;
@@ -2526,8 +2526,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
 
     void openLobby() {
         releaseBattleArt();
-        if (!lite)
-            quests.preload();
+        loadHomeBase();
         if (net != null && !net.inBattle)
             for (int i = 0; i < net.layers.length; i++)
                 for (int j = 0; j < 6; j++)
@@ -2572,13 +2571,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         loadPortraits();
-        try {
-            if (smallTitle == null)
-                smallTitle = load("title_small");
-            if (lobbyBackground == null)
-                lobbyBackground = load("lobby");
-        } catch (IOException ignored) {
-        }
+
     }
 
     // Camera only: do not change flight, burst timing or the shared server state.
@@ -3271,6 +3264,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void drawLegacyLobby() {
+        loadHomeBase();loadLegacyLobbyArt();
         all();
         img(lobbyBackground, 0, 0);
         for (int i = 0; i < 5; i++) {
@@ -3374,6 +3368,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void drawPlayerInfo() {
+        loadLegacyLobbyArt();
         all();
         img(lobbyBackground, 0, 0);
         panel(25, 25, 270, 186);
@@ -3535,6 +3530,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             if (i == 0)
                 img(roomRandom, x, y);
             else {
+                if(thumbs[i-1]==null) thumbs[i-1]=combatRoomArt("thumb"+(i-1));
                 img(thumbs[i - 1], x + 7, y);
                 pcCenter(MAPS[i - 1], x + 47, y + 42);
             }

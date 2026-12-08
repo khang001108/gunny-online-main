@@ -1,5 +1,11 @@
 # Client Java ME
 
+## E72 thiếu RAM ngay lúc mở game
+
+Không nạp HUD, bản đồ mẫu, đạn/vệt đạn của toàn bộ vũ khí hoặc ảnh tạo nhân vật trước màn hình âm thanh. Giữ số liệu font và hồ sơ; atlas chữ, ảnh màn hình và ảnh chiến đấu được nạp lúc cần. HUD nạp trong Loading; fallback đạn/vệt chỉ nạp cho vũ khí/NPC có mặt, gồm vệt Tà Thần dùng ID 0/5/8. Rời trận giải phóng cache này; vào trận sau nạp lại. Không đổi kích thước, hình ảnh, vật lý hay giao thức.
+
+`ColdStartMemoryCheck` chạy trên JAR E72 với `-Xmx8m`, E6 với `-Xmx32m`, kiểm tra màn hình đầu tiên, intro, tạo nhân vật, đại sảnh, đăng nhập, dữ liệu hồ sơ và 20 lần pause/resume. Đây là heap Java giả lập trên máy tính, không phải số RAM yêu cầu đã đo trên Nokia. Xem `../docs/STARTUP-MEMORY-E72.md`.
+
 ## Intro mở game và kiểm tra đạo cụ ném
 
 Sau khi chọn bật/tắt âm thanh, game phát lại logo `intro-logo` và hiệu ứng mờ dần gốc khoảng 2,1 giây trước khi vào luồng Offline hiện tại. Khôi phục đường chuyển trạng thái bị bỏ qua; không thay ảnh hoặc cơ chế đăng nhập. Quay lại MIDlet đang mở không phát lại intro. `UiStartupIntroCheck` kiểm tra ảnh thực tế, bàn phím/chạm, bật/tắt nhạc, chặn vào game trước intro và resume trên E72/E6.

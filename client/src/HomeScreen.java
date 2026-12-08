@@ -38,6 +38,7 @@ final class HomeScreen {
     }
 
     void draw() {
+        c.loadHomeBase();
         if (background == null) {
             background = c.combatRoomArt("lobby780");
             online = c.combatRoomArt("lobby780-online");
