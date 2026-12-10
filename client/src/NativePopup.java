@@ -137,7 +137,7 @@ final class NativePopup {
    return;
   }
   if((action==1||action==70)&&(key=='n'||key=='N')){openRange(true);return;}
-  if(c.gifts.showing){if(key=='9'){c.gifts.nextRewards();return;}if(ok||key==-6||key==-7){c.gifts.showing=false;dismiss();}return;}
+  if(c.gifts.showing){if(ok||key==-6||key==-7){c.gifts.closeResult();return;}if(key=='9'||dir==2||dir==8)c.gifts.nextRewards();else if(dir==1||dir==4)c.gifts.changePage(-1);return;}
   if(action==GameEntry.CHOOSE&&key=='0'){dismiss();return;}
   layout(title,text,options);
   if(rows>visibleRows&&(dir==4||dir==8)&&(!forgeHint()||!hintFocused)){int next=Battle.clamp(scroll+(dir==4?-1:1),0,rows-visibleRows);if(next!=scroll||!forgeHint()){scroll=next;return;}hintFocused=true;return;}
@@ -158,7 +158,7 @@ final class NativePopup {
    else if(y>=208&&y<232){if(x>=12&&x<112)rangePage=0;else if(x>=208&&x<308)rangePage=1;}
    return;
   }
-  if(c.gifts.showing){if(y>=172&&y<188){c.gifts.nextRewards();return;}if(y>=188&&y<=220){c.gifts.showing=false;dismiss();}return;}
+  if(c.gifts.showing){c.gifts.resultPointer(x,y);return;}
   layout(title,text,options);
   if(action==4&&c.notices.hasAppeal()&&x>=48&&x<272&&y>=135&&y<150){c.notices.appeal();return;}
   if(x>=left+width-25&&x<left+width-4&&y>=top+5&&y<top+25){if(action!=2&&action!=4)dismiss();return;}

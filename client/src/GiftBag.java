@@ -1,13 +1,13 @@
 import java.io.*;import javax.microedition.lcdui.Image;import javax.microedition.rms.RecordStore;
 /** Levelled expedition bags. Offline rewards use a recoverable inventory journal. */
 final class GiftBag {
- final PhoneCanvas c;final Image[] art=new Image[3],boxArt=new Image[4];Image gold;boolean loaded,showing,stockLoaded;long stockRetry;
+ final PhoneCanvas c;final Image[] art=new Image[3],boxArt=new Image[4];Image gold;final Image[] rewardArt=new Image[4];boolean loaded,showing,stockLoaded;long stockRetry;
  int level=1,bags,tickets,requestType,requestQuantity=1,rewardPage;long until;String requestKey="";int[] rewards=new int[0];int aegisBefore=-1,aegisAfter;
  static final int MARK=0x47465432;final int[] tiers=new int[3],onlineTiers=new int[3];int onlineLo=10,onlineHi=35,onlineVip=10;
  final int[] special=new int[4],onlineSpecial=new int[4];int[] overflow=new int[0]; boolean convert,overflowPrompted;String overflowKey="";
  int pendingStone=-1,pendingStoneAfter;final int[] before=new int[AngelRules.COUNT],after=new int[AngelRules.COUNT];
  GiftBag(PhoneCanvas canvas){c=canvas;}
- void releaseArt(){for(int i=0;i<boxArt.length;i++)boxArt[i]=null;for(int i=0;i<art.length;i++)art[i]=null;gold=null;showing=false;}
+ void releaseArt(){for(int i=0;i<boxArt.length;i++)boxArt[i]=null;for(int i=0;i<art.length;i++)art[i]=null;gold=null;clearRewardArt();showing=false;}
  Image boxIcon(int index){if(index<0||index>=boxArt.length)return null;if(boxArt[index]==null)boxArt[index]=c.combatRoomArt("gift-box-"+index);return boxArt[index];}
  Image icon(int type){if(GiftBoxRules.special(type))return boxIcon(type-6);int k=DungeonGiftRules.bag(type)||GiftBoxRules.special(type)?1:type;if(art[k]==null)art[k]=c.combatRoomArt("gift786-"+k);return art[k];}
  void resetOnline(){stockLoaded=false;stockRetry=0;onlineLo=10;onlineHi=35;onlineVip=10;for(int i=0;i<3;i++)onlineTiers[i]=0;for(int i=0;i<4;i++)onlineSpecial[i]=0;overflow=new int[0];overflowKey="";loaded=false;requestKey="";}
@@ -55,25 +55,57 @@ final class GiftBag {
  }
  int valueWithoutLoad(int type){return GiftBoxRules.special(type)?special[type-6]:type==1?bags:tiers[type-3];}
  void openMany(int type,int quantity){if(c.net.giftBoxesCap){openBoxOnline(type,quantity);return;}boolean tier=DungeonGiftRules.bag(type);if(tier&&!c.net.giftTiersCap){c.popup.notice("Mở quà","Cập nhật backend và SQL túi quà theo cấp.");return;}if(!tier&&!c.net.giftBatchCap){c.popup.notice("Mở nhiều quà","Cập nhật máy chủ để mở nhiều quà.");return;}if(quantity<1||quantity>value(type)||tier&&quantity>DungeonGiftRules.BATCH){c.message("Sai số lượng quà");return;}if(c.net.busy||c.net.pending.length()>0){c.message("Đang xử lý. Thử lại sau một chút.");return;}if(requestKey.length()==0||requestType!=type||requestQuantity!=quantity)requestKey=c.nextEconomyKey();requestType=type;requestQuantity=quantity;c.net.request(tier?"giftmanytiers":"giftmany");}
- void nextRewards(){int pages=(rewards.length/2+3)/4;if(pages>1)rewardPage=(rewardPage+1)%pages;}
+ int pages(){return Math.max(1,(rewards.length/2+3)/4);}
+ void clearRewardArt(){for(int i=0;i<rewardArt.length;i++)rewardArt[i]=null;}
+ void nextRewards(){changePage(1);}
+ void changePage(int direction){if(pages()>1){rewardPage=(rewardPage+direction+pages())%pages();clearRewardArt();}}
  void read(DataInputStream in,boolean exp)throws IOException{int count=in.readUnsignedByte();if(count>19)throw new IOException("Sai quà");int[] next=new int[count*2];for(int i=0;i<next.length;i+=2){next[i]=in.readUnsignedByte();next[i+1]=in.readInt();if((next[i]>5&&(next[i]<10||next[i]>27))||next[i+1]<1)throw new IOException("Sai phần thưởng");}if(exp){c.vip.read(in);c.angels.read("angelstock",in);}rewards=next;requestKey="";show(requestType);c.bag.list();}
- void show(int type){rewardPage=0;String heading=type==0?"Hòm quà theo cấp":DungeonGiftRules.bag(type)||GiftBoxRules.special(type)?name(type):"Sử dụng thẻ VIP";if(rewards.length==0){c.popup.notice(heading,"Đã mở quà. Túi đầy hoặc không trúng thưởng phụ, không có vật phẩm nhận thêm.");return;}c.popup.notice(heading,"Bạn nhận được vật phẩm sau:");showing=true;}
- String rewardName(int type,int n){if(type==28)return c.bag.itemName(n/100,n%100);if(type==9||type>=6&&type<=8)return GiftBoxRules.name(type);int stock=DungeonGiftRules.stock(type);return stock>=0?AngelRules.NAMES[stock]:type>=10&&type<=18?VipRules.cardName(type-10):type==0?"Hòm quà Lv "+n:type==1?"Xu":type==2?"Đá cường hóa Lv1":type==3?"Đá cường hóa Lv2":type==4?"Thẻ VIP cũ":"VIP cũ (lịch sử)";}
- Image rewardIcon(int type){if(type==28)return icon(1);if(type==9)return gold();if(type>=6&&type<=8)return c.stoneShop.icon(type-4);int stock=DungeonGiftRules.stock(type);return stock>=0?c.loadout.icon(AngelRules.IDS[stock]):type>=10&&type<=18?c.vip.cardIcon(type-10):type==0?icon(0):type==2?c.stoneShop.icon(0):type==3?c.stoneShop.icon(1):type>=4?icon(2):gold();}
+ // Quest parcel rewards use a different ID space; normalize only for display.
+ static final int QUEST_REWARD=30;
+ void showQuest(int[] counts){rewards=GiftBoxRules.pairs(counts);for(int i=0;i<rewards.length;i+=2)rewards[i]+=QUEST_REWARD;showResult("Đã mở quà");}
+ void show(int type){showResult(type==0?"Hòm quà theo cấp":DungeonGiftRules.bag(type)||GiftBoxRules.special(type)?name(type):"Sử dụng thẻ VIP");}
+ void showResult(String heading){rewardPage=0;clearRewardArt();if(rewards.length==0){c.popup.notice(heading,"Đã mở quà. Không có vật phẩm nhận thêm.");return;}c.popup.notice(heading,"Bạn nhận được vật phẩm sau:");showing=true;}
+ String rewardName(int type,int n){if(type>=QUEST_REWARD)return QuestGifts.NAMES[type-QUEST_REWARD];if(type==28)return c.bag.itemName(n/100,n%100);if(type==9||type>=6&&type<=8)return GiftBoxRules.name(type);int stock=DungeonGiftRules.stock(type);return stock>=0?AngelRules.NAMES[stock]:type>=10&&type<=18?VipRules.cardName(type-10):type==0?"Hòm quà Lv "+n:type==1?"Xu":type==2?"Đá cường hóa Lv1":type==3?"Đá cường hóa Lv2":type==4?"Thẻ VIP cũ":"VIP cũ (lịch sử)";}
+ Image walletIcon(boolean money){if(c.walletCoin==null)c.walletCoin=c.combatRoomArt("wallet-coin");if(c.walletMoney==null)c.walletMoney=c.combatRoomArt("wallet-money");return money?c.walletMoney:c.walletCoin;}
+ Image rewardIcon(int type,int amount){
+  if(type>=QUEST_REWARD){int t=type-QUEST_REWARD;if(t==0)return walletIcon(false);if(t==1)return null;if(t>=2&&t<=6)return c.stoneShop.icon(t-2);if(t==7||t==8)return c.stoneShop.icon(t-2);if(t==9)return c.vip.cardIcon(0);if(t==10)return icon(1);return walletIcon(true);}
+  if(type==28)return c.bag.itemIcon(amount/100,amount%100);
+  if(type==9)return walletIcon(true);if(type==1)return walletIcon(false);
+  int grade=GiftBoxRules.grade(type);if(grade>=0)return c.stoneShop.icon(grade);
+  int stock=DungeonGiftRules.stock(type);return stock>=0?c.loadout.icon(AngelRules.IDS[stock]):type>=10&&type<=18?c.vip.cardIcon(type-10):type==0?icon(0):type>=4?icon(2):null;
+ }
+ Image fittedReward(int slot,int type,int amount){Image im=rewardArt[slot];if(im!=null)return im;im=rewardIcon(type,amount);if(im==null)return null;int w=im.getWidth(),h=im.getHeight(),max=24*c.s;if(w>max||h>max){int dw=Math.max(1,Math.min(max,w*max/h)),dh=Math.max(1,h*dw/w);im=NativeUi.fit(im,dw,dh,0);}rewardArt[slot]=im;return im;}
+ String rewardQuantity(int type,int amount){return type==0?"Nhận trong Túi":type==28?"x1":type==QUEST_REWARD+1?"+"+amount+" EXP":type>=10&&type<=18?"x"+amount+" / +"+((type-9)*100)+" EXP":"x"+amount;}
  Image gold(){if(gold==null)gold=c.combatRoomArt("result-gold");return gold;}
  String dungeonDescription(){return dungeonDescription(1);}
  String dungeonDescription(int lv){boolean online=c.onlineAccount();int lo=DungeonGiftRules.stone(online?onlineLo:20,lv),hi=DungeonGiftRules.stone(online?onlineHi:70,lv);StringBuffer b=new StringBuffer("Đá Lv2 x"+lo+"-"+hi+".");if(online)b.append("\nThẻ VIP: ").append(onlineVip).append("%.");b.append("\nMỗi đạo cụ x1-").append(DungeonGiftRules.max(lv)).append(":");b.append("\nThánh/Khiết/Sát: ").append(DungeonGiftRules.chance(lv,0)).append("% mỗi loại");b.append("\nHồi sinh: ").append(DungeonGiftRules.chance(lv,3)).append("%");for(int j=4;j<9;j++)b.append("\n").append(AngelRules.NAMES[j]).append(": ").append(DungeonGiftRules.chance(lv,j)).append("%");return b.toString();}
  static int[] readPairs(DataInputStream in,int max)throws IOException{int n=in.readUnsignedByte();if(n>max)throw new IOException("Sai quà");int[] p=new int[n*2];for(int i=0;i<p.length;i+=2){p[i]=in.readUnsignedByte();p[i+1]=in.readInt();if(p[i]>28||p[i+1]<=0)throw new IOException("Sai quà");}return p;}
  void readBoxStock(DataInputStream in)throws IOException{readStock(in);for(int i=0;i<4;i++){onlineSpecial[i]=in.readInt();if(onlineSpecial[i]<0||onlineSpecial[i]>999999)throw new IOException("Sai hộp quà");}overflow=readPairs(in,28);overflowKey=in.readUTF();if(c.mode==8)c.bag.list();}
  void openBoxOnline(int type,int count){if(!stockLoaded){c.message("Đang tải túi quà, thử lại.");return;}if(overflow.length>0){offerOverflow();return;}if(count<1||count>DungeonGiftRules.BATCH||count>value(type)||(type==9||type==0)&&count!=1){c.popup.notice("Mở quà","Số lượng không hợp lệ (thời trang mở từng hộp).");return;}if(c.net.busy||c.net.pending.length()>0)return;if(requestKey.length()==0||requestType!=type||requestQuantity!=count)requestKey=c.nextEconomyKey();requestType=type;requestQuantity=count;c.net.request("giftboxopen");}
- void finishBox(int type){if(overflow.length>0){offerOverflow();return;}show(type);}
+ void finishBox(int type){overflowPrompted=false;show(type);}
+ void closeResult(){showing=false;clearRewardArt();c.popup.dismiss();if(overflow.length>0&&!overflowPrompted)offerOverflow();}
  void offerOverflow(){overflowPrompted=true;StringBuffer msg=new StringBuffer("Vật phẩm đã đầy, còn dư:\n");for(int i=0;i<overflow.length;i+=2)msg.append(GiftBoxRules.name(overflow[i])).append(" x").append(overflow[i+1]).append('\n');long n=GiftBoxRules.overflowValue(overflow);if(n==0)msg.append("Xu vượt giới hạn không thể đổi thành xu.\n");msg.append("Đổi toàn bộ phần dư thành ").append(Math.min(n,Math.max(0,999999-c.coins))).append(" xu?");if(c.coins+n>999999)msg.append("\nVí xu giới hạn 999.999. Phần vượt sẽ mất nếu đổi.");c.popup.open("Túi vật phẩm đầy",msg.toString(),new String[]{"Đổi xu","Bỏ phần dư","Để sau"},QuestInventory.OVERFLOW);}
  void resolveOverflow(boolean yes){if(overflow.length==0)return;try{if(c.onlineAccount()){if(c.net.busy||c.net.pending.length()>0){offerOverflow();return;}convert=yes;c.net.request("giftboxresolve");}else GiftBoxLocal.resolve(this,yes);}catch(Exception e){c.popup.notice("Chưa đổi được",e.getMessage());}}
- void converted(int amount,boolean yes){c.popup.notice("Phần thưởng",yes?"Đã đổi phần dư: "+amount+" xu.":"Đã bỏ phần dư.");}
- void draw(){NativePopup p=c.popup;if(p.frame==null){p.frame=c.combatRoomArt("settings743-popup");p.button=c.combatRoomArt("popup751-button");p.close=c.combatRoomArt("bag715-close");}p.width=292;p.height=204;p.left=14;p.top=18;p.choiceCount=1;p.rows=p.visibleRows=0;
-  c.all();c.img(p.fitFrame(),14,18);c.pcCenter(p.title,160,27);c.pcCenter("Bạn nhận được vật phẩm sau:",160,53);
-  for(int i=0;i<4&&rewardPage*4+i<rewards.length/2;i++){int at=(rewardPage*4+i)*2,type=rewards[at],amount=rewards[at+1],x=25+i%2*136,y=76+i/2*50;c.rect(x,y,133,45,0x8c693a);c.img(rewardIcon(type),x+4,y+9);c.pcText(c.pcShort(rewardName(type,amount),96),x+31,y+7);c.pcText(type==0||type==28?"Nhận trong Túi":type>=10&&type<=18?"x"+amount+" / +"+((type-9)*100)+" EXP":"x"+amount,x+31,y+23);}
-  if(rewards.length>8)c.pcCenter("9: "+(rewardPage+1)+"/"+((rewards.length/2+3)/4),160,178);
-  int w=p.buttonWidth("Đồng ý"),x=(320-w)/2;c.img(p.fittedButton(0,w),x,191);c.pcCenter("Đồng ý",160,196);c.drawSelectionGlow(x-1,190,w+2,24);
+ void converted(int amount,boolean yes){overflowPrompted=false;if(yes&&amount>0){rewards=new int[]{1,amount};showResult("Đã đổi phần dư");}else c.popup.notice("Phần thưởng",yes?"Đã đổi phần dư: 0 xu.":"Đã bỏ phần dư.");}
+ int resultTop(){return c.wideLayout==null?18:8;}
+ int resultHeight(){return c.wideLayout==null?204:164;}
+ int pageY(){return resultTop()+resultHeight()-49;}
+ int okY(){return resultTop()+resultHeight()-31;}
+ void draw(){NativePopup p=c.popup;if(p.frame==null){p.frame=c.combatRoomArt("settings743-popup");p.button=c.combatRoomArt("popup751-button");p.close=c.combatRoomArt("bag715-close");}p.width=292;p.height=resultHeight();p.left=14;p.top=resultTop();p.choiceCount=1;p.rows=p.visibleRows=0;
+  c.all();boolean oldDirect=c.wideLayout!=null&&c.wideLayout.direct;if(c.wideLayout!=null)c.wideLayout.direct=true;
+  try{
+   c.img(p.fitFrame(),p.left,p.top);c.pcCenter(c.pcShort(p.title,250),160,p.top+9);c.pcCenter("Bạn nhận được vật phẩm sau:",160,p.top+31);
+   int rowH=c.wideLayout==null?45:34,step=rowH+(c.wideLayout==null?5:3),first=p.top+(c.wideLayout==null?58:42);
+   for(int i=0;i<4&&rewardPage*4+i<rewards.length/2;i++){
+    int at=(rewardPage*4+i)*2,type=rewards[at],amount=rewards[at+1],x=25+i%2*136,y=first+i/2*step;
+    c.rect(x,y,133,rowH,0x8c693a);Image im=fittedReward(i,type,amount);if(im!=null)c.img(im,x+4+(24-im.getWidth()/c.s)/2,y+(rowH-im.getHeight()/c.s)/2);else if(type==QUEST_REWARD+1)c.pcCenter("EXP",x+16,y+(rowH-10)/2);
+    String name=rewardName(type,amount);int cut=name.length();while(cut>1&&c.pcWidth(name.substring(0,cut))>96)cut--;if(cut<name.length()){int space=name.lastIndexOf(' ',cut);if(space>0)cut=space;}
+    c.pcText(c.pcShort(name.substring(0,cut),96),x+31,y+2);if(cut<name.length())c.pcText(c.pcShort(name.substring(cut).trim(),96),x+31,y+12);
+    c.pcText(c.pcShort(rewardQuantity(type,amount),96),x+31,y+rowH-12);
+   }
+   if(pages()>1)c.pcCenter("<  9: "+(rewardPage+1)+"/"+pages()+"  >",160,pageY());
+   int w=p.buttonWidth("Đồng ý"),x=(320-w)/2,y=okY();c.img(p.fittedButton(0,w),x,y);c.pcCenter("Đồng ý",160,y+5);c.drawSelectionGlow(x-1,y-1,w+2,24);
+  }finally{if(c.wideLayout!=null)c.wideLayout.direct=oldDirect;}
  }
+ void resultPointer(int x,int y){if(pages()>1&&y>=pageY()-3&&y<okY()-2){changePage(x<135?-1:1);return;}int w=c.popup.buttonWidth("Đồng ý");if(x>=(320-w)/2-2&&x<=(320+w)/2+2&&y>=okY()-2&&y<=okY()+24)closeResult();}
 }

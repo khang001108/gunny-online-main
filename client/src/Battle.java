@@ -2057,8 +2057,12 @@ final class Battle {
                 if (u.hp <= (dungeonStage == 0 ? u.maxHp * 2 / 5 : u.maxHp - DungeonBalance.heal10(u)) && u.heals > 0)
                     prop(3);
             }
-            if (botWait == 13 && dungeonStage == 0) {
-                botSupport();
+            if (botWait == 13) {
+                // In dungeons, spend full rage before optional exclusive support items.
+                if (dungeonStage > 0 && u.rage >= 100)
+                    prop(5);
+                else
+                    botSupport();
             }
             if (botWait <= 12 && u.energy >= (dungeonStage == 0 ? 112 : 92)) {
                 int distance = Math.abs(u.x - enemy.x), toward = enemy.x < u.x ? -1 : 1,
@@ -2103,12 +2107,24 @@ final class Battle {
                     botTargetPower = clamp(botTargetPower + rand(spread * 2 + 1) - spread, 1, 100);
                 }
             }
-            if (botWait == 21 && !fly && dungeonStage == 0) {
-                // All tactics obey the same equipped-item and energy rules as players.
+            if (botWait == 21 && !fly) {
+                // Player-like allies use the same item and energy rules in PvP and dungeons.
                 botAttackItems();
                 if (angelShot > 0) {
                     botTargetAngle = clamp(90 - u.slope * u.face, minLocalAngle(u), maxLocalAngle(u));
                     botTargetPower = 25;
+                } else if (dungeonStage > 0 && error(botTargetAngle, botTargetPower) > 3600) {
+                    // POW, nuclear and other items can change the shot's safe landing.
+                    int oldAngle = u.angle;
+                    aim();
+                    if (error(u.angle, u.power) > 3600) {
+                        next();
+                        return;
+                    }
+                    botTargetAngle = u.angle;
+                    botTargetPower = u.power;
+                    u.angle = clamp(oldAngle, minLocalAngle(u), maxLocalAngle(u));
+                    u.power = 0;
                 }
             }
             if (botWait >= 22) {

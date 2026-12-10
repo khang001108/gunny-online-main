@@ -5166,7 +5166,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         dialNeedle(u, Battle.maxAimAngle(u), 0x151515, 17);
         dialNeedle(u, Battle.aimAngle(u), 0xf23825, 16);
         oval(18, HUD_DIAL_Y + 18, 4, 4, 0xb8bac1);
-        center("" + u.angle + "°", 20, HUD_DIAL_Y + 23);
+        center("" + Battle.aimAngle(u) + "°", 20, HUD_DIAL_Y + 23);
     }
 
     void dialNeedle(Battle.Unit u, int angle, int color, int radius) {
