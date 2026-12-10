@@ -22,8 +22,9 @@ public final class MapSoundCheck {
   String opening;
   InputStream open(String track){
    threads.add(Thread.currentThread());reads++;opening=track;
-   return new ByteArrayInputStream(new byte[MapAudio.size(track)]){public void close(){packedClosed++;}};
+   return new ByteArrayInputStream(new byte[MapAudio.size(track)]){boolean done;public void close(){if(!done){done=true;packedClosed++;}}};
   }
+  Player createAlternative(InputStream in,int mode)throws Exception{return create(in);}
   Player create(InputStream in)throws Exception{
    buffers.add(new java.lang.ref.WeakReference<>(in));
    if(fail)throw new IOException("codec unavailable");
@@ -49,13 +50,13 @@ public final class MapSoundCheck {
    ok(f.reads==1&&f.players==1&&f.starts==1,"one preparation across active frames");
    for(int id=13;id<45;id++){final String t=MapAudio.map(id);f.request(t);waitFor(()->f.ready(t));}
    ok(f.peak==1&&f.live==1,"map changes own at most one decoder");
-   ok(f.reads==f.packedClosed,"all archive streams closed before playback");
+   ok(f.reads==f.packedClosed+1,"only active streaming input remains open");
    ok(new HashSet<>(f.threads).size()==1&&!f.threads.contains(Thread.currentThread()),"one audio worker, no main-thread resource reads");
    int reads=f.reads;f.request("");waitFor(()->f.live==0);ok(f.reads==reads,"mute releases instead of reading another song");
    System.gc();Thread.sleep(30);ok(f.buffers.stream().allMatch(b->b.get()==null),"mute allows every old compressed song buffer to be collected");
    f.fail=true;f.request(MapAudio.MENU);waitFor(()->f.ready(MapAudio.MENU));
    for(int i=0;i<100;i++)f.request(MapAudio.MENU);
-   ok(f.reads==reads+1&&f.live==0,"codec failure settles once without per-frame retries");
+   ok(f.reads==reads+4&&f.live==0,"codec failure tries bounded alternatives without per-frame retries");
   }finally{f.shutdown();}
   Fake slow=new Fake();slow.block=true;
   try{

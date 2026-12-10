@@ -9,7 +9,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def prepare(source, ffmpeg, hall=None, menu=None):
+def prepare(source, ffmpeg, hall=None, menu=None, legacy=False):
+    rate, bitrate = ("32000", "32k") if legacy else ("22050", "24k")
     config = json.loads((ROOT/'config/Map-Audio.json').read_text(encoding='utf-8'))
     folder = ROOT/'assets-audio'
     folder.mkdir(exist_ok=True)
@@ -23,8 +24,8 @@ def prepare(source, ffmpeg, hall=None, menu=None):
             raise ValueError('Missing original soundtrack: '+str(original))
         output = folder/('music-'+number+'.mp3')
         subprocess.run([str(ffmpeg), '-v', 'error', '-nostdin', '-y', '-i', str(original),
-                        '-map', '0:a:0', '-vn', '-map_metadata', '-1', '-ac', '1', '-ar', '22050',
-                        '-codec:a', 'libmp3lame', '-b:a', '24k', '-write_xing', '0', '-id3v2_version', '0', str(output)], check=True)
+                        '-map', '0:a:0', '-vn', '-map_metadata', '-1', '-ac', '1', '-ar', rate,
+                        '-codec:a', 'libmp3lame', '-b:a', bitrate, '-write_xing', '0', '-id3v2_version', '0', str(output)], check=True)
         data = output.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         resource = resources.setdefault(digest, output.name)
@@ -33,7 +34,7 @@ def prepare(source, ffmpeg, hall=None, menu=None):
         tracks[number] = {'resource': resource, 'bytes': len(data), 'sha256': digest,
                           'source': original.name, 'source_sha256': hashlib.sha256(original.read_bytes()).hexdigest(),
                           'source_bytes': original.stat().st_size}
-    manifest = {'format': 'MP3 CBR 24 kbps, mono, 22050 Hz', 'tracks': tracks, 'assignments': config}
+    manifest = {'format': 'MP3 CBR 32 kbps, mono, 32000 Hz (MPEG-1)' if legacy else 'MP3 CBR 24 kbps, mono, 22050 Hz', 'tracks': tracks, 'assignments': config}
     (folder/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (ROOT/'src/MapAudio.java').write_text(java_source(config, tracks), encoding='utf-8')
     print('Prepared', len(config), 'assignments,',len(resources),'unique MP3s,',sum(t['bytes'] for t in {t['resource']:t for t in tracks.values()}.values()),'bytes')
@@ -70,6 +71,7 @@ def load_pack(root):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--legacy-mpeg1', action='store_true', help='Encode MPEG-1 Layer III for legacy firmware (replaces the pack, no duplicate tracks)')
     parser.add_argument('--source', type=Path, required=True, help='Original Resource/sound directory')
     parser.add_argument('--ffmpeg', default=shutil.which('ffmpeg'))
     parser.add_argument('--hall', type=Path)
@@ -77,4 +79,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if not args.ffmpeg:
         parser.error('Pass --ffmpeg or install ffmpeg on PATH')
-    prepare(args.source, args.ffmpeg, args.hall, args.menu)
+    prepare(args.source, args.ffmpeg, args.hall, args.menu, args.legacy_mpeg1)

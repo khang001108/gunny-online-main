@@ -254,7 +254,10 @@ final class OnlineWaitingRoom {
                 portraits[actor]=player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,w,h):c.botStandingPreview(b,w,h);
                 portraitKeys[actor]=key;
             }
-            if(player)c.vip.back(c.vip.exp(),c.vip.wing(),x+(team?14:26),y+h,team?1:0,false);
+            if(player){
+                if(team)c.vip.back(c.vip.exp(),c.vip.wing(),x+14,y+h,1,false);
+                else c.vip.backStatic(c.vip.exp(),c.vip.wing(),x+26,y+h,0);
+            }
             c.img(portraits[actor],x,y);
             c.drawLevel(player?c.experience:Progression.matchedBotExperience(b,c.experience),x+(team?14:35),y-4);
         }catch(Exception ignored){}
@@ -369,7 +372,9 @@ final class OnlineWaitingRoom {
                 portraits[actor] = net.buildStanding(actor, 52, 64);
                 portraitKeys[actor] = net.standingKeys[actor];
             }
-            c.vip.back(net.actorVip[actor], net.actorWing[actor], ringX, feetY, 0, false);
+            // Free 2v2 uses two large portraits. Animated back() evicts other
+            // context-0 atlases, reloading them each frame with mixed wings/VIP.
+            c.vip.backStatic(net.actorVip[actor], net.actorWing[actor], ringX, feetY, 0);
             c.img(portraits[actor], portraitX, portraitY);
             c.drawLevel(net.actorExperience[actor], levelX, levelY);
         } catch (Exception ignored) {

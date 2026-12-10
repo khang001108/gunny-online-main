@@ -402,6 +402,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                     cameraY = Battle.clamp(player.y - (wideLayout != null ? 100 : 135), 0, Battle.H - viewHeight());
                 }
                 lastTurn = -1;
+                feedbackTurn=-1;
                 syncTurnNotice();
             }
         }
@@ -1767,6 +1768,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
 
     synchronized void suspend() {
         presentation.silence();
+        presentation.cancelVibration();
         running = false;
         endMiniMap(false);
         miniMapReturning = false;
@@ -1904,11 +1906,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                             if (game.shotSerial != shootSound) {
                                 shootSound = game.shotSerial;
                             }
-                            if (game.hitSerial != hitSound) {
-                                hitSound = game.hitSerial;
-                            }
+                            battleFeedback();
                         } else if (mode == 1 && !popup.pausedOffline && powShotPending) {
                             tickPowSequence();
+                            battleFeedback();
                         } else if (mode == 1 && !popup.pausedOffline) {
                             if (game.input()) {
                                 if ((held & 1) != 0)
@@ -1936,9 +1937,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                 shootSound = game.shotSerial;
                                 muzzleTicks = 5;
                             }
-                            if (game.hitSerial != hitSound) {
-                                hitSound = game.hitSerial;
-                            }
+                            battleFeedback();
                             if (game.over && mode == 1) {
                                 mode = 5;
                                 held = 0;
@@ -2450,6 +2449,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 observeOffline();
         }
         lastTurn = game.turn;
+        feedbackTurn=-1;
         cameraActor = game.active;
         cameraX = training ? 85 : 65;
         cameraY = wideLayout != null ? Battle.clamp(game.units[0].y - 100,0,Battle.H - viewHeight()) : training ? 0 : 20;
@@ -5327,6 +5327,20 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         else
             img(hudResultTie, 125, 43);
         center(onlineBattle() ? "OK: phòng • Phím phải: phòng" : "OK: chơi lại • Phím phải: sảnh", 160, 179);
+    }
+
+    int feedbackTurn=-1;
+    void battleFeedback(){
+        if(mode==1&&!game.over&&(!onlineBattle()||net.phase==1)&&game.turn!=feedbackTurn){
+            feedbackTurn=game.turn;
+            if(isLocalTurn())presentation.feedback(1);
+        }
+        if(game.hitSerial!=hitSound){
+            hitSound=game.hitSerial;
+            boolean powered=false;
+            int age=999;for(int i=0;i<game.blastCount;i++){Battle.Blast b=game.blasts[i];if(b!=null&&b.time<=age){if(b.time<age)powered=false;age=b.time;powered=powered||b.powered;}}
+            presentation.feedback(powered?4:3);
+        }
     }
 
     void syncTurnNotice() {

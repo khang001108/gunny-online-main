@@ -1987,6 +1987,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         c.mode = 14;
         c.loadTicks = 0;
         c.lastTurn = -1;
+        c.feedbackTurn=-1;
+        c.hitSound=c.shootSound=0;
         c.toastTicks = 0;
         c.held = c.fireKey = 0;
     }

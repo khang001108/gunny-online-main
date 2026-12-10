@@ -2041,6 +2041,66 @@ final class Battle {
         }
     }
 
+    static final int DUNGEON_ALLY_GAP = 44;
+
+    // Only player-like dungeon bots use formation spacing. NPCs and human input stay unchanged.
+    int dungeonAllySpacing(int x) {
+        int penalty = 0;
+        Unit u = units[active];
+        for (int i = 0; i < unitCount; i++) {
+            Unit other = units[i];
+            if (i == active || other.hp <= 0 || other.dead || other.npc != 0 || other.team != u.team)
+                continue;
+            int gap = Math.max(0, DUNGEON_ALLY_GAP - Math.abs(x - other.x));
+            penalty += gap * gap;
+        }
+        return penalty;
+    }
+
+    boolean dungeonBotStep(int dir) {
+        Unit u = units[active];
+        int nx = u.x + dir;
+        if (nx < 12 || nx >= W - 12 || blockedStep(u.x, nx, active, 20))
+            return false;
+        int floor = ground.surface(nx, Math.max(0, u.y - 18));
+        if (floor >= H || floor > u.y + 6)
+            return false;
+        // Match move()'s actual collision footprint before choosing a retreat.
+        if (ground.solid(nx - 2, u.y - 6) || ground.solid(nx + 2, u.y - 6))
+            return false;
+        for (int i = 0; i < unitCount; i++) {
+            Unit other = units[i];
+            if (i == active || other.hp <= 0 || other.dead || other.npc != 0 || other.team != u.team)
+                continue;
+            int before = Math.abs(u.x - other.x), after = Math.abs(nx - other.x);
+            if (after < DUNGEON_ALLY_GAP && after <= before)
+                return false;
+        }
+        return true;
+    }
+
+    int dungeonBotDirection(int preferred) {
+        if (dungeonStage <= 0 || units[active].npc != 0 || units[active].team != 0)
+            return preferred;
+        Unit u = units[active];
+        int current = dungeonAllySpacing(u.x);
+        // If already crowded (e.g. a teammate walked closer), only step to improve separation.
+        if (current > 0) {
+            int best = 0, score = current;
+            for (int dir = -1; dir <= 1; dir += 2) {
+                if (!dungeonBotStep(dir)) continue;
+                int next = dungeonAllySpacing(u.x + dir);
+                if (next < score || (best != 0 && next == score && dir == preferred)) {
+                    best = dir;
+                    score = next;
+                }
+            }
+            return best;
+        }
+        // Do not oscillate or push against an ally when the route is blocked.
+        return preferred != 0 && dungeonBotStep(preferred) ? preferred : 0;
+    }
+
     void botTurn() {
         if (units[active].npc > 0) {
             npcTurn();
@@ -2077,6 +2137,7 @@ final class Battle {
                     else if (right + 4 < left)
                         direction = 1;
                 }
+                direction = dungeonBotDirection(direction);
                 if (direction != 0) {
                     int before = u.x, nx = u.x + direction, floor = ground.surface(nx, Math.max(0, u.y - 18));
                     if (nx >= 12 && nx < W - 12 && floor < H && floor <= u.y + 6)

@@ -57,7 +57,7 @@ final class TribalRules {
   u.face=-1;u.angle=45;u.power=0;u.flashTicks=30;u.attackTicks=u.walk=u.frozen=u.freezeTurns=0;u.lastBuff=14;place(b,slot,x);
   if(floats(u))platform(b,u,3);
  }
- static int allyX(int actor,boolean middle){return Battle.mapCoordinate(middle?240+(actor==0?0:actor==2?-36:36):52+actor*14);}
+ static int allyX(int actor,boolean middle){return Battle.mapCoordinate(middle?240+(actor==0?0:actor==2?-40:40):52+actor*20);}
  static void wave(Battle b){
   int live=0;for(int i=0;i<b.unitCount;i++)if(b.units[i].hp>0&&b.units[i].npc==SPEAR)live++;
   int amount=Math.max(0,Math.min(6-live,GOAL-b.tribalDead3));

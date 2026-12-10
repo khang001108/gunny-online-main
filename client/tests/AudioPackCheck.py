@@ -54,7 +54,7 @@ def main():
         raw = mp3_frames_from_flv(original)
         before,_ = frames(raw)
         after,headers = frames(assets[track['resource']])
-        assert headers == {(24,22050,3)}, (number,headers)
+        assert headers == ({(32,32000,3)} if "MPEG-1" in manifest["format"] else {(24,22050,3)}), (number,headers)
         assert abs(after-before) <= 0.08, (number,before,after)
         subprocess.run([args.ffmpeg,'-v','error','-nostdin','-i',str(root/'assets-audio'/track['resource']),'-f','null','-'], check=True)
         report['original_mp3_bytes'] += len(raw)

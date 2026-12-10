@@ -3,7 +3,6 @@ import javax.microedition.lcdui.Image;
 
 /** Native 640x360 layout. No screen bitmap, image resampling or nonuniform scaling. */
 final class Native360Layout {
-    private static final String[] SETTINGS_LABELS={"Âm thanh","Hiệu ứng đạn","Hiển thị FPS"};
     final PhoneCanvas c;
     Graphics screen;
     boolean world, direct, nativePopup;
@@ -277,24 +276,24 @@ final class Native360Layout {
         GamePresentation p=c.presentation;
         direct=true;
         try{
-            box(p.settingsPanel,32,12,256,156);
+            box(p.settingsPanel,32,2,256,176);
             HeaderArt.center(c,HeaderArt.SETTINGS,160,25);
             c.img(p.settingsClose,263,17);
             control(263,61,25,20,263,17,25,20);
             c.pcText(c.app.appVendor(),46,43);
-            c.pcText("Ver "+c.app.appVersion(),46,54);
-            for(int i=0;i<3;i++){
-                boolean enabled=i==0?p.music:i==1?p.effects:p.showFps;
-                int y=73+i*24;
-                c.pcText(SETTINGS_LABELS[i],51,y+2);c.img(enabled?p.checkOn:p.checkOff,243,y);
-                control(243,87+i*24,20,20,243,y,20,20);
+            c.pcText("Ver "+c.app.appVersion(),46,54);c.pcText("D: log audio",185,54);
+            for(int i=0;i<5;i++){
+                boolean enabled=p.enabled(i);
+                int y=58+i*18;
+                c.pcText(GamePresentation.LABELS[i],51,y+2);c.img(enabled?p.checkOn:p.checkOff,243,y);
+                control(45,86+i*19,218,19,45,y,218,18);
                 if(p.option==i)c.drawSelectionGlowPhase(48,y,219,20,0);
             }
-            c.button("Gán phím",46,145,124,20,p.option==3);
-            control(45,158,223,22,46,145,124,20);
+            c.button("Gán phím",46,155,124,20,p.option==5);
+            control(45,181,223,19,46,155,124,20);
             if(c.onlineAccount()||p.canResetOffline()){
-                c.button(c.onlineAccount()?"Đăng xuất":"Khôi phục",178,145,90,20,p.option==4);
-                control(45,187,223,24,178,145,90,20);
+                c.button(c.onlineAccount()?"Đăng xuất":"Khôi phục",178,155,90,20,p.option==6);
+                control(45,200,223,20,178,155,90,20);
             }
         }finally{direct=false;}
     }

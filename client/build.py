@@ -187,18 +187,27 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         seed = next((p for p in (jar, downloads/(seed_name+'.jar'), downloads/(name.replace('7923','7922')+'.jar'), downloads/(name.replace('7923','7921')+'.jar'), downloads/(name.replace('7923','7920')+'.jar'), downloads/(name.replace('7923','7918')+'.jar'), downloads/(name.replace('7923','7917')+'.jar')) if p.is_file()), None)
         if seed is None:
             raise SystemExit('Missing handset asset seed: '+name)
-        with zipfile.ZipFile(seed) as original, zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as output:
+        with zipfile.ZipFile(seed) as original, zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED, allowZip64=False) as output:
+            legacy = profile == 'e72'
+            if legacy:
+                manifest_entry = zipfile.ZipInfo('META-INF/MANIFEST.MF',(2000,1,1,0,0,0))
+                manifest_entry.create_system=0;manifest_entry.external_attr=0x20
+                output.writestr(manifest_entry,repair_manifest(original.read('META-INF/MANIFEST.MF'),wide))
             for info in original.infolist():
+                if legacy and (info.is_dir() or info.filename.upper()=='META-INF/MANIFEST.MF'):continue
+                if legacy and info.filename.upper().startswith('META-INF/') and info.filename.upper().endswith(('.SF','.RSA','.DSA')):raise SystemExit('Signed E72 seed requires re-signing')
                 if info.filename.lower().endswith((".mp3", ".flv", ".wav", ".amr", ".aac", ".ogg", ".mid")) or retired_asset(info.filename) or (info.filename=='tribal797-loading-bg.png' or info.filename.startswith(('tribal-npc-', 'tribal-cover-')) or info.filename.startswith(('wing792-','wing793-','wing795-show-')) or re.match(r'vip-wing-[0-5]-(24|44|72)\.png$', info.filename)) or info.filename.startswith('vip-progress') or 'vip-ring-' in info.filename and '-216.png' in info.filename or info.filename.endswith('.class') or info.filename in overlays or info.filename in ('stone780.png','forge780-success.png','forge780-success-slot.png'):
                     continue
                 data = original.read(info.filename)
                 if info.filename.upper() == 'META-INF/MANIFEST.MF':
                     data = repair_manifest(data, wide)
+                if legacy:
+                    info=zipfile.ZipInfo(info.filename,(2000,1,1,0,0,0));info.create_system=0;info.external_attr=0x20;info.compress_type=zipfile.ZIP_DEFLATED;info.create_version=info.extract_version=20
                 output.writestr(info, data)
             for filename,data in overlays.items():
                 entry=zipfile.ZipInfo(filename,(2000,1,1,0,0,0));entry.create_system=0;entry.extra=b"";entry.flag_bits=0;entry.external_attr=0x20
-                entry.compress_type=zipfile.ZIP_STORED if "E72" in name else zipfile.ZIP_DEFLATED
-                entry.create_version=entry.extract_version=10 if "E72" in name else 20
+                entry.compress_type=zipfile.ZIP_DEFLATED
+                entry.create_version=entry.extract_version=20
                 output.writestr(entry,data)
             for info in code.infolist():
                 if info.filename.endswith('.class'):
@@ -206,8 +215,8 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     entry.extra=b""
                     entry.flag_bits=0
                     entry.create_system=0
-                    entry.compress_type=zipfile.ZIP_STORED if "E72" in name else zipfile.ZIP_DEFLATED
-                    entry.create_version=entry.extract_version=10 if "E72" in name else 20
+                    entry.compress_type=zipfile.ZIP_DEFLATED
+                    entry.create_version=entry.extract_version=20
                     entry.external_attr=0x20
                     output.writestr(entry, code.read(info.filename))
         with zipfile.ZipFile(temp) as candidate:
@@ -317,7 +326,16 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
         if wide:
             for key, value in VIEWPORT_PROPERTIES.items():
                 text = upsert_prop_text(text, key, value)
-        jad.write_text(text, encoding='utf-8')
+        if profile == 'e72':
+            with zipfile.ZipFile(jar) as z:
+                mf=z.read('META-INF/MANIFEST.MF').replace(b'\r\n ',b'').decode('utf-8')
+            attrs=[line for line in mf.splitlines() if ': ' in line and not line.lower().startswith('manifest-version:')]
+            # Build a fresh unsigned JAD, not an old descriptor with mismatched size or stale certificate.
+            attrs=[line for line in attrs if not line.lower().startswith(('midlet-jar-url:','midlet-jar-size:','midlet-jar-rsa-sha1:','midlet-certificate-'))]
+            attrs.extend(['MIDlet-Jar-URL: '+jar.name,'MIDlet-Jar-Size: '+str(jar.stat().st_size)])
+            jad.write_bytes(('\r\n'.join(attrs)+'\r\n').encode('utf-8'))
+        else:
+            jad.write_text(text, encoding='utf-8')
 if release_errors:
     raise SystemExit('CHUA cap nhat cac ban cai dang bi khoa: '+', '.join(release_errors))
 # All installers have been rebuilt successfully. Check JAD/JAR pairs before

@@ -23,7 +23,8 @@ final class LobbyChat {
     private int channel = PUBLIC, first, selected, generation;
     private int sentChannel, sentGeneration, sendChannel, draftEmoji = -1, readChannel;
     private long pollAt, contactsAt, cursor, sentCursor, readId, seenId;
-    private long renderedId;
+    private long renderedId, feedbackMessage;
+    private boolean feedbackPrimed;
     private int renderedChannel = CLOSED;
     private String peerName = "", draft = "", outgoing = "", prefix = "", note = "";
     private String queued = "";
@@ -228,6 +229,7 @@ final class LobbyChat {
         for(int i=Math.min(localCount,localLog.length-1);i>0;i--)localLog[i]=localLog[i-1];
         localLog[0]=m;if(localCount<localLog.length)localCount++;
         if(opened&&channel==target)refreshLocal();
+        if(!m.localMine&&c.mode==0)c.presentation.feedback(2);
     }
 
     String nextRequest(long now) {
@@ -302,10 +304,14 @@ final class LobbyChat {
         if(local)throw new IOException("Offline chat has no transport");
         if (op.startsWith("chatroom")) { if(op.equals("chatroomsend")) roomSpeech.sent(); roomSpeech.read(in); return; }
         if (op.equals("chatpoll")) {
+            boolean previouslyUnread=unread;
             unread = in.readBoolean();
             int previewCount = in.readUnsignedByte();
             if (previewCount > 5) throw new IOException("Sai danh sách chat.");
-            for (int i = 0; i < previewCount; i++) new Message(in);
+            long latest=feedbackMessage;boolean incoming=false;
+            for (int i = 0; i < previewCount; i++) {Message m=new Message(in);if(m.id>feedbackMessage&&!m.author.equals(c.playerName))incoming=true;if(m.id>latest)latest=m.id;}
+            if(feedbackPrimed&&(incoming||unread&&!previouslyUnread)&&lobby())c.presentation.feedback(2);
+            feedbackMessage=latest;feedbackPrimed=true;
             int count = in.readUnsignedByte();
             if (count > 17) throw new IOException("Sai lịch sử chat.");
             if (opened && sentGeneration == generation && sentChannel == channel && sentCursor == cursor && channel >= PUBLIC) {

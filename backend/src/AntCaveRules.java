@@ -24,7 +24,7 @@ final class AntCaveRules {
  static void placeAlly(Battle b,int slot){
   Battle.Unit u=b.units[slot];u.x=Battle.mapCoordinate(b.dungeonStage==1?240:90)+allyOffset(slot);u.y=b.ground.surface(u.x,20);u.face=1;b.refreshAim(u);
  }
- static int allyOffset(int slot){return slot==0?0:slot==2?-35:35;}
+ static int allyOffset(int slot){return slot==0?0:slot==2?-48:48;}
 
  static int initialAntWave(Battle b){
   b.unitCount=13;
