@@ -17,6 +17,7 @@ final class OnlineWaitingRoom {
     final Image[] portraits = new Image[6];
     final Image[] teamWeaponIcons = new Image[WeaponCatalog.COUNT];
     final String[] portraitKeys = new String[6];
+    final ClassicRoomEffects classicEffects = new ClassicRoomEffects();
 
     OnlineWaitingRoom(OnlineClient n) {
         net = n;
@@ -24,6 +25,7 @@ final class OnlineWaitingRoom {
     }
 
     void reset() {
+        classicEffects.clear();
         c.loadout.resetFocus();c.roomSelection = versus() ? RoomLoadout.AVAILABLE : 2;
         previewScaled = null;
         previewIndex = -1;
@@ -36,6 +38,7 @@ final class OnlineWaitingRoom {
     }
 
     void releaseArt() {
+        classicEffects.clear();
         soloFrame = slot = closed = redLabel = blueLabel = redSwitch = blueSwitch = button = exit = exitSelected = inviteArt = startArt = readyArt = actionGround = randomPreview = classic = null;
         previewScaled = null;
         previewIndex = -1;
@@ -180,6 +183,7 @@ final class OnlineWaitingRoom {
         }
     }
     void drawSoloSearch() {
+        classicEffects.clear();
         c.all();
         if(c.versusBg==null)c.versusBg=c.combatRoomArt("room-loading-bg");
         if(c.versusLogo==null)c.versusLogo=c.combatRoomArt("room-loading-vs");
@@ -256,7 +260,7 @@ final class OnlineWaitingRoom {
             }
             if(player){
                 if(team)c.vip.back(c.vip.exp(),c.vip.wing(),x+14,y+h,1,false);
-                else c.vip.backStatic(c.vip.exp(),c.vip.wing(),x+26,y+h,0);
+                else classicEffects.draw(c,c.vip.exp(),c.vip.wing(),x+26,y+h);
             }
             c.img(portraits[actor],x,y);
             c.drawLevel(player?c.experience:Progression.matchedBotExperience(b,c.experience),x+(team?14:35),y-4);
@@ -279,6 +283,7 @@ final class OnlineWaitingRoom {
     }
 
     void drawTeams() {
+        classicEffects.clear();
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
         c.img(c.loadout.left, 0, 0);
@@ -320,6 +325,26 @@ final class OnlineWaitingRoom {
         focus();
     }
 
+    // Cache the effects of both visible seats, not just the most recently drawn actor.
+    void prepareClassicEffects() {
+        int ringMask = 0, wingMask = 0;
+        for (int i = 0; i < 2; i++) {
+            int actor = seatCount() > 2 ? i * 2 : i;
+            if (!seatPresent(actor) || localRoom() && actor != c.offlineLobby.localSeat()) continue;
+            int xp = localRoom() ? c.vip.exp() : net.actorVip[actor];
+            int wing = localRoom() ? c.vip.wing() : net.actorWing[actor];
+            int lv = VipRules.level(xp);
+            if (lv > 0) ringMask |= 1 << ((lv - 1) / 3);
+            if (wing >= 0 && wing < 6) wingMask |= 1 << wing;
+        }
+        if (!classicEffects.active) {
+            // Do this once on entering the room, never between portraits.
+            c.vip.releaseBattleWings();
+            c.vip.releaseLargeEffects();
+        }
+        classicEffects.retain(ringMask, wingMask);
+    }
+
     void drawClassic() {
         c.loadRoomArt();
         c.loadout.load();
@@ -327,6 +352,7 @@ final class OnlineWaitingRoom {
         c.img(c.loadout.left, 0, 0);
         c.pcText(localRoom()?"Phòng Offline":"Phòng Online", 12, 10);
         c.wallet(8, 24);
+        prepareClassicEffects();
         c.g.translate(0, -28 * c.s);
         for (int i = 0; i < 2; i++) {
             int actor = seatCount() > 2 ? i * 2 : i, x = i == 0 ? 5 : 108;
@@ -372,9 +398,7 @@ final class OnlineWaitingRoom {
                 portraits[actor] = net.buildStanding(actor, 52, 64);
                 portraitKeys[actor] = net.standingKeys[actor];
             }
-            // Free 2v2 uses two large portraits. Animated back() evicts other
-            // context-0 atlases, reloading them each frame with mixed wings/VIP.
-            c.vip.backStatic(net.actorVip[actor], net.actorWing[actor], ringX, feetY, 0);
+            classicEffects.draw(c, net.actorVip[actor], net.actorWing[actor], ringX, feetY);
             c.img(portraits[actor], portraitX, portraitY);
             c.drawLevel(net.actorExperience[actor], levelX, levelY);
         } catch (Exception ignored) {
@@ -399,6 +423,7 @@ final class OnlineWaitingRoom {
     }
 
     void drawVersus() {
+        classicEffects.clear();
         if (c.versusBg == null) {
             c.versusBg = c.combatRoomArt("room-loading-bg");
             c.versusLogo = c.combatRoomArt("room-loading-vs");
@@ -690,5 +715,95 @@ final class OnlineWaitingRoom {
                 return;
         }
         activate();
+    }
+}
+
+
+/** Screen-local animated atlases. At most the two visible seats' effects remain cached. */
+final class ClassicRoomEffects {
+    final Image[] rings = new Image[3], wings = new Image[6];
+    final int[] ringContext = new int[3], wingContext = new int[6];
+    final boolean[] ringTried = new boolean[3], wingTried = new boolean[6];
+    boolean active;
+
+    void retain(int ringMask, int wingMask) {
+        active = true;
+        retain(rings, ringTried, ringMask);
+        retain(wings, wingTried, wingMask);
+    }
+
+    private void retain(Image[] images, boolean[] tried, int mask) {
+        for (int i = 0; i < images.length; i++) {
+            if ((mask & (1 << i)) == 0) {
+                images[i] = null;
+                tried[i] = false;
+            }
+        }
+    }
+
+    void clear() {
+        if (!active) return;
+        retain(0, 0);
+        active = false;
+    }
+
+    private Image load(PhoneCanvas c, String name, int size, int height, int frames) {
+        try {
+            Image image = c.combatRoomArt(name);
+            if (image != null && image.getWidth() >= frames * size * c.s && image.getHeight() >= height * c.s)
+                return image;
+        } catch (OutOfMemoryError low) {
+            // Fall back to the smaller animated atlas used by team rooms.
+        } catch (IllegalArgumentException unsupported) {
+            // Some older runtimes cannot decode the large atlas.
+        }
+        return null;
+    }
+
+    private void ensureRing(PhoneCanvas c, int kind) {
+        if (ringTried[kind]) return;
+        ringTried[kind] = true;
+        for (int context = 0; context <= 1; context++) {
+            int size = VipSystem.SIZE[context];
+            Image image = load(c, "vip-ring-" + kind + "-" + size, size, size, 16);
+            if (image != null) {
+                rings[kind] = image;
+                ringContext[kind] = context;
+                return;
+            }
+        }
+    }
+
+    private void ensureWing(PhoneCanvas c, int wing) {
+        if (wingTried[wing]) return;
+        wingTried[wing] = true;
+        for (int context = 0; context <= 1; context++) {
+            int size = VipSystem.WING_SIZE[context], h = VipSystem.WING_HEIGHT[context];
+            Image image = load(c, "wing796-show-" + wing + "-" + size, size, h, 20);
+            if (image != null) {
+                wings[wing] = image;
+                wingContext[wing] = context;
+                return;
+            }
+        }
+    }
+
+    void draw(PhoneCanvas c, int xp, int wing, int x, int feet) {
+        long now = System.currentTimeMillis();
+        int lv = VipRules.level(xp);
+        if (lv > 0) {
+            int kind = (lv - 1) / 3;
+            ensureRing(c, kind);
+            int size = VipSystem.SIZE[ringContext[kind]];
+            c.part(rings[kind], (int)(now / 75 % 16) * size, 0, size, size,
+                    x - size / 2, feet - size, false);
+        }
+        if (wing >= 0 && wing < 6) {
+            ensureWing(c, wing);
+            int context = wingContext[wing];
+            int size = VipSystem.WING_SIZE[context], h = VipSystem.WING_HEIGHT[context];
+            c.part(wings[wing], (int)(now / 65 % 20) * size, 0, size, h,
+                    x - size / 2, feet - h * 3 / 4, false);
+        }
     }
 }
