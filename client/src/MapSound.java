@@ -17,6 +17,9 @@ class MapSound implements Runnable {
  private int preferred=1;
  private Thread worker;
  // Only the worker owns these resources; callers never wait for the device to close them.
+ private volatile int musicVolume=100,sfxVolume=65;private boolean volumeDirty;
+ synchronized void levels(int music,int effects){musicVolume=Battle.clamp(music,0,100);sfxVolume=Battle.clamp(effects,0,100);if(worker!=null){volumeDirty=true;notifyAll();}}
+ private void volume(){if(player!=null)try{javax.microedition.media.Control control=player.getControl("VolumeControl");if(control instanceof javax.microedition.media.control.VolumeControl)((javax.microedition.media.control.VolumeControl)control).setLevel(musicVolume);}catch(Throwable unsupported){}}
  private Player player;
  private InputStream source;
  synchronized void request(String track){
@@ -38,7 +41,7 @@ class MapSound implements Runnable {
  synchronized void clearEffect(){pendingEffect=0;}
  private void log(String message){String old=diagnostic;diagnostic=old.length()>640?old.substring(old.length()-640)+"\n"+message:old+"\n"+message;try{System.out.println("[GunnyAudio] "+message);}catch(Throwable ignored){}}
  private void diagnose(){if(diagnosed)return;diagnosed=true;try{log("platform="+System.getProperty("microedition.platform")+" MMAPI="+System.getProperty("microedition.media.version")+" mixing="+System.getProperty("supports.mixing"));String[] types=Manager.getSupportedContentTypes(null);if(types!=null)for(int i=0;i<types.length;i++)log("type="+types[i]);}catch(Throwable ex){log("capability query: "+ex);}}
- private void tone(int event){if(toneFailed)return;try{if(player!=null&&!"true".equalsIgnoreCase(System.getProperty("supports.mixing")))return;Manager.playTone(event==1?79:event==2?88:event==4?36:48,event==4?180:event==1?120:70,65);}catch(Throwable ex){toneFailed=true;log("SFX failed: "+ex);}}
+ private void tone(int event){if(toneFailed||sfxVolume<=0)return;try{if(player!=null&&!"true".equalsIgnoreCase(System.getProperty("supports.mixing")))return;Manager.playTone(event==1?79:event==2?88:event==4?36:48,event==4?180:event==1?120:70,sfxVolume);}catch(Throwable ex){toneFailed=true;log("SFX failed: "+ex);}}
  private synchronized boolean current(int token){return !closed&&token==generation;}
  InputStream open(String track){return getClass().getResourceAsStream("/music-"+track+".mp3");}
  Player create(InputStream stream)throws Exception{return Manager.createPlayer(stream,"audio/mpeg");}
@@ -70,6 +73,7 @@ class MapSound implements Runnable {
    stage="listener";try{player.addPlayerListener(new javax.microedition.media.PlayerListener(){public void playerUpdate(Player p,String event,Object data){if("error".equals(event)||"deviceUnavailable".equals(event))log("MMAPI event "+event+": "+data);}});}catch(Throwable ignored){}
    stage="realize";if(current(token))player.realize();
    stage="prefetch";if(current(token))player.prefetch();
+   stage="volume";volume();
    stage="start";if(current(token)){player.setLoopCount(track.equals(MapAudio.WIN)||track.equals(MapAudio.LOSE)?1:-1);player.start();}
    if(!current(token)){release();return false;}
    log("playing "+track+" method="+mode);return true;
@@ -77,13 +81,13 @@ class MapSound implements Runnable {
  }
  public void run(){
   for(;;){
-   String track;int token,event=0;boolean change;
+   String track;int token,event=0;boolean change,adjust;
    synchronized(this){
-    while(!dirty&&!closed&&pendingEffect==0){try{wait();}catch(InterruptedException ignored){}}
-    change=dirty||closed;track=closed?"":wanted;token=generation;
+    while(!dirty&&!closed&&pendingEffect==0&&!volumeDirty){try{wait();}catch(InterruptedException ignored){}}
+    adjust=volumeDirty;volumeDirty=false;change=dirty||closed;track=closed?"":wanted;token=generation;
     if(change)dirty=false;else{event=pendingEffect;pendingEffect=0;}
    }
-   if(!change){tone(event);continue;}
+   if(!change){if(adjust)volume();if(event!=0)tone(event);continue;}
    release();
    synchronized(this){if(closed)return;}
    if(track.length()==0||!current(token))continue;

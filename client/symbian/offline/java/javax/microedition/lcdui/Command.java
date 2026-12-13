@@ -1,0 +1,7 @@
+package javax.microedition.lcdui;
+public final class Command {
+    public static final int SCREEN=1,BACK=2,CANCEL=3,OK=4,HELP=5,STOP=6,EXIT=7,ITEM=8;
+    private final String label;private final int type,priority;
+    public Command(String s,int t,int p){label=s;type=t;priority=p;}public Command(String s,String l,int t,int p){this(s,t,p);}
+    public String getLabel(){return label;}public int getCommandType(){return type;}public int getPriority(){return priority;}
+}

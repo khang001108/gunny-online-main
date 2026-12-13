@@ -33,6 +33,21 @@ __pycache__/
 /deploy/backups/
 
 /client/build/
+# Native builds stay local; source and build scripts are tracked.
+/client/symbian/Makefile*
+/client/symbian/moc_*
+/client/symbian/*.sis
+/client/symbian/*.sisx
+/client/symbian/*.pkg
+/client/symbian/*.exe
+/client/symbian/*.o
+/client/symbian/*.obj
+/client/symbian/**/sdk/
+/client/symbian/**/sdk112/
+/client/symbian/**/work/
+/client/symbian/**/output/
+/client/symbian/**/downloads/
+/client/symbian/**/keys/
 /.codex-remote-attachments/
 
 /balance.properties

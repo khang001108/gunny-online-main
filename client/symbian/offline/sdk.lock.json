@@ -1,0 +1,127 @@
+{
+  "url": "https://downloads.sourceforge.net/project/hathidownloadhelper/QtSDK-offline-x86_64-v1.2.1/",
+  "parts": {
+    "QtSdk-offline-win-x86-v1_2_1_.z01": {
+      "bytes": 734003200,
+      "sha256": "decc7845475f981cb86fed1ac1fc2182575531b905f0b6ad3b2f3180d0d4e396"
+    },
+    "QtSdk-offline-win-x86-v1_2_1_.z02": {
+      "bytes": 734003200,
+      "sha256": "b826e7b1c45c6b647674da4b159ce64994ffdbb73ecacfaf1d5e125aaa13372a"
+    },
+    "QtSdk-offline-win-x86-v1_2_1_.zip": {
+      "bytes": 311173890,
+      "sha256": "adef721b7e26bcff6402b4a629fd56f729e71e7c73bf73bf3d09dea903697401"
+    }
+  },
+  "components": [
+    {
+      "name": "com.nokia.ndk.misc.mingw",
+      "archives": [
+        {
+          "name": "mingw.7z",
+          "offset": 106983351,
+          "length": 25520481
+        }
+      ]
+    },
+    {
+      "name": "com.nokia.ndk.tools.symbian.sis",
+      "archives": [
+        {
+          "name": "qt_symbian_sis_packages.7z",
+          "offset": 948025951,
+          "length": 16393909
+        }
+      ]
+    },
+    {
+      "name": "com.nokia.ndk.tools.symbian",
+      "archives": [
+        {
+          "name": "cache_qt474_symbian.7z",
+          "offset": 964783318,
+          "length": 34456060
+        },
+        {
+          "name": "cache_qt474_symbian_patch.7z",
+          "offset": 999239378,
+          "length": 1541
+        },
+        {
+          "name": "cache_symbian3_nativeapis.7z",
+          "offset": 999240919,
+          "length": 2283
+        },
+        {
+          "name": "gcce4.7z",
+          "offset": 999243202,
+          "length": 32968604
+        },
+        {
+          "name": "perl.7z",
+          "offset": 1032211806,
+          "length": 8299275
+        },
+        {
+          "name": "qtsymbadmin.7z",
+          "offset": 1040511081,
+          "length": 4310244
+        },
+        {
+          "name": "sbs.7z",
+          "offset": 1044821325,
+          "length": 23552400
+        }
+      ]
+    },
+    {
+      "name": "com.nokia.ndk.tools.symbian.symbian3",
+      "archives": [
+        {
+          "name": "cache_qmake_path_patcher_sbsv2.7z",
+          "offset": 1203033554,
+          "length": 393397
+        },
+        {
+          "name": "cache_rvct40_compsupp_s3_ps1.7z",
+          "offset": 1203426951,
+          "length": 323167
+        },
+        {
+          "name": "cache_symbian3.7z",
+          "offset": 1203750118,
+          "length": 27253825
+        }
+      ]
+    },
+    {
+      "name": "com.nokia.ndk",
+      "archives": [
+        {
+          "name": "readme.7z",
+          "offset": 1705721058,
+          "length": 498940
+        }
+      ]
+    },
+    {
+      "name": "com.nokia.ndk.tools.desktop.481.mingw",
+      "archives": [
+        {
+          "name": "desktop_qt_mingw.7z",
+          "offset": 180419177,
+          "length": 263227559
+        }
+      ]
+    }
+  ],
+  "nested": [
+    "symbian3.7z",
+    "symbian3_nativeapis.7z",
+    "qt474_symbian.7z",
+    "qt474_symbian_patch.7z",
+    "rvct40_compsupp_s3_ps1.7z",
+    "qmake_path_patcher_sbsv2.7z"
+  ]
+}

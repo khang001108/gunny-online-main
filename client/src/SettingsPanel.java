@@ -1,0 +1,93 @@
+import javax.microedition.lcdui.Image;
+
+/** PC settings artwork; two tabs, real volume/effect controls and commit/cancel. */
+final class SettingsPanel {
+ final PhoneCanvas c;final GamePresentation p;
+ int tab,focus,scroll,drag=-1;boolean opened;int[] saved=new int[8];
+ Image frame,button,tabOn,tabOff,section,rail,fill,empty,thumb,thumbOff,checkOn,checkOff;
+ static final int W=188;
+ SettingsPanel(PhoneCanvas canvas,GamePresentation owner){c=canvas;p=owner;}
+ int h(){return Math.min(238,c.viewHeight()-2);}int x(){return (320-W)/2;}int y(){return (c.viewHeight()-h())/2;}
+ int bottom(){return y()+h()-27;}int body(){return y()+48;}
+ void begin(){if(opened)return;opened=true;tab=focus=scroll=0;drag=-1;
+  saved[0]=p.music?1:0;saved[1]=p.effects?1:0;saved[2]=p.sfx?1:0;saved[3]=p.showFps?1:0;saved[4]=p.vibration?1:0;
+  saved[5]=p.musicVolume;saved[6]=p.sfxVolume;saved[7]=p.effectsLevel;
+ }
+ void finish(boolean apply){
+  if(!apply){p.music=saved[0]!=0;p.effects=saved[1]!=0;p.sfx=saved[2]!=0;p.showFps=saved[3]!=0;p.vibration=saved[4]!=0;p.musicVolume=saved[5];p.sfxVolume=saved[6];p.effectsLevel=saved[7];}
+  else p.save();
+  p.applyLevels();p.settings=false;c.popup.resumeOffline();opened=false;drag=-1;
+ }
+ void load(){if(frame!=null&&frame.getHeight()==h()*c.s)return;
+  frame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),W,h(),c.s);
+  button=NativeUi.fit(c.combatRoomArt("popup751-button"),64*c.s,20*c.s,5*c.s);
+  tabOn=NativeUi.fit(c.combatRoomArt("popup751-button"),78*c.s,19*c.s,5*c.s);
+  tabOff=NativeUi.fit(c.combatRoomArt("popup751-button"),78*c.s,19*c.s,4*c.s);
+  tabOff=dim(tabOff);checkOn=c.combatRoomArt("settingspc-check-on");checkOff=c.combatRoomArt("settingspc-check-off");
+  section=c.combatRoomArt("settingspc-section");rail=c.combatRoomArt("settingspc-rail");fill=c.combatRoomArt("settingspc-fill");empty=c.combatRoomArt("settingspc-empty");thumb=c.combatRoomArt("settingspc-thumb");thumbOff=dim(thumb);
+ }
+ Image dim(Image im){int w=im.getWidth(),h=im.getHeight();int[] rgb=new int[w*h];im.getRGB(rgb,0,w,0,0,w,h);for(int i=0;i<rgb.length;i++){int v=rgb[i],r=(v>>16)&255,g=(v>>8)&255,b=v&255;int gray=(r*3+g*6+b)/15;rgb[i]=(v&0xff000000)|(gray<<16)|(gray<<8)|gray;}return Image.createRGBImage(rgb,w,h,true);}
+ void label(String text,int px,int py){c.pcText(text,px,py);}
+ void check(String text,boolean on,int px,int py){c.img(on?checkOn:checkOff,px-(on?1:0),py-(on?2:0));label(text,px+18,py+3);}
+ void band(String text,int py){c.img(section,x()+12,py);label(text,x()+16,py+1);}
+ void slider(int id,int value,int py,boolean enabled){
+  int px=x()+12;c.img(rail,px,py);c.img(empty,px+20,py+5);
+  int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();
+  if(enabled&&value>0){c.g.clipRect(c.ox+(px+20)*c.s,c.oy+(py+5)*c.s,124*c.s*value/100,12*c.s);c.img(fill,px+20,py+5);c.g.setClip(cx,cy,cw,ch);}
+  c.img(enabled?thumb:thumbOff,px+11+112*value/100,py+4);if(id>=0)label(value+"%",x()+139,py-14);
+  if(focus==id)c.drawSelectionGlow(px-1,py-1,166,23);
+ }
+ void draw(){begin();load();boolean wide=c.wideLayout!=null;if(wide)c.wideLayout.direct=true;
+  try{c.all();c.img(frame,x(),y());label("Thiết lập",x()+11,y()+8);c.img(p.settingsClose,x()+W-26,y()+4);
+   for(int i=0;i<2;i++){c.img(tab==i?tabOn:tabOff,x()+13+i*80,y()+27);c.pcCenter(i==0?"Tính năng":"Âm thanh",x()+52+i*80,y()+32);}
+   int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();c.g.clipRect(c.ox+(x()+8)*c.s,c.oy+body()*c.s,(W-16)*c.s,(bottom()-body()-2)*c.s);
+   int t=body()-scroll;
+   if(tab==0){
+    band("Thiết lập hiển thị",t);check("Hiệu ứng vũ khí",p.effects,x()+14,t+18);check("Hiện FPS",p.showFps,x()+14,t+38);check("Rung",p.vibration,x()+101,t+38);
+    label("Mức hiệu ứng",x()+16,t+61);slider(3,p.effectsLevel,t+76,p.effects);
+    band("Thiết lập tính năng",t+111);label("Gán phím điều khiển",x()+17,t+131);if(focus==4)c.drawSelectionGlow(x()+12,t+127,164,20);
+    label(c.onlineAccount()?"Đăng xuất":p.canResetOffline()?"Khôi phục Offline":"Thông tin phiên bản",x()+17,t+147);if(focus==5)c.drawSelectionGlow(x()+12,t+143,164,20);
+    if(focus<3)c.drawSelectionGlow(x()+12+(focus==2?87:0),t+(focus==0?16:36),focus==0?164:78,20);
+   }else{
+    band("Thiết lập âm thanh",t);
+    check("Nhạc nền",p.music,x()+14,t+18);slider(1,p.musicVolume,t+32,p.music);
+    check("Âm thanh",p.sfx,x()+14,t+53);slider(3,p.sfxVolume,t+67,p.sfx);
+    check("Voice",false,x()+14,t+88);slider(-1,0,t+102,false);
+    check("Mic",false,x()+14,t+123);slider(-1,0,t+137,false);
+    if(focus==0||focus==2)c.drawSelectionGlow(x()+12,t+(focus==0?16:51),164,20);
+
+   }
+   c.g.setClip(cx,cy,cw,ch);c.img(button,x()+18,bottom()+2);c.pcCenter("Đồng ý",x()+50,bottom()+7);c.img(button,x()+106,bottom()+2);c.pcCenter("Hủy",x()+138,bottom()+7);
+   int count=count();if(focus>=count)c.drawSelectionGlow(x()+(focus==count?17:105),bottom()+1,66,22);
+  }finally{if(wide)c.wideLayout.direct=false;}
+ }
+ int count(){return tab==0?6:8;}
+ void visible(){int pos=tab==0?(focus==0?18:focus<3?38:focus==3?76:focus==4?131:147):(18+35*(focus/2)+(focus%2==1?14:0));int room=bottom()-body()-3;
+  if(focus>=count())return;if(pos-scroll<0)scroll=pos;else if(pos+32-scroll>room)scroll=pos+32-room;scroll=Battle.clamp(scroll,0,90);
+ }
+ void change(int value){if(tab==0){p.setEffectsLevel(value);}else if(focus==1)p.musicVolume=value;else p.sfxVolume=value;p.applyLevels();}
+ int value(){return tab==0?p.effectsLevel:focus==1?p.musicVolume:p.sfxVolume;}
+ boolean isSlider(){return tab==0?focus==3:(focus==1||focus==3);}
+ void activate(){
+  if(focus==count()){finish(true);return;}if(focus==count()+1){finish(false);return;}
+  if(tab==0){if(focus==0)p.setEffectsLevel(p.effects?0:100);else if(focus==1)p.showFps=!p.showFps;else if(focus==2)p.vibration=!p.vibration;else if(focus==4)c.keyBindings.open();else if(focus==5){if(c.onlineAccount()||p.canResetOffline()){finish(true);p.lastOption();}else c.message("Gunny Java "+c.app.appVersion());}}
+  else if(focus==0)p.music=!p.music;else if(focus==2)p.sfx=!p.sfx;p.applyLevels();
+ }
+ void key(int key,int dir,boolean ok){begin();if(key==-7){finish(false);return;}if(key=='1'||key=='2'||key=='*'){tab=key=='*'?1-tab:key-'1';focus=scroll=0;return;}
+  if(dir==4||dir==8){focus=(focus+(dir==4?count()+1:1))%(count()+2);visible();}
+  else if(dir==1||dir==2){if(isSlider())change(Battle.clamp(value()+(dir==1?-5:5),0,100));else{tab=1-tab;focus=scroll=0;}}
+  else if(ok||key==-6)activate();
+ }
+ boolean point(int px,int py){begin();if(px<x()||px>=x()+W||py<y()||py>=y()+h()){finish(false);return true;}if(px>=x()+W-27&&py<y()+25){finish(false);return true;}
+  if(py>=y()+27&&py<y()+47){tab=px<160?0:1;focus=scroll=0;return true;}
+  if(py>=bottom()){if(px<160)finish(true);else finish(false);return true;}
+  int local=py-body()+scroll;
+  if(px<x()||px>=x()+W||py<y()||py>=y()+h()){finish(false);return true;}
+  if(tab==1&&local>=88)return true;
+  if(tab==0)focus=local<34?0:local<59?(px<x()+98?1:2):local<110?3:local<143?4:5;
+  else focus=local<31?0:local<53?1:local<67?2:3;
+  if(isSlider()){drag=focus;move(px);}else activate();visible();return true;
+ }
+ void move(int px){if(drag>=0){focus=drag;change(Battle.clamp((px-x()-32)*100/124,0,100));}}
+ void release(){drag=-1;}
+}

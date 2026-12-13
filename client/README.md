@@ -1,5 +1,7 @@
 # Client Java ME
 
+Build cả JAR và SISX E6/E72 bằng `client/Build.bat`; chạy riêng Java bằng `--target jar`, riêng SISX bằng `--target sisx`. Nguồn native đầy đủ và script đóng Indexed PAK nằm trong `symbian/offline/`. Xem [BUILD.md](BUILD.md) để chuẩn bị công cụ và lấy bộ cài ở `build/releases/`.
+
 ## E72 thiếu RAM ngay lúc mở game
 
 Không nạp HUD, bản đồ mẫu, đạn/vệt đạn của toàn bộ vũ khí hoặc ảnh tạo nhân vật trước màn hình âm thanh. Giữ số liệu font và hồ sơ; atlas chữ, ảnh màn hình và ảnh chiến đấu được nạp lúc cần. HUD nạp trong Loading; fallback đạn/vệt chỉ nạp cho vũ khí/NPC có mặt, gồm vệt Tà Thần dùng ID 0/5/8. Rời trận giải phóng cache này; vào trận sau nạp lại. Không đổi kích thước, hình ảnh, vật lý hay giao thức.

@@ -1,0 +1,1046 @@
+﻿CÂU THOẠI GUNNY JAVA
+===================
+Trích từ mã nguồn client dùng chung cho JAR và SISX.
+Giữ nguyên nội dung, bỏ dấu chia trang | và dấu in đậm ~.
+{...} là dữ liệu/phím động; không phải lời thoại thêm mới.
+Lọc trùng trong từng nhóm. Một câu có thể dùng ở nhiều tình huống.
+GuideData là kho thoại gốc; TutorialTour và FeatureGuide có các đoạn thay thế khi chơi.
+File TXT này để xem/chỉnh nội dung; game chưa đọc thoại trực tiếp từ TXT.
+Tổng: 536 mục thoại, 524 nội dung khác nhau, 167 nhóm.
+
+[BOT / Tin nhắn riêng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[0]
+01. Vào solo không, hay rén?
+02. Rảnh không, làm ván xem trình nào!
+03. Qua phòng tao, thiếu bao cát.
+04. Có dám đấu với bố không?
+05. Vào đây, tao tặng ít kinh nghiệm.
+06. Solo đi, đừng chỉ gáy.
+
+[BOT / Mời phó bản]
+Nguồn: client/src/BotDialogue.java / CONTEXT[1]
+01. Thiếu một đứa biết bắn, vào nhanh!
+02. Đi phó bản kiếm đồ nào!
+03. Ai gánh được boss thì vào!
+04. Vào đánh kiến, đừng làm gánh nặng.
+05. Đi PB không, mang theo não nhé!
+06. Kiếm đồng đội, không tuyển bao cát.
+
+[BOT / Mời PvP]
+Nguồn: client/src/BotDialogue.java / CONTEXT[2]
+01. Có thằng nào đủ trình solo không?
+02. Vào phòng bố phát hành miễn phí.
+03. Ai thích ăn hành thì vào!
+04. Có kèo nào khó hơn không?
+05. Tuyển đối thủ, không tuyển khán giả.
+06. Đừng đứng sảnh gáy, vào đấu đi!
+
+[BOT / Mời chơi]
+Nguồn: client/src/BotDialogue.java / CONTEXT[3]
+01. Vào đây thử trình nào!
+02. Làm ván đi, sợ gì?
+03. Đừng rén, bố bắn nhẹ thôi.
+04. Vào phòng đi, đứng ngắm gì?
+05. Qua đây làm tí EXP nào!
+06. Mạnh miệng thì vào đấu!
+
+[BOT / Trả lời công khai]
+Nguồn: client/src/BotDialogue.java / CONTEXT[4]
+01. Qua phòng tao, nói ít thôi.
+02. Gáy đủ chưa? Vào đấu!
+03. Được, xem trình mày đến đâu.
+04. Vào đây phân cao thấp.
+05. Đấu một ván rồi hãy nói.
+06. Tao chờ trong phòng, nhanh!
+
+[BOT / Vào phòng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[5]
+01. Phòng này toàn gà thế?
+02. Chào mấy bao cát!
+03. Có ai biết bắn không đấy?
+04. Ồ, đông đủ để ăn hành rồi à?
+05. Hôm nay bố phải gánh ai đây?
+06. Chào các cao thủ bàn phím!
+
+[BOT / Sẵn sàng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[6]
+01. Bắt đầu mẹ đi!
+02. Xong rồi, nhanh lên!
+03. Ready rồi, đừng ngâm nữa.
+04. Bố chờ nãy giờ!
+05. Chuẩn bị xong, chiến!
+06. Còn đợi cái gì nữa?
+
+[BOT / Bắt đầu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[7]
+01. Vào đây bố dạy bắn!
+02. Phát hành thôi!
+03. Lên nào, đừng có rén.
+04. Xem ai về sảnh trước!
+05. Đánh nhanh, bố còn việc.
+06. Bắt đầu, cấm đổ tại gió!
+
+[BOT / Thách đấu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[8]
+01. Thằng nào thích ăn hành?
+02. Có trình thì thể hiện đi!
+03. Ai dám solo với bố?
+04. Gáy to chưa chắc bắn chuẩn.
+05. Đừng để kiến còn bắn hay hơn.
+06. Đấu đi, nói mồm làm gì!
+
+[BOT / Khoe sức mạnh]
+Nguồn: client/src/BotDialogue.java / CONTEXT[9]
+01. Bố chấp cả lò!
+02. Cân cả phòng vẫn được.
+03. Đông thì đông, bố ngán gì.
+04. Mấy khẩu +15 dọa ai?
+05. Trình này bố chấp nửa lực.
+06. Cứ kéo thêm người đi!
+
+[BOT / Động viên đồng đội]
+Nguồn: client/src/BotDialogue.java / CONTEXT[10]
+01. Bắn tử tế hộ bố cái!
+02. Đừng bắt tao gánh cả map!
+03. Cố lên, đừng thành bao cát.
+04. Nhìn gió trước khi bắn hộ cái.
+05. Anh em tập trung, đừng phá.
+06. Thắng ván này rồi tha hồ gáy.
+07. Đừng để boss cười vào mặt!
+
+[BOT / Chờ đủ người]
+Nguồn: client/src/BotDialogue.java / CONTEXT[11]
+01. Chờ đủ 6 rồi đánh!
+02. Thiếu bao cát, đợi tí.
+03. Đủ sáu người rồi hãy gáy.
+04. Tuyển thêm người biết bắn nào.
+05. Còn thiếu slot, bình tĩnh.
+06. Đợi đủ đội hình, đừng giục!
+
+[BOT / Sẵn sàng vào trận]
+Nguồn: client/src/BotDialogue.java / CONTEXT[12]
+01. Ready rồi, bấm bắt đầu đi!
+02. Xong hết, vào phát hành!
+03. Đủ đồ rồi, chiến thôi.
+04. Bố sẵn sàng từ đời nào rồi.
+05. Vào trận, đừng đứng tạo dáng.
+06. Nhanh, tao nóng tay rồi!
+
+[BOT / Chê bắn trượt]
+Nguồn: client/src/BotDialogue.java / CONTEXT[13]
+01. Mày bắn bằng chân à?
+02. Bắn chim hay bắn người đấy?
+03. Đạn miễn phí nên bắn bừa à?
+04. Tao đứng im mà còn trượt?
+05. Vũ khí +15, kỹ năng +0.
+06. Mia nhìn mày bắn chắc xin nghỉ.
+07. Kiến phó bản còn ngắm chuẩn hơn!
+
+[BOT / Trêu khi bắn trượt]
+Nguồn: client/src/BotDialogue.java / CONTEXT[14]
+01. Ui, sợ quá cơ, suýt trúng trời!
+02. Đạn đi du lịch à?
+03. Gió có tội đéo gì đâu.
+04. Tao né bằng cách đứng im đấy.
+05. Bắn tiếp đi, bố chưa thấy đau.
+06. Mày đang đào đất hộ tao à?
+07. Đấy là cảnh cáo cái cây à?
+08. Nhắm mắt còn chuẩn hơn!
+
+[BOT / Khoe trong trận]
+Nguồn: client/src/BotDialogue.java / CONTEXT[15]
+01. Bố cân cả map!
+02. Trình không bán trong shop đâu.
+03. Cánh đẹp đấy, thế còn trình?
+04. Cứ buff đi, bố đợi.
+05. Bố chưa nóng máy đâu.
+06. Một mình tao đủ rồi.
+07. Đừng gáy bằng chỉ số trang bị!
+
+[BOT / Thua]
+Nguồn: client/src/BotDialogue.java / CONTEXT[16]
+01. Địt mẹ, game như cứt!
+02. Gió đổi kiểu đéo gì thế?
+03. Lag đúng lúc bố bắn, hay thật.
+04. Bố chấp đấy, đừng tưởng bở.
+05. Ván sau biết tay tao.
+06. Đồng đội như cứt, gánh sao nổi.
+07. Thắng bot mà gáy như vô địch!
+
+[BOT / Thắng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[17]
+01. Tuổi lồn đòi ăn bố!
+02. Cảm ơn túi EXP di động.
+03. Về sảnh tập bắn lại đi.
+04. Tưởng cao thủ, hóa ra cao su.
+05. Bố còn chưa dùng hết sức.
+06. Tắt máy đi, đỡ tốn điện.
+07. Ui dời, dễ vãi!
+
+[BOT / Mở trận]
+Nguồn: client/src/BotDialogue.java / CONTEXT[18]
+01. Vào đây bố dạy bắn!
+02. Gáy đủ rồi, vào việc!
+
+[BOT / Đối thủ bắn chuẩn]
+Nguồn: client/src/BotDialogue.java / CONTEXT[19]
+01. Chó ngáp phải ruồi!
+02. Được đấy, xem lượt sau nào!
+
+[BOT / Bị thương]
+Nguồn: client/src/BotDialogue.java / CONTEXT[20]
+01. Địt, đau vãi!
+02. Bố nhường một phát đấy.
+03. Bắn được tí đã gáy à?
+04. Gió bênh mày thôi!
+
+[BOT / Chí mạng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[21]
+01. Nổ tung cái mõm!
+02. Chí mạng đấy, cay chưa?
+
+[BOT / Bắn trúng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[22]
+01. Há mồm ra ăn đạn!
+02. Chuẩn từng pixel, học đi!
+
+[BOT / Được cứu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[23]
+01. Được, bố công nhận mày có ích!
+02. Cứu đẹp đấy, tao nợ một lượt.
+
+[BOT / Dùng POW]
+Nguồn: client/src/BotDialogue.java / CONTEXT[24]
+01. POW đây, về sảnh nhé con!
+02. Bố tặng mày một vé hồi làng!
+
+[BOT / Đối thủ ba tia]
+Nguồn: client/src/BotDialogue.java / CONTEXT[25]
+01. Địt, ba tia luôn à?
+02. Bắn ba viên mà trượt thì nhục!
+
+[BOT / Kết liễu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[26]
+01. Cút về sảnh!
+02. Hết giờ gáy rồi con!
+
+[BOT / Thắng tổ đội]
+Nguồn: client/src/BotDialogue.java / CONTEXT[27]
+01. Không có tao thì thua lâu rồi!
+02. Đội này cuối cùng cũng biết bắn!
+
+[BOT / Rơi xuống]
+Nguồn: client/src/BotDialogue.java / CONTEXT[28]
+01. Địt mẹ cái map!
+02. Ủa, đất đâu hết rồi?
+
+[BOT / Hồi máu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[29]
+01. Bố còn lâu mới chết!
+02. Hồi máu xong lại phát hành!
+
+[BOT / Đối thủ POW]
+Nguồn: client/src/BotDialogue.java / CONTEXT[30]
+01. Có POW cũng đéo chắc trúng!
+02. Bình tĩnh, đừng nổ vào chân mình!
+
+[BOT / Nhận quà]
+Nguồn: client/src/BotDialogue.java / CONTEXT[31]
+01. Quà ngon, đánh cũng đáng công!
+02. Lật thẻ xem game có thương bố không!
+
+[BOT / Bị chí mạng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[32]
+01. Hack may mắn à thằng kia?
+02. Chí mạng kiểu gì đau vãi!
+
+[BOT / Bị sát thương lớn]
+Nguồn: client/src/BotDialogue.java / CONTEXT[33]
+01. Địt, sát thương ảo vãi!
+02. Đau thế, tưởng đạn giấy cơ mà!
+
+[BOT / Bị dồn góc]
+Nguồn: client/src/BotDialogue.java / CONTEXT[34]
+01. Chơi chó thế nhỉ!
+02. Dồn bố vào góc à? Đợi đấy!
+
+[BOT / Bắn nhầm đồng đội]
+Nguồn: client/src/BotDialogue.java / CONTEXT[35]
+01. Mày ngu hay mày bán độ?
+02. Mày bên tao hay bên địch?
+
+[BOT / Ném gạch]
+Nguồn: client/src/BotDialogue.java / CONTEXT[36]
+01. Viên gạch vào mõm!
+02. Ăn gạch đi, khỏi cần xây nhà!
+
+[BOT / Ít máu]
+Nguồn: client/src/BotDialogue.java / CONTEXT[37]
+01. Hồi máu cho bố nhanh!
+02. Còn tí máu, đừng để bố về sảnh!
+
+[BOT / Đối thủ buff]
+Nguồn: client/src/BotDialogue.java / CONTEXT[38]
+01. Buff lắm thế, sợ thua à?
+02. Cứ buff đi, nhớ bắn trúng nhé!
+
+[BOT / Đồng đội bắn trúng]
+Nguồn: client/src/BotDialogue.java / CONTEXT[39]
+01. Cuối cùng cũng làm được việc!
+02. Được đấy, lượt này không ăn hại!
+
+[BOT / Tự bắn mình]
+Nguồn: client/src/BotDialogue.java / CONTEXT[40]
+01. Địt mẹ cái tay phản chủ!
+02. Bố tự hủy, cấm cười!
+
+[BOT / Hòa]
+Nguồn: client/src/BotDialogue.java / CONTEXT[41]
+01. Bố nhường mà đéo biết điều!
+02. Hòa à? Ván sau phân thắng thua!
+
+[BOT / Huấn Hoa Hồng / Câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / LINES[0]
+01. Cần cù thì bù siêng năng.
+02. Chỉ có làm thì mới có ăn.
+03. Liều thì ăn nhiều, không liều thì ăn ít.
+04. Không làm mà đòi có ăn thì ăn đầu buồi, ăn cứt.
+05. Đến khi nào mình tự lo được cho bản thân mình rồi muốn yêu ai thì yêu.
+06. Cứ cần cù, cứ siêng năng mà làm.
+07. Muốn có cái ăn thì phải chịu làm.
+08. Dám liều thì ăn nhiều, không liều ăn ít.
+09. Không chịu làm thì đừng đòi có ăn.
+10. Lo được cho mình rồi hãy tính chuyện yêu đương.
+11. Siêng năng mới bù được, phải cần cù.
+12. Có làm mới có cái mà ăn.
+13. Liều nhiều ăn nhiều, ít liều ăn ít.
+14. Đừng mong có ăn khi chẳng chịu làm.
+15. Tự nuôi được bản thân rồi yêu ai cũng được.
+
+[BOT / Huấn Hoa Hồng / Các bản rút gọn khác câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / SHORT[0]
+01. Không làm mà đòi có ăn...
+02. Tự lo được rồi muốn yêu ai thì yêu.
+03. Cứ cần cù, siêng năng.
+04. Dám liều ăn nhiều, không liều ăn ít.
+05. Tự lo được rồi hãy yêu.
+06. Tự lo được rồi yêu ai cũng được.
+
+[BOT / Phú Lê / Câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / LINES[1]
+01. Khổ trước sướng sau thế mới giàu.
+02. Có tiền mới có anh em.
+03. Tiền là thứ quan trọng nhất.
+04. Chịu khổ trước, hưởng sướng sau mới giàu.
+05. Có tiền thì mới có anh em bên cạnh.
+06. Quan trọng nhất vẫn là tiền.
+07. Muốn giàu thì phải khổ trước sướng sau.
+08. Tiền có thì anh em mới có.
+09. Tiền mới là thứ quan trọng hàng đầu.
+10. Vất vả trước, sung sướng sau mới giàu.
+11. Phải có tiền mới có anh em.
+12. Thứ quan trọng nhất chính là tiền.
+
+[BOT / Trường Con / Câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / LINES[2]
+01. Mâm cơm nhỏ, hạnh phúc to.
+02. Chơi gì cũng được, không được chơi đá, chơi cỏ, chơi kẹo, chơi ke, không bao giờ nghiện.
+03. Mâm cơm tuy nhỏ mà hạnh phúc lớn.
+04. Vui chơi gì cũng được, tránh xa đá, cỏ, kẹo, ke, đừng nghiện.
+05. Bữa cơm giản dị, hạnh phúc thật to.
+06. Chơi thì chơi, tuyệt đối không chơi đá, cỏ, kẹo, ke.
+07. Cơm nhỏ thôi mà niềm vui lớn.
+08. Giải trí là được, đừng dính đá, cỏ, kẹo, ke hay nghiện ngập.
+09. Mâm cơm đơn sơ, hạnh phúc vẫn đầy.
+10. Chơi gì cũng được nhưng nói không với đá, cỏ, kẹo, ke.
+11. Một mâm cơm nhỏ, niềm hạnh phúc lớn.
+12. Vui chơi thì được, không chơi ma túy, không để mình nghiện.
+
+[BOT / Trường Con / Các bản rút gọn khác câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / SHORT[2]
+01. Không chơi đá, cỏ, kẹo, ke!
+02. Tránh xa đá, cỏ, kẹo, ke!
+03. Tuyệt đối không chơi đá, cỏ, kẹo, ke.
+04. Đừng dính đá, cỏ, kẹo, ke!
+05. Nói không với đá, cỏ, kẹo, ke.
+06. Không ma túy, không nghiện!
+
+[BOT / Khá Bảnh / Câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / LINES[3]
+01. Mày đánh em tao, thì tao đánh mày, thế thôi.
+02. Ở cái xã hội này không có chuyện đúng sai.
+03. Chỉ có kẻ yếu và mạnh, thế thôi.
+04. Vất cả tỷ vào việc chính đáng.
+05. Đánh em tao thì tao đánh lại, đơn giản vậy thôi.
+06. Xã hội này làm gì có chuyện đúng hay sai.
+07. Chỉ phân ra kẻ mạnh với kẻ yếu thôi.
+08. Việc chính đáng thì bỏ cả tỷ cũng được.
+09. Mày đánh em tao thì tao trả lại, thế thôi.
+10. Ở xã hội này, đúng sai không phải chuyện để nói.
+11. Chẳng có gì ngoài kẻ mạnh và kẻ yếu.
+12. Việc chính đáng, cả tỷ cũng bỏ ra.
+
+[BOT / Khá Bảnh / Các bản rút gọn khác câu đầy đủ]
+Nguồn: client/src/BotDialogue.java / SHORT[3]
+01. Đánh em tao thì tao đánh lại.
+02. Đánh em tao thì tao trả lại.
+
+[BOT / Câu riêng theo tình huống]
+Nguồn: client/src/BotDialogue.java / variant
+01. Cần cù thì bù siêng năng!
+02. Có làm thì mới có ăn!
+03. Mâm cơm nhỏ, hạnh phúc to!
+
+[NPC / Linda / Chào tân binh]
+Nguồn: client/src/GuideData.java / STORY[0] — kho thoại gốc
+01. Chào bạn! Mình là Linda, rất vui được gặp bạn.
+02. Thế giới Gunny có nhiều điều thú vị lắm. Mình sẽ cùng bạn làm quen từng chút một nhé!
+
+[NPC / Linda / Sảnh chiến đấu]
+Nguồn: client/src/GuideData.java / STORY[1] — kho thoại gốc
+01. Mình dẫn bạn đến sảnh chiến đấu trước nhé!
+02. Ở đây bạn có thể gặp bạn bè, tìm đối thủ và lập đội.
+
+[NPC / Mia / Góc, lực và gió]
+Nguồn: client/src/GuideData.java / STORY[2] — kho thoại gốc
+01. Mình là Mia. Cùng tập ngắm bắn nhé!
+02. Bạn hãy để ý góc bắn, lực và hướng gió. Cứ thử từ từ, không cần vội đâu.
+
+[NPC / Mia / Đạo cụ hỗ trợ]
+Nguồn: client/src/GuideData.java / STORY[3] — kho thoại gốc
+01. Bạn có thể kết hợp đạo cụ để đòn bắn mạnh hơn đấy!
+02. Mình sẽ chỉ bạn cách dùng liên kích, tăng công và tam liên kích nhé.
+
+[NPC / Mia / Sức mạnh BPOW]
+Nguồn: client/src/GuideData.java / STORY[4] — kho thoại gốc
+01. Khi nộ đầy, bạn có thể dùng BPOW để tung tuyệt chiêu.
+02. Chọn đúng lúc, bạn sẽ bất ngờ với sức mạnh của nó đấy!
+
+[NPC / Linda / Túi đồ]
+Nguồn: client/src/GuideData.java / STORY[5] — kho thoại gốc
+01. Sau trận đấu, bạn sẽ có thêm vật phẩm trong túi.
+02. Mình cùng xem cách trang bị những món đồ mới nhé!
+
+[NPC / Linda / Cửa hàng]
+Nguồn: client/src/GuideData.java / STORY[6] — kho thoại gốc
+01. Vũ khí tăng Công, áo và mũ tăng Thủ, kính tăng May mắn, cánh tăng HP.
+02. Kiếm thẻ VIP1 từ nhiệm vụ hoặc tổ đội 3v3, dùng trong túi để tăng EXP VIP. Khi đủ VIP và tiền mua sắm, bạn có thể mua cánh trên Online.
+
+[NPC / Linda / Tiệm rèn]
+Nguồn: client/src/GuideData.java / STORY[7] — kho thoại gốc
+01. Chọn vũ khí, áo, mũ hoặc kính, rồi chọn 1–3 đá cùng cấp từ Lv1–5. Rèn thành công tăng 1 cấp, tối đa +15.
+02. Bùa may mắn tăng 25% tỷ lệ hiện tại. Bùa bảo vệ tránh tụt cấp nếu thất bại từ +5 trở lên.
+
+[NPC / Linda / Sau lần rèn hỏng]
+Nguồn: client/src/GuideData.java / STORY[8] — kho thoại gốc
+01. Ôi, lần này chưa thành công rồi. Không sao đâu bạn!
+02. Thử dùng bùa may mắn hoặc bùa bảo vệ để hỗ trợ lần rèn sau nhé.
+
+[NPC / Tom / Sứ mệnh chiến binh]
+Nguồn: client/src/GuideData.java / STORY[9] — kho thoại gốc
+01. Chào bạn, mình là Tom!
+02. Mình có vài nhiệm vụ thú vị dành cho bạn. Hoàn thành xong nhớ quay lại nhận quà nhé!
+
+[NPC / Mia / Sân tập]
+Nguồn: client/src/GuideData.java / STORY[10] — kho thoại gốc
+01. Mình cùng tập bắn thêm một chút nhé!
+02. Cứ thoải mái thử, bắn trượt cũng không sao. Mình sẽ giúp bạn chỉnh lại.
+
+[NPC / Tom / Chinh chiến]
+Nguồn: client/src/GuideData.java / STORY[11] — kho thoại gốc
+01. Bạn đã sẵn sàng thử sức với các chiến binh khác chưa?
+02. Mình có vài nhiệm vụ chiến đấu với phần thưởng đang chờ bạn đấy!
+
+[NPC / Tom / Nhiệm vụ hoàn thành]
+Nguồn: client/src/GuideData.java / STORY[12] — kho thoại gốc
+01. Hay quá, bạn hoàn thành nhiệm vụ rồi!
+02. Nhớ nhận phần thưởng nhé. Mình rất vui khi thấy bạn tiến bộ.
+
+[NPC / Tom / Viễn chinh Lv15]
+Nguồn: client/src/GuideData.java / STORY[13] — kho thoại gốc
+01. Chúc mừng bạn đạt Lv15! Đã đến lúc viễn chinh rồi.
+02. Đàn kiến khổng lồ đang gây rắc rối. Cùng chuẩn bị trang bị và khám phá Huyệt Ma Kiến nhé!
+
+[NPC / Tom / Đứng dậy sau thất bại]
+Nguồn: client/src/GuideData.java / STORY[14] — kho thoại gốc
+01. Không sao đâu, lần này địch hơi mạnh.
+02. Bạn thử nâng cấp trang bị, rủ thêm đồng đội rồi quay lại nhé. Mình tin bạn sẽ làm được!
+
+[NPC / Tom / Nữ Vương Kiến]
+Nguồn: client/src/GuideData.java / STORY[15] — kho thoại gốc
+01. Tuyệt quá! Bạn đã đánh bại Nữ Vương Kiến rồi!
+02. Cảm ơn bạn đã giúp bảo vệ Gunny. Còn nhiều cuộc phiêu lưu phía trước đấy!
+
+[NPC / Tom / Bí ẩn Lv30]
+Nguồn: client/src/GuideData.java / STORY[16] — kho thoại gốc
+01. Chúc mừng bạn đạt Lv30! Mình vừa nghe tin về vùng đất Tà Thần.
+02. Bạn hãy chuẩn bị thật tốt rồi cùng đồng đội khám phá bí ẩn Bulan và Sulan nhé!
+
+[NPC / Tom / Anh em Bulan]
+Nguồn: client/src/GuideData.java / STORY[17] — kho thoại gốc
+01. Giỏi quá, bạn đã vượt qua Bulan rồi!
+02. Sức mạnh của Tà Thần vẫn còn ở phía trước. Nhớ phối hợp cùng đồng đội nhé.
+
+[NPC / Tom / Tà Thần Sulan]
+Nguồn: client/src/GuideData.java / STORY[18] — kho thoại gốc
+01. Thật tuyệt vời! Bạn đã đánh bại Sulan rồi!
+02. Mình rất vui vì đã được đồng hành cùng bạn trong cuộc viễn chinh này.
+
+[NPC / Linda / Danh tiếng VIP]
+Nguồn: client/src/GuideData.java / STORY[19] — kho thoại gốc
+01. Chúc mừng bạn đã lên VIP!
+02. Hãy xem những quyền lợi mới của mình nhé. Còn nhiều điều thú vị đang chờ bạn!
+
+[NPC / Linda / Đôi cánh đầu tiên]
+Nguồn: client/src/GuideData.java / STORY[20] — kho thoại gốc
+01. Đôi cánh mới đẹp quá!
+02. Bạn thử trang bị và xem chỉ số cộng thêm nhé.
+
+[NPC / Linda / Thần binh +10]
+Nguồn: client/src/GuideData.java / STORY[21] — kho thoại gốc
+01. Chúc mừng bạn đã cường hóa +10!
+02. Vũ khí mạnh hơn nhiều rồi đấy. Bạn nhớ chuẩn bị đá và bùa cho lần tiếp theo nhé.
+
+[NPC / Linda / Thần binh +15]
+Nguồn: client/src/GuideData.java / STORY[22] — kho thoại gốc
+01. Tuyệt vời, trang bị của bạn đã đạt +15!
+02. Mình rất vui khi thấy bạn đã rèn được một món đồ mạnh như vậy.
+
+[NPC / Linda / Chiến binh Lv50]
+Nguồn: client/src/GuideData.java / STORY[23] — kho thoại gốc
+01. Bạn đã đạt Lv50 rồi, nhanh thật đấy!
+02. Cùng thử sức với những thử thách khó hơn nhé.
+
+[NPC / Linda / Huyền thoại Lv70]
+Nguồn: client/src/GuideData.java / STORY[24] — kho thoại gốc
+01. Chúc mừng bạn đạt Lv70!
+02. Cảm ơn bạn đã đồng hành cùng chúng mình. Gunny vẫn còn nhiều điều để bạn khám phá!
+
+[NPC / Linda / Lời chào]
+Nguồn: client/src/GuideData.java / GREET
+01. Chào bạn, mình là Linda! Bạn muốn khám phá điều gì hôm nay? Mình rất sẵn lòng giúp bạn.
+
+[NPC / Mia / Lời chào]
+Nguồn: client/src/GuideData.java / GREET
+01. Chào bạn, Mia đây! Hôm nay mình cùng luyện tập một chút nhé?
+
+[NPC / Tom / Lời chào]
+Nguồn: client/src/GuideData.java / GREET
+01. Chào bạn, mình là Tom! Có vài nhiệm vụ thú vị đang chờ bạn, ghé xem nhé!
+
+[NPC / Lời thoại ngẫu nhiên]
+Nguồn: client/src/GuideData.java / RANDOM
+01. Hôm nay bạn muốn đi phiêu lưu ở đâu nhỉ?
+02. Bạn nhớ nhìn hướng gió trước khi bắn nhé, mẹo nhỏ này hữu ích lắm!
+03. Có đồng đội bên cạnh, mọi thử thách sẽ vui hơn nhiều đấy!
+04. Mình nghe nói còn nhiều vùng đất chưa được khám phá. Bạn muốn thử không?
+05. Bắn trượt một lần không sao đâu. Cứ thử lại nhé!
+06. Mình nghe nói Boss Siêu khó có nhiều báu vật quý lắm đấy!
+
+[HƯỚNG DẪN / Mia / Đoạn 1]
+Nguồn: client/src/TutorialTour.java / TEXT[0]
+01. Không sao, bạn làm lại được!
+02. Mình sẽ cùng bạn luyện tập thêm lần nữa.
+
+[HƯỚNG DẪN / Linda / Đoạn 2]
+Nguồn: client/src/TutorialTour.java / TEXT[1]
+01. Đây là danh sách phòng Online.
+02. Bạn có thể chọn phòng hoặc nhập số phòng để vào.
+03. Đấu đơn: tìm đối thủ 1v1.
+04. Tổ đội: tập hợp đồng đội để đấu với phòng khác.
+05. Tạo phòng, chọn bản đồ rồi mời bạn bè.
+06. G hoặc biểu tượng Chat: mở chat Online. Enter: nhập nội dung khi cửa sổ chat mở.
+07. @ trong trận: mở bảng biểu cảm. Bạn có thể xem bạn bè và gửi lời mời qua biểu tượng bắt tay.
+
+[HƯỚNG DẪN / Mia / Đoạn 3]
+Nguồn: client/src/TutorialTour.java / TEXT[2]
+01. Đây là phòng chờ Online.
+02. Chủ phòng: dùng Mời để mời bạn bè. Chọn ô chờ để quản lý vị trí.
+03. Khách: nhấn Chuẩn bị. Chủ phòng: Bắt đầu để tìm đội đối thủ.
+04. G: chat. Enter: nhập nội dung. @: biểu cảm trong trận.
+05. Hãy phối hợp với đồng đội và không để quá lượt nhé!
+
+[HƯỚNG DẪN / Linda / Đoạn 4]
+Nguồn: client/src/TutorialTour.java / TEXT[3]
+01. Đây là sảnh chiến đấu!
+02. Chọn một thẻ để vào phòng hoặc nhập số phòng.
+03. Đấu đơn: tìm đối thủ 1v1. Tổ đội: tìm đồng đội và đấu 3v3.
+04. Tạo phòng: bạn là chủ phòng và có quyền quản lý ô chờ.
+05. Mình sẽ giới thiệu Mia với bạn. Mia sẽ cùng bạn tập chiến đấu nhé!
+06. Bạn chọn Tạo phòng thường để mình cùng bắt đầu nhé!
+
+[HƯỚNG DẪN / Mia / Đoạn 5]
+Nguồn: client/src/TutorialTour.java / TEXT[4]
+01. Chào bạn, mình là Mia! Mình sẽ cùng bạn làm quen với phòng chờ nhé.
+02. Bạn thử chọn Mời rồi chọn một Bot trong danh sách nhé.
+03. Bạn và Bot trong phòng là đồng đội.
+
+[HƯỚNG DẪN / Mia / Đoạn 6]
+Nguồn: client/src/TutorialTour.java / TEXT[5]
+01. Hay quá! Bạn đã có một đồng đội rồi.
+02. Giờ mình thử chọn ô của Bot, rồi nhấn OK hoặc X để mời bạn ấy ra nhé.
+
+[HƯỚNG DẪN / Mia / Đoạn 7]
+Nguồn: client/src/TutorialTour.java / TEXT[6]
+01. Bạn làm tốt lắm! Giờ mình thử quản lý ô chờ nhé.
+02. Bạn chọn ô trống, nhấn phím mềm trái hoặc X để đóng ô nhé.
+
+[HƯỚNG DẪN / Mia / Đoạn 8]
+Nguồn: client/src/TutorialTour.java / TEXT[7]
+01. Ô chờ đã đóng. Bot sẽ không tự vào ô này.
+02. Bạn thử nhấn phím mềm trái hoặc X lần nữa để mở ô nhé.
+
+[HƯỚNG DẪN / Mia / Đoạn 9]
+Nguồn: client/src/TutorialTour.java / TEXT[8]
+01. Giỏi lắm! Giờ mình cùng vào sân tập thử vài phát nhé.
+02. Bạn chọn Bắt đầu để tìm trận luyện tập 1v1 nhé.
+
+[HƯỚNG DẪN / Mia / Đoạn 10]
+Nguồn: client/src/TutorialTour.java / TEXT[9]
+01. Tuyệt vời! Bạn đã hoàn thành luyện tập rồi.
+02. Từ đây mình sẽ chuyển bạn cho Chỉ huy Tom hướng dẫn tiếp nhé!
+
+[HƯỚNG DẪN / Linda / Đoạn 11]
+Nguồn: client/src/TutorialTour.java / TEXT[10]
+01. Đây là bảng xếp hạng.
+02. Bạn có thể xem cấp độ của các chiến binh Bot khi Offline.
+03. Online sẽ hiển thị thành tích người chơi thật.
+04. Khi muốn, bạn có thể trở về sảnh gặp Tom nhé!
+
+[HƯỚNG DẪN / Tom / Đoạn 12]
+Nguồn: client/src/TutorialTour.java / TEXT[11]
+01. Chào bạn, mình là Chỉ huy Tom! Mia đã bàn giao việc hướng dẫn cho mình.
+02. Bạn nhấn C hoặc chọn biểu tượng Nhiệm vụ ở sảnh nhé.
+03. Ở đó bạn có thể xem mục tiêu, tiến độ và phần thưởng của từng nhiệm vụ.
+
+[HƯỚNG DẪN / Tom / Đoạn 13]
+Nguồn: client/src/TutorialTour.java / TEXT[12]
+01. Từ hôm nay bạn đã là một chiến binh Gunny rồi đấy!
+02. Khi muốn làm nhiệm vụ mới, bạn cứ ghé gặp mình nhé. Chúc bạn chơi vui!
+
+[HƯỚNG DẪN / Túi đồ]
+Nguồn: client/src/TutorialTour.java / bag
+01. Đây là túi đồ của bạn. Mình cùng xem qua nhé!
+02. P: Trang bị. L: Thời trang.
+03. Dùng phím điều hướng để chọn vật phẩm.
+04. Nhấn Enter/OK một lần để xem và nhấc trang bị.
+05. Dùng phím điều hướng để chuyển tới ô trống; OK để đặt. Nhấn OK lại tại ô nguồn để mặc đồ.
+06. Phím mềm trái: xem thông tin. Phím mềm phải: trở về.
+07. Thẻ EXP VIP: chọn thẻ và nhấn OK để cộng EXP VIP. Tích EXP để lên cấp VIP.
+08. Cánh và trang phục giúp bạn đẹp hơn, hãy xem chỉ số trước khi mặc.
+09. Bạn có thể thử các thao tác rồi trở về sảnh.
+
+[HƯỚNG DẪN / Cửa hàng]
+Nguồn: client/src/TutorialTour.java / shop
+01. Chào bạn! Cùng mình khám phá cửa hàng nhé.
+02. Di chuyển để chọn món đồ. Nhân vật trong phòng thử giữ nguyên đồ đang thử.
+03. OK lần 1: mặc thử. OK lần 2 trên cùng món: thêm vào giỏ hoặc bỏ chọn.
+04. Bạn có thể thử áo, nón, tóc, kính và các món khác để phối đồ trước khi mua.
+05. Đạo cụ: nhấn OK, nhập số lượng rồi xác nhận để thêm vào giỏ. Chưa trừ tiền.
+06. B hoặc Mua: mở giỏ hàng. Tích hoặc bỏ tích từng món rồi xác nhận thanh toán.
+07. Mua xong, mở túi đồ để trang bị. Hãy trở về sảnh khi đã xem xong.
+
+[HƯỚNG DẪN / Tiệm rèn]
+Nguồn: client/src/TutorialTour.java / forge
+01. Mình dẫn bạn đến tiệm rèn nhé! Đây là nơi tăng sức mạnh trang bị.
+02. Chọn trang bị, nhấn OK, chọn loại đá rồi OK.
+03. Chỉnh số lượng đá và xem tỷ lệ thành công trước khi xác nhận.
+04. Chọn checkbox May 15%, May 25% hoặc Bảo vệ. Hai bùa may mắn có thể cộng dồn. P/L: đổi tab tiệm rèn.
+05. Bùa may mắn hỗ trợ tỷ lệ; bùa bảo vệ giảm rủi ro theo luật cường hóa.
+06. Không cần rèn ngay nếu chưa đủ đá. Hãy quay lại sảnh.
+
+[HƯỚNG DẪN / Viễn chinh]
+Nguồn: client/src/TutorialTour.java / dungeon
+01. Đây là sảnh Ải Viễn Chinh. Có nhiều cuộc phiêu lưu thú vị đang chờ bạn đấy!
+02. Lv15: mở Huyệt Ma Kiến. Lv30: mở Tà Thần.
+03. Chọn độ khó vừa sức, tạo phòng hoặc tham gia phòng có sẵn.
+04. Hãy chuẩn bị trang bị và đồng đội trước khi đánh Boss.
+05. Vượt ải để lật thẻ nhận quà. Bạn chưa cần vào trận lúc này.
+06. Nhấn trở về sảnh sau khi đã xem.
+
+[HƯỚNG DẪN / Nhiệm vụ]
+Nguồn: client/src/TutorialTour.java / quests
+01. Chào bạn! Mình là Tom, rất vui được gặp bạn.
+02. Bạn nhấn C để mở bảng nhiệm vụ từ sảnh nhé.
+03. Bên trái là danh sách; bên phải là mục tiêu, tiến độ và quà.
+04. Nhiệm vụ cố định, hằng ngày, hằng tuần, tuần hoàn và thành tựu giúp bạn luôn có mục tiêu.
+05. Lên/xuống: chọn nhiệm vụ. Trái/phải: đổi nhóm.
+06. Hoàn thành mục tiêu rồi bạn quay lại chọn Nhận thưởng nhé.
+07. Mở túi đồ để sử dụng hòm quà. Phần thưởng Offline và Online tách riêng.
+08. Bạn thử đọc mục tiêu và hoàn thành nhiệm vụ đầu tiên nhé! Mình sẽ đợi bạn quay lại.
+
+[HƯỚNG DẪN / Các câu thay thế khi mở câu chuyện]
+Nguồn: client/src/TutorialTour.java / story
+01. Chào mừng bạn đến thế giới Gunny!
+02. Mình là Linda, rất vui được gặp bạn! Cùng khám phá thế giới Gunny nhé.
+03. Mình dẫn bạn đến sảnh chiến đấu trước nhé!
+04. Bạn chọn Sảnh để xem danh sách phòng nhé.
+05. Chúc mừng bạn! Đã đến lúc mình cùng viễn chinh rồi!
+06. Lv15: Huyệt Ma Kiến đã mở.
+07. Bạn nhớ chuẩn bị trang bị và rủ đồng đội để đánh bại Nữ Vương Kiến nhé!
+08. Bạn ơi, mình vừa nghe tin một sức mạnh bí ẩn đang trỗi dậy!
+09. Lv30: Tà Thần đã mở.
+10. Hãy cùng đồng đội khám phá vùng đất của Bulan và Sulan!
+
+[LUYỆN TẬP / Mia / Câu hướng dẫn cố định]
+Nguồn: client/src/GuideDialog.java / COACH
+01. Bạn dùng trái / phải để di chuyển nhé. Di chuyển sẽ tốn thể lực.
+02. Bạn thử dùng lên / xuống để chỉnh góc, nhớ quan sát gió nhé.
+03. Bạn giữ Enter để căn lực, thả ra để bắn nhé.
+04. Không sao đâu, bạn thử lại nhé! Bot sẽ đợi đến khi bạn bắn trúng.
+05. R: hồi 10% máu, tốn 150 thể lực.
+06. Q: liên kích; W: ba tia; E: +50% công. Mỗi buff tốn thể lực.
+07. Hay quá! Bạn thử hạ Bot bằng kỹ năng vừa học nhé.
+
+[LUYỆN TẬP / Mia / Câu có số liệu hoặc phím thay đổi]
+Nguồn: client/src/QuestPractice.java / hint — {...} là dữ liệu động; tiền tố Không sao có thể xuất hiện khi bắn trượt
+01. Bạn thử di chuyển bằng trái / phải nhé. Mỗi bước tốn thể lực.
+02. Bạn dùng lên / xuống chỉnh góc nhé. Nhớ nhìn hướng và lực gió.
+03. {Không sao, thử lại nhé! }Địch X:{X địch} Y:{Y địch}, cách {khoảng cách}. Giữ {phím bắn} để căn lực.
+04. {Không sao, thử lại nhé! }Địch X:{X địch} Y:{Y địch}, cách {khoảng cách}. Thử đổi góc/hướng bắn.
+05. {Không sao, thử lại nhé! }Địch X:{X địch} Y:{Y địch}, cách {khoảng cách}. Giữ {phím bắn}, thả ở lực {lực gợi ý}.
+06. Bot chưa bắn trúng bạn rồi. {phím bỏ lượt}: bỏ lượt để Bot thử lại.
+07. {phím hồi máu}: hồi 10% máu, tốn 150 thể lực.
+08. {phím liên kích}: liên kích, tốn 110 thể lực.
+09. {phím tam liên kích}: tam liên kích, tốn 110 thể lực.
+10. {phím tăng công}: tăng công 50%, tốn 90 thể lực.
+11. Không sao, thử lại nhé! Mình đã nạp đầy 100 nộ cho bạn rồi! {phím BPOW}: bật BPOW.
+12. Tốt lắm! Mình đã nạp đầy 100 nộ cho bạn rồi! {phím BPOW}: bật BPOW.
+13. BPOW đã bật rồi! Mình đang tính lực bắn giúp bạn.
+14. Bạn quay mặt về phía Bot rồi chỉnh góc nhé.
+15. Bạn thử đổi góc lên/xuống để tìm đường bắn nhé.
+16. BPOW đã bật! Chỉnh góc {góc gợi ý}°, lực gợi ý {lực gợi ý}.
+17. BPOW đã bật! Góc {góc hiện tại}°. Giữ {phím bắn}, thả ở lực {lực gợi ý}.
+
+[HƯỚNG DẪN TÍNH NĂNG / Dung luyện]
+Nguồn: client/src/FeatureGuide.java / fusionLesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Mình sẽ hướng dẫn bạn dung luyện đá!
+02. Chọn đá Lv1 đến Lv4. Mỗi lần cần 4 đá cùng cấp và 1 Ngưng Tụ.
+03. Thành công nhận 1 đá cấp kế tiếp. Thất bại mất 2 đá, giữ lại 2 đá.
+04. Bùa vàng 25% là tùy chọn, cộng 25 điểm % vào tỷ lệ thành công, tối đa 100%.
+05. Phí mặc định 1.000 xu/lần. Ngưng Tụ, bùa đã chọn và phí vẫn tiêu hao khi thất bại.
+06. Xem thanh tỷ lệ trước khi nhấn Dung luyện. Q: chọn số lần. P/L: chuyển tab tiệm rèn.
+
+[HƯỚNG DẪN TÍNH NĂNG / Dịch chuyển]
+Nguồn: client/src/FeatureGuide.java / transferLesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Di chuyển giúp bạn chuyển cấp cường hóa sang món đồ khác cùng loại.
+02. Chọn trang bị nguồn đã rèn, nhấn OK. Sau đó chọn món nhận có cấp thấp hơn.
+03. Ví dụ vũ khí +10 chuyển sang vũ khí +3: nguồn về +1, món nhận thành +10.
+04. Tiến độ rèn về 0. Không cộng dồn cấp, không đổi ngược hay hoàn lại đá.
+05. Phí 40.000 xu. Kiểm tra đúng hai món rồi xác nhận. P/L: chuyển tab.
+
+[HƯỚNG DẪN TÍNH NĂNG / Cường hóa]
+Nguồn: client/src/FeatureGuide.java / forgeLesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Đây là tiệm rèn! Bạn có thể nâng vũ khí, áo, mũ và kính đến +15.
+02. Bước 1: Chọn trang bị cần rèn, nhấn OK.
+03. Bước 2: Chọn đá Lv1 đến Lv5 đang có, nhấn OK. Chọn số lượng từ 1 đến 3 viên cùng cấp.
+04. Bước 3: Xem tỷ lệ thành công. Đá cấp cao và nhiều viên cho tỷ lệ cao hơn.
+05. Chọn checkbox May 15%, May 25% và Bảo vệ. Hai bùa may mắn dùng chung được.
+06. Ví dụ tỷ lệ 40% dùng cả hai bùa sẽ thành 56%. P/L: chuyển tab tiệm rèn.
+07. Rèn thành công tăng 1 cấp. Thất bại khi đang +5 trở lên có thể tụt 1 cấp nếu không có bùa bảo vệ.
+08. Bước 4: Chọn nút cường hóa và xác nhận. Đá và bùa đã dùng sẽ bị tiêu hao.
+09. Bạn có thể kiếm đá và bùa ở viễn chinh, nhiệm vụ hoặc cửa hàng đá. Chọn cấp đá phù hợp, đừng vội rèn bằng hết tài nguyên nhé!
+
+[HƯỚNG DẪN TÍNH NĂNG / Cửa hàng và VIP]
+Nguồn: client/src/FeatureGuide.java / shopLesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Mỗi trang bị có một vai trò riêng nhé!
+02. Vũ khí tăng Công và sát thương khi bắn.
+03. Áo và mũ thiên về Thủ, giúp giảm sát thương nhận vào.
+04. Kính tăng May mắn, hỗ trợ chống chí mạng. Đồ thời trang chủ yếu đổi ngoại hình và có chỉ số cơ bản.
+05. Cánh cộng thêm HP khi đeo. Cánh Bướm cần VIP 1, Thiên Thần VIP 3, Ác Ma VIP 5, Phượng Hoàng VIP 8, Huyền Thoại VIP 9.
+06. Bạn có thể kiếm thẻ VIP1 từ nhiệm vụ và thẻ thưởng tổ đội 3v3. Mở quà nhiệm vụ rồi dùng thẻ trong túi để nhận EXP VIP.
+07. Một thẻ VIP1 = 100 EXP VIP. VIP 1 cần 200 EXP, tức hai thẻ VIP1.
+08. Khi đủ cấp VIP và tiền mua sắm, thử cánh rồi nhấn OK lần nữa để chọn mua. Mở túi để đeo cánh.
+09. Ở Offline bạn cũng có thể mua và đeo cánh khi đủ cấp VIP và tiền mua sắm.
+10. B: xem giỏ hàng. Cánh và đạo cụ có giỏ riêng theo tab. Mở túi đồ để mặc trang bị sau khi mua.
+
+[HƯỚNG DẪN TÍNH NĂNG / Túi đồ, điểm danh, quà, viễn chinh, xếp hạng]
+Nguồn: client/src/FeatureGuide.java / lesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Đây là túi đồ của bạn. Mình cùng xem qua nhé!
+02. : Thời trang.
+03. Bạn chọn món đồ, nhấn OK để nhấc. Di chuyển rồi OK để đặt hoặc mặc nhé.
+04. Phím mềm trái: xem thông tin. Thẻ EXP VIP giúp tăng cấp VIP.
+05. Bạn hãy ghé điểm danh mỗi ngày nhé!
+06. Chọn ngày đang mở rồi nhấn Nhận thưởng. Mỗi ngày nhận một hòm xu và một hòm đá.
+07. Đủ 7 ngày nhận thêm Hộp tài lộc và thẻ VIP 100 EXP. Hôm sau bắt đầu vòng mới.
+08. Offline và Online có tiến độ riêng.
+09. Đây là phần thưởng của ải và mức độ đang chọn.
+10. Chọn ô quà để xem thông tin bằng phím mềm trái. Vượt ải rồi lật thẻ nhận thưởng.
+11. Túi quà phó bản có cấp theo độ khó. Các hộp đạo cụ, đá, tài lộc và thời trang còn có thể nhận từ nhiệm vụ hoặc PvP.
+12. Đây là Ải Viễn Chinh, nơi có nhiều cuộc phiêu lưu thú vị đấy!
+13. Lv15: Huyệt Ma Kiến. Lv30: Tà Thần.
+14. Bạn chọn độ khó vừa sức rồi rủ đồng đội nhé. Vượt ải sẽ được lật thẻ nhận quà!
+15. Trong phòng, chọn ô quà để xem phần thưởng của độ khó hiện tại.
+16. Mình giới thiệu bảng xếp hạng với bạn nhé!
+17. Bạn có thể xem cấp độ, sát thương và số trận thắng. Số thắng Online tính như bảng xếp hạng, gồm cả phó bản.
+18. Thua và hòa được ghi nhận riêng từ hệ thống PvP mới.
+
+[HƯỚNG DẪN TÍNH NĂNG / Đạo cụ]
+Nguồn: client/src/FeatureGuide.java / propsLesson — các đoạn chữ được ghép khi mở hướng dẫn
+01. Mình là Mia. Đạo cụ giúp bạn thay đổi chiến thuật!
+02. Trong phòng, chọn đạo cụ để trang bị vào 3 ô Z/X/C. Trong trận, dùng phím tương ứng hoặc chạm icon.
+03. Mỗi đạo cụ tốn thể lực. Đạo cụ đặc biệt cần có trong túi và có giới hạn sử dụng.
+04. Đạo cụ thường: tàng hình, đóng băng, hồi máu đồng đội, ẩn cả đội, dẫn hướng và tăng nộ. Xem mô tả từng món trước khi chọn.
+05. Thiên sứ cần ném trúng mục tiêu. Nguyên tử và Thiên sứ không ghép với buff khác trong cùng lượt.
+06. Phím mềm trái: xem mô tả và điều kiện sử dụng trước khi vào trận.
+
+[HƯỚNG DẪN TÍNH NĂNG / Túi đồ / Câu có phím thay đổi]
+Nguồn: client/src/FeatureGuide.java / lesson(BAG)
+01. Đây là túi đồ của bạn. Mình cùng xem qua nhé!
+02. {phím P}: Trang bị. {phím L}: Thời trang.
+03. Bạn chọn món đồ, nhấn OK để nhấc. Di chuyển rồi OK để đặt hoặc mặc nhé.
+04. Phím mềm trái: xem thông tin. Thẻ EXP VIP giúp tăng cấp VIP.
+
+[HƯỚNG DẪN / Mia / Chi tiết đạo cụ trong câu thoại]
+Nguồn: client/src/FeatureGuide.propsLesson + AngelRules.description + BattleProps.DETAILS
+01. Thiên sứ thánh: Ném trúng: hồi 3.000 HP ngay và 3.000 HP ở lượt kế của người nhận. Tổng 2 lượt. Tốn 150 TL.
+02. Thiên sứ khiết: Ném trúng: tạo giáp hấp thụ 1.000 sát thương, giữ đến khi hết giáp. Tốn 150 TL.
+03. Thiên sứ sát: Ném trúng: +1.000 sát thương trong lượt kế của người nhận. Tốn 150 TL.
+04. Thiên sứ hồi sinh: Ném trúng đồng đội đã ngã: hồi sinh với 75% HP tối đa. Tốn 150 TL.
+05. Xuyên giáp: Đạn trong lượt bỏ qua hộ giáp. Không dùng với bay / đạn băng. Tốn 90 TL.
+06. Đảo gió: Đảo hướng gió, giữ nguyên độ mạnh. Gió lặng không dùng được. Tốn 50 TL.
+07. Nguyên tử: Thay đạn trong lượt bằng Nguyên tử, nổ rộng và đào đất. Không dùng chung bất kỳ buff khác trong lượt. Tốn 110 TL.
+08. Khiên phòng hộ: Tăng 1.000 hộ giáp trong lượt hiện tại và lượt kế của bản thân. Tốn 100 TL.
+09. Khiên Aegis: Chặn hoàn toàn 3 viên / tia đạn trúng người. Không tính theo lượt người chơi. Nhận từ túi phó bản Lv1-4 (1-4%) hoặc hộp đạo cụ (1%). Tốn 100 TL.
+
+[HƯỚNG DẪN / Luyện tập tự do và xem thưởng]
+Nguồn: client/src/FeatureGuide.java / open
+01. Mình là Mia! Đây là phòng luyện tập tự do. Chọn Bắt đầu để thử bắn.
+02. Trong trận H: đổi bên bắn; D: chọn đạo cụ thử.
+03. Vào một phòng viễn chinh rồi chọn ô quà để mở bảng tỷ lệ thưởng.
+
+[PHÓ BẢN / Huyệt Ma Kiến / ANT_RELUCTANT]
+Nguồn: client/src/PhoneCanvas.java / ANT_RELUCTANT — nối các dòng hiển thị
+01. Đừng trách, cuộc đời mà... bị ép!
+
+[PHÓ BẢN / Huyệt Ma Kiến / ANT_ATTACK]
+Nguồn: client/src/PhoneCanvas.java / ANT_ATTACK — nối các dòng hiển thị
+01. Đánh... đánh... đánh!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_INTRO]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_INTRO — nối các dòng hiển thị
+01. Rương là của ta, bảo bối là của ta, chỉ cần ta nhìn thấy đều là của ta!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_CALL]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_CALL — nối các dòng hiển thị
+01. Hộ giá! Hộ giá!!
+
+[PHÓ BẢN / Huyệt Ma Kiến / GUARD_ORDER]
+Nguồn: client/src/PhoneCanvas.java / GUARD_ORDER — nối các dòng hiển thị
+01. Tiêu diệt kẻ xâm nhập, Nữ Vương sẽ thưởng cho!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_THREAT]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_THREAT — nối các dòng hiển thị
+01. Cho nếm mùi lợi hại!
+
+[PHÓ BẢN / Huyệt Ma Kiến / ANT_HALT]
+Nguồn: client/src/PhoneCanvas.java / ANT_HALT — nối các dòng hiển thị
+01. Không được nhúc nhích! Tiền thưởng hội, mạng của mình.
+
+[PHÓ BẢN / Huyệt Ma Kiến / GUARD_LOOT]
+Nguồn: client/src/PhoneCanvas.java / GUARD_LOOT — nối các dòng hiển thị
+01. Giao hết của cải đây!
+
+[PHÓ BẢN / Huyệt Ma Kiến / GUARD_HAIR]
+Nguồn: client/src/PhoneCanvas.java / GUARD_HAIR — nối các dòng hiển thị
+01. Dũng sĩ mạnh nhất được ban sợi tóc Nữ Vương.
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_HIT]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_HIT — nối các dòng hiển thị
+01. Ặc, giáp trụ xinh của mình bị trầy rồi...
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_SUCCESS]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_SUCCESS — nối các dòng hiển thị
+01. Trúng phóc!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_SUMMON]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_SUMMON — nối các dòng hiển thị
+01. Cộc, cộc! Vệ sĩ đâu? Mau tới hộ giá!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_FALL]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_FALL — nối các dòng hiển thị
+01. Ôi, vương miện của ta!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_LAST]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_LAST — nối các dòng hiển thị
+01. Các ngươi hãy đợi đó!
+
+[PHÓ BẢN / Huyệt Ma Kiến / QUEEN_WARNING]
+Nguồn: client/src/PhoneCanvas.java / QUEEN_WARNING — nối các dòng hiển thị
+01. Nữ Vương Kiến Vệ sĩ, bảo vệ Huyệt Ma Kiến!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / INTRO_SPEAR]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Một vật tế đổi một con thỏ, vậy sao không bắt thỏ?
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / MASK_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Đứng sau mặt nạ, không ai biết ta là ai!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / CHICKEN_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hôm qua ta đã lén ăn gà dùng tế lễ :)
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / THROW_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hãy xem đây!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BULAN_LEFT]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Xem các ngươi còn trốn đi đâu!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BULAN_INTRO]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Đại ka, đây là vật tế sống cuối cùng, mau bắt về.
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BULAN_SWORD]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Kiếm cổ!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BULAN_CALL]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Chiến đấu vì tộc trưởng!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / FATIGUE_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hãy thử Vật Tổ Mệt Mỏi của ta!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / CHAIN_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hãy thử Vật Tổ Xiềng Xích của ta!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / CALL_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Chiến sĩ bộ lạc, hạ gục chúng!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / SULAN_INTRO]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Dám ngăn nghi lễ của ta, đừng hòng sống sót trở về!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / HEAL_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Vật Tổ HP, hãy cho ta sức mạnh.
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / POWER_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Ngươi có thể chống lại sức mạnh của ta?
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BORROW_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Cho ta mượn tạm thân thể nhỏ bé này nhé!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / FIRE_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Nếm thử sức mạnh của ta!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BOMB_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hãy ném đi!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BEAN_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Hãy đánh vào thân thể của tù trưởng!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BEAN_POWER]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Ta đã trở lại, hãy nhận sức mạnh này!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / BULAN_THROW]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Ném một đống lớn!
+
+[PHÓ BẢN / Lính Bộ Lạc, Bulan và vật tổ / REVIVE_LINE]
+Nguồn: client/src/TribalRules.java / dialogue
+01. Anh em ta sẽ trở lại!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / INTRO_LINE]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Dám ngăn nghi lễ của ta, đừng hòng sống sót trở về!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / ROAR]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Tiếng gầm mãnh hổ!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / SPEAR]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Giáo nhọn lớn!!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HIT_GOLD]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Ta giận rồi nha!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HIT_GOLD2]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Ta né, ta né, ây da... đau quá!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / BORROW]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Thể xác ốm yếu này, đưa ta mượn tạm.
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / REBIRTH]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Lửa bất diệt cháy bùng lên đi!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / BEAN]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Lửa bất diệt khó dập tắt.
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / NEAR]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Đi sát tôi, tôi có thể giảm sát thương.
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / STORY1]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Phải ngăn chặn sự trùng sinh của tà thần!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / STORY2]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Đánh bại nó có thể thức tỉnh người dân.
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / STORY3]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Đừng bỏ hi vọng, tộc trưởng dân làng đang bị giam giữ!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HIT_RED]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Chọc giận ta à?
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HIT_RED2]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Dám hỗn xược với thần linh?
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HIT_RED3]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Đây là đòn tấn công của ngươi sao?
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / HELL]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Lửa địa ngục!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / FURY]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Ngọn lửa hung tàn hãy thiêu rụi nơi đây!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / FAREWELL]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Thân thể nhỏ bé này quá sức chịu đựng rồi.....
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / CALL]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Chiến sĩ bộ lạc, hạ gục chúng!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / 21]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Vật Tổ HP, hãy cho ta sức mạnh!
+
+[PHÓ BẢN / Sulan và Đậu Hà Lan / ADD_ATTACK]
+Nguồn: client/src/SulanRules.java / dialogue
+01. Chiến đấu vì tộc trưởng!
+
+[CHAT NHANH / Câu mặc định]
+Nguồn: client/src/QuickChat.java / phrases — không bao gồm chat do người chơi tự nhập
+01. Ta chỉ xem chút thôi
+02. Vậy cũng đánh được ư, hu hu!
+03. Chớ xem thường ta!
+04. Sẵn sàng! Ready 3, 2, 1!
+05. Chơi thêm trận nữa nhé!

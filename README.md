@@ -2,6 +2,8 @@
 
 Repo hiện tại chứa backend, client Java ME và bộ cài E72/E6 cùng phiên bản.
 
+Build chung Java + Symbian native E6/E72: bấm `client/Build.bat`. Nguồn native nằm trong `client/symbian/offline`, bộ cài được gom tại `client/build/releases`. Xem [hướng dẫn build và khôi phục công cụ trên máy khác](client/BUILD.md).
+
 Sửa khởi động E72 thiếu RAM: hoãn nạp HUD/đạn/vệt đạn tới Loading, nạp ảnh màn hình khi cần, giải phóng cache trận khi rời trận và báo đúng lỗi RAM. `ColdStartMemoryCheck` vượt qua mở game → intro → tạo nhân vật → đại sảnh → đăng nhập và 20 lần resume ở heap giả lập 8 MiB; chưa xác nhận trên Nokia thật của người báo. Giữ nguyên tài nguyên đồ họa, dữ liệu người chơi và giao thức HF81; không cần SQL. Chi tiết: [bộ nhớ khởi động](docs/STARTUP-MEMORY-E72.md).
 
 7.9.23 / HF81: máy bay, đạn băng, Nguyên tử và bốn Thiên sứ dùng cùng bảng lực, trọng lực theo vũ khí và hệ số gió với đạn vũ khí. Đạo cụ ném dùng riêng một lượt, khóa ghép buff hai chiều và đổi vũ khí. Sửa mở luyện tập tự do từ NPC khi đang tải nhiệm vụ; hộp thưởng có bốn icon gốc riêng trong túi và bảng nhiệm vụ. Cần nâng cấp cả backend và client (wire epoch 81); không đổi SQL. Chi tiết: [HF81](docs/HF81-throws-practice.md).
@@ -18,6 +20,7 @@ Bản 640×360 vẫn build cục bộ theo quy tắc bộ cài, nhưng trang web
 |---|---|
 | `backend/src`, `backend/assets` | Server và bản đồ va chạm |
 | `client/src` | Source client; các lớp luật chiến đấu dùng chung với backend |
+| `client/symbian` | E6/E72 native Online + Offline riêng: C/C++, E6 Qt4/GLES2, E72 Qt4.6.3/CPU; xem `client/symbian/offline/README.md`, chưa đo FPS máy thật |
 | `client/assets1`, `client/assets2` | Tài nguyên bổ sung đang dùng cho E72 / E6 |
 | `client/source-assets`, `client/tools`, `client/wing-config` | Nguồn ảnh, công cụ tái tạo và cấu hình cánh |
 | `public/downloads` | e6.zip / e72.zip bằng Git LFS; JAR/JAD chỉ giữ tại máy |

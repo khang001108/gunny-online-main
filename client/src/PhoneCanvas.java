@@ -740,6 +740,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
     }
 
+    final PowPortraitCache powPortraits = new PowPortraitCache(this);
+
     void startPowCutin() {
         resetPowWorld();
         powCutinActor = game.active;
@@ -749,35 +751,39 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (!lite && fxRadial == null)
             fxRadial = combatEffect("pow-radial");
         try {
-            int[] pixels = new int[80 * 100 * s * s], blend = new int[pixels.length];
-            if (onlineBattle()) {
-                int sex = net.sex[powCutinActor], mask = net.wornMasks[powCutinActor];
-                if ((mask & 2) != 0)
-                    blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[powCutinActor]), blend);
-                else {
-                    blendOutfit(pixels, sex, net.look[powCutinActor], mask, blend);
-                }
-            } else if (powCutinActor == 0) {
-                if ((wornMask & 2) != 0)
-                    blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
-                else {
-                    blendOutfit(pixels, gender, look, wornMask, blend);
-                }
-            } else if (powCutinActor < 6 && localBotIds[powCutinActor] >= 0) {
-                int id = localBotIds[powCutinActor];
-                int[] l = BotRoster.look(id);
-                if (BotRoster.custom(id))
-                    blendOutfit(pixels, botSex(id), l, BotRoster.mask(id), blend);
-                else
-                    blendCutin(pixels, load("cutin" + botSex(id) + "_0_" + botSkin(id)), blend);
-            } else if (powCutinActor < 6)
-                blendCutin(pixels, load("cutin" + actorSex[powCutinActor] + "_0_" + actorSkin[powCutinActor]), blend);
-            powCutin = Image.createRGBImage(pixels, 80 * s, 100 * s, true);
+            powCutin = powPortraits.get(powCutinActor);
             powCutinTicks = POW_CUTIN_TIME;
         } catch (IOException ignored) {
             powCutin = null;
             powCutinTicks = 0;
         }
+    }
+
+    Image createPowPortrait(int actor) throws IOException {
+            int[] pixels = new int[80 * 100 * s * s], blend = new int[pixels.length];
+            if (onlineBattle()) {
+                int sex = net.sex[actor], mask = net.wornMasks[actor];
+                if ((mask & 2) != 0)
+                    blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[actor]), blend);
+                else {
+                    blendOutfit(pixels, sex, net.look[actor], mask, blend);
+                }
+            } else if (actor == 0) {
+                if ((wornMask & 2) != 0)
+                    blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
+                else {
+                    blendOutfit(pixels, gender, look, wornMask, blend);
+                }
+            } else if (actor < 6 && localBotIds[actor] >= 0) {
+                int id = localBotIds[actor];
+                int[] l = BotRoster.look(id);
+                if (BotRoster.custom(id))
+                    blendOutfit(pixels, botSex(id), l, BotRoster.mask(id), blend);
+                else
+                    blendCutin(pixels, load("cutin" + botSex(id) + "_0_" + botSkin(id)), blend);
+            } else if (actor < 6)
+                blendCutin(pixels, load("cutin" + actorSex[actor] + "_0_" + actorSkin[actor]), blend);
+            return Image.createRGBImage(pixels, 80 * s, 100 * s, true);
     }
 
     int powCutinX() {
@@ -873,7 +879,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         oy = oldY;
         all();
         g.drawRGB(powZoomPixels, 0, width, ox, oy, width, height, false);
-        if (age < 42)
+        if (age < 42 && presentation.effectsLevel >= 50)
             part(fxRadial, age % 4 * 320, 0, 320, 190, 0, 0, false);
     }
 
@@ -2092,6 +2098,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (game.dungeonStage == 6)
             tribalArt.preloadBattle();
         vip.prepareBattle();
+        powPortraits.prepare();
         if (game.dungeonStage >= 3)
             mask |= (1 << 0) | (1 << 5) | (1 << 8);
         try {
@@ -2174,6 +2181,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Only call when leaving the encounter, never when opening a pause/menu
     // overlay.
     void releaseBattleArt() {
+        powPortraits.release();
         releaseBattleBase();
         if (wideLayout != null) wideLayout.releaseArt();
         resetShotCamera();
@@ -3602,7 +3610,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             net.visuals.age(game, System.currentTimeMillis());
         Graphics screen = g;
         int oldX = ox, oldY = oy;
-        boolean zoom = !lite && showingPowCutin();
+        boolean zoom = !lite && showingPowCutin() && presentation.effectsLevel >= 25;
         int tribalShake = (SulanRules
                 .active(game)
                         ? SulanRules.shake(game)
@@ -3639,6 +3647,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             drawAimRay();
             loadout.preview();
             for (int i = 0; presentation.effects && i < game.trailCount; i++) {
+                if (!presentation.trailVisible(i)) continue;
                 if (game.trailWeapon[i] == 8 && !game.trailPowered[i]) {
                     int x = game.trailX[i] / 256 - cameraX, y = game.trailY[i] / 256 - cameraY;
                     int radius = Math.max(1, 3 - game.trailAge[i] / 5);
@@ -5631,6 +5640,24 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (keyBindings.press(key))
             return;
         key = keyBindings.map(key);
+        if ((mode == 1 || mode == 3) && (rawKey == 'p' || rawKey == 'P')
+                && !presentation.settings && !net.chat.opened && !net.chat.roomSpeech.modal()
+                && !quests.guide.opened && !quests.opened && !emotions.opened) {
+            if (popup.opened) {
+                if (popup.action == 1 || popup.action == 70) popup.dismiss();
+            } else {
+                clearAimInput();
+                held = cameraHeld = 0;
+                if (!onlineBattle()) {
+                    fireKey = 0;
+                    pressTouch = -1;
+                    game.charging = false;
+                }
+                popup.pause();
+            }
+            repaint();
+            return;
+        }
         if (mode == 1 && powShotPending && rawKey != 13 && rawKey != 10)
             return;
         int dir = direction(key);
@@ -6708,6 +6735,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void pointerDragged(int x, int y) {
+        if (presentation.settings && !keyBindings.opened) { presentation.controls.move((pointerX(x,y)-ox)/s); repaint(); return; }
         if (pressTouch == 4) {
             if (!miniMapAvailable() || miniDragTurn != game.turn || miniDragActor != game.active) {
                 endMiniMap(false);
@@ -6776,6 +6804,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     protected synchronized void pointerReleased(int x, int y) {
+        if (presentation.settings && !keyBindings.opened) { presentation.controls.release(); repaint(); return; }
         if (pressTouch == 4) { endMiniMap(true); repaint(); return; }
         if (keyBindings.opened) { pressTouch=-1;held=cameraHeld=fireKey=0;return; }
         if (presentation.boot < 2)

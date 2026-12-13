@@ -1,5 +1,7 @@
 # E6 PAK thử nghiệm — cài song song
 
+**Đã dừng làm hướng tối ưu E6 theo yêu cầu chuyển sang Symbian C++.** Mã và hướng dẫn PAK dưới đây được giữ để tham khảo/khôi phục; không phải bản native. Công việc mới nằm tại [../symbian/README.md](../symbian/README.md). Chưa có bản C++ đầy đủ thay thế game Java.
+
 Đã có profile **E72 PAK 320×240** riêng: xem [E72.md](E72.md), build bằng `--profile e72`. Mỗi profile có bộ ảnh, chỉ mục và ngân sách cache riêng; không thay dữ liệu E6 bằng E72 hoặc ngược lại. Asha 302 chưa được xác nhận tương thích bản đầy đủ; có JSR75 không đồng nghĩa đủ heap cho game.
 
 Đây là bản E6 640×480 riêng, tên cài đặt **Gunny Java E6 PAK**. Không ghi đè JAR hiện tại, không sửa gameplay/giao thức/server game. Dữ liệu nhân vật offline thuộc bộ cài riêng; đăng nhập online dùng tài khoản cũ.

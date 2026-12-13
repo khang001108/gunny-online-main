@@ -61,7 +61,11 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
     intermediate.unlink(missing_ok=True)
 for stale in classes.glob('*.class'):
     stale.unlink()
-required_classes = ('ForgeExchangeRules.class', 'ForgeWorkshop.class', 'ForgeSupplies.class', 'ForgeLocal.class', 'Native360Layout.class', 'PracticeLab.class', 'AegisRules.class', 'AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+required_classes = ('PowPortraitCache.class', 'ForgeExchangeRules.class', 'ForgeWorkshop.class', 'ForgeSupplies.class', 'ForgeLocal.class', 'Native360Layout.class', 'PracticeLab.class', 'AegisRules.class', 'AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+source_receipt = json.dumps({'format':1,'version':APP_VERSION,
+    'sources':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root/'src').glob('*.java'))}},
+    sort_keys=True,separators=(',',':')).encode('utf-8')
+receipt_name = 'META-INF/gunny-build.json'
 subprocess.run(['java', '-jar', str(tools/'ecj.jar'), '-nowarn', '-source', '1.3', '-target', '1.2', '-encoding', 'UTF-8', '-bootclasspath', str(tools/'cldcapi11.jar')+os.pathsep+str(tools/'midpapi20.jar'), '-sourcepath', str(root/'src'), '-d', str(classes), str(root/'src/GunnyMIDlet.java'), str(root/'src/StudioArmOverlay.java'), str(root/'src/StudioWeaponPose.java')], check=True)
 missing = [name for name in required_classes if not (classes/name).is_file()]
 if missing:
@@ -194,6 +198,7 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                 manifest_entry.create_system=0;manifest_entry.external_attr=0x20
                 output.writestr(manifest_entry,repair_manifest(original.read('META-INF/MANIFEST.MF'),wide))
             for info in original.infolist():
+                if info.filename==receipt_name:continue
                 if legacy and (info.is_dir() or info.filename.upper()=='META-INF/MANIFEST.MF'):continue
                 if legacy and info.filename.upper().startswith('META-INF/') and info.filename.upper().endswith(('.SF','.RSA','.DSA')):raise SystemExit('Signed E72 seed requires re-signing')
                 if info.filename.lower().endswith((".mp3", ".flv", ".wav", ".amr", ".aac", ".ogg", ".mid")) or retired_asset(info.filename) or (info.filename=='tribal797-loading-bg.png' or info.filename.startswith(('tribal-npc-', 'tribal-cover-')) or info.filename.startswith(('wing792-','wing793-','wing795-show-')) or re.match(r'vip-wing-[0-5]-(24|44|72)\.png$', info.filename)) or info.filename.startswith('vip-progress') or 'vip-ring-' in info.filename and '-216.png' in info.filename or info.filename.endswith('.class') or info.filename in overlays or info.filename in ('stone780.png','forge780-success.png','forge780-success-slot.png'):
@@ -219,7 +224,10 @@ with zipfile.ZipFile(build/'preverified.jar') as code:
                     entry.create_version=entry.extract_version=20
                     entry.external_attr=0x20
                     output.writestr(entry, code.read(info.filename))
+            entry=zipfile.ZipInfo(receipt_name,(2000,1,1,0,0,0));entry.create_system=0;entry.external_attr=0x20
+            output.writestr(entry,source_receipt,compress_type=zipfile.ZIP_DEFLATED)
         with zipfile.ZipFile(temp) as candidate:
+            if candidate.read(receipt_name)!=source_receipt:raise SystemExit('Stale Java source receipt')
             actual_audio = {n for n in candidate.namelist() if n.endswith('.mp3')}
             if actual_audio != set(audio_assets) or any(candidate.read(n) != b for n,b in audio_assets.items()):
                 raise SystemExit('Missing, stale or duplicate soundtracks in '+str(temp))

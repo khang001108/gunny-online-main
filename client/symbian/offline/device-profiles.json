@@ -1,0 +1,50 @@
+{
+  "e6": {
+    "name": "Nokia E6",
+    "status": "ready",
+    "cpu": "ARM11",
+    "nominalCpuMHz": 680,
+    "cpuCores": 1,
+    "totalRamMiB": 256,
+    "width": 640,
+    "height": 480,
+    "gpu": "Broadcom BCM2727",
+    "targetFps": 30,
+    "frameBudgetMs": 33.333333,
+    "desktopWork": "offline",
+    "desktopBinary": "GunnyOffline.exe",
+    "renderer": "OpenGL"
+  },
+  "e72": {
+    "name": "Nokia E72",
+    "status": "ready",
+    "cpu": "ARM11",
+    "nominalCpuMHz": 600,
+    "cpuCores": 1,
+    "totalRamMiB": 128,
+    "width": 320,
+    "height": 240,
+    "gpu": "No dedicated 3D GPU",
+    "targetFps": 30,
+    "frameBudgetMs": 33.333333,
+    "desktopWork": "offline-e72",
+    "desktopBinary": "GunnyE72.exe",
+    "renderer": "CPU raster"
+  },
+  "pc": {
+    "name": "PC unrestricted",
+    "status": "ready",
+    "cpu": "Host CPU",
+    "nominalCpuMHz": null,
+    "cpuCores": null,
+    "totalRamMiB": null,
+    "width": 640,
+    "height": 480,
+    "gpu": "Host GPU",
+    "targetFps": 30,
+    "frameBudgetMs": 33.333333,
+    "desktopWork": "offline",
+    "desktopBinary": "GunnyOffline.exe",
+    "renderer": "OpenGL"
+  }
+}

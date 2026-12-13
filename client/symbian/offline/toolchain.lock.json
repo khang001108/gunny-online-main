@@ -1,0 +1,21 @@
+{
+  "jcgo": {
+    "file": "jcgo-source.zip",
+    "url": "https://codeload.github.com/ivmai/JCGO/zip/b0a51c28c8b62c9a6329bad6c41533cb89a4ef85",
+    "commit": "b0a51c28c8b62c9a6329bad6c41533cb89a4ef85",
+    "tree_sha256": "24cc2d1b1da1660436d4f8a096390a2b71f20cc8d5f536461fa139296716d91e",
+    "directory": "JCGO-master"
+  },
+  "tinygc": {
+    "file": "tinygc-source.zip",
+    "url": "https://codeload.github.com/ivmai/tinygc/zip/344f4a9ad4a91c7dbeb5c03089ae1a3dd604680d",
+    "commit": "344f4a9ad4a91c7dbeb5c03089ae1a3dd604680d",
+    "tree_sha256": "16b1648b5e5a88b37335f17bf32b6288874cd6511199bea7ddd5da477c08cdcc",
+    "directory": "tinygc-master"
+  },
+  "classpath": {
+    "file": "classpath-0.93.tar.gz",
+    "url": "https://ftp.gnu.org/gnu/classpath/classpath-0.93.tar.gz",
+    "sha256": "df2d093612abd23fe67e9409d89bb2a8e79b1664fe2b2da40e1c8ed693e32945"
+  }
+}

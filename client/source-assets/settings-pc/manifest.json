@@ -1,0 +1,79 @@
+{
+  "source": "Gunny PC setting.swf",
+  "source_sha256": "68f863c483433d32d275aab7de49121fd7d8aa103c29a5530a112d91cd67e475",
+  "core_source_sha256": "d6bac35d3e9eecec4a463af2ee0ca5f84aa2fb0a23ce17b089d2224ceb3338ee",
+  "assets": [
+    {
+      "name": "rail",
+      "symbol": "asset.setting.sliderBg",
+      "size": [
+        164,
+        22
+      ],
+      "sha256": "aa5770998173f3ca88ceb393ba1d6c65672717e43ae2d2e59486a29c8efce65b"
+    },
+    {
+      "name": "fill",
+      "symbol": "asset.setting.progressBarAsset",
+      "size": [
+        124,
+        12
+      ],
+      "sha256": "1912e11acf456d78222f053af1c94442a95cb7a32090112e98a208f7afd46c62"
+    },
+    {
+      "name": "empty",
+      "symbol": "asset.setting.grayBarAsset",
+      "size": [
+        124,
+        12
+      ],
+      "sha256": "68f874f28af82a60e30b83584ce04cde4cd2591f92cf2de2505d96deb838ac9a"
+    },
+    {
+      "name": "thumb",
+      "symbol": "asset.setting.warhead",
+      "size": [
+        22,
+        14
+      ],
+      "sha256": "ce618315c302d3588d1fabadbe6952f2fad6327385b7d08ef31f550633598ce2"
+    },
+    {
+      "name": "section",
+      "symbol": "asset.setting.title",
+      "size": [
+        164,
+        13
+      ],
+      "sha256": "36b2a5807608d9a30b5035c18276811fc8a534974b8affbaeb271327fd39ee8c"
+    },
+    {
+      "name": "paper",
+      "symbol": "asset.setting.bg",
+      "size": [
+        164,
+        174
+      ],
+      "sha256": "f5b3344d09ce4d2d9235d846ece940c0ad2c9eeecd2abbfb661085678ce4ffdd"
+    },
+    {
+      "name": "check-on",
+      "symbol": "core.selectedCheckBtn",
+      "size": [
+        17,
+        17
+      ],
+      "sha256": "1850d164cfdefe309756f1e0343adb10582974b9c3f92f04453a275fbecb71a4"
+    },
+    {
+      "name": "check-off",
+      "symbol": "core.checkBtn",
+      "size": [
+        14,
+        14
+      ],
+      "sha256": "233932eb49077953de97879d9adbd616f9dbe9b61913161e0c97e9fbe483e3f5"
+    }
+  ]
+}
