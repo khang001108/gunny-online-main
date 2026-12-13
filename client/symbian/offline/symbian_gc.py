@@ -7,6 +7,8 @@ context is required; an unparked other mutator remains a fatal invariant error.
 from pathlib import Path
 import re
 
+from build_cache import write_text
+
 def replace_function(s,name,body):
     begin=s.index('{',s.index(name+'('));end=begin+1;depth=1
     while depth:
@@ -26,7 +28,7 @@ extern void gunny_runtime_unlock(void);
 extern void gunny_gc_park(void);
 extern void gunny_gc_unpark(void);
 ''',1)
-    (work/'jcgortl.c').write_text(s,encoding='ascii')
+    changed=write_text(work/'jcgortl.c',s,encoding='ascii')
     replacements=[
         ('JCGO_MUTEX_LOCK(&jcgo_nonParallelMutex)','(gunny_runtime_lock(), gunny_gc_unpark(), 0)'),
         ('JCGO_MUTEX_UNLOCK(&jcgo_nonParallelMutex)','(gunny_gc_park(), gunny_runtime_unlock(), 0)')]
@@ -58,8 +60,9 @@ extern int gunny_thread_create(pthread_t*,void*(*)(void*),void*,unsigned);
             counts[i]+=s.count(old);s=s.replace(old,new)
         if re.search(r'JCGO_MUTEX_(?:UNLOCK|LOCK)\([^;]*jcgo_nonParallelMutex',s):
             raise ValueError('Unadapted scheduler gate in '+path.name)
-        (work/path.name).write_text(s,encoding='ascii')
+        changed=write_text(work/path.name,s,encoding='ascii') or changed
     if counts!=[15,15]:raise ValueError('Unexpected pinned JCGO scheduler gates: '+str(counts))
+    return changed
 
 def generate(source:Path,output:Path):
     s=source.read_text()
@@ -112,4 +115,4 @@ void gunny_gc_unpark(void){
 }
 '''
     if re.search(r'pthread_kill\(|\bsignal\(',re.sub(r'/\*.*?\*/','',s,flags=re.S)):raise ValueError('Unadapted TinyGC signal code')
-    output.write_text(s,encoding='ascii')
+    write_text(output,s,encoding='ascii')

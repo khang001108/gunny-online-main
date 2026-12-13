@@ -1,9 +1,19 @@
 /* Original game logic is statically compiled into Main.c. No VM is created. */
 static void gunny_register_roots(void);
 extern void gunny_startup_trace(const char* stage);
+#ifdef GUNNY_PURE_NATIVE
+#include <stdlib.h>
+extern void gunny_native_exit(int status);
+/* Java has already saved/destroyed the application before normal main exit.
+   Terminate this process through the kernel, not PIPS pthread/stdio teardown. */
+#define exit gunny_native_exit
+#endif
 #define main gunny_aot_main
 #include "Main.c"
 #undef main
+#ifdef GUNNY_PURE_NATIVE
+#undef exit
+#endif
 #include "host_api.h"
 #include <stdlib.h>
 #include "gunny_profile.h"

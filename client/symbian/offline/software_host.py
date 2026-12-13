@@ -4,6 +4,7 @@ from build_offline import replace_body
 
 def generate(work):
     path=work/'offline_host.cpp';s=path.read_text(encoding='utf-8')
+    s='#include "cpu_blit.h"\n'+s
     s=s.replace('    if(QByteArray((const char*)glGetString(GL_RENDERER)).contains("EKA2L1"))return;','')
     s=s.replace('static const int CPU_BUDGET=8*1024*1024,GPU_BUDGET=16*1024*1024;','static const int CPU_BUDGET=4*1024*1024,GPU_BUDGET=0;')
     begin=s.index('static QGLFormat nativeFormat()');end=s.index('\nstruct NextFrame',begin)
@@ -40,7 +41,11 @@ QImage OfflineHost::softwareImage(int id,int x,int y,int w,int h,int tr){
 ''' + s[before:]
     s=s.replace('image->constScanLine(', 'static_cast<const QImage*>(image)->scanLine(')
     s=s.replace('part.constScanLine(', 'static_cast<const QImage&>(part).scanLine(').replace('rows.constScanLine(', 'static_cast<const QImage&>(rows).scanLine(').replace('part.constBits()', 'static_cast<const QImage&>(part).bits()')
-    s=replace_body(s,'OfflineHost::~OfflineHost()', '''timer_.stop();if(frameLog_.isOpen()){frameLog_.write(frameRows_);frameLog_.close();}gunnyNetworkCloseAll();gunnyStopTone();qDeleteAll(files_);host=0;''')
+    s=replace_body(s,'OfflineHost::~OfflineHost()', '''timer_.stop();if(frameLog_.isOpen()){frameLog_.write(frameRows_);frameLog_.close();}gunnyNetworkCloseAll();gunnyStopTone();
+#ifdef Q_OS_SYMBIAN
+    gunnyMusicClose();
+#endif
+    qDeleteAll(files_);host=0;''')
     s=replace_body(s,'void OfflineHost::releaseImage(int id)', '''
     for(QHash<SoftwareKey,SoftwareTile>::iterator i=softwareTiles_.begin();i!=softwareTiles_.end();){if(i.key().source==id){softwareBytes_-=i.value().image.byteCount();i=softwareTiles_.erase(i);}else ++i;}
     images_.remove(id);
@@ -50,9 +55,16 @@ QImage OfflineHost::softwareImage(int id,int x,int y,int w,int h,int tr){
     if(state_.target){QImage part=preparedRegion(image,sx,sy,w,h);if(part.isNull()){QImage* src=decode(image);if(!src)return;part=src->copy(sx,sy,w,h);}part=transformed(part,tr);QImage* dst=decode(state_.target);if(!dst)return;QPainter p(dst);p.setClipRect(state_.clip);p.drawImage(x,y,part);p.end();changed(state_.target,QRect(x,y,part.width(),part.height()));return;}
     if(!state_.clip.intersects(QRect(x,y,tr>=4?h:w,tr>=4?w:h))||!images_.contains(image))return;
     NativeImage& r=images_[image];bool frame=r.frameRegions.contains(frameKey(sx,sy,w,h));
+    const bool region=tr||frame;QImage pixels=region?softwareImage(image,sx,sy,w,h,tr):softwareImage(image,0,0,r.width,r.height,0);
+    if(pixels.isNull())return;
+#ifdef GUNNY_REFERENCE_RASTER
     surfacePainter_.setClipRect(state_.clip);
-    if(!tr&&!frame){QImage pixels=softwareImage(image,0,0,r.width,r.height,0);surfacePainter_.drawImage(QPoint(x,y),pixels,QRect(sx,sy,w,h));}
-    else{QImage pixels=softwareImage(image,sx,sy,w,h,tr);surfacePainter_.drawImage(x,y,pixels);}
+    if(region)surfacePainter_.drawImage(x,y,pixels);else surfacePainter_.drawImage(QPoint(x,y),pixels,QRect(sx,sy,w,h));
+#else
+    CpuBlit::draw(reinterpret_cast<uint32_t*>(surfaceImage_.bits()),surfaceImage_.width(),surfaceImage_.height(),surfaceImage_.bytesPerLine()/4,
+        reinterpret_cast<const uint32_t*>(static_cast<const QImage&>(pixels).bits()),pixels.width(),pixels.height(),pixels.bytesPerLine()/4,
+        region?0:sx,region?0:sy,region?pixels.width():w,region?pixels.height():h,x,y,state_.clip.x(),state_.clip.y(),state_.clip.x()+state_.clip.width(),state_.clip.y()+state_.clip.height());
+#endif
     ++draws_;
 ''')
     s=replace_body(s,'void OfflineHost::primitive(', '''
@@ -71,9 +83,9 @@ QImage OfflineHost::softwareImage(int id,int x,int y,int w,int h,int tr){
     if(op==92||op==93){if(smokeDir.isEmpty()||!painting_)return -1;QByteArray pixels((const char*)static_cast<const QImage&>(surfaceImage_).bits(),surfaceImage_.byteCount());if(op==93){gpuReference_=pixels;return 0;}bool same=pixels==gpuReference_;gpuReference_.clear();return same?0:-1;}
     if(op==96){if(smokeDir.isEmpty()||!painting_)return -1;QImage* expected=decode(args[0]);if(!expected||expected->size()!=surfaceImage_.size())return -1;int different=0;for(int y=0;y<GUNNY_HEIGHT;y++)for(int x=0;x<GUNNY_WIDTH;x++)if((expected->pixel(x,y)&0xffffff)!=(surfaceImage_.pixel(x,y)&0xffffff))++different;return different;}
 ''' + s[end:]
-    begin=s.index('    if(!ready_)return;QElapsedTimer measure;',s.index('void OfflineHost::paintGL()'))
+    begin=s.index('    if(!ready_)return;PlatformElapsedClock measure;',s.index('void OfflineHost::paintGL()'))
     end=s.index('    const quint64 beforeDraws',begin)
-    s=s[:begin]+'''    if(!ready_)return;QElapsedTimer measure;measure.start();painting_=true;surfacePainter_.begin(&surfaceImage_);surfacePainter_.setRenderHint(QPainter::SmoothPixmapTransform,false);surfacePainter_.setRenderHint(QPainter::Antialiasing,false);
+    s=s[:begin]+'''    if(!ready_)return;PlatformElapsedClock measure;measure.start();painting_=true;surfacePainter_.begin(&surfaceImage_);surfacePainter_.setRenderHint(QPainter::SmoothPixmapTransform,false);surfacePainter_.setRenderHint(QPainter::Antialiasing,false);
 ''' + s[end:]
     s=s.replace('shader_.release();painting_=false;','surfacePainter_.end();painting_=false;')
     s=s.replace('"gpu_KiB=%10 images_KiB=%11', '"gpu_KiB=%10 images_KiB=%11')

@@ -6,6 +6,8 @@ Horizontal runs retain original RGBA pixels without inventing/redrawing artwork.
 from pathlib import Path
 from PIL import Image
 
+from build_cache import write_text
+
 def build(source:Path,destination:Path):
     image=Image.open(source).convert('RGBA');w,h=image.size
     if not (1<=w<=256 and 1<=h<=256):raise ValueError('Unexpected handset icon dimensions')
@@ -19,5 +21,5 @@ def build(source:Path,destination:Path):
                 r,g,b,a=rgba;opacity='' if a==255 else f' fill-opacity="{a/255:.8f}"'
                 lines.append(f'<rect x="{x}" y="{y}" width="{end-x}" height="1" fill="#{r:02x}{g:02x}{b:02x}"{opacity}/>')
             x=end
-    lines.append('</svg>');destination.write_text('\n'.join(lines)+'\n',encoding='ascii')
+    lines.append('</svg>');write_text(destination,'\n'.join(lines)+'\n',encoding='ascii')
     return w,h

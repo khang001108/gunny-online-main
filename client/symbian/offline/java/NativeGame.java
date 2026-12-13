@@ -9,6 +9,10 @@ public final class NativeGame {
         app=new GunnyMIDlet();app.startApp();String check=Host.text(80,0,"");if(check.length()>0)NativeOnlineCheck.start(app.game,check,Host.text(81,0,""));Host.loop();
         if(app.game!=null)app.destroyApp(true);
     }
+    static boolean keyboardTest;
+    private static int lastScan,lastCode,lastMapped;
+    static String keyboardStatus(){return keyboardTest?"Scan:"+Integer.toHexString(lastScan)+" Code:"+Integer.toHexString(lastCode)+" MIDP:"+lastMapped:"K: Kiem tra phim / cham";}
+    static void toggleKeyboardTest(){keyboardTest=!keyboardTest;lastScan=lastCode=lastMapped=0;}
     // Native callbacks remain statically reachable without a reflection runtime.
     public static int dispatch(int kind,int a,int b,int c){
         try{return dispatchImpl(kind,a,b,c);}catch(Throwable error){System.out.println("NATIVE_DISPATCH_FAILURE "+kind+" "+error);error.printStackTrace();Host.command(97,kind,0,0,0,0,0,0,0,error.toString());return -99;}
@@ -27,6 +31,17 @@ public final class NativeGame {
         }
         if(kind==6&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0)return smoke(a,b);
         if(kind==7&&app.game!=null){PhoneCanvas p=app.game;return a==10?(p.typing.active()?1:0):a==0?p.mode:a==1?p.presentation.boot:a==2?p.game.ballCount:a==3?p.game.units[p.game.active].hp:a==4?p.game.active:a==5?p.game.unitCount:a==7?(int)Runtime.getRuntime().totalMemory():a==8?(int)Runtime.getRuntime().freeMemory():a==9?MapCatalog.PVP_COUNT:p.game.over?1:0;}
+        if(kind==13&&app.game!=null){if(keyboardTest&&app.game.keyBindings.opened){lastScan=a;lastCode=b;lastMapped=c;}return 0;}
+        if(kind==12&&app.game!=null){
+            PhoneCanvas p=app.game;
+            synchronized(p){
+                p.clearAimInput();p.held=p.cameraHeld=0;
+                // Same online release policy as the existing suspend() path.
+                if(p.onlineBattle()&&p.fireKey!=0&&p.game.charging)p.net.command(2,0);
+                p.fireKey=0;p.game.charging=false;p.keyBindings.awaitRelease=false;
+            }
+            return 0;
+        }
         Displayable d=Display.getDisplay(app).getCurrent();
         if(d instanceof Canvas){Canvas canvas=(Canvas)d;
             if(kind==0&&app.game!=null)return app.game.nativeTick();
@@ -67,13 +82,6 @@ public final class NativeGame {
             return c.mode;
         }catch(Throwable error){System.out.println("NATIVE_SMOKE_FAILURE "+action+" "+error);return -99;}
     }
-    public static String formText(int part,int index,String value){
-        Displayable d=Display.getDisplay(app).getCurrent();
-        if(part==0)return d==null?"":d.title;
-        if(part==1&&d instanceof Alert)return ((Alert)d).value;
-        if(part==2&&d instanceof TextBox){TextBox t=(TextBox)d;if(value!=null)t.setString(value);return t.getString();}
-        if(part==3&&d!=null&&index<d.commands.size())return ((Command)d.commands.elementAt(index)).getLabel();
-        return "";
-    }
+    public static String formText(int part,int index,String value){return NativeForms.text(app,screen,part,index,value);}
     static {if(Host.command(99,0,0,0,0,0,0,0,0,null)!=0){dispatch(0,0,0,0);formText(0,0,null);}}
 }

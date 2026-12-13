@@ -285,7 +285,7 @@ final class Native360Layout {
             for(int i=0;i<5;i++){
                 boolean enabled=p.enabled(i);
                 int y=58+i*18;
-                c.pcText(GamePresentation.LABELS[i],51,y+2);c.img(enabled?p.checkOn:p.checkOff,243,y);
+                c.pcText(GamePresentation.LABELS[i],51,y+2);c.ui.checkbox(enabled,243,y,14);
                 control(45,86+i*19,218,19,45,y,218,18);
                 if(p.option==i)c.drawSelectionGlowPhase(48,y,219,20,0);
             }
@@ -314,7 +314,7 @@ final class Native360Layout {
             for(int row=0;row<ShopScreen.CART_ROWS;row++){
                 int i=s.cartPage*ShopScreen.CART_ROWS+row,y=38+row*29;
                 if(i>=s.cartCount)break;
-                c.img(s.confirmCard,48,y);c.img((s.checkedMask&(1<<i))!=0?s.checkOn:s.checkOff,55,y+9);
+                c.img(s.confirmCard,48,y);c.ui.checkbox((s.checkedMask&(1<<i))!=0,55,y+9,12);
                 c.img(c.bag.slot,73,y+1);
                 Image icon=s.cartIcon(i);
                 if(icon!=null)c.img(icon,73+(25-icon.getWidth()/c.s)/2,y+1+(27-icon.getHeight()/c.s)/2);

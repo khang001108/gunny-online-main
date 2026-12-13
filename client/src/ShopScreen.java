@@ -19,7 +19,7 @@ final class ShopScreen {
     boolean batchBuying,batchWaiting,batchOnline;
     int batchType=-1,batchBefore,batchCount;
     long batchDeadline;
-    Image confirmFrame, checkOn, checkOff, confirmButton, confirmCard;
+    Image confirmFrame, confirmButton, confirmCard;
     static final int CART_ROWS=4, CART_TOP=44, CART_ROW=30;
 
     final Image[][] mainTabs = new Image[4][2];
@@ -467,7 +467,7 @@ final class ShopScreen {
 
     void closeCart(){
         cartOpen=false; cartCount=checkedMask=cartCursor=cartPage=0;
-        confirmFrame=checkOn=checkOff=confirmButton=confirmCard=null;
+        confirmFrame=confirmButton=confirmCard=null;
     }
 
     void addCart(int kind,int item,int price){
@@ -531,7 +531,6 @@ final class ShopScreen {
     void drawCart(){
         if(confirmFrame==null){
             confirmFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),254,216,c.s);
-            checkOn=c.combatRoomArt("auth-check-on");checkOff=c.combatRoomArt("auth-check-off");
             confirmButton=NativeUi.fit(c.combatRoomArt("popup751-button"),70*c.s,22*c.s,5*c.s);
             confirmCard=NativeUi.fit(card,224*c.s,29*c.s,5*c.s);
         }
@@ -540,7 +539,7 @@ final class ShopScreen {
         for(int row=0;row<CART_ROWS;row++){
             int i=cartPage*CART_ROWS+row,y=CART_TOP+row*CART_ROW;
             if(i>=cartCount)break;
-            c.img(confirmCard,48,y);c.img((checkedMask&(1<<i))!=0?checkOn:checkOff,55,y+9);
+            c.img(confirmCard,48,y);c.ui.checkbox((checkedMask&(1<<i))!=0,55,y+9,12);
             c.img(c.bag.slot,73,y+1);
             Image im=cartIcon(i);
             if(im!=null)c.img(im,73+(25-im.getWidth()/c.s)/2,y+1+(27-im.getHeight()/c.s)/2);

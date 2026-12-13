@@ -7,7 +7,7 @@ final class OnlineAuth {
     int selected;
     boolean footerTouch;
     int footerHover = -1;
-    Image logo, smallLogo, loginPanel, registerPanel, input, button, on, off, close;
+    Image logo, smallLogo, loginPanel, registerPanel, input, button, close;
 
     OnlineAuth(OnlineClient owner) {
         net = owner;
@@ -22,7 +22,7 @@ final class OnlineAuth {
     }
 
     void releaseArt() {
-        logo = smallLogo = loginPanel = registerPanel = input = button = on = off = close = null;
+        logo = smallLogo = loginPanel = registerPanel = input = button = close = null;
     }
 
     void clearEditor() {
@@ -77,8 +77,6 @@ final class OnlineAuth {
         registerPanel = c.combatRoomArt("auth714-register");
         input = c.combatRoomArt("auth714-input");
         button = c.combatRoomArt("auth714-button");
-        on = c.combatRoomArt("auth-check-on");
-        off = c.combatRoomArt("auth-check-off");
         close = c.combatRoomArt("auth714-close");
     }
 
@@ -125,9 +123,9 @@ final class OnlineAuth {
                 text = "OK để nhập";
             c.pcText(c.pcShort(text, 158), 112, y + 6);
         }
-        c.img(net.remember ? on : off, 62, checksY());
+        c.ui.checkbox(net.remember,62,checksY(),12);
         c.pcText("Lưu mật khẩu", 76, checksY() + 1);
-        c.img(net.autoLogin ? on : off, 173, checksY());
+        c.ui.checkbox(net.autoLogin,173,checksY(),12);
         c.pcText("Tự đăng nhập", 187, checksY() + 1);
         c.img(button, 111, submitY());
         c.pcCenter(blocked() ? "Đang nối "

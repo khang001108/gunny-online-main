@@ -50,6 +50,19 @@ def build(assets,dest):
     dest.with_suffix('.json').write_text(json.dumps(report,indent=2),encoding='ascii')
     return report
 
+def ensure(assets,dest,force=False):
+    from build_cache import digest, read_json, write_json
+    assets=Path(assets);dest=Path(dest);stamp=dest.with_suffix('.cache.json')
+    inputs={'manifest':digest(assets/'native-assets.json'),'builder':digest(__file__)}
+    old=read_json(stamp);report=read_json(dest.with_suffix('.json'))
+    if not force and isinstance(old,dict) and old.get('inputs')==inputs and isinstance(report,dict) and old.get('report')==report and dest.is_file() and digest(dest)==report.get('sha256'):
+        read_index(dest)
+        print('[CACHE] Indexed PAK unchanged',flush=True)
+        return report
+    stamp.unlink(missing_ok=True)
+    report=build(assets,dest);write_json(stamp,{'inputs':inputs,'report':report});return report
+
+
 def verify(pak,assets):
     entries=read_index(pak);manifest=json.loads((Path(assets)/'native-assets.json').read_text())
     if set(entries)!=set(manifest):raise ValueError('PAK file set mismatch')

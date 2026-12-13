@@ -4,7 +4,7 @@ import javax.microedition.lcdui.Image;
 final class SettingsPanel {
  final PhoneCanvas c;final GamePresentation p;
  int tab,focus,scroll,drag=-1;boolean opened;int[] saved=new int[8];
- Image frame,button,tabOn,tabOff,section,rail,fill,empty,thumb,thumbOff,checkOn,checkOff;
+ Image frame,button,tabOn,tabOff,section,rail,fill,empty,thumb,thumbOff;
  static final int W=188;
  SettingsPanel(PhoneCanvas canvas,GamePresentation owner){c=canvas;p=owner;}
  int h(){return Math.min(238,c.viewHeight()-2);}int x(){return (320-W)/2;}int y(){return (c.viewHeight()-h())/2;}
@@ -23,12 +23,12 @@ final class SettingsPanel {
   button=NativeUi.fit(c.combatRoomArt("popup751-button"),64*c.s,20*c.s,5*c.s);
   tabOn=NativeUi.fit(c.combatRoomArt("popup751-button"),78*c.s,19*c.s,5*c.s);
   tabOff=NativeUi.fit(c.combatRoomArt("popup751-button"),78*c.s,19*c.s,4*c.s);
-  tabOff=dim(tabOff);checkOn=c.combatRoomArt("settingspc-check-on");checkOff=c.combatRoomArt("settingspc-check-off");
+  tabOff=dim(tabOff);
   section=c.combatRoomArt("settingspc-section");rail=c.combatRoomArt("settingspc-rail");fill=c.combatRoomArt("settingspc-fill");empty=c.combatRoomArt("settingspc-empty");thumb=c.combatRoomArt("settingspc-thumb");thumbOff=dim(thumb);
  }
  Image dim(Image im){int w=im.getWidth(),h=im.getHeight();int[] rgb=new int[w*h];im.getRGB(rgb,0,w,0,0,w,h);for(int i=0;i<rgb.length;i++){int v=rgb[i],r=(v>>16)&255,g=(v>>8)&255,b=v&255;int gray=(r*3+g*6+b)/15;rgb[i]=(v&0xff000000)|(gray<<16)|(gray<<8)|gray;}return Image.createRGBImage(rgb,w,h,true);}
  void label(String text,int px,int py){c.pcText(text,px,py);}
- void check(String text,boolean on,int px,int py){c.img(on?checkOn:checkOff,px-(on?1:0),py-(on?2:0));label(text,px+18,py+3);}
+ void check(String text,boolean on,int px,int py){c.ui.checkbox(on,px,py,14);label(text,px+18,py+3);}
  void band(String text,int py){c.img(section,x()+12,py);label(text,x()+16,py+1);}
  void slider(int id,int value,int py,boolean enabled){
   int px=x()+12;c.img(rail,px,py);c.img(empty,px+20,py+5);

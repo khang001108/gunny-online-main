@@ -5,7 +5,7 @@ import javax.microedition.lcdui.*;
  * forge.
  */
 final class ForgeScreen {
-    void releaseArt(){for(int i=0;i<iconSources.length;i++)iconSources[i]=iconFits[i]=null;nextIcon=0;nameField=themeLeft=themeInventory=null;themeTab=-1;workshop.releaseArt();resultSuccess=resultFailure=glow=star=null;frame=stone=stoneSmall=left=inventoryPanel=cell=equipTab=equipment=material=percent=on=off=action=fill=success=slotSuccess=continuousText=stoneLabel=hammer=closeButton=luckyIcon=lucky15Icon=protectIcon=titleLabel=null;for(int i=0;i<strength.length;i++)strength[i]=null;running=false;}
+    void releaseArt(){for(int i=0;i<iconSources.length;i++)iconSources[i]=iconFits[i]=null;nextIcon=0;nameField=themeLeft=themeInventory=null;themeTab=-1;workshop.releaseArt();resultSuccess=resultFailure=glow=star=null;frame=stone=stoneSmall=left=inventoryPanel=cell=equipTab=equipment=material=percent=action=fill=success=slotSuccess=continuousText=stoneLabel=hammer=closeButton=luckyIcon=lucky15Icon=protectIcon=titleLabel=null;for(int i=0;i<strength.length;i++)strength[i]=null;running=false;}
 
     Image resultSuccess,resultFailure,glow,star;int resultKind;long resultUntil;
     final PhoneCanvas c;
@@ -20,7 +20,7 @@ final class ForgeScreen {
     final Image[] iconSources=new Image[32],iconFits=new Image[32];
     final int[] iconWidths=new int[32],iconHeights=new int[32];int nextIcon;
     Image themeLeft,themeInventory;int themeTab=-1;
-    Image frame, stone, stoneSmall, left, inventoryPanel, cell, equipTab, equipment, material, percent, on, off, action, fill,
+    Image frame, stone, stoneSmall, left, inventoryPanel, cell, equipTab, equipment, material, percent, action, fill,
             success, slotSuccess, continuousText, stoneLabel, hammer;
     int grade=1,quantity=1;
     boolean lucky15,lucky25,protect;
@@ -110,8 +110,6 @@ final class ForgeScreen {
         stoneLabel = c.combatRoomArt("forge780-stone-label");
         hammer = NativeUi.fit(c.combatRoomArt("forge780-hammer"),
         14 * c.s, 14 * c.s, 2 * c.s);
-        on = c.combatRoomArt("auth-check-on");
-        off = c.combatRoomArt("auth-check-off");
     }
 
     int percent() {
@@ -245,13 +243,13 @@ final class ForgeScreen {
             if(c.economy.material(grade-1)>0)centerIcon(c.stoneShop.icon(grade-1),contentX(115),workY(72),51,46);
             drawUpgradeFx(now);c.pcCenter("+"+expected,contentX(67),workY(108));c.pcCenter("x"+c.economy.material(grade-1),contentX(141),workY(108));
             rateBar(ForgeRules.chance(expected,grade,quantity,luckyValue()));
-            c.img(lucky15?on:off,contentX(40),workY(157)-12);c.img(lucky15Icon,contentX(54),workY(157)-12);c.pcText(c.pcShort("May 15% ("+c.economy.material(16)+")",98),contentX(69),workY(157)-11);
-            c.img(lucky25?on:off,contentX(40),workY(157));c.img(luckyIcon,contentX(54),workY(157));c.pcText(c.pcShort("May 25% ("+c.economy.material(5)+")",98),contentX(69),workY(158));
-            c.img(protect?on:off,contentX(40),workY(173));c.img(protectIcon,contentX(54),workY(173));c.pcText(c.pcShort("Bảo vệ ("+c.economy.material(6)+")",98),contentX(69),workY(174));
+            c.ui.checkbox(lucky15,contentX(40),workY(157)-12,10);c.img(lucky15Icon,contentX(54),workY(157)-12);c.pcText(c.pcShort("May 15% ("+c.economy.material(16)+")",98),contentX(69),workY(157)-11);
+            c.ui.checkbox(lucky25,contentX(40),workY(157),10);c.img(luckyIcon,contentX(54),workY(157));c.pcText(c.pcShort("May 25% ("+c.economy.material(5)+")",98),contentX(69),workY(158));
+            c.ui.checkbox(protect,contentX(40),workY(173),10);c.img(protectIcon,contentX(54),workY(173));c.pcText(c.pcShort("Bảo vệ ("+c.economy.material(6)+")",98),contentX(69),workY(174));
             if(focus==7&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(157)-13,128,12);
             if(focus==10&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(155),128,14);
             if(focus==8&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(171),128,14);
-            c.img(continuous?on:off,contentX(40),workY(187));c.pcText("Liên tục",contentX(67),workY(187));if(focus==2&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(185),128,13);
+            c.ui.checkbox(continuous,contentX(40),workY(187),10);c.pcText("Liên tục",contentX(67),workY(187));if(focus==2&&!tabsFocused)c.drawSelectionGlow(contentX(39),workY(185),128,13);
             actionButton(running?"Dừng":"Cường hóa",focus==1);
             if(focus==9&&!tabsFocused)c.drawSelectionGlow(contentX(115),workY(72),52,53);
             for(int n=0;n<PAGE_SIZE;n++){

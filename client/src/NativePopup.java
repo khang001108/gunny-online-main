@@ -1,14 +1,13 @@
 import javax.microedition.lcdui.Image;
 /** One asset-backed popup for notices, choices and battle menus. */
 final class NativePopup {
-    void releaseArt(){frame=button=close=fittedFrame=playerPortrait=searchInput=searchInputFit=checkOn=checkOff=null;for(int i=0;i<fittedButtons.length;i++)fittedButtons[i]=null;}
+    void releaseArt(){frame=button=close=fittedFrame=playerPortrait=searchInput=searchInputFit=null;for(int i=0;i<fittedButtons.length;i++)fittedButtons[i]=null;}
 
  static final int CONFIRM_QUIT = 8, INVITE_TEAM=30;
  Image playerPortrait;String playerName;int playerLevel;
  final PhoneCanvas c;boolean opened,pausedOffline;int action,selected;String title="",text="";String[] options={"Đóng"};Image frame,button,close;final Image[] fittedButtons=new Image[4];final int[] fittedWidths=new int[4];
  NativePopup(PhoneCanvas canvas){c=canvas;}
  boolean skipHint, hintFocused;
- Image checkOn, checkOff;
  void open(String heading,String message,String[] choices,int callback){c.gifts.showing=false;playerPortrait=null;title=heading;text=message;options=choices;action=callback;selected=scroll=0;skipHint=hintFocused=false;opened=true;c.toastTicks=0;c.held=0;}
  void playerNotice(String heading,String message,Image portrait,String name,int level,String[] choices,int callback){open(heading,message,choices,callback);playerPortrait=portrait;playerName=name;playerLevel=level;}
  void notice(String heading,String message){open(heading,message,new String[]{"Đóng"},0);}
@@ -99,10 +98,9 @@ final class NativePopup {
   if(c.gifts.showing){c.gifts.draw();return;}
   render(title,text,options,hintFocused?-1:selected);
   if(hasHint()){
-   if(checkOn==null){checkOn=c.combatRoomArt("auth-check-on");checkOff=c.combatRoomArt("auth-check-off");}
    int x=left+20,y=hintY();
    if(forgeHint()&&c.wideLayout!=null)c.wideLayout.direct=true;
-   if(forgeHint()){c.rect(x,y,10,10,0x79532c);c.rect(x+1,y+1,8,8,0xf4e8c5);if(skipHint)c.img(checkOn,x,y);}else c.img(skipHint?checkOn:checkOff,x,y);
+   c.ui.checkbox(skipHint,x,y,12);
    c.pcText(hintLabel(),x+15,y+1);
    if(hintFocused)c.drawSelectionGlow(x-2,y-2,16,14);
    if(forgeHint()&&c.wideLayout!=null)c.wideLayout.direct=false;

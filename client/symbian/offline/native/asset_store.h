@@ -1,7 +1,7 @@
 #ifndef GUNNY_INDEXED_ASSET_STORE_H
 #define GUNNY_INDEXED_ASSET_STORE_H
 #include <QtCore/QIODevice>
-#include <QtCore/QFile>
+#include "platform_file.h"
 #include <QtCore/QHash>
 #include <QtCore/QString>
 
@@ -19,7 +19,7 @@ protected:
     qint64 readData(char* data,qint64 maxlen);
     qint64 writeData(const char*,qint64){return -1;}
 private:
-    QFile file_;QString name_;qint64 base_,length_,cursor_;
+    PlatformFile file_;QString name_;qint64 base_,length_,cursor_;
 };
 struct PakEntry {qint64 offset,length;QByteArray sha1;};
 class AssetStore {

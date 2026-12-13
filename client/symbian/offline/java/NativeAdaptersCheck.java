@@ -8,6 +8,7 @@ final class NativeAdaptersCheck {
     private static volatile Object gcPressure;
     static void ok(boolean value){if(!value)throw new IllegalStateException("Native adapter check "+checks);checks++;}
     static void run()throws Exception{
+        NativeForms.check();
         int[] colors={0xff123456,0xffabcdef,0xff337799,0xffdd2222,0xff11aa44,0xff4455ee};
         Image source=Image.createRGBImage(colors,3,2,true);
         for(int tr=0;tr<8;tr++){
@@ -116,7 +117,13 @@ final class NativeAdaptersCheck {
             int count=in.readUnsignedShort();for(int i=0;i<count;i++){int[] r=new int[6];for(int j=0;j<6;j++)r[j]=in.readShort();for(int k=0;k<8;k++)if(i==ids[k])for(int j=0;j<4;j++)rects[k*4+j]=r[j]*nativegunny.Platform.SCALE;}
             fx=Image.createImage(in);
         }finally{in.close();}
-        effectScene(g,fx,rects);nativegunny.Host.flush();ok(nativegunny.Host.command(93,0,0,0,0,0,0,0,0,null)==0);
+        effectScene(g,fx,rects);nativegunny.Host.flush();
+        if(nativegunny.Platform.WIDTH==320){
+            Image reference=Image.createImage(nativegunny.Platform.WIDTH,nativegunny.Platform.HEIGHT);effectScene(reference.getGraphics(),fx,rects);nativegunny.Host.flush();
+            ok(nativegunny.Host.command(96,reference.handle,0,0,0,0,0,0,0,null)==0);
+            System.out.println("NATIVE_CPU_ALPHA_REFERENCE_CHECK passed: native sprites match legacy rasterizer");
+        }
+        ok(nativegunny.Host.command(93,0,0,0,0,0,0,0,0,null)==0);
         ok(nativegunny.Host.call(35,new int[]{fx.handle},null,rects,null)>0);
         effectScene(g,fx,rects);nativegunny.Host.flush();ok(nativegunny.Host.command(92,0,0,0,0,0,0,0,0,null)==0);
         ok(nativegunny.Host.command(93,0,0,0,0,0,0,0,0,null)==0);

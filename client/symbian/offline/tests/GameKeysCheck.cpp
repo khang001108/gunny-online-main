@@ -22,5 +22,34 @@ int main(){
     check(gunnyKey(&pc,false,false)=='p');check(gunnyKey(&pc,false,true)=='P');
     QKeyEvent arrow(QEvent::KeyRelease,Qt::Key_Up,Qt::NoModifier);
     check(gunnyKey(&arrow,true,false)==-1);
-    printf("PASS GameKeysCheck: %d physical-letter, Fn, text-entry and special-key cases\n",checks);
+    // Qt/S60 can send lowercase key(), an empty text(), or no scan.
+    for(int i=0;i<26;i++){
+        QKeyEvent lower(QEvent::KeyPress,'a'+i,Qt::NoModifier);
+        check(gunnyKey(&lower,true,false)=='a'+i);
+        check(gunnyKey(&lower,true,true)=='a'+i);
+        QKeyEvent upper(QEvent::KeyRelease,'A'+i,Qt::ShiftModifier);
+        check(gunnyKeyIdentity(&lower)==gunnyKeyIdentity(&upper));
+        check(gunnyPhysicalLetter('A'+i)=='a'+i);
+    }
+    QKeyEvent number(QEvent::KeyPress,Qt::Key_4,Qt::NoModifier);
+    check(gunnyKey(&number,true,false)=='4');check(gunnyKey(&number,true,true)=='4');
+    QKeyEvent del(QEvent::KeyPress,Qt::Key_Delete,Qt::NoModifier);
+    check(gunnyKey(&del,true,false)==-8);check(gunnyKey(&del,true,true)==-8);
+    QKeyEvent shift(QEvent::KeyPress,Qt::Key_Shift,Qt::ShiftModifier);
+    check(gunnyKey(&shift,true,false)==0);
+    QKeyEvent* fallback=QKeyEvent::createExtendedKeyEvent(QEvent::KeyPress,Qt::Key_unknown,Qt::NoModifier,0,'P',0,QString());
+    check(gunnyKey(fallback,true,false)=='p');check(gunnyKey(fallback,true,true)=='P');delete fallback;
+    QKeyEvent* release=QKeyEvent::createExtendedKeyEvent(QEvent::KeyRelease,Qt::Key_R,Qt::NoModifier,'R',0,0,QString());
+    QKeyEvent* press=QKeyEvent::createExtendedKeyEvent(QEvent::KeyPress,Qt::Key_1,Qt::AltModifier,'R','1',0,QString("1"));
+    check(gunnyKeyIdentity(press)==gunnyKeyIdentity(release));delete release;delete press;
+    check(gunnyPhysicalLetter(0x05)==' ');check(gunnyPhysicalLetter(0x61)==0);check(gunnyPhysicalLetter(0)==0);
+    QKeyEvent emptyUpper(QEvent::KeyPress,Qt::Key_P,Qt::NoModifier);
+    check(gunnyKey(&emptyUpper,true,true)=='p');
+    QKeyEvent emptyShift(QEvent::KeyPress,Qt::Key_P,Qt::ShiftModifier);
+    check(gunnyKey(&emptyShift,true,true)=='P');
+    QKeyEvent* nativeText=QKeyEvent::createExtendedKeyEvent(QEvent::KeyPress,Qt::Key_P,Qt::NoModifier,'P','p',0,QString());
+    check(gunnyKey(nativeText,true,true)=='p');delete nativeText;
+    QKeyEvent symbol(QEvent::KeyPress,'@',Qt::NoModifier,"@");
+    check(gunnyKey(&symbol,true,false)=='@');check(gunnyKey(&symbol,true,true)=='@');
+    printf("PASS GameKeysCheck: %d physical-letter, Fn, fallback, text-entry and special-key cases\n",checks);
 }

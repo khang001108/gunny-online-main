@@ -115,6 +115,8 @@ def main():
     parser.add_argument('--workspace', type=Path, default=workspace_default())
     parser.add_argument('--prepare', action='store_true', help='Restore missing native SDK/AOT tools and create a local test certificate')
     parser.add_argument('--check', action='store_true', help='Check prerequisites without building or downloading')
+    parser.add_argument('--no-cache', action='store_true', help='Regenerate native assets and AOT code instead of reusing cache')
+    parser.add_argument('--verbose', action='store_true', help='Show full native compiler output')
     args = parser.parse_args()
     args.tools = args.tools.resolve()
     args.workspace = args.workspace.resolve()
@@ -135,7 +137,8 @@ def main():
     if args.target != 'jar':
         for device in devices:
             run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', NATIVE / 'Build-Offline.ps1',
-                 '-Platform', 'symbian', '-Device', device, '-Workspace', args.workspace, '-Python', sys.executable])
+                 '-Platform', 'symbian', '-Device', device, '-Workspace', args.workspace, '-Python', sys.executable]
+                 + (['-NoCache'] if args.no_cache else []) + (['-VerboseBuild'] if args.verbose else []))
     run([sys.executable, REPO / 'deploy/check_repository.py'])
     collect(args, devices)
     run([sys.executable, CLIENT / 'check_release_parity.py', '--target', args.target,

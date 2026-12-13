@@ -2,6 +2,18 @@
 #define _WIN32_WINNT 0x0501
 #endif
 #include <QtCore/QtGlobal>
+#ifdef Q_OS_SYMBIAN
+#include "native_network.h"
+#include "symbian_tcp.h"
+#include <QtCore/QUrl>
+QString gunnyNetworkError(){int e=gunnyTcpError();return e?QString("Symbian TCP error %1").arg(e):QString();}
+int gunnyNetwork(int op,const int* args,int count,signed char* bytes,int size,const QString& endpoint){
+    if(op==70){QUrl url(endpoint);if(url.scheme()!="socket"||url.host().isEmpty()||url.port()<1||url.port()>65535||(!url.path().isEmpty()&&url.path()!="/"))return gunnyTcpOpen(0,0,0,0);
+        QString name=url.host();return gunnyTcpOpen(name.utf16(),name.size(),url.port(),count>0?qBound(1000,args[0],120000):30000);}
+    return gunnyTcpCall(op,args,count,bytes,size);
+}
+void gunnyNetworkCloseAll(){gunnyTcpCloseAll();}
+#else
 #include <cstring>
 #ifdef Q_OS_WIN
 #include <winsock2.h>
@@ -112,3 +124,5 @@ int gunnyNetwork(int op,const int* a,int count,signed char* bytes,int size,const
     fail("Unknown TCP operation");return -2;
 }
 void gunnyNetworkCloseAll(){QHash<int,QSharedPointer<Channel> > old;{QMutexLocker lock(&registryMutex);old=channels;channels.clear();}for(QHash<int,QSharedPointer<Channel> >::iterator i=old.begin();i!=old.end();++i)i.value()->cancel();}
+
+#endif

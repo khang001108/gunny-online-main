@@ -21,15 +21,26 @@
 #include <QtGui/QImageReader>
 #include <QtGui/QPainter>
 #include <QtGui/QKeyEvent>
+#include <QtGui/QFocusEvent>
+#include <QtGui/QInputMethodEvent>
+#ifdef Q_OS_SYMBIAN
+#include <qsymbianevent.h>
+#include <w32std.h>
+#include <e32keys.h>
+#endif
 #include <QtGui/QMouseEvent>
 #include <QtGui/QCloseEvent>
 #include <QtGui/QMessageBox>
 #include <QtGui/QInputDialog>
 #include <QtGui/QFileDialog>
 #include <QtGui/QDesktopWidget>
+#include "native_keyboard.h"
+#include "symbian_audio.h"
+#ifndef Q_OS_SYMBIAN
 #include <phonon/MediaObject>
 #include <phonon/AudioOutput>
 #include <phonon/Path>
+#endif
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
@@ -52,10 +63,12 @@ static LONG WINAPI nativeFault(EXCEPTION_POINTERS* error){
 static OfflineHost* host=0;
 extern "C" void gunny_startup_trace(const char* stage){qDebug()<<stage;}
 static QThreadStorage<QString*> resultTexts;
+#ifndef Q_OS_SYMBIAN
 static Phonon::MediaObject* music=0;
+#endif
 static const int CPU_BUDGET=8*1024*1024,GPU_BUDGET=16*1024*1024;
-static qint64 elapsedNs(const QElapsedTimer& timer){
-#if QT_VERSION >= 0x040800
+static qint64 elapsedNs(const PlatformElapsedClock& timer){
+#if defined(Q_OS_SYMBIAN) || QT_VERSION >= 0x040800
     return timer.nsecsElapsed();
 #else
     return timer.elapsed()*1000000;
@@ -63,9 +76,9 @@ static qint64 elapsedNs(const QElapsedTimer& timer){
 }
 static QGLFormat nativeFormat(){QGLFormat f;f.setVersion(2,0);f.setDoubleBuffer(true);f.setDepth(false);f.setStencil(false);f.setAlpha(false);f.setSampleBuffers(false);f.setSwapInterval(1);return f;}
 struct NextFrame {
-    QTimer& timer;const QTime& clock;const int& deadline;
-    NextFrame(QTimer& t,const QTime& c,const int& d):timer(t),clock(c),deadline(d){}
-    ~NextFrame(){timer.start(qBound(1,deadline-clock.elapsed(),100));}
+    PlatformTimer& timer;const PlatformClock& clock;const int& deadline;
+    NextFrame(PlatformTimer& t,const PlatformClock& c,const int& d):timer(t),clock(c),deadline(d){}
+    ~NextFrame(){timer.start(int(qBound<qint64>(1,qint64(deadline)-clock.elapsed(),100)));}
 };
 
 static QString formText(int part,int index=0,const QString* input=0) {
@@ -87,6 +100,7 @@ extern "C" void gunny_host_loop() {
     if(!host)return;
 #ifdef Q_OS_SYMBIAN
     host->showFullScreen();
+    host->setFocus(Qt::OtherFocusReason);
 #else
     host->show();
 #endif
@@ -101,16 +115,32 @@ OfflineHost::OfflineHost(const AssetStore& assets,const QString& profile):Native
     nativeProgram_=0;
 #endif
     calls_=draws_=decodes_=uploads_=0;tickNs_=paintNs_=presentNs_=lastTickNs_=0;ticks_=primitiveBytes_=rgbBytes_=rgbLastUse_=rendered_=fxFrames_=0;pixelsChecked_=fxPrepared_=legacyEffects=false;
-    audioOutput_=0;musicLevel_=100;toneLevel_=65;audioRequestedAt_=0;
+#ifndef Q_OS_SYMBIAN
+    audioOutput_=0;
+#endif
+    musicLevel_=100;toneLevel_=65;audioRequestedAt_=0;
     preparingFrom_=-1;pinnedBytes_=0;preparedFile_.setFileTemplate(profile_+"/native-combat-cache/frame-XXXXXX.raw");
     host=this;smokeStage=pcTestSeconds=0;smokeAt_=500;failed=runAudit=false;auditIndex_=auditPhase_=0;setWindowTitle("Gunny - Symbian C++ Offline");setFixedSize(640,480);setFocusPolicy(Qt::StrongFocus);setAutoFillBackground(false);setAttribute(Qt::WA_OpaquePaintEvent);
     QDir().mkpath(profile_);
+    setAttribute(Qt::WA_InputMethodEnabled,false); // game uses its own inline editor
+    keyTrace_=QFileInfo(profile_+"/keyboard-debug.on").exists();
+    if(keyTrace_)PlatformFile::remove(profile_+"/keyboard-debug.log");
     QDir cache(profile_+"/native-combat-cache");QDir().mkpath(cache.path());
     QStringList stale=cache.entryList(QStringList()<<"frame-*.raw",QDir::Files);
     for(int i=0;i<stale.size();i++)cache.remove(stale[i]);
-    connect(&timer_,SIGNAL(timeout()),this,SLOT(tick()));clock_.start();timer_.setSingleShot(true);timer_.start(1);
+#ifdef Q_OS_SYMBIAN
+    timer_.callback(timerCallback,this);
+#else
+    connect(&timer_,SIGNAL(timeout()),this,SLOT(tick()));timer_.setSingleShot(true);
+#endif
+    clock_.start();timer_.start(1);
 }
-OfflineHost::~OfflineHost(){timer_.stop();if(frameLog_.isOpen()){frameLog_.write(frameRows_);frameLog_.close();}gunnyNetworkCloseAll();gunnyStopTone();makeCurrent();flush();powZoom_.release();for(QHash<quint64,NativeTexture>::iterator it=textures_.begin();it!=textures_.end();++it)glDeleteTextures(1,&it.value().id);if(white_)glDeleteTextures(1,&white_);
+void OfflineHost::timerCallback(void* self){static_cast<OfflineHost*>(self)->tick();}
+OfflineHost::~OfflineHost(){timer_.stop();if(frameLog_.isOpen()){frameLog_.write(frameRows_);frameLog_.close();}gunnyNetworkCloseAll();gunnyStopTone();
+#ifdef Q_OS_SYMBIAN
+    gunnyMusicClose();
+#endif
+    makeCurrent();flush();powZoom_.release();for(QHash<quint64,NativeTexture>::iterator it=textures_.begin();it!=textures_.end();++it)glDeleteTextures(1,&it.value().id);if(white_)glDeleteTextures(1,&white_);
 #ifdef Q_OS_SYMBIAN
     if(nativeProgram_)glDeleteProgram(nativeProgram_);
 #endif
@@ -169,7 +199,7 @@ void OfflineHost::initializeGL(){
     glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_DITHER);glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     unsigned char white[4]={255,255,255,255};glGenTextures(1,&white_);glBindTexture(GL_TEXTURE_2D,white_);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,1,1,0,GL_RGBA,GL_UNSIGNED_BYTE,white);
     ready_=true;qDebug()<<"native_offline_gpu"<<(const char*)glGetString(GL_RENDERER);
-    QFile log(profile_+"/performance.log");if(log.open(QIODevice::WriteOnly|QIODevice::Append)){
+    PlatformFile log(profile_+"/performance.log");if(log.open(QIODevice::WriteOnly|QIODevice::Append)){
         log.write("\nrenderer=impact-frames-3 gpu=");log.write((const char*)glGetString(GL_RENDERER));log.write(" gl=");log.write((const char*)glGetString(GL_VERSION));log.write("\n");
     }
 }
@@ -292,14 +322,14 @@ void OfflineHost::primitive(int op,int* a,const QString& text){
 QString OfflineHost::record(int store,int id)const{return stores_.value(store)+QString("/%1.rec").arg(id);}
 QStringList OfflineHost::records(int store)const{return QDir(stores_.value(store)).entryList(QStringList()<<"*.rec",QDir::Files);}
 QByteArray OfflineHost::readRecord(int store,int id,bool* ok)const {
-    *ok=false;QString name=record(store,id);if(!QFile::exists(name)&&QFile::exists(name+".bak"))QFile::rename(name+".bak",name);
-    QFile f(name);if(!f.open(QIODevice::ReadOnly)||f.size()<28||f.size()>4*1024*1024)return QByteArray();QDataStream in(&f);quint32 magic,size;in>>magic>>size;QByteArray hash=f.read(20),data=f.readAll();
+    *ok=false;QString name=record(store,id);if(!PlatformFile::exists(name)&&PlatformFile::exists(name+".bak"))PlatformFile::rename(name+".bak",name);
+    PlatformFile f(name);if(!f.open(QIODevice::ReadOnly)||f.size()<28||f.size()>4*1024*1024)return QByteArray();QDataStream in(&f);quint32 magic,size;in>>magic>>size;QByteArray hash=f.read(20),data=f.readAll();
     if(magic!=0x474e5231||quint32(data.size())!=size||QCryptographicHash::hash(data,QCryptographicHash::Sha1)!=hash)return QByteArray();*ok=true;return data;
 }
 bool OfflineHost::writeRecord(int store,int id,const QByteArray& data){
-    if(!stores_.contains(store)||id<1||data.size()>4*1024*1024)return false;QString name=record(store,id);QFile temp(name+".tmp");if(!temp.open(QIODevice::WriteOnly|QIODevice::Truncate))return false;QDataStream out(&temp);out<<quint32(0x474e5231)<<quint32(data.size());QByteArray hash=QCryptographicHash::hash(data,QCryptographicHash::Sha1);if(temp.write(hash)!=hash.size()||temp.write(data)!=data.size()||!temp.flush()){temp.close();return false;}temp.close();
-    QFile::remove(name+".bak");bool existed=QFile::exists(name);if(existed&&!QFile::rename(name,name+".bak"))return false;
-    if(!QFile::rename(name+".tmp",name)){if(existed)QFile::rename(name+".bak",name);return false;}QFile::remove(name+".bak");return true;
+    if(!stores_.contains(store)||id<1||data.size()>4*1024*1024)return false;QString name=record(store,id);PlatformFile temp(name+".tmp");if(!temp.open(QIODevice::WriteOnly|QIODevice::Truncate))return false;QDataStream out(&temp);out<<quint32(0x474e5231)<<quint32(data.size());QByteArray hash=QCryptographicHash::hash(data,QCryptographicHash::Sha1);if(temp.write(hash)!=hash.size()||temp.write(data)!=data.size()||!temp.flush()){temp.close();return false;}temp.close();
+    PlatformFile::remove(name+".bak");bool existed=PlatformFile::exists(name);if(existed&&!PlatformFile::rename(name,name+".bak"))return false;
+    if(!PlatformFile::rename(name+".tmp",name)){if(existed)PlatformFile::rename(name+".bak",name);return false;}PlatformFile::remove(name+".bak");return true;
 }
 int OfflineHost::command(int op,int* args,int count,signed char* bytes,int byteCount,int* pixels,int pixelCount,const QString& text){
     QMutexLocker guard(&hostMutex_);
@@ -405,7 +435,7 @@ int OfflineHost::command(int op,int* args,int count,signed char* bytes,int byteC
         if(images_.contains(a[0])){NativeImage& r=images_[a[0]];if(!r.file.isEmpty()||!r.encoded.isEmpty())r.image=QImage();evictPreparedTest(a[0]);}return 0;
     }
     if(op==87)return int(decodes_);
-    if(op==85){failed=a[0]!=0;QMetaObject::invokeMethod(this,"finishOnlineCheck",Qt::QueuedConnection);return 0;}
+    if(op==85){failed=a[0]!=0;PlatformFile result(profile_+"/online-check.result");if(result.open(QIODevice::WriteOnly|QIODevice::Truncate)){result.write(failed?"FAIL\n":"PASS\n");result.flush();}QMetaObject::invokeMethod(this,"finishOnlineCheck",Qt::QueuedConnection);return 0;}
     if(op==97){error=text;failed=true;qWarning()<<"native_game_exception"<<a[0]<<text;QApplication::exit(7);return 0;}
     if(op==1){AssetStream* file=assets_.stream(text);if(!file){qWarning()<<"missing_resource"<<text;return -1;}int id=nextFile_++;files_.insert(id,file);return id;}
     if(op>=2&&op<=5){if(!files_.contains(a[0]))return -2;AssetStream* f=files_[a[0]];if(op==2){if(a[1]<0||a[2]<0||a[1]>byteCount-a[2]||(count>3&&f->pos()!=a[3]&&!f->seek(a[3])))return -2;qint64 n=f->read((char*)bytes+a[1],a[2]);return n==0?-1:int(n);}if(op==3){qint64 before=f->pos();return f->seek(qMin(f->size(),before+a[1]))?int(f->pos()-before):-1;}if(op==4){files_.remove(a[0]);delete f;return 0;}return int(f->size()-a[1]);}
@@ -450,18 +480,24 @@ int OfflineHost::command(int op,int* args,int count,signed char* bytes,int byteC
     if(op==45){if(!dialogPending_){dialogPending_=true;QMetaObject::invokeMethod(this,"dialog",Qt::QueuedConnection);}return 0;}
     if(op==46){qApp->quit();return 0;}
     if(op==50){if(text.isEmpty()||text.size()>128)return -1;QString dir=profile_+'/'+QString::fromLatin1(QUrl::toPercentEncoding(text));if(!QDir(dir).exists()&&(!a[0]||!QDir().mkpath(dir)))return -1;
-        QDir folder(dir);QStringList backups=folder.entryList(QStringList()<<"*.rec.bak",QDir::Files);for(int i=0;i<backups.size();i++){QString name=dir+'/'+backups[i];QString original=name.left(name.size()-4);if(!QFile::exists(original)&&!QFile::rename(name,original))return -1;}
+        QDir folder(dir);QStringList backups=folder.entryList(QStringList()<<"*.rec.bak",QDir::Files);for(int i=0;i<backups.size();i++){QString name=dir+'/'+backups[i];QString original=name.left(name.size()-4);if(!PlatformFile::exists(original)&&!PlatformFile::rename(name,original))return -1;}
         int id=nextStore_++;stores_[id]=dir;return id;}
     if(op==51)return records(a[0]).size();
     if(op==52){int max=0;QStringList list=records(a[0]);for(int i=0;i<list.size();i++)max=qMax(max,list[i].section('.',0,0).toInt());return max+1;}
     if(op==53||op==54){bool ok;QByteArray data=readRecord(a[0],a[1],&ok);if(!ok)return -1;if(op==54){if(data.size()>byteCount)return -1;memcpy(bytes,data.constData(),data.size());}return data.size();}
     if(op==55){if(a[2]<0||a[3]<0||a[2]>byteCount-a[3])return -1;return writeRecord(a[0],a[1],QByteArray(bytes?(char*)bytes+a[2]:0,a[3]))?0:-1;}
-    if(op==56)return QFile::remove(record(a[0],a[1]))?0:-1;
+    if(op==56)return PlatformFile::remove(record(a[0],a[1]))?0:-1;
     if(op==57){QString dir=profile_+'/'+QString::fromLatin1(QUrl::toPercentEncoding(text));QDir folder(dir);QStringList entries=folder.entryList(QDir::Files);for(int i=0;i<entries.size();i++)if(!folder.remove(entries[i]))return -1;return QDir().rmdir(dir)?0:-1;}
     if(op==58){storeNames_=QDir(profile_).entryList(QDir::Dirs|QDir::NoDotAndDotDot);return storeNames_.size();}
     if(op==59){stores_.remove(a[0]);return 0;}
     if(op==60){audioRequestedAt_=clock_.elapsed();QMetaObject::invokeMethod(this,"applyMusic",Qt::QueuedConnection,Q_ARG(QString,text));return 0;}
-    if(op==63){if(text.isEmpty())return 1;if(clock_.elapsed()-audioRequestedAt_>=4000)return 1;return playingTrack_==text&&music&&(music->state()==Phonon::PlayingState||music->state()==Phonon::ErrorState)?1:0;}
+    if(op==63){if(text.isEmpty())return 1;if(clock_.elapsed()-audioRequestedAt_>=4000)return 1;
+#ifdef Q_OS_SYMBIAN
+        return playingTrack_==text&&gunnyMusicReady()?1:0;
+#else
+        return playingTrack_==text&&music&&(music->state()==Phonon::PlayingState||music->state()==Phonon::ErrorState)?1:0;
+#endif
+    }
     if(op==64){if(QThread::currentThread()==qApp->thread())gunnyPrepareTone();return 0;}
     if(op==62){QMetaObject::invokeMethod(this,"applyLevels",Qt::QueuedConnection,Q_ARG(int,a[0]),Q_ARG(int,a[1]));return 0;}
     if(op==61){QMetaObject::invokeMethod(this,"playTone",Qt::QueuedConnection,Q_ARG(int,a[0]));return 0;}
@@ -470,7 +506,7 @@ int OfflineHost::command(int op,int* args,int count,signed char* bytes,int byteC
 QString OfflineHost::text(int op,int handle,const QString& value){Q_UNUSED(value);if(op==80)return onlineEndpoint;if(op==81)return onlineRole;if(op==58&&handle>=0&&handle<storeNames_.size())return QUrl::fromPercentEncoding(storeNames_[handle].toLatin1());if(op==60)return audioState_;return QString();}
 
 void OfflineHost::paintGL(){
-    if(!ready_)return;QElapsedTimer measure;measure.start();painting_=true;vertexArraysReady_=scissorReady_=false;glDisable(GL_SCISSOR_TEST);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
+    if(!ready_)return;PlatformElapsedClock measure;measure.start();painting_=true;vertexArraysReady_=scissorReady_=false;glDisable(GL_SCISSOR_TEST);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
 #ifdef Q_OS_SYMBIAN
     glUseProgram(nativeProgram_);glUniform1i(glGetUniformLocation(nativeProgram_,"image"),0);glEnableVertexAttribArray(positionAttribute_);glEnableVertexAttribArray(uvAttribute_);glEnableVertexAttribArray(colorAttribute_);
 #else
@@ -480,7 +516,7 @@ void OfflineHost::paintGL(){
     const quint64 beforeDraws=draws_,beforeDecodes=decodes_,beforeUploads=uploads_;int effectCount=0;
     if(!smokeDir.isEmpty()&&!pixelsChecked_){pixelsChecked_=true;gunny_dispatch(8,0,0,0);flush();batchTexture_=0;}
     if(!effectsDir.isEmpty()){
-        if(!fxPrepared_){QElapsedTimer setup;setup.start();if(gunny_dispatch(10,0,0,0)<0){QApplication::exit(9);return;}qDebug()<<"effects_setup_ms"<<setup.elapsed()<<"legacy_pages"<<legacyEffects;fxPrepared_=true;}
+        if(!fxPrepared_){PlatformElapsedClock setup;setup.start();if(gunny_dispatch(10,0,0,0)<0){QApplication::exit(9);return;}qDebug()<<"effects_setup_ms"<<setup.elapsed()<<"legacy_pages"<<legacyEffects;fxPrepared_=true;}
         static const int counts[]={1,4,8,16};effectCount=counts[qMin(3,fxFrames_/100)];gunny_dispatch(11,effectCount,fxFrames_%25,0);++fxFrames_;
     }else gunny_dispatch(1,0,0,0);
     flush();
@@ -499,8 +535,8 @@ void OfflineHost::reportPerformance(int now){
         .arg(calls_/qMax(1,frames_)).arg(draws_/qMax(1,frames_)).arg(decodes_).arg(uploads_/1024).arg(gpuBytes_/1024).arg(imageBytes/1024).arg(gunny_dispatch(7,7,0,0)/1024);
     qDebug()<<"offline_performance"<<line;
     if(!testDevice.isEmpty())setWindowTitle(QString("Gunny PC test %1 | FPS %2 | paint %3 ms | PC GPU (not phone GPU)").arg(testDevice.toUpper()).arg(frames_*1000.0/qMax(1,now-reportAt_),0,'f',1).arg(paintNs_/1000000.0/qMax(1,frames_),0,'f',1));
-    QString path=profile_+"/performance.log";if(QFileInfo(path).size()>256*1024)QFile::remove(path);
-    QFile log(path);if(log.open(QIODevice::WriteOnly|QIODevice::Append)){log.write(line.toUtf8());log.write("\n");}
+    QString path=profile_+"/performance.log";if(QFileInfo(path).size()>256*1024)PlatformFile::remove(path);
+    PlatformFile log(path);if(log.open(QIODevice::WriteOnly|QIODevice::Append)){log.write(line.toUtf8());log.write("\n");}
     calls_=draws_=decodes_=uploads_=0;tickNs_=paintNs_=presentNs_=0;ticks_=frames_=0;reportAt_=now;
 }
 void OfflineHost::tick(){
@@ -509,7 +545,7 @@ void OfflineHost::tick(){
     NextFrame schedule(timer_,clock_,nextTick_);
     if(pcTestSeconds>0&&clock_.elapsed()>=pcTestSeconds*1000){QApplication::exit(failed?2:0);return;}
     if(!effectsDir.isEmpty()&&fxFrames_>=400){reportPerformance(clock_.elapsed());qDebug()<<"effects_benchmark_passed 400 frames; 1/4/8/16 original explosions";QApplication::exit(failed?2:0);return;}
-    int now=clock_.elapsed();QElapsedTimer measure;bool advanced=now>=nextTick_;if(advanced){measure.start();int period=effectsDir.isEmpty()?qBound(1,gunny_dispatch(0,0,0,0),100):33;lastTickNs_=elapsedNs(measure);tickNs_+=lastTickNs_;++ticks_;nextTick_+=period;if(nextTick_<clock_.elapsed()-period*2)nextTick_=clock_.elapsed()+period;}
+    int now=clock_.elapsed();PlatformElapsedClock measure;bool advanced=now>=nextTick_;if(advanced){measure.start();int period=effectsDir.isEmpty()?qBound(1,gunny_dispatch(0,0,0,0),100):33;lastTickNs_=elapsedNs(measure);tickNs_+=lastTickNs_;++ticks_;nextTick_+=period;if(nextTick_<clock_.elapsed()-period*2)nextTick_=clock_.elapsed()+period;}
     if(advanced){measure.start();qint64 beforePaint=paintNs_;updateGL();presentNs_+=elapsedNs(measure)-(paintNs_-beforePaint);}if(now-reportAt_>=3000)reportPerformance(now);
     if(!smokeDir.isEmpty()&&now>=smokeAt_){
         if(smokeStage==31){audit();return;}
@@ -531,10 +567,23 @@ void OfflineHost::audit(){
     else{++auditIndex_;if(auditIndex_<=6)result=gunny_dispatch(6,15,auditIndex_,0);else{gunny_dispatch(6,12,0,0);qDebug()<<"offline_audit_passed 39 PvP maps and 6 dungeon stages";QApplication::exit(0);return;}}
     if(result<0){failed=true;QApplication::exit(8);return;}smokeAt_=clock_.elapsed()+5500;
 }
+#ifdef Q_OS_SYMBIAN
+void OfflineHost::applyMusic(QString text){QMutexLocker guard(&hostMutex_);playingTrack_=text;gunnyMusicClose();
+    if(text.isEmpty()){audioState_="Tắt nhạc";return;}
+    QString problem;QString file=assets_.audioFile("music-"+text+".mp3",QDir::cleanPath(profile_+"/../cache/music"),&problem);
+    if(file.isEmpty()){audioState_=problem;qWarning()<<problem;return;}
+    int error=gunnyMusicOpen(file.utf16(),file.size(),musicLevel_,true);
+    audioState_=error?QString("Native MMF error %1").arg(error):"Symbian MMF: "+text;
+}
+void OfflineHost::applyLevels(int bg,int fx){musicLevel_=qBound(0,bg,100);toneLevel_=qBound(0,fx,100);gunnyMusicVolume(musicLevel_);}
+void OfflineHost::playTone(int value){if(!gunnyMusicPlaying())gunnyTone(value,toneLevel_);}
+void OfflineHost::musicFinished(){}
+#else
 void OfflineHost::applyMusic(QString text){QMutexLocker guard(&hostMutex_);playingTrack_=text;if(text.isEmpty()&&!music)return;if(!music){music=new Phonon::MediaObject(this);audioOutput_=new Phonon::AudioOutput(Phonon::GameCategory,this);audioOutput_->setVolume(musicLevel_/100.0);Phonon::createPath(music,audioOutput_);connect(music,SIGNAL(finished()),this,SLOT(musicFinished()));}music->stop();music->clearQueue();music->setCurrentSource(Phonon::MediaSource());if(!text.isEmpty()){QString problem;QString file=assets_.audioFile("music-"+text+".mp3",QDir::cleanPath(profile_+"/../cache/music"),&problem);if(file.isEmpty()){audioState_=problem;qWarning()<<problem;return;}music->setCurrentSource(Phonon::MediaSource(file));music->play();}audioState_=text.isEmpty()?"Tắt nhạc":"Native streaming: "+text;return;}
 void OfflineHost::applyLevels(int bg,int fx){musicLevel_=qBound(0,bg,100);toneLevel_=qBound(0,fx,100);if(audioOutput_)audioOutput_->setVolume(musicLevel_/100.0);}
 void OfflineHost::playTone(int value){if(!music||music->state()!=Phonon::PlayingState)gunnyTone(value,toneLevel_);}
 void OfflineHost::musicFinished(){if(music&&!playingTrack_.isEmpty()){music->seek(0);music->play();}}
+#endif
 void OfflineHost::finishOnlineCheck(){QApplication::exit(failed?19:0);}
 QImage OfflineHost::preparedRegion(int id,int x,int y,int w,int h){
     if(!images_.contains(id))return QImage();
@@ -591,27 +640,105 @@ void OfflineHost::warmImage(int id){
     }
 }
 void OfflineHost::warmPrepared(){QMutexLocker guard(&hostMutex_);if(!ready_)return;makeCurrent();QVector<int> ids=pendingWarm_;pendingWarm_.clear();for(int n=0;n<ids.size();n++)warmImage(ids[n]);}
+bool OfflineHost::editingKeys()const {return gunny_dispatch(7,10,0,0)>0;}
 int OfflineHost::key(QKeyEvent* e)const {
 #ifdef Q_OS_SYMBIAN
     const bool positional=true;
 #else
     const bool positional=false;
 #endif
-    return gunnyKey(e,positional,gunny_dispatch(7,10,0,0)!=0);
+    return gunnyKey(e,positional,editingKeys());
 }
+void OfflineHost::traceKey(const char* source,quint32 scan,quint32 code,quint32 modifiers,int value){
+    // Never record text-entry characters (including passwords) in diagnostics.
+    if(editingKeys())return;
+    gunny_dispatch(13,int(scan),int(code),value);
+    if(!keyTrace_)return;
+    PlatformFile log(profile_+"/keyboard-debug.log");
+    if(log.size()>=65536||!log.open(QIODevice::WriteOnly|QIODevice::Append))return;
+    QByteArray row(source);row+=" scan="+QByteArray::number(scan,16)+" code="+QByteArray::number(code,16)+" mods="+QByteArray::number(modifiers,16)+" mapped="+QByteArray::number(value)+"\n";
+    log.write(row);
+}
+#ifdef Q_OS_SYMBIAN
+struct NativeKeySink {void operator()(int kind,int value){gunny_dispatch(2,kind,value,0);}};
+bool OfflineHost::rawKeyboardEvent(int kind,quint32 scan,quint32 code,quint32 modifiers,int repeats){
+    const bool editing=editingKeys();
+    const int physical=NativeKeyboard::physical(scan);
+    int translated=kind==2?NativeKeyboard::translated(code):0;
+    if(!editing){const int letter=gunnyAsciiLetter(translated);if(letter)translated=letter;}
+    const int fallback=NativeKeyboard::fallback(scan,modifiers);
+    // A Qt-originated stroke already belongs to the Qt path, not raw.
+    if(!rawKeys_.owns(scan)&&scan&&heldKeys_.contains(scan))return false;
+    if(kind!=1)traceKey(kind==0?"raw-down":"raw-char",scan,code,modifiers,editing?0:(physical?physical:translated));
+    NativeKeySink sink;
+    return rawKeys_.event(kind,scan,physical,translated,fallback,editing,repeats,sink);
+}
+#endif
 void OfflineHost::keyPressEvent(QKeyEvent* e){
-    quint32 scan=e->nativeScanCode();if(!scan)scan=quint32(e->key())|0x80000000u;
-    int value=heldKeys_.contains(scan)?heldKeys_.value(scan):key(e);
-    if(value){heldKeys_.insert(scan,value);gunny_dispatch(2,e->isAutoRepeat()?2:0,value,0);}e->accept();
+    const quint32 scan=gunnyKeyIdentity(e);
+    if(rawKeys_.owns(e->nativeScanCode())){e->accept();return;}
+    const bool already=heldKeys_.contains(scan);
+    const int value=already?heldKeys_.value(scan):key(e);
+    if(!already)traceKey("qt",e->nativeScanCode(),quint32(e->key()),e->nativeModifiers(),value);
+    if(value){heldKeys_.insert(scan,value);gunny_dispatch(2,already?2:0,value,0);}
+    e->accept();
 }
 void OfflineHost::keyReleaseEvent(QKeyEvent* e){
-    if(!e->isAutoRepeat()){
-        quint32 scan=e->nativeScanCode();if(!scan)scan=quint32(e->key())|0x80000000u;
-        int value=heldKeys_.contains(scan)?heldKeys_.take(scan):key(e);
+    if(!e->isAutoRepeat()&&!rawKeys_.owns(e->nativeScanCode())){
+        const int value=heldKeys_.take(gunnyKeyIdentity(e));
         if(value)gunny_dispatch(2,1,value,0);
-    }e->accept();
+    }
+    e->accept();
 }
-void OfflineHost::pointer(int kind,QMouseEvent* e){gunny_dispatch(3,kind,e->x(),e->y());e->accept();}
+bool OfflineHost::routeGameInput(QEvent* event){
+    if(event->type()==QEvent::KeyPress){keyPressEvent(static_cast<QKeyEvent*>(event));return true;}
+    if(event->type()==QEvent::KeyRelease){keyReleaseEvent(static_cast<QKeyEvent*>(event));return true;}
+    if(event->type()==QEvent::ShortcutOverride){event->accept();return true;}
+    if(event->type()==QEvent::InputMethod&&editingKeys()){
+        QInputMethodEvent* input=static_cast<QInputMethodEvent*>(event);
+        const QString text=input->commitString();
+        // Game owns its inline editor. Only committed characters, no preedit.
+        for(int i=0;i<text.size()&&editingKeys();++i){int value=text.at(i).unicode();if(gunnyPrintable(value)){gunny_dispatch(2,0,value,0);gunny_dispatch(2,1,value,0);}}
+        event->accept();return true;
+    }
+    return false;
+}
+void OfflineHost::focusOutEvent(QFocusEvent* e){
+    if(!heldKeys_.isEmpty()||!rawKeys_.empty()){
+        heldKeys_.clear();rawKeys_.clear();
+        gunny_dispatch(12,0,0,0);
+    }
+    NativeSurface::focusOutEvent(e);
+}
+class GunnyApplication:public QApplication {
+public:
+    GunnyApplication(int& argc,char** argv):QApplication(argc,argv){}
+    bool gameWindow()const{return host&&host->isVisible()&&!activeModalWidget()&&!activePopupWidget()&&(!activeWindow()||activeWindow()==host);}
+    bool notify(QObject* receiver,QEvent* event){
+        // Route input before Qt widget focus/shortcut handling can swallow it.
+        // Do not intercept keys for modal dialogs or other windows.
+        if(gameWindow()&&receiver&&receiver->isWidgetType()){
+            QWidget* widget=static_cast<QWidget*>(receiver);
+            if((widget==host||host->isAncestorOf(widget))&&host->routeGameInput(event))return true;
+        }
+        return QApplication::notify(receiver,event);
+    }
+#ifdef Q_OS_SYMBIAN
+protected:
+    bool symbianEventFilter(const QSymbianEvent* event){
+        if(gameWindow()&&event->type()==QSymbianEvent::WindowServerEvent){
+            const TWsEvent* ws=event->windowServerEvent();
+            if(ws){
+                int kind=-1;
+                switch(ws->Type()){case EEventKeyDown:kind=0;break;case EEventKeyUp:kind=1;break;case EEventKey:kind=2;break;default:break;}
+                if(kind>=0){const TKeyEvent* k=ws->Key();if(k&&host->rawKeyboardEvent(kind,k->iScanCode,k->iCode,k->iModifiers,k->iRepeats))return true;}
+            }
+        }
+        return QApplication::symbianEventFilter(event);
+    }
+#endif
+};
+void OfflineHost::pointer(int kind,QMouseEvent* e){if(kind==0&&!hasFocus())setFocus(Qt::MouseFocusReason);gunny_dispatch(3,kind,e->x(),e->y());e->accept();}
 void OfflineHost::mousePressEvent(QMouseEvent* e){pointer(0,e);}void OfflineHost::mouseReleaseEvent(QMouseEvent* e){pointer(1,e);}void OfflineHost::mouseMoveEvent(QMouseEvent* e){if(e->buttons())pointer(2,e);}
 void OfflineHost::closeEvent(QCloseEvent* e){timer_.stop();e->accept();}
 void OfflineHost::capture(const QString& name){QDir().mkpath(smokeDir);grabFrameBuffer().save(smokeDir+'/'+name+".png");}
@@ -634,16 +761,16 @@ int main(int argc,char** argv){
     // codec before Qt probes optional locale codec plugins on S60 FP2.
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 #endif
-    QApplication app(argc,argv);QString assets,profile,smoke,effects,frameLog,testDevice,online,role;QStringList args=app.arguments();bool audit=false,legacy=false;int pcSeconds=0;
+    GunnyApplication app(argc,argv);QString assets,profile,smoke,effects,frameLog,testDevice,online,role;QStringList args=app.arguments();bool audit=false,legacy=false;int pcSeconds=0;
     for(int i=1;i<args.size();i++){if((args[i]=="--assets"||args[i]=="--pak")&&i+1<args.size())assets=args[++i];else if(args[i]=="--profile"&&i+1<args.size())profile=args[++i];else if(args[i]=="--smoke"&&i+1<args.size())smoke=args[++i];else if(args[i]=="--audit")audit=true;
 #ifdef Q_OS_WIN
         else if(args[i]=="--effects-benchmark"&&i+1<args.size())effects=args[++i];else if(args[i]=="--frame-log"&&i+1<args.size())frameLog=args[++i];else if(args[i]=="--test-device"&&i+1<args.size())testDevice=args[++i];else if(args[i]=="--legacy-effect-pages")legacy=true;else if(args[i]=="--test-seconds"&&i+1<args.size())pcSeconds=qBound(0,args[++i].toInt(),86400);
-        else if(args[i]=="--online-check"&&i+1<args.size())online=args[++i];else if(args[i]=="--check-role"&&i+1<args.size())role=args[++i];
 #endif
+        else if(args[i]=="--online-check"&&i+1<args.size())online=args[++i];else if(args[i]=="--check-role"&&i+1<args.size())role=args[++i];
     }
 #ifdef Q_OS_SYMBIAN
     if(app.desktop()->screenGeometry().size()!=QSize(640,480)){QMessageBox::critical(0,"Gunny E6 Offline",QString::fromUtf8("Bản này dành cho màn hình E6 640×480."));return 2;}
-    if(assets.isEmpty())assets=QCoreApplication::applicationFilePath().left(2)+"/data/GunnyOffline/game.pak";
+    if(assets.isEmpty()){const TFileName executable=RProcess().FileName();assets=QString::fromUtf16(executable.Ptr(),executable.Length()).left(2)+"/data/GunnyOffline/game.pak";}
 #endif
     if(assets.isEmpty())assets=QCoreApplication::applicationDirPath()+"/game.pak";
     AssetStore store;QString problem;bool valid=store.open(assets,&problem);AssetStream* screen=valid?store.stream("screen.dat"):0;

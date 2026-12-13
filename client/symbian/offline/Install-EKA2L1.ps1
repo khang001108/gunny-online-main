@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory=$true)][string]$EmulatorRoot,
     [ValidateSet('e6','e72','both')][string]$Device='both',
     [string]$ReleaseDir=$PSScriptRoot,
@@ -42,7 +42,7 @@ foreach($targetDevice in $targets){
     if((Get-FileHash -LiteralPath $sis -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeInfo.sisx_sha256){throw 'Sai checksum SISX.'}
     $jobs+=@{Device=$targetDevice;Rom=$rom;Root=$driveRoot;Sis=$sis;Exe=$exeName;Info=$nativeInfo}
 }
-if($Device -in @('e72','both')){
+if(($jobs | Where-Object {$_.Device -eq 'e72' -and $_.Info.qt_framework_required}).Count -gt 0){
     $driveRoot=Device-Root $E72Rom
     $cDrive=[IO.Path]::GetFullPath((Join-Path $driveRoot 'c'))
     $runtime=Join-Path $releaseFolder 'runtime\eka-qt463-fp2.zip'

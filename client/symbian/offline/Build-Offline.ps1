@@ -5,7 +5,10 @@
     [string]$Python='python',
     [string]$Seed='',
     [switch]$BuildOnly,
-    [switch]$Launch
+    [switch]$Launch,
+    [switch]$NoCache,
+    [switch]$VerboseBuild,
+    [switch]$LegacyQt
 )
 $ErrorActionPreference='Stop'
 $nativeWorkspace=[IO.Path]::GetFullPath($Workspace)
@@ -46,9 +49,14 @@ $assetsWork=Join-Path $nativeWorkspace "work\$workName"
 $work=if($Platform -eq 'symbian'){Join-Path $nativeWorkspace "work\$workName-symbian"}else{$assetsWork}
 $buildArgs=@("$PSScriptRoot\build_offline.py",'--device',$Device,'--work-dir',$work,'--jcgo',$jcgo,'--tinygc',$tinygc,'--qmake',$qmake,'--make',$make,'--seed',$Seed,'--asset-dir',"$assetsWork\assets")
 if($Platform -eq 'symbian'){$buildArgs+='--symbian'}
+if($NoCache){$buildArgs+='--no-cache'}
+if($VerboseBuild){$buildArgs+='--verbose'}
+if($LegacyQt){$buildArgs+='--legacy-qt'}
 & $Python @buildArgs
 if($LASTEXITCODE -ne 0){throw 'Build native thất bại.'}
 if($Platform -eq 'symbian' -and !$BuildOnly){
-    & $Python "$PSScriptRoot\package_offline.py" --workspace $nativeWorkspace --device $Device
+    $packageArgs=@("$PSScriptRoot\package_offline.py",'--workspace',$nativeWorkspace,'--device',$Device)
+    if($NoCache){$packageArgs+='--no-cache'}
+    & $Python @packageArgs
     if($LASTEXITCODE -ne 0){throw 'Không đóng gói được bản native.'}
 }elseif($Launch -and $Platform -eq 'desktop'){$binary=if($Device -eq 'e72'){'GunnyE72.exe'}else{'GunnyOffline.exe'};& "$work\$binary" --pak "$work\game.pak" --profile "$work\profile"}

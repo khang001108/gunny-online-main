@@ -3,10 +3,18 @@
 #if defined(Q_OS_SYMBIAN) || defined(__SYMBIAN32__)
 #include <e32debug.h>
 #include <e32std.h>
+#ifdef GUNNY_PURE_NATIVE
+#include "pure/pure_mutex.h"
+#else
 #include <QtCore/QMutex>
+#endif
 #include <pthread.h>
 #include <errno.h>
+#ifdef GUNNY_PURE_NATIVE
+static PureMutex runtimeGate;
+#else
 static QMutex runtimeGate(QMutex::Recursive);
+#endif
 extern "C" void gunny_runtime_lock(){runtimeGate.lock();}
 extern "C" void gunny_runtime_unlock(){runtimeGate.unlock();}
 // Keep a bounded set of physical pthreads. EKA's FP2 Open C teardown can

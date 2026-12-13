@@ -2,12 +2,7 @@
 #define GUNNY_NATIVE_SURFACE_H
 #include "gunny_profile.h"
 #include <QtCore/QtGlobal>
-#include <QtCore/QTime>
-#if QT_VERSION >= 0x040700
-#include <QtCore/QElapsedTimer>
-#else
-class QElapsedTimer {QTime time_;public:void start(){time_.start();}qint64 elapsed()const{return time_.elapsed();}};
-#endif
+#include "platform_clock.h"
 #ifdef GUNNY_SOFTWARE
 #include <QtGui/QWidget>
 #include <QtGui/QImage>

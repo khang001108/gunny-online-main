@@ -1,7 +1,9 @@
 #include "native_sound.h"
+#ifndef __SYMBIAN32__
 #include <QtCore/QtGlobal>
+#endif
 #include <cmath>
-#ifdef Q_OS_SYMBIAN
+#if defined(Q_OS_SYMBIAN) || defined(__SYMBIAN32__)
 #include <mdaaudiotoneplayer.h>
 class NativeTone:public MMdaAudioToneObserver {
     CMdaAudioToneUtility* player_;

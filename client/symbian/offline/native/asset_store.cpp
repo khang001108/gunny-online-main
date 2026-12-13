@@ -24,7 +24,7 @@ bool AssetStore::validName(const QString& name){
 bool AssetStore::open(const QString& path,QString* error){
     entries_.clear();root_.clear();packed_=false;
     if(QFileInfo(path).isDir()){root_=QDir(path).absolutePath();return true;}
-    QFile f(path);if(!f.open(QIODevice::ReadOnly)){if(error)*error="Cannot open Indexed PAK: "+path;return false;}
+    PlatformFile f(path);if(!f.open(QIODevice::ReadOnly)){if(error)*error="Cannot open Indexed PAK: "+path;return false;}
     QByteArray header=f.read(64);if(header.size()!=64){if(error)*error="Truncated PAK header";return false;}
     QDataStream h(header);quint32 version,count;quint64 offset,size;char magic[8],hash[20],reserved[12];
     h.readRawData(magic,8);h>>version>>count>>offset>>size;h.readRawData(hash,20);h.readRawData(reserved,12);
@@ -56,15 +56,15 @@ QString AssetStore::audioFile(const QString& name,const QString& cache,QString* 
     if(!entries_.contains(name)||!name.endsWith(".mp3")){if(error)*error="Missing PAK audio: "+name;return QString();}
     const PakEntry& entry=entries_[name];if(entry.length>2*1024*1024||!QDir().mkpath(cache)){if(error)*error="Audio cache unavailable";return QString();}
     QString target=cache+'/'+QString::fromLatin1(entry.sha1.toHex())+".mp3";
-    if(QFileInfo(target).size()==entry.length){QFile cached(target);QCryptographicHash digest(QCryptographicHash::Sha1);bool ok=true;if(cached.open(QIODevice::ReadOnly)){while(!cached.atEnd()){QByteArray bytes=cached.read(65536);if(bytes.isEmpty()){ok=false;break;}digest.addData(bytes);}if(ok&&digest.result()==entry.sha1)return target;}}
-    AssetStream* source=stream(name);if(!source)return QString();QFile output(target+".tmp");
+    if(QFileInfo(target).size()==entry.length){PlatformFile cached(target);QCryptographicHash digest(QCryptographicHash::Sha1);bool ok=true;if(cached.open(QIODevice::ReadOnly)){while(!cached.atEnd()){QByteArray bytes=cached.read(65536);if(bytes.isEmpty()){ok=false;break;}digest.addData(bytes);}if(ok&&digest.result()==entry.sha1)return target;}}
+    AssetStream* source=stream(name);if(!source)return QString();PlatformFile output(target+".tmp");
     if(!output.open(QIODevice::WriteOnly|QIODevice::Truncate)){delete source;return QString();}
     QCryptographicHash hash(QCryptographicHash::Sha1);bool ok=true;
     while(!source->atEnd()){QByteArray chunk=source->read(65536);if(chunk.isEmpty()||output.write(chunk)!=chunk.size()){ok=false;break;}hash.addData(chunk);}
     delete source;ok=ok&&output.flush()&&output.size()==entry.length&&hash.result()==entry.sha1;output.close();
-    if(!ok){QFile::remove(output.fileName());if(error)*error="PAK audio checksum/write failure";return QString();}
-    QFile::remove(target);if(!QFile::rename(output.fileName(),target))return QString();
+    if(!ok){PlatformFile::remove(output.fileName());if(error)*error="PAK audio checksum/write failure";return QString();}
+    PlatformFile::remove(target);if(!PlatformFile::rename(output.fileName(),target))return QString();
     QStringList old=QDir(cache).entryList(QStringList()<<"*.mp3",QDir::Files,QDir::Time);int remaining=old.size();
-    for(int i=old.size()-1;i>=0&&remaining>2;i--)if(cache+'/'+old[i]!=target&&QFile::remove(cache+'/'+old[i]))--remaining;
+    for(int i=old.size()-1;i>=0&&remaining>2;i--)if(cache+'/'+old[i]!=target&&PlatformFile::remove(cache+'/'+old[i]))--remaining;
     return target;
 }

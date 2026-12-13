@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.Image;import javax.microedition.rms.RecordStore;
 /** Shared settings, startup reveal, soundtrack and queue presentation. */
 final class GamePresentation {
- final PhoneCanvas c;boolean music=true,effects=true,showFps,settings,vibration=true,sfx=false;int option;int boot=2;long intro,offlineSearch;Image settingsPanel,checkOn,checkOff,settingsClose;Image soloFrame,soloText,soloDigits;Image searchDigits,searchFrame,searchText;Image logo,gear,cancel;final MapSound sound=new MapSound();String playing="";
+ final PhoneCanvas c;boolean music=true,effects=true,showFps,settings,vibration=true,sfx=false;int option;int boot=2;long intro,offlineSearch;Image settingsPanel,settingsClose;Image soloFrame,soloText,soloDigits;Image searchDigits,searchFrame,searchText;Image logo,gear,cancel;final MapSound sound=new MapSound();String playing="";
  final SettingsPanel controls;int musicVolume=100,sfxVolume=65,effectsLevel=100;
  void setEffectsLevel(int value){effectsLevel=Battle.clamp(value,0,100);effects=effectsLevel>0;}
  boolean trailVisible(int index){return effects&&(effectsLevel>=75||index%(effectsLevel>=40?2:4)==0);}
@@ -68,7 +68,7 @@ final class GamePresentation {
   c.pcCenter(c.onlineAccount()&&c.net.roomKind==0&&!c.net.host?"Chờ chủ phòng chọn bot":c.keyBindings.name('h')+": đấu bot • "+c.keyBindings.name(32)+": hủy",qx+128,qy+21);
  }
 
- void draw(){if(boot<2){c.all();c.rect(0,0,320,240,0);if(boot==0){c.popup.render(SOUND_TITLE,SOUND_MESSAGE,SOUND_CHOICES,music?0:1);return;}if(logo==null)logo=c.combatRoomArt("intro-logo");c.img(logo,40,55);int t=(int)(System.currentTimeMillis()-intro);if(t>900){int[] shade=new int[320*c.s];for(int y=0;y<240*c.s;y++){int alpha=Battle.clamp((t-900)*255/700-(240-y/c.s)*2,0,255);for(int x=0;x<shade.length;x++)shade[x]=alpha<<24;c.g.drawRGB(shade,0,shade.length,c.ox,c.oy+y,shade.length,1,true);}}if(t>2100){boot=2;logo=null;}return;}if(gear==null)gear=c.combatRoomArt("settings-icon");if(c.keyBindings.opened)return;if(settings){if(settingsPanel==null){settingsPanel=c.combatRoomArt("settings743-popup");checkOn=c.combatRoomArt("settings743-on");checkOff=c.combatRoomArt("settings743-off");settingsClose=c.combatRoomArt("bag715-close");}
+ void draw(){if(boot<2){c.all();c.rect(0,0,320,240,0);if(boot==0){c.popup.render(SOUND_TITLE,SOUND_MESSAGE,SOUND_CHOICES,music?0:1);return;}if(logo==null)logo=c.combatRoomArt("intro-logo");c.img(logo,40,55);int t=(int)(System.currentTimeMillis()-intro);if(t>900){int[] shade=new int[320*c.s];for(int y=0;y<240*c.s;y++){int alpha=Battle.clamp((t-900)*255/700-(240-y/c.s)*2,0,255);for(int x=0;x<shade.length;x++)shade[x]=alpha<<24;c.g.drawRGB(shade,0,shade.length,c.ox,c.oy+y,shade.length,1,true);}}if(t>2100){boot=2;logo=null;}return;}if(gear==null)gear=c.combatRoomArt("settings-icon");if(c.keyBindings.opened)return;if(settings){if(settingsPanel==null){settingsPanel=c.combatRoomArt("settings743-popup");settingsClose=c.combatRoomArt("bag715-close");}
  controls.draw();
  return;}if(c.mode==10||c.mode==16&&c.net.roomId>0&&!c.net.social.opened&&!c.net.create.opened&&!c.net.chat.opened)queue();}
  Image logoutFrame;Image logoutPanel(){if(logoutFrame==null)logoutFrame=NativeUi.fit(settingsPanel,256*c.s,166*c.s,5*c.s);return logoutFrame;}

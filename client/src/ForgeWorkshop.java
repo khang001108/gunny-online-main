@@ -136,10 +136,7 @@ final class ForgeWorkshop {
   int supply=suppliesY(),fee=feeX();
   forge.centerIcon(smallSupplies[0],forge.contentX(fusionSupplyX()),supply,16,16);
   forge.centerIcon(c.stoneShop.icon(17),forge.contentX(charmIconX()),supply,16,16);
-  // Draw an opaque unchecked box even if the original off atlas is transparent.
-  c.rect(forge.contentX(charmCheckX()),supply+3,10,10,0x79532c);
-  c.rect(forge.contentX(charmCheckX()+1),supply+4,8,8,0xf4e8c5);
-  if(charm==5)c.img(forge.on,forge.contentX(charmCheckX()),supply+3);
+  c.ui.checkbox(charm==5,forge.contentX(charmCheckX()),supply+3,10);
   if(!forge.tabsFocused){
    if(focus==2)c.drawSelectionGlow(forge.contentX(fee),supply,FUSION_RATE_W,16);
    else if(focus==3)c.drawSelectionGlow(forge.contentX(charmIconX()),supply,charmCheckX()+10-charmIconX(),16);
