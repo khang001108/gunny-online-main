@@ -124,10 +124,14 @@ final class LobbyChatServer {
             out.writeInt(roomId);
             out.writeByte(phase);
             int count=0;
-            for(int i=0;i<room.count;i++)if(visibleSpeech(room,i,phase,now))count++;
+            for(int i=0;i<room.count;i++)if(visibleSpeech(room,i,phase,now)||room.botSpeech.visible(room,i,phase,now)!=null)count++;
             out.writeByte(count);
             for(int i=0;i<room.count;i++) {
-                if(!visibleSpeech(room,i,phase,now))continue;
+                if(!visibleSpeech(room,i,phase,now)){
+                    BotRoomSpeech.Bubble bot=room.botSpeech.visible(room,i,phase,now);
+                    if(bot==null)continue;
+                    out.writeByte(i);out.writeShort((int)(BotRoomSpeech.LIFE-(now-bot.sentAt())));out.writeUTF(bot.text());out.writeByte(-1);continue;
+                }
                 Speech speech=room.speech[i];
                 out.writeByte(i);
                 out.writeShort((int)(3800-(now-speech.sentAt)));
@@ -139,7 +143,7 @@ final class LobbyChatServer {
 
     private boolean visibleSpeech(GunnyServer.Room room,int seat,int phase,long now) {
         Speech speech=room.speech[seat];
-        return speech!=null && speech.author==room.members[seat] && speech.phase==phase
+        return speech!=null && speech.author!=null && speech.author==room.members[seat] && speech.phase==phase
                 && now-speech.sentAt>=0 && now-speech.sentAt<3800;
     }
 

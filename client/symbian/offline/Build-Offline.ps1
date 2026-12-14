@@ -4,6 +4,7 @@
     [string]$Workspace='D:\gunny\e6-native',
     [string]$Python='python',
     [string]$Seed='',
+    [string]$DesktopWorkRoot='',
     [switch]$BuildOnly,
     [switch]$Launch,
     [switch]$NoCache,
@@ -45,7 +46,8 @@ if(!(Test-Path -LiteralPath "$jcgo\jcgo.jar")){
 }
 if(!$Seed){$Seed=Join-Path $repoRoot "public\downloads\$Device.zip"}
 $workName=if($Device -eq 'e72'){'offline-e72'}else{'offline'}
-$assetsWork=Join-Path $nativeWorkspace "work\$workName"
+if($DesktopWorkRoot -and $Platform -ne 'desktop'){throw '-DesktopWorkRoot is desktop only.'}
+$assetsWork=if($DesktopWorkRoot){Join-Path ([IO.Path]::GetFullPath($DesktopWorkRoot)) $workName}else{Join-Path $nativeWorkspace "work\$workName"}
 $work=if($Platform -eq 'symbian'){Join-Path $nativeWorkspace "work\$workName-symbian"}else{$assetsWork}
 $buildArgs=@("$PSScriptRoot\build_offline.py",'--device',$Device,'--work-dir',$work,'--jcgo',$jcgo,'--tinygc',$tinygc,'--qmake',$qmake,'--make',$make,'--seed',$Seed,'--asset-dir',"$assetsWork\assets")
 if($Platform -eq 'symbian'){$buildArgs+='--symbian'}

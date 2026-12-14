@@ -23,5 +23,15 @@ inline int fallback(unsigned scan,unsigned mods){int p=physical(scan);if(p<1||mo
 if(p>='a'&&p<='z')return (shift!=((mods&Caps)!=0))?p-32:p;
 if(shift){const char* plain="1234567890,./\\;'[]-=";const char* upper="!@#$%^&*()<>?|:\"{}_+";for(int i=0;plain[i];i++)if(p==plain[i])return upper[i];}
 return p;}
+// Some S60 keyboard layouts emit the number/symbol layer for bare letter
+// strokes in a raw Window Server client. Restore the letter only when its
+// physical scan is known and no explicit alternate-input modifier is present.
+// Preserve translated Unicode, dedicated numeric keys and Fn/NumLock input.
+inline int editorKey(unsigned scan,unsigned code,unsigned mods){
+    const int p=physical(scan),t=translated(code);
+    const unsigned alternate=AltMask|CtrlMask|FnMask|0x8000u|0x40000u;
+    if(p>='a'&&p<='z'&&!(mods&alternate)&&(!t||(t>=32&&t<127&&!(t>='a'&&t<='z')&&!(t>='A'&&t<='Z'))))return fallback(scan,mods);
+    return t;
+}
 }
 #endif

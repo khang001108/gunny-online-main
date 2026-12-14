@@ -20,9 +20,11 @@ struct Platform {
     virtual Bitmap primitive(int op,const int* a,int font,int stroke,uint32_t color,const Text& text,Rect& bounds)=0;
     virtual int textWidth(const Text& text,int height,bool bold)=0;
     virtual void requestDialog()=0;virtual void requestStop(int result)=0;
-    virtual void wakeServices()=0;
+    virtual void wakeServices()=0;virtual void vibration(int duration,int intensity)=0;
 };
 class Host;
+// Accumulated wall-clock microseconds, not a per-call log or credential trace.
+struct PerfSpan {NativeClock& clock;uint64_t& total;TInt64 start;PerfSpan(NativeClock& c,uint64_t& t):clock(c),total(t),start(c.nsecsElapsed()){}~PerfSpan(){TInt64 elapsed=clock.nsecsElapsed()-start;if(elapsed>0)total+=uint64_t(elapsed/1000);}};
 class Renderer {
 public:
     virtual ~Renderer(){}virtual bool initialize()=0;virtual void begin()=0;virtual void end()=0;virtual void flush()=0;
@@ -39,11 +41,11 @@ class Host {
     std::set<int> battleImages_;std::vector<int> pendingWarm_;std::map<uint64_t,int> rgbTiles_;int rgbBytes_;
     struct PrimitiveTile {int id;Rect bounds;};std::map<std::string,PrimitiveTile> primitives_;int primitiveBytes_;Bytes reference_;
     struct ReturnText {unsigned thread;Text text;ReturnText():thread(0){}};ReturnText returns_[32];
-    std::string wantedMusic_,playingMusic_;int musicLevel_,toneLevel_,requestedAt_;bool musicPending_,levelsPending_,dialogPending_;int tonePending_;
+    std::string wantedMusic_,playingMusic_;int musicLevel_,toneLevel_,requestedAt_;bool musicPending_,levelsPending_,dialogPending_;int tonePending_,vibrationDuration_,vibrationIntensity_;bool vibrationPending_;
     std::string record(int store,int id)const;std::vector<std::string> records(int store)const;bool readRecord(int store,int id,Bytes& out);bool writeRecord(int store,int id,const void* p,int n);
     int add(Image& image);void trim(int keep);void primitive(int op,int* a,const Text& text);void changed(int id,Rect area);
 public:
-    PureMutex mutex;State state;std::string profile,smoke,online,role;NativeClock clock;bool failed,painting,testing;uint64_t serial,decodes,uploads,draws,calls;int stopped;
+    PureMutex mutex;State state;std::string profile,smoke,online,role;NativeClock clock;bool failed,painting,testing;uint64_t serial,decodes,uploads,draws,calls,pakReadFailures,rawReadFailures,gpuFailures,pakReadUs,pngDecodeUs,rawReadUs,textureUs;int stopped;
     Host(Platform& p);~Host();bool open(const std::string& path,const std::string& save,std::string& error);bool initialize();
     int command(int op,int* args,int count,signed char* bytes,int byteCount,int* pixels,int pixelCount,const Text& text);
     const unsigned short* text(int op,int id,const Text& text,int* length);

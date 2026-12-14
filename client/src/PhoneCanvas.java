@@ -3715,8 +3715,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                             !lite && b.weapon == 9 ? (b.age / 4 % 5) * size : 0, size,
                             size, x - size / 2, y - size / 2, false);
             }
-            for (int i = 0; presentation.effects && i < game.blastCount; i++) {
+            for (int i = 0; i < game.blastCount; i++) {
                 Battle.Blast b = game.blasts[i];
+                // Explosion visuals are independent; healing and freeze retain weapon FX settings.
+                if (b.angel > 0 || b.freeze) {
+                    if (!presentation.effects) continue;
+                } else if (!presentation.explosionVisible()) continue;
                 int x = b.x - cameraX, y = b.y - cameraY;
                 if (propEffects.impact(b, x, y))
                     continue;

@@ -49,7 +49,7 @@ RESOURCE APP_REGISTRATION_INFO {{app_file="{target}";localisable_resource_id=R_L
     else:macros.append('__SYMBIAN_STDCPP_SUPPORT__')
     includes=[str(generated),str(a.jcgo/'include'),str(a.jcgo/'native'),str(a.tinygc),'.','pure']
     system=['/epoc32/include','/epoc32/include/stdapis','/epoc32/include/stdapis/sys','/epoc32/include/stdapis/'+('stlport' if e72 else 'stlportv5'),'/epoc32/include/mw','/epoc32/include/platform','/epoc32/include/platform/mw','/epoc32/include/avkon']
-    libs=(['stdnew'] if not e72 else [])+['euser','apgrfx','fbscli','bitgdi','ws32','gdi','bafl','efsrv','esock','insock','hal','mediaclientaudio','libpthread','libc','libm','libdl','libstdcpp' if e72 else 'libstdcppv5']
+    libs=(['stdnew'] if not e72 else [])+['euser','apgrfx','fbscli','bitgdi','ws32','gdi','bafl','efsrv','esock','insock','hal','mediaclientaudio','hwrmvibraclient','libpthread','libc','libm','libdl','libstdcpp' if e72 else 'libstdcppv5']
     if not e72:libs+=['libEGL','libGLESv2']
     mmp=f'''TARGET {target}.exe
 TARGETTYPE exe

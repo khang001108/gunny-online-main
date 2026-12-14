@@ -1,6 +1,11 @@
 ﻿param(
     [ValidateSet('e6','e72','pc')][string]$Device='e6',
     [string]$Workspace='D:\gunny\e6-native',
+    [string]$GameExe='',
+    [string]$Pak='',
+    [string]$SourceRepo='',
+    [string]$ProfileRoot='',
+    [switch]$LegacyWorkspace,
     [switch]$Effects,
     [switch]$LegacyEffects,
     [switch]$Smoke,
@@ -22,13 +27,21 @@ try {
     $env:PATH="$env:QTDIR\bin;$nativeWorkspace\sdk\mingw\bin;$env:PATH"
     $env:TEMP=Join-Path $nativeWorkspace 'tmp';$env:TMP=$env:TEMP
     $gameWork=Join-Path $nativeWorkspace ('work\'+$deviceProfile.desktopWork)
-    $gameExe=Join-Path $gameWork $deviceProfile.desktopBinary;$pak=Join-Path $gameWork 'game.pak'
+    if([bool]$GameExe -ne [bool]$Pak){throw 'Specify both -GameExe and -Pak.'}
+    if($GameExe){
+        $gameExe=[IO.Path]::GetFullPath($GameExe)
+        $pak=[IO.Path]::GetFullPath($Pak)
+        if([IO.Path]::GetExtension($gameExe) -ne '.exe' -or [IO.Path]::GetExtension($pak) -ne '.pak'){throw 'PC test requires a Windows EXE and PAK, not SISX.'}
+    }elseif($LegacyWorkspace){
+        $gameExe=Join-Path $gameWork $deviceProfile.desktopBinary
+        $pak=Join-Path $gameWork 'game.pak'
+    }else{throw 'Select EXE/PAK in the new test launcher, or explicitly opt into -LegacyWorkspace.'}
     if(!(Test-Path -LiteralPath $gameExe) -or !(Test-Path -LiteralPath $pak)){
         throw "Missing native PC game or PAK. Run client\symbian\offline\Build-Offline.ps1 -Platform desktop -Workspace `"$nativeWorkspace`" first."
     }
     $stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
     $runDir=Join-Path $nativeWorkspace "logs\pc\$Device\$stamp"
-    $saveDir=Join-Path $nativeWorkspace "work\pc-profiles\$Device"
+    $saveDir=if($ProfileRoot){Join-Path ([IO.Path]::GetFullPath($ProfileRoot)) $Device}else{Join-Path $nativeWorkspace "work\pc-profiles\$Device"}
     if($Smoke -or $Effects){$saveDir=Join-Path $runDir 'isolated-profile'}
     New-Item -ItemType Directory -Force -Path $runDir,$saveDir,$env:TEMP | Out-Null
     $gameArgs=@('--pak',$pak,'--profile',$saveDir,'--test-device',$Device,'--frame-log',"$runDir\frames.csv")
@@ -38,6 +51,9 @@ try {
     if($Audit){$gameArgs+='--audit'}
     if($Seconds -gt 0){$gameArgs+=@('--test-seconds',[string]$Seconds)}
     Write-Host "Gunny PC test - $($deviceProfile.name) - $($deviceProfile.width)x$($deviceProfile.height)"
+    Write-Host "EXE: $gameExe"
+    Write-Host "PAK: $pak"
+    Write-Host "Source repo: $SourceRepo"
     Write-Host "Target: 30 FPS / 33.3 ms. Logs: $runDir"
     if($Device -ne 'pc'){
         Write-Host "Applied: one logical CPU, $($deviceProfile.totalRamMiB) MiB Windows committed-memory ceiling."
@@ -46,7 +62,7 @@ try {
         Write-Host 'The Windows memory ceiling is NOT the amount of RAM available to the game on a phone.'
     }
     Write-Host 'Keys: arrows / Enter / F1 / F2; other keys follow game settings. Close game to finish.'
-    Write-Host 'Explosion stress test: test.bat -Effects. PC without resource ceilings: test.bat pc.'
+    Write-Host 'Optional CLI: -Effects / -Smoke / -Audit with explicit EXE and PAK.'
     Add-Type -TypeDefinition @'
 using System;
 using System.IO;
@@ -106,12 +122,13 @@ public static class GunnyPcRunner {
 '@
     [UInt64]$memoryLimit=0;if($Device -ne 'pc'){$memoryLimit=[UInt64]$deviceProfile.totalRamMiB*1048576}
     $result=[GunnyPcRunner]::Run($gameExe,[string[]]$gameArgs,"$runDir\console.log",$memoryLimit,($Device -ne 'pc'))
-    @{device=$deviceProfile;applied=$result;peakCommitMeasured=($Device -ne 'pc');effects=[bool]$Effects;legacyEffects=[bool]$LegacyEffects;hardwareEmulation=$false;limitations='PC CPU; E6 uses PC GPU, E72 uses CPU raster. MHz/GPU are reference metadata; Windows commit differs from phone RAM';arguments=$gameArgs} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$runDir\launch.json" -Encoding UTF8
+    @{device=$deviceProfile;sourceRepo=$SourceRepo;gameExe=$gameExe;pak=$pak;applied=$result;peakCommitMeasured=($Device -ne 'pc');effects=[bool]$Effects;legacyEffects=[bool]$LegacyEffects;hardwareEmulation=$false;limitations='PC CPU; E6 uses PC GPU, E72 uses CPU raster. MHz/GPU are reference metadata; Windows commit differs from phone RAM';arguments=$gameArgs} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$runDir\launch.json" -Encoding UTF8
     $peakText=if($Device -eq 'pc'){'not measured (unrestricted)'}else{"$([math]::Round($result.PeakCommitBytes/1MB,1)) MiB"}
     Write-Host "Finished. Exit: $($result.ExitCode); peak Windows commit: $peakText."
     # Streaming histogram keeps long play sessions bounded; paint percentiles
     # have 0.1 ms buckets up to 10 seconds, with the exact maximum separately.
     $groups=@{};$culture=[Globalization.CultureInfo]::InvariantCulture
+    if(!(Test-Path -LiteralPath "$runDir\frames.csv")){throw "Game did not produce frames.csv. Exit: $($result.ExitCode). See $runDir\console.log"}
     Import-Csv -LiteralPath "$runDir\frames.csv" | ForEach-Object {
         $key=[string]$_.effects
         if(!$groups.ContainsKey($key)){$groups[$key]=@{n=0;sum=0.0;max=0.0;over=0;uploads=[long]0;decodes=[long]0;first=[double]$_.elapsed_ms;last=0;hist=(New-Object 'long[]' 100001)}}

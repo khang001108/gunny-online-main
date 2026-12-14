@@ -52,6 +52,7 @@ final BattleLobbyCache lobbyCache=new BattleLobbyCache();boolean emptyKit;boolea
     }
     final class Room {
         final LobbyChatServer.Speech[] speech=new LobbyChatServer.Speech[6];
+        final BotRoomSpeech botSpeech=new BotRoomSpeech();
         final Set<String> returned=new HashSet<>();
         final Map<Session,Room> returnRooms=new HashMap<>();
         boolean awaitingParty;
@@ -242,9 +243,9 @@ final BattleLobbyCache lobbyCache=new BattleLobbyCache();boolean emptyKit;boolea
         // Reuse the normal room tick, including NPC AI, terrain, and dungeon progress.
         // Never run ahead through input, turn acknowledgements, or POW cut-ins.
         void tickAhead(){
-            tick();
+            tick();botSpeech.update(this,System.currentTimeMillis());
             long deadline=System.nanoTime()+4_000_000L;
-            for(int n=0;n<48&&phase==1&&batchShot&&battle.busy()&&!battle.ending()&&!AntCaveRules.dying(battle)&&!battle.pendingNext&&!battle.over&&powTicks==0&&!departurePending&&System.nanoTime()<deadline;n++)tick();
+            for(int n=0;n<48&&phase==1&&batchShot&&battle.busy()&&!battle.ending()&&!AntCaveRules.dying(battle)&&!battle.pendingNext&&!battle.over&&powTicks==0&&!departurePending&&System.nanoTime()<deadline;n++){tick();botSpeech.update(this,System.currentTimeMillis());}
         }
         boolean checkpointActive(Session s){return battle!=null&&s.checkpointRoom==id&&s.checkpointTurn==battle.turn;}
         void checkpoint(Session s){s.checkpointRoom=id;s.checkpointTurn=battle.turn;}

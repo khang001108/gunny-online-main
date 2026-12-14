@@ -6,6 +6,7 @@
 #include <bitdev.h>
 #include <math.h>
 #include <e32debug.h>
+#include <hwrmvibra.h>
 #include "pure_host.h"
 #include "../host_api.h"
 #include "../native_keyboard.h"
@@ -18,7 +19,7 @@ using namespace Gunny;
 namespace {
 int savedArgc;char** savedArgv;std::string assetPath,profilePath,smokePath,onlinePath,rolePath;bool auditRequested=false;
 class GameControl;GameControl* control=0;
-static Text form(int part,const Text* input=0,int index=0){unsigned short buffer[8192];int n=gunny_form_text(part,index,input?input->data():0,input?input->size():0,buffer,8192);return Text(buffer,buffer+n);}
+static Text form(int part,const Text* input=0,int index=0){unsigned short buffer[8192];int n=gunny_form_text(part,index,input?input->data():0,input?input->size():0,buffer,8192);return Text(buffer,buffer+clamp(n,0,8192));}
 class EventPump:public CActive {
  RWsSession& ws_;bool redraw_;void(*callback_)(void*,bool);void* context_;
  void RunL(){callback_(context_,redraw_);arm();}void DoCancel(){if(redraw_)ws_.RedrawReadyCancel();else ws_.EventReadyCancel();}
@@ -40,8 +41,8 @@ class GameControl:public Platform {
     void DrawNow(bool invalidate=true){if(invalidate)window_.Invalidate();window_.BeginRedraw();gc_->Activate(window_);Draw(TRect(TPoint(0,0),TSize(GUNNY_WIDTH,GUNNY_HEIGHT)));gc_->Deactivate();window_.EndRedraw();ws_.Flush();}
     void event(bool redraw){if(redraw){TWsRedrawEvent e;ws_.GetRedraw(e);DrawNow(false);return;}TWsEvent e;ws_.GetEvent(e);int type=e.Type();if(type==EEventKeyDown||type==EEventKeyUp||type==EEventKey)key(*e.Key(),TEventCode(type));else if(type==EEventPointer)HandlePointerEventL(*e.Pointer());else if(type==EEventFocusGained)foreground(true);else if(type==EEventFocusLost)foreground(false);}
 
-    Host* host_;NativeFrameTimer timer_;CAsyncCallBack* starter_;GuiNotify* service_;GuiNotify* dialog_;
-    CFbsBitmap* frame_;Bitmap frameView_;bool locked_,ready_,foreground_,nested_,checking_,dialogOpen_,frameReady_;TUint guiThread_;int nextTick_,reportAt_,frames_,smokeAt_,smokeStage_,auditIndex_,auditPhase_;
+    Host* host_;CHWRMVibra* vibra_;NativeFrameTimer timer_;CAsyncCallBack* starter_;GuiNotify* service_;GuiNotify* dialog_;
+    CFbsBitmap* frame_;Bitmap frameView_;bool locked_,ready_,foreground_,nested_,checking_,dialogOpen_;TUint guiThread_;int nextTick_,reportAt_,frames_,smokeAt_,smokeStage_,auditIndex_,auditPhase_;
     RawKeyBridge keys_;std::map<int,CFont*> fonts_;Text dialogTitle_,dialogBody_,dialogValue_;bool dialogEditable_;int dialogBackground_,dialogMax_;
 #ifndef GUNNY_SOFTWARE
     EGLDisplay display_;EGLContext context_;EGLSurface surface_;
@@ -54,11 +55,20 @@ class GameControl:public Platform {
     int startGame(){ready_=true;trace("native_window_aot_start");gunny_aot_main(savedArgc,savedArgv);CActiveScheduler::Stop();return 0;}
     void paint(){
 #ifndef GUNNY_SOFTWARE
-        eglMakeCurrent(display_,surface_,surface_,context_);
+        if(!eglMakeCurrent(display_,surface_,surface_,context_)){trace("native_egl_make_current_failed "+number(eglGetError()));host_->failed=true;requestStop(20);return;}
 #endif
-        host_->begin();if(!host_->smoke.empty()&&!checking_){checking_=true;if(gunny_dispatch(8,0,0,0)<0){host_->failed=true;requestStop(8);}}if(host_->stopped<0)gunny_dispatch(1,0,0,0);paintDialog();host_->end();frameReady_=true;DrawNow();ws_.Flush();++frames_;
+        host_->begin();if(!host_->smoke.empty()&&!checking_){checking_=true;if(gunny_dispatch(8,0,0,0)<0){host_->failed=true;requestStop(8);}}if(host_->stopped<0)gunny_dispatch(1,0,0,0);paintDialog();host_->end();
+#ifdef GUNNY_SOFTWARE
+        DrawNow();
+#else
+        // Present outside the Window Server BeginRedraw/EndRedraw transaction.
+        // A GL frame must not invalidate and synchronously redraw the WS window.
+        ws_.Flush();
+        if(!eglSwapBuffers(display_,surface_)){trace("native_egl_swap_failed "+number(eglGetError()));host_->failed=true;requestStop(21);return;}
+#endif
+        ++frames_;
     }
-    void tick(){if(!ready_||!foreground_||host_->stopped>=0)return;int now=host_->clock.elapsed();if(now>=nextTick_){int period=clamp(gunny_dispatch(0,0,0,0),1,100);nextTick_+=period;if(nextTick_<host_->clock.elapsed()-period*2)nextTick_=host_->clock.elapsed()+period;paint();}if(now-reportAt_>=3000){char line[256];sprintf(line,"native_frame mode=%d fps=%.1f decoded=%u upload_KiB=%u cache_KiB=%d",gunny_dispatch(7,0,0,0),frames_*1000.0/maximum(1,now-reportAt_),unsigned(host_->decodes),unsigned(host_->uploads/1024),host_->renderer().bytes()/1024);trace(line);frames_=0;reportAt_=now;}if(!host_->smoke.empty()&&now>=smokeAt_)smoke();if(host_->stopped<0)timer_.start(clamp(nextTick_-int(host_->clock.elapsed()),1,100));}
+    void tick(){if(!ready_||!foreground_||host_->stopped>=0)return;int now=host_->clock.elapsed();if(now>=nextTick_){int period=clamp(gunny_dispatch(0,0,0,0),1,100);nextTick_+=period;if(nextTick_<host_->clock.elapsed()-period*2)nextTick_=host_->clock.elapsed()+period;paint();}if(now-reportAt_>=3000){char line[512];sprintf(line,"native_frame mode=%d fps=%.1f decoded=%u upload_KiB=%u cache_KiB=%d pak_fail=%u raw_fail=%u gl_fail=%u images=%u pak_ms=%u png_ms=%u raw_ms=%u texture_ms=%u",gunny_dispatch(7,0,0,0),frames_*1000.0/maximum(1,now-reportAt_),unsigned(host_->decodes),unsigned(host_->uploads/1024),host_->renderer().bytes()/1024,unsigned(host_->pakReadFailures),unsigned(host_->rawReadFailures),unsigned(host_->gpuFailures),unsigned(host_->images().size()),unsigned(host_->pakReadUs/1000),unsigned(host_->pngDecodeUs/1000),unsigned(host_->rawReadUs/1000),unsigned(host_->textureUs/1000));trace(line);frames_=0;reportAt_=now;}if(!host_->smoke.empty()&&now>=smokeAt_)smoke();if(host_->stopped<0)timer_.start(clamp(nextTick_-int(host_->clock.elapsed()),1,100));}
     void smoke(){
         static const int actions[]={0,1,2,3,3,3,4,4,4,6,11,5,5,10,7,8,9,16,9,17,19,18,12,14,12,15,12,15,12,13};
         static const int values[]={0,0,0,0,1,2,0,2,1,0,0,0,1,0,0,0,0,19,0,0,0,0,0,40,0,0,0,5,0,0};
@@ -71,19 +81,19 @@ class GameControl:public Platform {
     void paintDialog(){if(!dialogOpen_)return;State previous=host_->state;host_->state.target=0;host_->state.clip=Gunny::Rect(0,0,GUNNY_WIDTH,GUNNY_HEIGHT);if(dialogBackground_>0)host_->drawRegion(dialogBackground_,0,0,GUNNY_WIDTH,GUNNY_HEIGHT,0,0,0);form(4,&dialogValue_);host_->state=previous;}
 
 public:
-    GameControl():group_(ws_),window_(ws_),screen_(0),gc_(0),events_(0),redraws_(0),host_(0),starter_(0),service_(0),dialog_(0),frame_(0),locked_(false),ready_(false),foreground_(true),nested_(false),checking_(false),dialogOpen_(false),frameReady_(false),guiThread_(TUint(RThread().Id())),nextTick_(0),reportAt_(0),frames_(0),smokeAt_(500),smokeStage_(0),auditIndex_(0),auditPhase_(0),dialogEditable_(false),dialogBackground_(0),dialogMax_(511)
+    GameControl():group_(ws_),window_(ws_),screen_(0),gc_(0),events_(0),redraws_(0),host_(0),vibra_(0),starter_(0),service_(0),dialog_(0),frame_(0),locked_(false),ready_(false),foreground_(true),nested_(false),checking_(false),dialogOpen_(false),guiThread_(TUint(RThread().Id())),nextTick_(0),reportAt_(0),frames_(0),smokeAt_(500),smokeStage_(0),auditIndex_(0),auditPhase_(0),dialogEditable_(false),dialogBackground_(0),dialogMax_(511)
 #ifndef GUNNY_SOFTWARE
     ,display_(EGL_NO_DISPLAY),context_(EGL_NO_CONTEXT),surface_(EGL_NO_SURFACE)
 #endif
     {control=this;}
-    void ConstructL(){RDebug::Print(_L("native_window_connect"));User::LeaveIfError(ws_.Connect());RDebug::Print(_L("native_ws_connected"));group_=RWindowGroup(ws_);window_=RWindow(ws_);User::LeaveIfError(RFbsSession::Connect());RDebug::Print(_L("native_fbs_connected"));screen_=new(ELeave)CWsScreenDevice(ws_);User::LeaveIfError(screen_->Construct(0));RDebug::Print(_L("native_screen_constructed"));RDebug::Print(_L("native_screen_size %d %d"),screen_->SizeInPixels().iWidth,screen_->SizeInPixels().iHeight);if(screen_->SizeInPixels()!=TSize(GUNNY_WIDTH,GUNNY_HEIGHT))User::Leave(KErrNotSupported);User::LeaveIfError(screen_->CreateContext(gc_));RDebug::Print(_L("native_gc_created"));User::LeaveIfError(group_.Construct(1,EFalse));RDebug::Print(_L("native_group_created"));CApaWindowGroupName* name=CApaWindowGroupName::NewLC(ws_);name->SetAppUid(TUid::Uid(GUNNY_WIDTH==320?0xE1247925:0xE1247924));name->SetCaptionL(_L("Gunny"));name->SetWindowGroupName(group_);CleanupStack::PopAndDestroy(name);group_.SetOrdinalPosition(0);User::LeaveIfError(window_.Construct(group_,2));window_.SetExtent(TPoint(0,0),TSize(GUNNY_WIDTH,GUNNY_HEIGHT));window_.SetVisible(ETrue);window_.Activate();RDebug::Print(_L("native_window_ready"));events_=new(ELeave)EventPump(ws_,false,events,this);redraws_=new(ELeave)EventPump(ws_,true,events,this);events_->arm();redraws_->arm();
+    void ConstructL(){RDebug::Print(_L("native_window_connect"));User::LeaveIfError(ws_.Connect());RDebug::Print(_L("native_ws_connected"));group_=RWindowGroup(ws_);window_=RWindow(ws_);User::LeaveIfError(RFbsSession::Connect());RDebug::Print(_L("native_fbs_connected"));screen_=new(ELeave)CWsScreenDevice(ws_);User::LeaveIfError(screen_->Construct(0));RDebug::Print(_L("native_screen_constructed"));RDebug::Print(_L("native_screen_size %d %d"),screen_->SizeInPixels().iWidth,screen_->SizeInPixels().iHeight);if(screen_->SizeInPixels()!=TSize(GUNNY_WIDTH,GUNNY_HEIGHT))User::Leave(KErrNotSupported);User::LeaveIfError(screen_->CreateContext(gc_));RDebug::Print(_L("native_gc_created"));User::LeaveIfError(group_.Construct(1,ETrue));RDebug::Print(_L("native_group_created"));CApaWindowGroupName* name=CApaWindowGroupName::NewLC(ws_);name->SetAppUid(TUid::Uid(GUNNY_WIDTH==320?0xE1247925:0xE1247924));name->SetCaptionL(_L("Gunny"));name->SetWindowGroupName(group_);CleanupStack::PopAndDestroy(name);group_.EnableReceiptOfFocus(ETrue);group_.SetOrdinalPosition(0);User::LeaveIfError(window_.Construct(group_,2));window_.SetExtent(TPoint(0,0),TSize(GUNNY_WIDTH,GUNNY_HEIGHT));window_.SetVisible(ETrue);window_.Activate();RDebug::Print(_L("native_window_ready"));events_=new(ELeave)EventPump(ws_,false,events,this);redraws_=new(ELeave)EventPump(ws_,true,events,this);events_->arm();redraws_->arm();
 #ifdef GUNNY_SOFTWARE
         frame_=new(ELeave)CFbsBitmap;User::LeaveIfError(frame_->Create(TSize(GUNNY_WIDTH,GUNNY_HEIGHT),EColor16MU));lockFrame();frameView_.fill(0xff000000);unlockFrame();
 #else
         display_=eglGetDisplay(EGL_DEFAULT_DISPLAY);if(display_==EGL_NO_DISPLAY||!eglInitialize(display_,0,0))User::Leave(KErrNotSupported);const EGLint attributes[]={EGL_SURFACE_TYPE,EGL_WINDOW_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2_BIT,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_DEPTH_SIZE,0,EGL_STENCIL_SIZE,0,EGL_NONE};EGLConfig config;EGLint found=0;if(!eglChooseConfig(display_,attributes,&config,1,&found)||!found)User::Leave(KErrNotSupported);const EGLint contextAttributes[]={EGL_CONTEXT_CLIENT_VERSION,2,EGL_NONE};context_=eglCreateContext(display_,config,EGL_NO_CONTEXT,contextAttributes);surface_=eglCreateWindowSurface(display_,config,reinterpret_cast<EGLNativeWindowType>(&Window()),0);if(context_==EGL_NO_CONTEXT||surface_==EGL_NO_SURFACE||!eglMakeCurrent(display_,surface_,surface_,context_))User::Leave(KErrNotSupported);eglSwapInterval(display_,1);
 #endif
         host_=new Host(*this);host_->smoke=smokePath;host_->online=onlinePath;host_->role=rolePath;host_->testing=!smokePath.empty()||!onlinePath.empty();std::string error;if(!host_->open(assetPath,profilePath,error)){trace("native_startup_failed "+error);User::Leave(KErrCorrupt);}if(!host_->initialize())User::Leave(KErrNotSupported);timer_.callback(frame,this);starter_=new(ELeave)CAsyncCallBack(TCallBack(start,this),CActive::EPriorityIdle);service_=new(ELeave) GuiNotify(TCallBack(services,this));dialog_=new(ELeave) GuiNotify(TCallBack(dialog,this));starter_->CallBack();}
-    ~GameControl(){timer_.stop();delete events_;delete redraws_;delete starter_;delete service_;delete dialog_;delete host_;for(std::map<int,CFont*>::iterator i=fonts_.begin();i!=fonts_.end();++i)screen_->ReleaseFont(i->second);unlockFrame();delete frame_;
+    ~GameControl(){timer_.stop();vibration(0,0);delete vibra_;delete events_;delete redraws_;delete starter_;delete service_;delete dialog_;delete host_;for(std::map<int,CFont*>::iterator i=fonts_.begin();i!=fonts_.end();++i)screen_->ReleaseFont(i->second);unlockFrame();delete frame_;
 #ifndef GUNNY_SOFTWARE
         if(display_!=EGL_NO_DISPLAY){eglMakeCurrent(display_,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);if(surface_!=EGL_NO_SURFACE)eglDestroySurface(display_,surface_);if(context_!=EGL_NO_CONTEXT)eglDestroyContext(display_,context_);eglTerminate(display_);}
 #endif
@@ -91,6 +101,12 @@ public:
     }
     void loop(){nested_=true;nextTick_=host_->clock.elapsed();timer_.start(1);CActiveScheduler::Start();nested_=false;timer_.stop();}
     void requestStop(int result){if(!host_)return;host_->stopped=result;if(!uiThread()){if(service_)service_->signal();return;}timer_.stop();if(nested_)CActiveScheduler::Stop();}
+    void vibration(int duration,int intensity){
+        if(duration<=0||intensity<=0||!foreground_){if(vibra_){TRAP_IGNORE(vibra_->StopVibraL());}return;}
+        if(!vibra_){TRAPD(error,vibra_=CHWRMVibra::NewL());if(error!=KErrNone)return;}
+        TRAPD(error,vibra_->StartVibraL(duration,intensity));
+        if(error==KErrNotSupported){TRAP_IGNORE(vibra_->StartVibraL(Max(1,duration*intensity/100)));}
+    }
     void requestDialog(){if(dialog_)dialog_->signal();}void wakeServices(){if(service_)service_->signal();}
     void lockFrame(){
 #ifdef GUNNY_SOFTWARE
@@ -106,12 +122,12 @@ public:
 #ifdef GUNNY_SOFTWARE
         if(frame_&&!locked_)gc_->BitBlt(TPoint(0,0),frame_);
 #else
-        if(frameReady_){eglSwapBuffers(display_,surface_);const_cast<GameControl*>(this)->frameReady_=false;}
+        // Redraw events acknowledge the WS region only. GL presentation is in paint().
 #endif
     }
     struct Sink {void operator()(int kind,int value){gunny_dispatch(2,kind,value,0);}};
-    TKeyResponse key(const TKeyEvent& e,TEventCode type){if(dialogOpen_){if(type==EEventKey){int c=NativeKeyboard::translated(e.iCode);if(form(14)==ascii("1")&&(e.iCode==EKeyUpArrow||e.iCode==EKeyDownArrow||e.iCode==EKeyLeftArrow||e.iCode==EKeyRightArrow)){if(dialogEditable_)form(2,&dialogValue_);bool vertical=e.iCode==EKeyUpArrow||e.iCode==EKeyDownArrow;int delta=e.iCode==EKeyUpArrow||e.iCode==EKeyLeftArrow?-1:1;form(vertical?10:11,0,delta);dialogValue_=form(2);int limit=atoi(utf8(form(6)).c_str());dialogEditable_=limit>0;dialogMax_=limit>0?minimum(511,limit):511;return EKeyWasConsumed;}if(c==13||e.iCode==EKeyDevice3)finishDialog(true);else if(c==27||e.iCode==EKeyDevice1)finishDialog(false);else if(c==8||c==127){if(dialogEditable_&&!dialogValue_.empty()){dialogValue_.erase(dialogValue_.size()-1);if(!dialogValue_.empty()&&dialogValue_[dialogValue_.size()-1]>=0xd800&&dialogValue_[dialogValue_.size()-1]<=0xdbff)dialogValue_.erase(dialogValue_.size()-1);}}else if(dialogEditable_&&c>=32&&c<65536&&dialogValue_.size()<unsigned(dialogMax_))dialogValue_+=static_cast<unsigned short>(c);}return EKeyWasConsumed;}if(!ready_||!nested_)return EKeyWasNotConsumed;int kind=type==EEventKeyDown?0:type==EEventKeyUp?1:type==EEventKey?2:-1;if(kind<0)return EKeyWasNotConsumed;bool editing=gunny_dispatch(7,10,0,0)>0;int p=NativeKeyboard::physical(e.iScanCode),t=kind==2?NativeKeyboard::translated(e.iCode):0;if(!editing&&t>='A'&&t<='Z')t+=32;if(!editing&&kind!=1)gunny_dispatch(13,e.iScanCode,e.iCode,p?p:t);Sink sink;return keys_.event(kind,e.iScanCode,p,t,NativeKeyboard::fallback(e.iScanCode,e.iModifiers),editing,e.iRepeats,sink)?EKeyWasConsumed:EKeyWasNotConsumed;}
-    void foreground(bool value){foreground_=value;if(!ready_)return;if(!value){timer_.stop();keys_.clear();gunny_dispatch(12,0,0,0);}else if(nested_)timer_.start(1);}
+    TKeyResponse key(const TKeyEvent& e,TEventCode type){if(dialogOpen_){if(type==EEventKey){int c=NativeKeyboard::editorKey(e.iScanCode,e.iCode,e.iModifiers);if(form(14)==ascii("1")&&(e.iCode==EKeyUpArrow||e.iCode==EKeyDownArrow||e.iCode==EKeyLeftArrow||e.iCode==EKeyRightArrow)){if(dialogEditable_)form(2,&dialogValue_);bool vertical=e.iCode==EKeyUpArrow||e.iCode==EKeyDownArrow;int delta=e.iCode==EKeyUpArrow||e.iCode==EKeyLeftArrow?-1:1;form(vertical?10:11,0,delta);dialogValue_=form(2);int limit=atoi(utf8(form(6)).c_str());dialogEditable_=limit>0;dialogMax_=limit>0?minimum(511,limit):511;return EKeyWasConsumed;}if(c==-5||c==-6)finishDialog(true);else if(c==-7)finishDialog(false);else if(c==-8){if(dialogEditable_&&!dialogValue_.empty()){dialogValue_.erase(dialogValue_.size()-1);if(!dialogValue_.empty()&&dialogValue_[dialogValue_.size()-1]>=0xd800&&dialogValue_[dialogValue_.size()-1]<=0xdbff)dialogValue_.erase(dialogValue_.size()-1);}}else if(dialogEditable_&&c>=32&&c<65536&&dialogValue_.size()<unsigned(dialogMax_))dialogValue_+=static_cast<unsigned short>(c);}return EKeyWasConsumed;}if(!ready_||!nested_)return EKeyWasNotConsumed;int kind=type==EEventKeyDown?0:type==EEventKeyUp?1:type==EEventKey?2:-1;if(kind<0)return EKeyWasNotConsumed;bool editing=gunny_dispatch(7,10,0,0)>0;int p=NativeKeyboard::physical(e.iScanCode),t=kind==2?(editing?NativeKeyboard::editorKey(e.iScanCode,e.iCode,e.iModifiers):NativeKeyboard::translated(e.iCode)):0;if(!editing&&t>='A'&&t<='Z')t+=32;if(!editing&&kind!=1)gunny_dispatch(13,e.iScanCode,e.iCode,p?p:t);Sink sink;return keys_.event(kind,e.iScanCode,p,t,NativeKeyboard::fallback(e.iScanCode,e.iModifiers),editing,e.iRepeats,sink)?EKeyWasConsumed:EKeyWasNotConsumed;}
+    void foreground(bool value){if(foreground_==value)return;foreground_=value;if(!ready_)return;trace(value?"native_focus_gained":"native_focus_lost");if(!value){timer_.stop();vibration(0,0);keys_.clear();gunny_dispatch(12,0,0,0);}else if(nested_)timer_.start(1);}
     void HandlePointerEventL(const TPointerEvent& e){if(!ready_||!nested_)return;if(dialogOpen_){if(e.iType==TPointerEvent::EButton1Up){unsigned short out[8];int packed=(e.iPosition.iX/(GUNNY_WIDTH/320)<<16)|(e.iPosition.iY/(GUNNY_WIDTH/320)&65535);int n=gunny_form_text(5,packed,0,0,out,8);if(n==1&&out[0]=='0')finishDialog(true);else if(n==1&&out[0]=='1')finishDialog(false);}return;}int kind=e.iType==TPointerEvent::EButton1Down?0:e.iType==TPointerEvent::EButton1Up?1:e.iType==TPointerEvent::EDrag?2:-1;if(kind>=0)gunny_dispatch(3,kind,e.iPosition.iX,e.iPosition.iY);}
 };
 void runWindowL(){CActiveScheduler* scheduler=new(ELeave)CActiveScheduler;CActiveScheduler::Install(scheduler);GameControl* app=new GameControl;app->ConstructL();CActiveScheduler::Start();delete app;delete scheduler;}

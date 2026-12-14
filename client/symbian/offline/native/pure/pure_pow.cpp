@@ -16,7 +16,7 @@ void PurePowZoom::release(){GLuint ids[]={world_,mask_,lut_,mapX_,mapY_};glDelet
 bool PurePowZoom::prepare(int width,int height){
     if(width<1||width>640||height<1||height>480)return false;
     width_=width;height_=height;if(program_)return true;
-    copyViaCpu_=ByteArray((const char*)glGetString(GL_RENDERER)).contains("EKA2L1");if(copyViaCpu_)captureBytes_.resize(width*height*4);
+    const char* renderer=(const char*)glGetString(GL_RENDERER);copyViaCpu_=renderer&&ByteArray(renderer).contains("EKA2L1");if(copyViaCpu_)captureBytes_.resize(width*height*4);
     const char* vs="attribute vec2 position;attribute vec2 uvIn;\n#ifdef GL_ES\nvarying mediump vec2 uv;\n#else\nvarying vec2 uv;\n#endif\nvoid main(){gl_Position=vec4(position,0.,1.);uv=uvIn;}";
     const char* fs=
         "#ifdef GL_ES\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n#endif\n"
@@ -31,7 +31,7 @@ bool PurePowZoom::prepare(int width,int height){
     glDeleteShader(shaders[0]);glDeleteShader(shaders[1]);
     if(!ok){release();Log()<<"pow_gpu_unavailable_using_original";return false;}
     ByteArray shade(256*256,0);for(int f=0;f<256;f++)for(int c=0;c<256;c++)shade[f*256+c]=char(c*f/255);
-    while(glGetError()!=GL_NO_ERROR){}
+    bool cleared=false;for(int i=0;i<8;i++){if(glGetError()==GL_NO_ERROR){cleared=true;break;}}if(!cleared){release();return false;}
     world_=makeTexture(1024,512,GL_RGBA,0);mask_=makeTexture(1024,512,GL_LUMINANCE,0);lut_=makeTexture(256,256,GL_LUMINANCE,shade.constData());
     mapX_=makeTexture(1024,1,GL_RGBA,0);mapY_=makeTexture(1,512,GL_RGBA,0);
     maskBytes_.resize(1024*512);xBytes_.resize(1024*4);yBytes_.resize(512*4);phase_=-1;

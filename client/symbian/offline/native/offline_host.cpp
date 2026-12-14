@@ -498,6 +498,7 @@ int OfflineHost::command(int op,int* args,int count,signed char* bytes,int byteC
         return playingTrack_==text&&music&&(music->state()==Phonon::PlayingState||music->state()==Phonon::ErrorState)?1:0;
 #endif
     }
+    if(op==65)return 0; // desktop has no phone vibration motor
     if(op==64){if(QThread::currentThread()==qApp->thread())gunnyPrepareTone();return 0;}
     if(op==62){QMetaObject::invokeMethod(this,"applyLevels",Qt::QueuedConnection,Q_ARG(int,a[0]),Q_ARG(int,a[1]));return 0;}
     if(op==61){QMetaObject::invokeMethod(this,"playTone",Qt::QueuedConnection,Q_ARG(int,a[0]));return 0;}
