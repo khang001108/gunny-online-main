@@ -18,6 +18,16 @@ final class OnlineWaitingRoom {
     final Image[] teamWeaponIcons = new Image[WeaponCatalog.COUNT];
     final String[] portraitKeys = new String[6];
     final ClassicRoomEffects classicEffects = new ClassicRoomEffects();
+    private final Image[] team360Cards = new Image[3], team360Labels = new Image[4];
+    private Image team360Ready, team360Host, team360Font;
+    private final Image[] team360Levels=new Image[6];
+    private final int[] team360LevelIds=new int[6];
+    private void releaseTeam360(){
+        for(int i=0;i<team360Cards.length;i++)team360Cards[i]=null;
+        for(int i=0;i<team360Labels.length;i++)team360Labels[i]=null;
+        team360Ready=team360Host=team360Font=null;
+        for(int i=0;i<6;i++)team360Levels[i]=null;
+    }
 
     OnlineWaitingRoom(OnlineClient n) {
         net = n;
@@ -38,6 +48,7 @@ final class OnlineWaitingRoom {
     }
 
     void releaseArt() {
+        releaseTeam360();
         classicEffects.clear();
         soloFrame = slot = closed = redLabel = blueLabel = redSwitch = blueSwitch = button = exit = exitSelected = inviteArt = startArt = readyArt = actionGround = randomPreview = classic = null;
         previewScaled = null;
@@ -178,11 +189,12 @@ final class OnlineWaitingRoom {
             if(bot<0)c.vip.backStatic(c.vip.exp(),c.vip.wing(),center,145,count==1?0:1);
             if(searchParty[slot]!=null)c.img(searchParty[slot],center-width/2,145-height);
             int weapon=bot<0?c.equipped:BotRoster.WEAPON[bot];if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],center+width/3-7,127);
-            c.pcCenter(c.pcShort(bot<0?c.playerName:BotRoster.NAMES[bot],count==1?84:count==2?62:46),center,165);
+            c.pcCenter(c.pcShort(bot<0?c.playerName:BotRoster.NAMES[bot],count==1?84:count==2?62:46),center,c.wideLayout!=null?151:165);
             rank++;
         }
     }
-    void drawSoloSearch() {
+    void drawSoloSearch(){boolean wide=c.wideLayout!=null,old=wide&&c.wideLayout.direct;if(wide)c.wideLayout.direct=true;try{drawSoloSearchBody(wide);}finally{if(wide)c.wideLayout.direct=old;}}
+    void drawSoloSearchBody(boolean wide) {
         classicEffects.clear();
         c.all();
         if(c.versusBg==null)c.versusBg=c.combatRoomArt("room-loading-bg");
@@ -190,18 +202,17 @@ final class OnlineWaitingRoom {
         if(c.versusMode==null)c.versusMode=c.combatRoomArt("room-loading-mode");
         if(c.versusTime==null)c.versusTime=c.combatRoomArt("room-loading-time");
         if(c.versusDigits==null)c.versusDigits=c.combatRoomArt("room-loading-digits");
-        c.img(c.versusBg,0,0);
-        c.img(c.versusLogo,124,15);
-        c.img(c.versusMode,139,73);
-        c.img(c.versusTime,137,110);
+        if(wide){if(c.loading360Art==null)c.loading360Art=new WideModalArt(c);c.loading360Art.img(c.versusBg,0,0,320,180);c.loading360Art.img(c.versusLogo,132,7,56,42);}else{c.img(c.versusBg,0,0);c.img(c.versusLogo,124,15);}
+        c.img(c.versusMode,139,wide?44:73);
+        c.img(c.versusTime,137,wide?57:110);
         boolean dungeonSearch=c.offlineDungeon.searching&&c.mode==19&&!c.onlineAccount();
         boolean localSearch=dungeonSearch||c.offlineLobby.searching&&c.offlineLobby.available();
         int seconds=Battle.clamp(localSearch?(int)Math.max(0,((dungeonSearch?c.offlineDungeon.searchUntil:c.offlineLobby.searchUntil)-System.currentTimeMillis()+999)/1000):net.queueSeconds(),0,60);
-        c.part(c.versusDigits,seconds/10*17,0,17,21,143,120,false);
-        c.part(c.versusDigits,seconds%10*17,0,17,21,160,120,false);
+        c.part(c.versusDigits,seconds/10*17,0,17,21,143,wide?67:120,false);
+        c.part(c.versusDigits,seconds%10*17,0,17,21,160,wide?67:120,false);
         int actor=self();
         if(localSearch){
-            drawLocalSearchParty(dungeonSearch);
+            if(wide)c.g.translate(0,-30*c.s);try{drawLocalSearchParty(dungeonSearch);}finally{if(wide)c.g.translate(0,30*c.s);}
         }else if(net.present[actor]) {
             String key=net.standingKeys[actor];
             try {
@@ -209,24 +220,35 @@ final class OnlineWaitingRoom {
                     soloHero=net.buildStanding(actor,76,92);
                     soloHeroKey=key;
                 }
-                c.vip.backStatic(net.actorVip[actor],net.actorWing[actor],75,145,0);
-                c.img(soloHero,37,53);
+                c.vip.backStatic(net.actorVip[actor],net.actorWing[actor],75,wide?115:145,wide?1:0);
+                c.img(soloHero,37,wide?23:53);
                 int weapon=net.weapon[actor];
-                if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],92,127);
-                c.pcCenter(c.pcShort(net.names[actor],84),75,165);
+                if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],92,wide?97:127);
+                c.pcCenter(c.pcShort(net.names[actor],84),75,wide?121:165);
             }catch(java.io.IOException ignored){}
         }
         // The opposing side stays empty until matchmaking finishes.
-        c.pcText(dungeonSearch?"Ải Viễn Chinh":localSearch&&!c.offlineLobby.quickMatch?(c.offlineLobby.kind==1?"Tổ đội 3v3":c.offlineLobby.partySize()==2?"Phòng riêng • 2 đấu 2":"Phòng riêng • 1 đấu 1"):"Đấu đơn 1v1",8,179);
-        c.pcText(net.operation.equals("cancelquick")?"Đang trở về...":net.operation.equals("botvote")?"Đang ghép bot...":localSearch&&!dungeonSearch&&!c.offlineLobby.quickMatch?"Đang tìm phòng đối thủ":"Đang chờ người chơi vào",8,190);
-        c.pcText(localSearch&&!c.offlineLobby.quickMatch||dungeonSearch?"Đang chuẩn bị đội hình":"H: Đấu bot",8,201);
-        c.pcText("Mềm phải: Trở về",8,213);
+        String match=dungeonSearch?"Ải Viễn Chinh":localSearch&&!c.offlineLobby.quickMatch?(c.offlineLobby.kind==1?"Tổ đội 3v3":c.offlineLobby.partySize()==2?"Phòng riêng • 2 đấu 2":"Phòng riêng • 1 đấu 1"):"Đấu đơn 1v1";
+        String status=net.operation.equals("cancelquick")?"Đang trở về...":net.operation.equals("botvote")?"Đang ghép bot...":localSearch&&!dungeonSearch&&!c.offlineLobby.quickMatch?"Đang tìm phòng đối thủ":"Đang chờ người chơi vào";
+        boolean canBot=!(localSearch&&!c.offlineLobby.quickMatch||dungeonSearch);
+        String bot=canBot?(c.presentation.showKeyHints?"H: Đấu bot":"Đấu bot"):"Đang chuẩn bị đội hình";
+        c.pcText(wide?c.pcShort(match,138):match,8,wide?133:179);
+        c.pcText(wide?c.pcShort(status,138):status,8,wide?145:190);
+        c.pcText(wide?c.pcShort(bot,138):bot,8,wide?157:201);
         if(soloRandomMap==null) {
             Image source=c.combatRoomArt("map-room-random-preview");
             if(source==null)source=c.maps.banner(0);
             if(source!=null)soloRandomMap=NativeUi.fit(source,94*c.s,39*c.s,0);
         }
-        c.img(soloRandomMap,157,189);
+        if(wide){
+            if(soloRandomMap!=null)c.loading360Art.img(soloRandomMap,157,141,94,30);
+            c.pcCenter(c.presentation.showKeyHints?"Về (-7)":"Trở về",285,157);
+            c.wideLayout.control(5,200,144,12,5,155,144,16);
+            c.wideLayout.control(5,212,144,17,253,151,65,23);
+        }else{
+            c.pcText(c.presentation.showKeyHints?"Mềm phải: Trở về":"Trở về",8,213);
+            c.img(soloRandomMap,157,189);
+        }
     }
 
     void draw() {
@@ -260,6 +282,7 @@ final class OnlineWaitingRoom {
             }
             if(player){
                 if(team)c.vip.back(c.vip.exp(),c.vip.wing(),x+14,y+h,1,false);
+                else if(c.wideLayout!=null)c.vip.roomBackLarge(c.vip.exp(),c.vip.wing(),x+26,y+h-3);
                 else classicEffects.draw(c,c.vip.exp(),c.vip.wing(),x+26,y+h);
             }
             c.img(portraits[actor],x,y);
@@ -283,6 +306,7 @@ final class OnlineWaitingRoom {
     }
 
     void drawTeams() {
+        if(team360()){drawTeams360();return;}
         classicEffects.clear();
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
@@ -345,7 +369,101 @@ final class OnlineWaitingRoom {
         classicEffects.retain(ringMask, wingMask);
     }
 
+    boolean team360(){
+        if(c.wideLayout==null)return false;
+        if(localRoom())return c.mode==0 && c.offlineLobby.kind==1 && !c.offlineLobby.searching && !c.offlineLobby.chat;
+        return c.mode==16 && net.logged && net.roomId>0 && net.phase==0 && !net.inBattle && net.count==6 && net.roomKind!=3 && !versus();
+    }
+    boolean classic360(){
+        if(c.dungeon!=null&&c.dungeon.room360Input())return true;
+        if(team360())return true; // share the V5 panel, popup, speech and input routing.
+        if(c.wideLayout==null)return false;
+        if(localRoom())return c.mode==0 && c.offlineLobby.kind==0 && !c.offlineLobby.searching && !c.offlineLobby.chat;
+        return c.mode==16 && net.logged && net.roomId>0 && net.phase==0 && !net.inBattle && net.count!=6 && net.roomKind!=3 && !versus();
+    }
+    static int teamX(int actor){return 46+(actor/2)*54;}
+    static int teamY(int actor){return 9+ClassicRoom360.LEFT_OFFSET+(actor%2)*60;}
+    static final int TEAM_W=50,TEAM_H=58;
+    static final int TEAM_SWITCH_Y=39;
+    private Image teamFit(Image source,int w,int h,int edge){return source==null?null:NativeUi.fit(source,w*c.s,h*c.s,edge*c.s);}
+    private Image teamCard360(int state){
+        if(team360Cards[state]==null)team360Cards[state]=teamFit(state==0?c.loadout.teamCard:state==2&&c.loadout.teamClosed!=null?c.loadout.teamClosed:c.loadout.teamWaiting,TEAM_W,TEAM_H,3);
+        return team360Cards[state];
+    }
+    private void teamPortrait360(int actor,int x,int y){
+        boolean local=localRoom(), player=local&&actor==c.offlineLobby.localSeat();
+        int b=local?c.offlineLobby.botAtSeat(actor):-1;
+        String key=local?(player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b):net.standingKeys[actor];
+        if(key==null)return;
+        key+="/team360-v38";
+        try{
+            if(portraits[actor]==null||!key.equals(portraitKeys[actor])){
+                portraits[actor]=local?(player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,29,36):c.botStandingPreview(b,29,36)):net.buildStanding(actor,29,36);
+                portraitKeys[actor]=key;
+            }
+            int xp=local?(player?c.experience:Progression.matchedBotExperience(b,c.experience)):net.actorExperience[actor];
+            if(!local||player)c.vip.roomBack(local?c.vip.exp():net.actorVip[actor],local?c.vip.wing():net.actorWing[actor],x+25,y+46);
+            c.img(portraits[actor],x+10,y+12);
+            int lv=Progression.level(xp);
+            if(team360Levels[actor]==null||team360LevelIds[actor]!=lv){
+                team360Levels[actor]=teamFit(c.levelIcon(xp),13,13,0);team360LevelIds[actor]=lv;
+            }
+            c.img(team360Levels[actor],x+34,y+14);
+        }catch(Exception ignored){}
+        c.net.chat.roomSpeech.head(actor,x+25,y+17);
+    }
+    private int teamAdvance(char ch){return Math.max(1,(c.army.advance(ch,ArmyFont.SMALL)*3+2)/4);}
+    void teamText(String value,int center,int y,int maxWidth){
+        if(value==null)return;
+        if(team360Font==null){Image src=c.army.image(ArmyFont.SMALL,ArmyFont.WHITE);if(src!=null)team360Font=NativeUi.fit(src,160*c.s,(src.getHeight()/(11*c.s))*8*c.s,0);}
+        if(team360Font==null)return;
+        int width=0,n=0;
+        while(n<value.length()){int a=teamAdvance(value.charAt(n));if(width+a>maxWidth-2)break;width+=a;n++;}
+        int x=center-width/2;
+        for(int i=0;i<n;i++){int glyph=c.glyph(value.charAt(i));c.part(team360Font,glyph%16*10,glyph/16*8,10,8,x,y,false);x+=teamAdvance(value.charAt(i));}
+    }
+    private void drawTeams360(){
+        classicEffects.clear();c.loadRoomArt();c.loadout.load();
+        ClassicRoom360 w=c.loadout.classicWide();boolean prev=c.wideLayout.direct;c.wideLayout.direct=true;
+        try{
+            w.background();
+            for(int team=0;team<2;team++){
+                int y=teamY(team);
+                if(team360Labels[team]==null)team360Labels[team]=teamFit(team==0?redLabel:blueLabel,39,36,0);
+                if(team360Labels[2+team]==null)team360Labels[2+team]=teamFit(team==0?redSwitch:blueSwitch,39,16,2);
+                c.img(team360Labels[team],5,y+1);c.img(team360Labels[2+team],5,y+TEAM_SWITCH_Y);
+                c.wideLayout.control(6,77+team*88,39,15,5,y+TEAM_SWITCH_Y,39,16);
+            }
+            for(int actor=0;actor<6;actor++){
+                int x=teamX(actor),y=teamY(actor);boolean present=seatPresent(actor), shut=!localRoom()&&(net.closedSlots&(1<<actor))!=0;
+                c.img(teamCard360(present?0:shut?2:1),x,y);
+                if(present){
+                    c.clip(x+2,y+2,TEAM_W-4,TEAM_H-4);
+                    try{
+                        teamPortrait360(actor,x,y);
+                        teamText(seatName(actor),x+25,y+3,44);
+                        boolean ready=localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host&&actor==self())&&(net.readyMask&(1<<actor))!=0;
+                        if(ready){if(team360Ready==null)team360Ready=teamFit(c.roomReady,28,22,0);c.img(team360Ready,x+3,y+23);}
+                        if(!(localRoom()?actor==c.offlineLobby.localSeat()&&(c.wornMask&1)==0:(net.wornMasks[actor]&1)==0)){
+                            int weapon=seatWeapon(actor);if(PhoneCanvas.enabledWeapon(weapon)&&c.weapons[weapon]!=null){
+                                if(teamWeaponIcons[weapon]==null)teamWeaponIcons[weapon]=teamFit(c.weapons[weapon],18,18,0);
+                                c.img(teamWeaponIcons[weapon],x+30,y+29);
+                            }
+                        }
+                        if(!localRoom()&&net.rewardWaitingMask!=0&&!net.bots[actor])teamText(rewardLabel(actor),x+25,y+48,44);
+                        else if(seatHost(actor)){if(team360Host==null)team360Host=teamFit(c.roomHost,28,8,0);c.img(team360Host,x+2,y+48);}
+                        else teamText(localRoom()?(actor==c.offlineLobby.localSeat()?"Bạn":"AI"):net.controls[actor]?"Bạn":net.bots[actor]?"AI":"Chờ",x+25,y+48,44);
+                    }finally{c.all();}
+                }
+                if(c.roomSelection==60+actor)c.drawSelectionGlow(x,y,TEAM_W,TEAM_H);
+                c.wideLayout.control(46+actor/2*54,16+actor%2*88,50,74,x,y,TEAM_W,TEAM_H);
+            }
+            if(c.roomSelection==8||c.roomSelection==9)c.drawSelectionGlow(5,teamY(c.roomSelection-8)+TEAM_SWITCH_Y,39,16);
+            w.draw(!localRoom());
+        }finally{c.wideLayout.direct=prev;}
+    }
     void drawClassic() {
+        if(classic360()){drawClassic360();return;}
         c.loadRoomArt();
         c.loadout.load();
         c.img(c.loadout.background, 0, 0);
@@ -383,6 +501,42 @@ final class OnlineWaitingRoom {
         focus();
     }
 
+    void drawClassic360(){
+        c.loadRoomArt(); c.loadout.load(); classicEffects.clear();
+        ClassicRoom360 w=c.loadout.classicWide();
+        boolean prev=c.wideLayout.direct; c.wideLayout.direct=true;
+        try{
+            w.background();
+            final int dy=ClassicRoom360.LEFT_OFFSET;
+            c.pcText(localRoom()?"Phòng Offline":"Phòng Online",12,1+dy);
+            c.wallet(8,15+dy);
+            for(int i=0;i<2;i++){
+                int actor=seatCount()>2?i*2:i,x=5+i*103;
+                boolean present=seatPresent(actor), shut=localRoom()?c.offlineLobby.localClosed&&actor==1:(net.closedSlots&(1<<actor))!=0;
+                c.img(w.seat(present?0:shut?2:1),x,30+dy);
+                if(present){
+                    c.g.translate(0,(dy-53)*c.s);
+                    try{drawClassicPortrait(actor,x);}finally{c.g.translate(0,(53-dy)*c.s);}
+                    c.pcText(c.pcShort(seatName(actor),73),x+5,33+dy);
+                    c.net.chat.roomSpeech.head(actor,x+49,56+dy);
+                    if(localRoom()?actor!=c.offlineLobby.localSeat()||(c.wornMask&1)!=0:(net.wornMasks[actor]&1)!=0)c.img(c.weapons[seatWeapon(actor)],x+8,90+dy);
+                    if(localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host&&actor==self())&&(net.readyMask&(1<<actor))!=0)c.img(c.roomReady,x+12,75+dy);
+                    if(!localRoom()&&net.rewardWaitingMask!=0&&!net.bots[actor])c.pcCenter(rewardLabel(actor),x+50,106+dy);
+                    else if(seatHost(actor))hostBadge(actor,x+4,106+dy);
+                }
+                c.wideLayout.control(x,48,98,106,x,30+dy,98,88);
+                if(localRoom()?i==c.offlineLobby.localSeat():i==0){
+                    c.img(slotEmote,x+82,33+dy);c.wideLayout.control(x+82,49,16,18,x+82,33+dy,16,14);
+                    if(!localRoom()&&net.emotes[actor]>0)c.img(slotEmote,x+44,46+dy);
+                }else if(localRoom()?c.offlineLobby.own:net.host&&!versus()){
+                    c.img(slotClose,x+82,33+dy);c.wideLayout.control(x+82,49,21,18,x+82,33+dy,16,14);
+                }
+                if(c.roomSelection==i)c.drawSelectionGlow(x,30+dy,98,88);
+            }
+            w.draw(!localRoom());
+        }finally{c.wideLayout.direct=prev;}
+    }
+
     void drawClassicPortrait(int actor, int slotX) {
         final int portraitX = slotX + 24;
         final int portraitY = 101;
@@ -398,7 +552,8 @@ final class OnlineWaitingRoom {
                 portraits[actor] = net.buildStanding(actor, 52, 64);
                 portraitKeys[actor] = net.standingKeys[actor];
             }
-            classicEffects.draw(c, net.actorVip[actor], net.actorWing[actor], ringX, feetY);
+            if(c.wideLayout!=null)c.vip.roomBackLarge(net.actorVip[actor],net.actorWing[actor],portraitX+26,portraitY+61);
+            else classicEffects.draw(c, net.actorVip[actor], net.actorWing[actor], ringX, feetY);
             c.img(portraits[actor], portraitX, portraitY);
             c.drawLevel(net.actorExperience[actor], levelX, levelY);
         } catch (Exception ignored) {

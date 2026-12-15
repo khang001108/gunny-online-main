@@ -190,14 +190,19 @@ final class RoomSpeech {
         if (count>6) throw new IOException("Sai dữ liệu bong bóng.");
         if (room!=net.roomId || phase!=net.phase || refresh()!=phase+1) return;
         long now=System.currentTimeMillis();
-        for (int i=0;i<until.length;i++) until[i]=0;
+        int received=0;
         for (int i=0;i<count;i++) {
             int actor=in.readUnsignedByte(), time=in.readUnsignedShort();
             String text=in.readUTF();
             int emoji=in.readByte();
-            if(actor<6 && time>0 && time<=4000 && text.length()<=96 && emoji>=-1 && emoji<=66)
-                show(actor,text,emoji,time);
+            if(actor<6 && time>0 && time<=4000 && text.length()<=96 && emoji>=-1 && emoji<=66){
+                received|=1<<actor;
+                boolean fresh=until[actor]<=now||!text.equals(messages[actor])||emojis[actor]!=emoji||now+time>until[actor]+750;
+                store(actor,text,emoji,time);
+                if(fresh)c.presentation.cue(150);
+            }
         }
+        for(int i=0;i<until.length;i++)if((received&(1<<i))==0)until[i]=0;
     }
 
     void sent() { outgoing=null;if(nextText!=null){String value=nextText;int emoji=nextEmoji;nextText=null;send(value,emoji);} }
@@ -212,6 +217,9 @@ final class RoomSpeech {
     }
 
     private void show(int actor,String text,int emoji,int time) {
+        store(actor,text,emoji,time);c.presentation.cue(150);
+    }
+    private void store(int actor,String text,int emoji,int time) {
         messages[actor]=text;
         emojis[actor]=emoji;
         until[actor]=System.currentTimeMillis()+time;

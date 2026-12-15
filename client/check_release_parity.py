@@ -35,24 +35,29 @@ def check_java(archive,sources,screen,classes):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--target',choices=('all','jar','sisx'),default='all')
-    p.add_argument('--device',choices=('both','e6','e72'),default='both')
+    p.add_argument('--device',choices=('both','e6','e72','640x360'),default='both')
     p.add_argument('--workspace',type=Path,default=Path('D:/gunny/e6-native'))
     args=p.parse_args()
+    if args.device=='640x360':
+        if args.target=='sisx': p.error('640x360 currently supports Java JAR only')
+        args.target='jar'
     sources={f.name:digest(f) for f in sorted((CLIENT/'src').glob('*.java'))}
     result={}
-    releases=CLIENT/'build/releases'
+    releases=CLIENT/'build/releases'/('640x360' if args.device=='640x360' else '')
+    downloads=CLIENT/'build/640x360-java' if args.device=='640x360' else REPO/'public/downloads'
+    profiles={'640x360':PROFILES['640x360']} if args.device=='640x360' else PROFILES
     (releases/'release-parity.json').unlink(missing_ok=True)
     if args.target!='sisx':
         with zipfile.ZipFile(CLIENT/'build/preverified.jar') as code:classes=class_hashes(code)
-        for profile,stem in PROFILES.items():
-            jar=REPO/'public/downloads'/(stem+'.jar')
+        for profile,stem in profiles.items():
+            jar=downloads/(stem+'.jar')
             with zipfile.ZipFile(jar) as z:
                 count=check_java(z,sources,{'e6':2,'e72':1,'640x360':3}[profile],classes)
-            with zipfile.ZipFile(REPO/'public/downloads'/(profile+'.zip')) as z:
+            with zipfile.ZipFile(downloads/(profile+'.zip')) as z:
                 with zipfile.ZipFile(io.BytesIO(z.read(stem+'.jar'))) as packed:
                     check_java(packed,sources,{'e6':2,'e72':1,'640x360':3}[profile],classes)
             for name in (stem+'.jar',stem+'.jad',profile+'.zip'):
-                if digest(REPO/'public/downloads'/name)!=digest(releases/name):
+                if digest(downloads/name)!=digest(releases/name):
                     raise ValueError('Collected Java release is stale: '+name)
             result[profile+'-jar']={'classes':count,'sources_match':True,'collected_match':True}
             print('PASS '+profile+' JAR: '+str(count)+' current shared classes, correct assets and collected files')

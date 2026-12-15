@@ -4,6 +4,9 @@ import javax.microedition.rms.RecordStore;
 /** Shared native room panel and reusable, energy-costed Z/X/C loadout. */
 final class RoomLoadout {
     final PhoneCanvas c;
+    ClassicRoom360 classicWide;
+    ClassicRoom360 classicWide(){if(classicWide==null)classicWide=new ClassicRoom360(c,this);return classicWide;}
+    boolean classicWideActive(){return c.wideLayout!=null && c.net.waiting.classic360();}
     final int[] kit = { 0, 1, 2 }, onlineKit = { 0, 1, 2 };
     int editSlot, availablePage;
     static final int EQUIPPED = 31, AVAILABLE = 32;
@@ -21,6 +24,7 @@ final class RoomLoadout {
     int mapPreviewKey = Integer.MIN_VALUE;
 
     void releaseMenuArt() {
+        if (classicWide != null) classicWide.release();
         dungeonMapCover = dungeonMapGreen = dungeonMapYellow = null;
         dungeonCoverStage = -1;
         mapPreview = null;
@@ -130,13 +134,14 @@ final class RoomLoadout {
     }
 
     boolean activeFocus() {
-        if (inside != 0 && (focusRoom != (c.mode == 10 ? 0 : c.net.roomId)
+        if (inside != 0 && (focusRoom != (c.mode == 10 || c.mode == 19 ? 0 : c.net.roomId)
                 || c.roomSelection != (inside == 2 ? AVAILABLE : EQUIPPED)))
             resetFocus();
         return inside != 0;
     }
 
     void enterGroup(int group, boolean online) {
+        if(classicWideActive())group=EQUIPPED;
         c.roomSelection = group;
         focusRoom = online ? c.net.roomId : 0;
         inside = group == AVAILABLE ? 2 : 1;
@@ -226,6 +231,7 @@ final class RoomLoadout {
     }
 
     boolean groupKey(int key, int dir, boolean ok, boolean online) {
+        if(classicWideActive()&&activeFocus())return classicWide().key(key,dir,ok,online);
         if (!activeFocus())
             return false;
         if (key == -7) {
@@ -244,7 +250,7 @@ final class RoomLoadout {
             info = false;
             if(inside==2){
                 int index=BattleProps.availableIndex(editSlot);
-                index=Battle.clamp(index+(dir==1?-1:dir==2?1:dir==4?-3:3),0,BattleProps.availableCount()-1);
+                index=Battle.clamp(index+(dir==1?-1:dir==2?1:dir==4?(classicWideActive()?-6:-3):(classicWideActive()?6:3)),0,BattleProps.availableCount()-1);
                 editSlot=BattleProps.availableId(index);availablePage=index/6;return true;
             }
             int col = editSlot % 3, row = editSlot / 3;
@@ -277,7 +283,7 @@ final class RoomLoadout {
             info = false;
             return true;
         }
-        if(inside==2&&x>=220&&x<313&&y>=136&&y<146){
+        if(inside==2&&!classicWideActive()&&x>=220&&x<313&&y>=136&&y<146){
             int pages=(BattleProps.availableCount()+5)/6;
             availablePage=(availablePage+(x<266?pages-1:1))%pages;
             editSlot=BattleProps.availableId(availablePage*6);return true;
@@ -285,6 +291,22 @@ final class RoomLoadout {
         int f = hit(x, y);
         if (f != (inside == 2 ? AVAILABLE : EQUIPPED)) {
             backGroup();
+            return true;
+        }
+        if (inside == 2 && wideRoomLayout()) {
+            if (x < 10 || x >= 106 || y < 158 || y >= 209)
+                return true;
+            int col = Battle.clamp((x - 10) / 32, 0, 2);
+            int row = Battle.clamp((y - 158) / 27, 0, 1);
+            int slot = row * 3 + col;
+            int index = availablePage * 6 + slot;
+            if (index >= BattleProps.availableCount())
+                return true;
+            slot = BattleProps.availableId(index);
+            if (slot == editSlot)
+                confirmItem(online);
+            else
+                editSlot = slot;
             return true;
         }
         if (x < 222 || x >= 309 || y < (inside == 2 ? 88 : 46) || y >= (inside == 2 ? 136 : 74))
@@ -300,6 +322,19 @@ final class RoomLoadout {
 
     static final String[] DETAILS = BattleProps.DETAILS;
 
+
+    private boolean wideRoomLayout() {
+        return c.wideLayout != null;
+    }
+
+    private int wideAvailX(int slot) {
+        return 10 + (slot % 3) * 32;
+    }
+
+    private int wideAvailY(int slot) {
+        return 158 + (slot / 3) * 27;
+    }
+
     void drawGroups(boolean online) {
         int[] a = currentKit(online);
         int f = c.roomSelection;
@@ -310,8 +345,36 @@ final class RoomLoadout {
             c.img(selected, x, 46);
             c.img(AngelRules.stock(a[i])&&!practiceRoom(online)&&c.angels.count(AngelRules.index(a[i]))==0?grayIcon(a[i]):icon(a[i]), x, 47);
             if(AngelRules.stock(a[i]))c.pcText(practiceRoom(online)?"99+":""+c.angels.count(AngelRules.index(a[i])),x+1,60);
-            c.pcText(c.keyBindings.name(i == 0 ? 'z' : i == 1 ? 'x' : 'c'), x, 42);
+            if(c.presentation.showKeyHints)c.pcText(c.keyBindings.name(i == 0 ? 'z' : i == 1 ? 'x' : 'c'), x, 42);
         }
+
+        if (wideRoomLayout()) {
+            c.pcText("Đạo cụ " + (availablePage + 1) + "/" + ((BattleProps.availableCount() + 5) / 6), 8, 145);
+            for (int i = 0; i < 6; i++) {
+                int x = wideAvailX(i), y = wideAvailY(i);
+                c.img(selected, x, y);
+                int index = availablePage * 6 + i;
+                if (index < BattleProps.availableCount()) {
+                    int id = BattleProps.availableId(index);
+                    c.img(AngelRules.stock(id)&&!practiceRoom(online)&&c.angels.count(AngelRules.index(id))==0?grayIcon(id):icon(id), x, y + 1);
+                    if (AngelRules.stock(id))
+                        c.pcText(practiceRoom(online)?"99+":""+c.angels.count(AngelRules.index(id)), x+1, y+14);
+                }
+            }
+            if (!focused) {
+                if (f == EQUIPPED)
+                    c.drawSelectionGlow(EQUIP_GLOW_X, EQUIP_GLOW_Y, EQUIP_GLOW_W, EQUIP_GLOW_H);
+                else if (f == AVAILABLE)
+                    c.drawSelectionGlow(7, 156, 101, 56);
+            } else if (inside == 2) {
+                int index = BattleProps.availableIndex(editSlot) % 6;
+                c.drawSelectionGlow(wideAvailX(index)-1, wideAvailY(index)-1, 27, 27);
+            } else {
+                c.drawSelectionGlow(221 + editSlot * 29, 45, 27, 27);
+            }
+            return;
+        }
+
         c.pcText("Đạo cụ "+(availablePage+1)+"/"+((BattleProps.availableCount()+5)/6), 222, 77);
         for (int i = 0; i < 6; i++) {
             int x = 222 + i % 3 * 29, y = 88 + i / 3 * 24;
@@ -338,10 +401,20 @@ final class RoomLoadout {
             c.drawTooltip("Chọn ô thay thế", 160, 142);
         if (info) {
             int id = inside == 2 ? editSlot : currentKit(online)[editSlot];
-            if (validItem(id))
+            if (validItem(id)) {
+                int tipX, tipY;
+                if (wideRoomLayout() && inside == 2) {
+                    int wideIndex = BattleProps.availableIndex(editSlot) % 6;
+                    tipX = wideAvailX(wideIndex);
+                    tipY = wideAvailY(wideIndex);
+                } else {
+                    tipX = 222 + (inside==2?BattleProps.availableIndex(editSlot)%3:editSlot) * 29;
+                    tipY = inside == 2 ? 88 + (BattleProps.availableIndex(editSlot)%6) / 3 * 24 : 46;
+                }
                 c.tooltip.goods(Battle.ITEM_NAMES[id], "Đạo cụ",
                         "Thể lực: " + Battle.ITEM_COST[id] + " TL\n" + (AngelRules.stock(id)?AngelRules.description(AngelRules.index(id))+"\nCó: "+(practiceRoom(online)?"Vô hạn":""+c.angels.count(AngelRules.index(id))):DETAILS[id]) + (practiceRoom(online)?"\nDùng thử không giới hạn.":"\nDùng 1 lần mỗi trận."),
-                        new int[] { 222 + (inside==2?BattleProps.availableIndex(editSlot)%3:editSlot) * 29, inside == 2 ? 88 + (BattleProps.availableIndex(editSlot)%6) / 3 * 24 : 46, 24, 24 });
+                        new int[] { tipX, tipY, 24, 24 });
+            }
         }
     }
 
@@ -445,9 +518,7 @@ final class RoomLoadout {
         c.pcText("Phòng " + (online ? "" + c.net.roomId : !dungeon&&c.offlineLobby.opened&&c.offlineLobby.waiting?""+c.offlineLobby.room:dungeon&&c.offlineDungeon.localRoomId>0?""+c.offlineDungeon.localRoomId:"Offline"), 221, 4);
         c.pcCenter(c.pcShort(title, 88), 267, 18);
         drawGroups(online);
-        if (c.wideLayout != null) {
-            c.wideLayout.roomMap(online,dungeon);
-        } else if (dungeon) {
+        if (dungeon) {
             drawDungeonMap(online);
         } else {
             int choice = online ? c.net.roomChoice : c.randomMap ? -1 : c.pvpMap();
@@ -581,8 +652,9 @@ final class RoomLoadout {
     }
 
     int x(int f) {
+        if(c.net.waiting.team360()&&f>=60&&f<66)return OnlineWaitingRoom.teamX(f-60)+25;
         if (group(f))
-            return 267;
+            return f==AVAILABLE&&classicWideActive()?106:wideRoomLayout() && f == AVAILABLE ? 57 : 267;
         if (f >= 60 && f < 66)
             return 71 + (f - 60) / 2 * 54;
         for (int i = 0; i < TOOL_IDS.length; i++)
@@ -602,8 +674,15 @@ final class RoomLoadout {
     }
 
     int y(int f) {
+        if(c.net.waiting.team360()){
+            if(f>=60&&f<66)return OnlineWaitingRoom.teamY(f-60)+OnlineWaitingRoom.TEAM_H/2;
+            if(f==8||f==9)return OnlineWaitingRoom.teamY(f-8)+OnlineWaitingRoom.TEAM_SWITCH_Y+8;
+            if(f==EQUIPPED||f==AVAILABLE)return 59;
+            if(f==29||f==4)return 100;
+            if(f==2||f==5||f>=41)return 156;
+        }
         if (group(f))
-            return f == EQUIPPED ? 57 : 112;
+            return f == EQUIPPED ? 57 : (classicWideActive()?180:wideRoomLayout() ? 183 : 112);
         if (f >= 60 && f < 66)
             return 54 + (f - 60) % 2 * 88;
         if (f >= 41)
@@ -620,10 +699,17 @@ final class RoomLoadout {
     }
 
     int focusX(int f, boolean dungeon) {
+        if(dungeon&&c.wideLayout!=null&&f>=60&&f<=66)return DungeonScreen.wideX((f-60)/2)+DungeonScreen.wideW((f-60)/2)/2;
         return dungeon && f >= 60 && f <= DungeonRewardPreview.FOCUS ? 59 + ((f - 60) / 2 % 2) * 102 : x(f);
     }
 
     int focusY(int f, boolean dungeon) {
+        if(dungeon&&c.wideLayout!=null){
+            if(f>=60&&f<=66)return DungeonScreen.wideY((f-60)/2)+DungeonScreen.wideH((f-60)/2)/2;
+            if(f==EQUIPPED||f==AVAILABLE)return 59;
+            if(f==29||f==4)return 100;
+            if(f==2||f==5||f>=41)return 156;
+        }
         return dungeon && f >= 60 && f <= DungeonRewardPreview.FOCUS ? 68 + ((f - 60) / 4) * 83 : y(f);
     }
 
@@ -640,8 +726,14 @@ final class RoomLoadout {
                                 47 }
                         : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46, 47 };
         int from = c.roomSelection, best = from, score = 999999;
+        // The reward tray spans all three seats; down from any of them selects it.
+        if(dungeon&&c.wideLayout!=null&&dir==8&&(from==60||from==62||from==64)){
+            c.roomSelection=DungeonRewardPreview.FOCUS;return;
+        }
         for (int i = 0; i < order.length; i++) {
             int f = order[i];
+            if(classicWideActive()&&f==AVAILABLE)continue;
+            if(c.net.waiting.team360()&&f==7)continue;
             if (!online && (f == 11 || f == 10))
                 continue;
             if (online && (f == 0 || !c.net.host && (f == 10 || f == 1)))
@@ -661,12 +753,15 @@ final class RoomLoadout {
     }
 
     int hit(int x, int y) {
+        if(classicWideActive()&&x<214)return -1;
+        if (wideRoomLayout() && y >= 156 && y < 212 && x >= 7 && x < 109)
+            return AVAILABLE;
         if (x < 214)
             return -1;
         if (y >= EQUIP_GLOW_Y && y < EQUIP_GLOW_Y + EQUIP_GLOW_H && x >= EQUIP_GLOW_X
                 && x < EQUIP_GLOW_X + EQUIP_GLOW_W)
             return EQUIPPED;
-        if (y >= AVAIL_GLOW_Y && y < AVAIL_GLOW_Y + AVAIL_GLOW_H && x >= AVAIL_GLOW_X
+        if (!wideRoomLayout() && y >= AVAIL_GLOW_Y && y < AVAIL_GLOW_Y + AVAIL_GLOW_H && x >= AVAIL_GLOW_X
                 && x < AVAIL_GLOW_X + AVAIL_GLOW_W)
             return AVAILABLE;
         if (y >= 146 && y < 197)
@@ -766,7 +861,7 @@ final class RoomLoadout {
             if ((u.itemUsed & (1 << k)) == 0) {
                 if (validItem(id))
                     c.img(u.energy < Battle.ITEM_COST[id] || BattleProps.blocked(c.game,actor,id)!=null ? grayIcon(id) : icon(id), x, y);
-                c.text(c.keyBindings.name(k == 0 ? 'z' : k == 1 ? 'x' : 'c'), x, y - 2);
+                if(c.presentation.showKeyHints)c.text(c.keyBindings.name(k == 0 ? 'z' : k == 1 ? 'x' : 'c'), x, y - 2);
             }
         }
         int active = c.game.active;

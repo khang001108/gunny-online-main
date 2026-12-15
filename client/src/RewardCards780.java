@@ -18,7 +18,7 @@ final class RewardCards780 {
  int picks(){return result.online()?n.rewardPicks:offlinePicks;}
  int limit(){return result.online()?DungeonRewards.picks(n.roomKind,n.dungeonStage):c.offlineDungeon.active?DungeonRewards.picks(3,c.offlineDungeon.stage):2;}
  int columns(){return result.smallDeck()?3:6;}
- void reveal(int card){revealing=card;revealAt=System.currentTimeMillis();}
+ void reveal(int card){c.presentation.cue(48);revealing=card;revealAt=System.currentTimeMillis();}
  boolean flipping(){return System.currentTimeMillis()-revealAt<700;}
  boolean open(int card){return result.online()?n.deckRevealed||n.cardNames[card]!=null&&n.cardNames[card].length()>0:offlinePicks>=limit()||taken[card];}
  int left(){return result.smallDeck()?166:13;}
@@ -55,6 +55,38 @@ final class RewardCards780 {
    if(selected==i)c.drawSelectionGlow(x-2,y-2,42,59);
   }
   c.pcCenter(picks()>=limit()?(result.online()?"OK: về phòng chờ":result.smallDeck()?"OK: tiếp tục ải sau":c.offlineDungeon.active?"OK: về phòng chờ":"OK: về sảnh"):n.receivingReward()?"Đang nhận thưởng...":"Chọn thẻ • OK: lật",160,228);
+ }
+ void draw360(){
+  if(!result.online()&&offlinePicks>=limit()&&!offlineDeck){offlineDeck=true;for(int i=0;i<columns()*3;i++)if(!taken[i]){if(c.offlineDungeon.active)rollExpedition(i);else rollPvp(i);}}
+  WideModalArt art=result.art360();c.all();art.img(result.background,0,0,320,180);
+  c.wideLayout.control(0,0,1,1,0,0,320,180);
+  if(result.smallDeck())result.hero360();
+  if(picks()>=limit()){
+   result.resultText360(result.online()?"OK: về phòng chờ":result.smallDeck()?"OK: tiếp tục ải sau":c.offlineDungeon.active?"OK: về phòng chờ":"OK: về sảnh",result.smallDeck()?237:160,9,result.smallDeck()?140:260);
+   c.wideLayout.control(0,225,320,15,result.smallDeck()?165:0,4,result.smallDeck()?150:320,23);
+  }else{
+   result.resultText360(n.receivingReward()?"Đang nhận thưởng...":"BẢNG THẺ • "+picks()+"/"+limit()+" đã chọn",result.smallDeck()?229:160,9,result.smallDeck()?112:260);
+   if(result.online()&&n.clock793)c.pcText(""+result.cardSeconds()+"s",286,7);
+  }
+  int cols=columns();
+  for(int i=0;i<cols*3;i++){
+   int x=(cols==3?177:23)+i%cols*(cols==3?45:48),y=OnlineResult.CARD360_TOP+i/cols*OnlineResult.CARD360_STEP_Y;
+   boolean opened=open(i),flippingCard=i==revealing&&flipping();
+   result.card360(x,y,opened,flippingCard?(int)Math.min(6,(System.currentTimeMillis()-revealAt)/100):-1);
+   if(opened&&!flippingCard){
+    int reward=result.online()?n.cardCoins[i]:amount[i],kind=result.online()?n.cardTypes[i]:type[i];Image icon=null;String caption="";
+    if(kind==PvpCardRules.EXP_CARD){if(expCard==null)expCard=c.combatRoomArt("quest-gifts");if(expCard!=null){c.part(expCard,0,0,22,22,x+5,y+2,false);}caption="EXP";}
+    else if(kind==PvpCardRules.VIP1){icon=c.vip.cardIcon(0);caption="VIP1";}
+    else if(kind>=4&&kind<=7){int grade=kind-4;if(gradeIcons[grade]==null)gradeIcons[grade]=c.combatRoomArt("craft-material-"+(grade+1));icon=gradeIcons[grade];caption="Lv"+(grade+2);}
+    else if(kind<2){if(stone==null)stone=c.stoneShop.icon(0);icon=kind==1?stone:result.gold;if(kind==1)caption="Lv1";}
+    else if(kind==2)icon=c.stoneShop.icon(5);else if(kind==ExpeditionCards.PROTECT)icon=c.stoneShop.icon(6);else icon=c.weapons[8];
+    art.img(icon,x+7,y+2,19,19);if(caption.length()>0)result.resultText360(caption,x+16,y+20,31);
+    result.resultText360("+"+reward,x+16,y+28,31);if(result.online())result.resultText360(n.cardNames[i]==null?"":n.cardNames[i],x+16,y+36,31);
+   }
+   if(selected==i)c.drawSelectionGlow(x-1,y-1,OnlineResult.CARD360_W+2,OnlineResult.CARD360_H+2);
+   c.wideLayout.control(left()+i%cols*51,45+i/cols*59,38,55,x,y,OnlineResult.CARD360_W,OnlineResult.CARD360_H);
+  }
+  // No instruction footer on N8. Header becomes the return control after picks.
  }
  void activate(){
   if(result.online()&&n.receivingReward())return;

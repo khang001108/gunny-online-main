@@ -19,10 +19,10 @@ def verify_pair(folder,stem,version='7.9.23'):
  if not version or props.get('MIDlet-Jar-URL')!=jar.name or props.get('MIDlet-Jar-Size')!=str(jar.stat().st_size) or props.get('MIDlet-Version')!=version or 'MIDlet-Version: '+version not in manifest:raise ValueError('JAD/JAR mismatch: '+stem)
  return jar,jad
 
-def restore_missing(folder):
+def restore_missing(folder, profiles=PROFILES):
  folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
  retire_asha(ROOT, folder)
- for profile,stem in PROFILES.items():
+ for profile,stem in profiles.items():
   if all((folder/(stem+ext)).is_file() for ext in ('.jar','.jad')):continue
   archive=folder/(profile+'.zip')
   if not archive.is_file():continue
@@ -44,9 +44,9 @@ def restore_missing(folder):
      temp=target.with_suffix(target.suffix+'.tmp');temp.write_bytes(data);os.replace(temp,target)
   verify_pair(folder,source_stem,None if source_stem!=stem else '7.9.23')
 
-def package(folder):
- folder=Path(folder);restore_missing(folder)
- for profile,stem in PROFILES.items():
+def package(folder, profiles=PROFILES):
+ folder=Path(folder);restore_missing(folder, profiles)
+ for profile,stem in profiles.items():
   jar,jad=verify_pair(folder,stem);archive=folder/(profile+'.zip');temp=archive.with_suffix('.zip.tmp')
   with zipfile.ZipFile(temp,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
    for p in (jar,jad):
@@ -59,10 +59,10 @@ def package(folder):
   with zipfile.ZipFile(temp) as z:
    if z.testzip():raise ValueError('Bad ZIP: '+str(temp))
   os.replace(temp,archive);print(profile+'.zip: '+str(round(archive.stat().st_size/1048576,2))+' MiB; JAR/JAD retained locally')
- (folder/'SHA256SUMS.txt').write_text(''.join(sha(folder/(p+'.zip'))+'  '+p+'.zip\n' for p in PROFILES),encoding='ascii')
+ (folder/'SHA256SUMS.txt').write_text(''.join(sha(folder/(p+'.zip'))+'  '+p+'.zip\n' for p in profiles),encoding='ascii')
  # Keep old local verification commands and OTA deployment checks working.
- for name,profiles in [('Gunny-7923-SHA256.txt',list(PROFILES))]:
-  (folder/name).write_text(''.join(sha(folder/(PROFILES[p]+ext))+'  '+PROFILES[p]+ext+'\n' for p in profiles for ext in ('.jar','.jad')),encoding='ascii')
+ for name,profile_list in [('Gunny-7923-SHA256.txt',list(profiles))]:
+  (folder/name).write_text(''.join(sha(folder/(PROFILES[p]+ext))+'  '+PROFILES[p]+ext+'\n' for p in profile_list for ext in ('.jar','.jad')),encoding='ascii')
 if __name__=='__main__':
  parser=argparse.ArgumentParser(__doc__);parser.add_argument('--directory',type=Path,default=ROOT/'public/downloads');parser.add_argument('--restore-only',action='store_true');args=parser.parse_args()
  try:restore_missing(args.directory) if args.restore_only else package(args.directory)

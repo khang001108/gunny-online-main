@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.*;
 /** Cooperative browser, a three-seat staging room, and its own map/difficulty picker. */
 final class DungeonScreen {
-    void releaseArt(){closeRewards();tribalWaitingCard=tribalPlayingCard=null;for(int i=0;i<9;i++)largeRewardIcons[i]=null;for(int i=0;i<3;i++){seatPortraits[i]=null;seatKeys[i]=null;}rewardFrame=pickerPanel=rewardCell=portraitFrame=rewardPopupFrame=rewardPopupClose=rewardPopupCell=null;for(int i=0;i<9;i++)rewardIcons[i]=null;for(int i=0;i<2;i++)pickerCards[i]=portraitCards[i]=null;previewCover=rewardWing=null;previewStage=-1;banner=background=smallCover=seatCard=emptyCard=localPortrait=allyPortrait=closedCard=null;portraitKey="";for(int i=0;i<stageCovers.length;i++)stageCovers[i]=null;}
+    void releaseArt(){release360();closeRewards();tribalWaitingCard=tribalPlayingCard=null;for(int i=0;i<9;i++)largeRewardIcons[i]=null;for(int i=0;i<3;i++){seatPortraits[i]=null;seatKeys[i]=null;}rewardFrame=pickerPanel=rewardCell=portraitFrame=rewardPopupFrame=rewardPopupClose=rewardPopupCell=null;for(int i=0;i<9;i++)rewardIcons[i]=null;for(int i=0;i<2;i++)pickerCards[i]=portraitCards[i]=null;previewCover=rewardWing=null;previewStage=-1;banner=background=smallCover=seatCard=emptyCard=localPortrait=allyPortrait=closedCard=null;portraitKey="";for(int i=0;i<stageCovers.length;i++)stageCovers[i]=null;}
 
  static final int CONFIRM_SOLO = 6, CONFIRM_LEAVE_CAMPAIGN = 35;
  static final String TITLE = "Ải Viễn Chinh";
@@ -39,6 +39,7 @@ final class DungeonScreen {
  // List texture spans Y=49..167 (118px): 3 rows of 28px with balanced margins.
  // 6 cards/page = 2 columns x 3 rows, Y=55,94,133; top/bottom=6px.
  private static final int PAGE_SIZE=6, FIRST_ROW=55, ROW_STEP=39, CARD_WIDTH=144, CARD_HEIGHT=28;
+ int pageSize(){return c.wideLayout==null?PAGE_SIZE:4;}
  private static final int TEAM=0, NEW_ROOM=1, PREV=34, NEXT=35;
  private static final int CODE=36, JOIN=37, REFRESH=38, SEARCH_Y=35;
  private static final int[] MENU={PREV,NEXT,TEAM,NEW_ROOM,CODE,JOIN,REFRESH};
@@ -51,11 +52,11 @@ final class DungeonScreen {
  String roomCode="";
 
  private int lastListPage(){
-  return Math.max(0,(n.rooms.roomCount()-1)/PAGE_SIZE);
+  return Math.max(0,(n.rooms.roomCount()-1)/pageSize());
  }
  private int cardsOnPage(){
   page=Math.min(page,lastListPage());
-  return Math.max(0,Math.min(PAGE_SIZE,n.rooms.roomCount()-page*PAGE_SIZE));
+  return Math.max(0,Math.min(pageSize(),n.rooms.roomCount()-page*pageSize()));
  }
  private int roomX(int slot){return 13+slot%2*150;}
  private int roomY(int slot){return FIRST_ROW+slot/2*ROW_STEP;}
@@ -64,6 +65,7 @@ final class DungeonScreen {
   load();
   c.all();
   if(background==null)background=c.combatRoomArt("dungeon-room-browser");
+  if(c.wideLayout==null){
   c.img(background,0,0);
   // Free 14 px under the fixed header for the moved search toolbar.
   // Move only the gray list texture, not the decorative outer frame.
@@ -72,6 +74,7 @@ final class DungeonScreen {
   c.part(background,7,153,306,14,7,35,false); // dark strip behind toolbar
   c.part(background,7,35,306,118,7,49,false); // gray room rows down 14px
   c.part(background,8,23,42,15,8,23,false); // preserve "Danh sach phong" tab
+  }
   if(waitingCard==null){
    waitingCard=c.combatRoomArt("dungeon-room-available");
    playingCard=c.combatRoomArt("dungeon-room-playing");
@@ -97,8 +100,9 @@ final class DungeonScreen {
    refreshArt=NativeUi.fit(Image.createImage(source,270*c.s,15*c.s,42*c.s,13*c.s,0),SEARCH_W[2]*c.s,14*c.s,2*c.s);
    onlineArt=NativeUi.fit(c.combatRoomArt("roomlist-filter"),107*c.s,14*c.s,3*c.s);
   }
+  if(c.wideLayout!=null){drawList360();return;}
   int count=cardsOnPage();
-  for(int slot=0;slot<count;slot++)drawRoomCard(page*PAGE_SIZE+slot,roomX(slot),roomY(slot));
+  for(int slot=0;slot<count;slot++)drawRoomCard(page*pageSize()+slot,roomX(slot),roomY(slot));
   if(!n.rooms.local()&&n.dungeonListLoading&&count==0)c.pcCenter("Đang tải phòng viễn chinh...",160,106);
   else if(count==0)c.pcCenter("Chưa có phòng • Tạo phòng để bắt đầu",160,106);
   drawSearch();
@@ -111,6 +115,29 @@ final class DungeonScreen {
   n.rooms.drawToolTip(focus);
  }
 
+ private final Image[] widePageArt=new Image[4];
+ private void drawList360(){
+  boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+  try{
+   n.rooms.browserBase360(background,true);
+   drawSearch();
+   for(int i=0;i<SEARCH_X.length;i++)n.rooms.browserControl360(SEARCH_X[i],SEARCH_Y,SEARCH_W[i],15,SEARCH_X[i],SEARCH_Y,SEARCH_W[i],15);
+   int count=cardsOnPage();n.rooms.browserPage360(page,n.rooms.roomCount(),pageSize(),124);
+   for(int slot=0;slot<count;slot++){
+    int x=roomX(slot),y=61+slot/2*30;drawRoomCard(page*pageSize()+slot,x,y);
+    n.rooms.browserControl360(roomX(slot),roomY(slot),CARD_WIDTH,CARD_HEIGHT,x,y,CARD_WIDTH,CARD_HEIGHT);
+   }
+   if(count==0)c.pcCenter(!n.rooms.local()&&n.dungeonListLoading?"Đang tải phòng viễn chinh...":"Chưa có phòng • Tạo phòng để bắt đầu",160,83);
+   for(int i=0;i<menuArt.length;i++){
+    int y=i<2?129:121,x=i==0?8:i==1?81:MENU_X[i],w=i<2?40:MENU_W[i];
+    if(widePageArt[i]==null)widePageArt[i]=NativeUi.fit(menuArt[i],w*c.s,(i<2?12:26)*c.s,2*c.s);
+    c.img(widePageArt[i],x,y);
+    if(focus==MENU[i])c.drawSelectionGlow(x,y,w,i<2?12:26);
+    n.rooms.browserControl360(MENU_X[i],i<2?177:167,MENU_W[i],i<2?12:26,x,y,w,i<2?12:26);
+   }
+   n.rooms.browserToolbar360(focus);
+  }finally{c.wideLayout.direct=old;}
+ }
  private void drawSearch(){
   c.img(codeArt,SEARCH_X[0],SEARCH_Y);
   c.pcText(roomCode.length()==0?"Nhập số phòng":roomCode,SEARCH_X[0]+13,SEARCH_Y+2);
@@ -158,7 +185,7 @@ final class DungeonScreen {
   int x=listFocusX(focus),y=listFocusY(focus);
   int actions=count+MENU.length;
   for(int i=0;i<actions+OnlineRooms.TOOL_IDS.length;i++){
-   int id=i<count?page*PAGE_SIZE+i+2:i<actions?MENU[i-count]:OnlineRooms.TOOL_IDS[i-actions];
+   int id=i<count?page*pageSize()+i+2:i<actions?MENU[i-count]:OnlineRooms.TOOL_IDS[i-actions];
    int dx=listFocusX(id)-x,dy=listFocusY(id)-y;
    int along=dir==1?-dx:dir==2?dx:dir==4?-dy:dy;
    int across=dir==1||dir==2?Math.abs(dy):Math.abs(dx);
@@ -170,13 +197,13 @@ final class DungeonScreen {
   if(id>=41)return n.rooms.focusX(id);
   if(id>=CODE&&id<=REFRESH)return SEARCH_X[id-CODE]+SEARCH_W[id-CODE]/2;
   for(int i=0;i<menuArt.length;i++)if(id==MENU[i])return MENU_X[i]+MENU_W[i]/2;
-  return roomX((id-2)%PAGE_SIZE)+CARD_WIDTH/2;
+  return roomX((id-2)%pageSize())+CARD_WIDTH/2;
  }
  private int listFocusY(int id){
   if(id>=41)return n.rooms.focusY(id);
   if(id>=CODE&&id<=REFRESH)return SEARCH_Y+7;
   for(int i=0;i<menuArt.length;i++)if(id==MENU[i])return i<2?183:180;
-  return roomY((id-2)%PAGE_SIZE)+CARD_HEIGHT/2;
+  return roomY((id-2)%pageSize())+CARD_HEIGHT/2;
  }
  private void refresh(){
   if(n.rooms.local()){c.offlineLobby.refresh();return;}
@@ -201,6 +228,7 @@ final class DungeonScreen {
  }
 
  void activateList(){
+  if(c.wideLayout!=null&&(focus==PREV||focus==NEXT)){page=Battle.clamp(page+(focus==PREV?-1:1),0,lastListPage());return;}
   if(n.rooms.local()){c.offlineLobby.activateDungeon(focus);return;}
   if(focus>=41){n.rooms.activateTool(focus);return;}
   if(focus==CODE){n.rooms.code();return;}
@@ -238,7 +266,7 @@ final class DungeonScreen {
   for(int slot=0;slot<count;slot++){
    int left=roomX(slot),top=roomY(slot);
    if(x>=left&&x<left+CARD_WIDTH&&y>=top&&y<top+CARD_HEIGHT){
-    focus=page*PAGE_SIZE+slot+2;activateList();return;
+    focus=page*pageSize()+slot+2;activateList();return;
    }
   }
   if(n.rooms.pressToolbar(x,y))return;
@@ -271,6 +299,7 @@ final class DungeonScreen {
  }
 
  void drawRoom(boolean online) {
+  if(c.wideLayout!=null){drawRoom360(online);return;}
   c.loadRoomArt();
   c.loadout.load();
   c.all();
@@ -294,6 +323,109 @@ final class DungeonScreen {
 
  }
 
+ // 640x360: three upright player cards above one full-width reward tray.
+ static final int WIDE_W=64,WIDE_H=67;
+ static final int WIDE_LEFT=6,WIDE_TOP=24,WIDE_COL_STEP=69;
+ static final int WIDE_REWARD_X=126,WIDE_REWARD_W=82,WIDE_REWARD_Y=97,WIDE_REWARD_H=32;
+ static int wideX(int seat){return seat==3?WIDE_REWARD_X:WIDE_LEFT+seat*WIDE_COL_STEP;}
+ static int wideY(int seat){return seat==3?WIDE_REWARD_Y:WIDE_TOP;}
+ static int wideW(int seat){return seat==3?WIDE_REWARD_W:WIDE_W;}
+ static int wideH(int seat){return seat==3?WIDE_REWARD_H:WIDE_H;}
+ static int rewardCenter360(int index,int count){return WIDE_REWARD_X+WIDE_REWARD_W*(2*index+1)/(2*count);}
+ boolean room360(){return c.wideLayout!=null && (c.mode==19&&!c.onlineAccount()&&!c.offlineDungeon.active&&!c.offlineDungeon.searching || c.mode==16&&n.logged&&n.roomId>0&&n.roomKind==3&&n.phase==0&&!n.inBattle);}
+ boolean room360Input(){return room360()&&!rewardsOpen&&!(c.mode==19?c.offlineDungeon.picker:picker);}
+ static boolean wideControlAt(int x,int y){
+  if(x<0||x>=320||y<0||y>=180)return false;
+  if(x<214&&y>=ClassicRoom360.DOCK_Y)return true;
+  if(x>=220&&x<316&&y>=77&&y<123)return true;
+  if(y>=134&&y<178&&((x>=220&&x<266)||(x>=272&&x<318)))return true;
+  for(int i=0;i<4;i++)if(x>=wideX(i)&&x<wideX(i)+wideW(i)&&y>=wideY(i)&&y<wideY(i)+wideH(i))return true;
+  return false;
+ }
+ final Image[] wideCards=new Image[3],widePortraits=new Image[3],wideLevels=new Image[3],wideWeapons=new Image[WeaponCatalog.COUNT];
+ final Image[] tinyRewardIcons=new Image[9];
+ final String[] wideKeys=new String[3];final int[] wideLevelIds=new int[3];
+ Image wideHost,wideReady,wideReward,wideMap,wideRewardPopup,wideRewardCell,wideRewardClose;
+ int wideMapStage=-1,wideRewardCellW;
+ void release360(){
+  for(int i=0;i<3;i++){wideCards[i]=widePortraits[i]=wideLevels[i]=null;wideKeys[i]=null;}
+  for(int i=0;i<wideWeapons.length;i++)wideWeapons[i]=null;
+  wideHost=wideReady=wideReward=wideMap=wideRewardPopup=wideRewardCell=wideRewardClose=null;wideMapStage=-1;wideRewardCellW=0;for(int i=0;i<tinyRewardIcons.length;i++)tinyRewardIcons[i]=null;
+ }
+ Image fit360(Image im,int w,int h,int edge){return im==null?null:NativeUi.fit(im,w*c.s,h*c.s,edge*c.s);}
+ void small360(String text,int x,int y,int width){n.waiting.teamText(text,x,y,width);}
+ void drawRoom360(boolean online){
+  c.loadRoomArt();c.loadout.load();c.all();ClassicRoom360 w=c.loadout.classicWide();boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+  try{
+   w.background();
+   // Lower both currency rows a little so they do not sit on the brown header.
+   c.wallet(8,ClassicRoom360.LEFT_OFFSET+9);
+   for(int i=0;i<3;i++){
+    drawSeat360(i,online);int x=wideX(i),y=wideY(i),h=wideH(i);
+    if(c.roomSelection==60+i*2)c.drawSelectionGlow(x,y,WIDE_W,h);
+    c.wideLayout.control(18+i%2*102,28+i/2*83,82,80,x,y,WIDE_W,h);
+   }
+   int x=wideX(3),y=wideY(3),stage=online?n.dungeonStage:c.offlineDungeon.stage,diff=online?n.dungeonDifficulty:c.offlineDungeon.difficulty;
+   if(wideReward==null)wideReward=fit360(c.combatRoomArt("item752-tooltip"),WIDE_REWARD_W,WIDE_REWARD_H,4);
+   c.img(wideReward,x,y);
+   int count=DungeonRewardPreview.count(stage,diff),shown=Math.min(3,count);
+   small360("Thưởng ải",101,y+11,44);
+   for(int i=0;i<shown;i++){
+    int cx=x+WIDE_REWARD_W*(2*i+1)/(2*shown);
+    int item=DungeonRewardPreview.item(stage,diff,i),cy=y+5,size=14;
+    if(rewardIcons[item]==null)rewardIcons[item]=fit360(rewardSource(item),size,size,0);
+    c.img(rewardIcons[item],cx-size/2,cy);
+    small360(DungeonRewardPreview.percent(stage,diff,item),cx,cy+size,Math.min(28,WIDE_REWARD_W/shown-4));
+   }
+   if(c.roomSelection==DungeonRewardPreview.FOCUS)c.drawSelectionGlow(x,y,WIDE_REWARD_W,WIDE_REWARD_H);
+   c.wideLayout.control(120,111,82,80,x,y,WIDE_REWARD_W,WIDE_REWARD_H);
+   w.draw(online,true);
+  }finally{c.wideLayout.direct=old;}
+ }
+ void drawSeat360(int seat,boolean online){
+  int actor=online?seat*2:c.offlineDungeon.roomActor(seat),bot=online?-1:c.offlineDungeon.allyAt(actor),x=wideX(seat),y=wideY(seat);
+  boolean occupied=online?n.present[actor]:actor==0||bot>=0,closed=((online?n.closedSlots:c.offlineDungeon.closedSlots)&(1<<actor))!=0;
+  int state=occupied?0:closed?2:1;
+  if(wideCards[state]==null)wideCards[state]=fit360(state==0?c.loadout.card:state==1?c.loadout.waiting:c.loadout.closed,WIDE_W,WIDE_H,4);
+  c.img(wideCards[state],x,y);if(!occupied)return;
+  boolean player=!online&&actor==0,host=online?actor==n.hostActor:c.offlineDungeon.localGuest?seat==0:player;
+  String name=online?n.names[actor]:player?c.playerName:PhoneCanvas.BOT_NAMES[bot];
+  int xp=online?n.actorExperience[actor]:player?c.experience:Progression.matchedBotExperience(bot,c.experience);
+  String key=online?n.standingKeys[actor]:player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook:"bot:"+bot;
+  if(player)for(int i=0;i<c.look.length;i++)key+=":"+c.look[i];
+  small360(name,x+WIDE_W/2,y+3,WIDE_W-8);
+  c.clip(x+2,y+13,WIDE_W-4,41);
+  try{
+   if(key!=null&&(widePortraits[seat]==null||!key.equals(wideKeys[seat]))){
+    widePortraits[seat]=online?n.buildStanding(actor,27,36):player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,27,36):c.botStandingPreview(bot,27,36);wideKeys[seat]=key;
+   }
+   if(online||player)c.vip.roomBack(online?n.actorVip[actor]:c.vip.exp(),online?n.actorWing[actor]:c.vip.wing(),x+WIDE_W/2,y+50);
+   c.img(widePortraits[seat],x+(WIDE_W-27)/2,y+16);
+  }catch(java.io.IOException ignored){}finally{c.all();}
+  n.chat.roomSpeech.head(actor,x+WIDE_W/2,y+19);
+  int lv=Progression.level(xp);if(wideLevels[seat]==null||wideLevelIds[seat]!=lv){wideLevels[seat]=fit360(c.levelIcon(xp),13,13,0);wideLevelIds[seat]=lv;}
+  c.img(wideLevels[seat],x+WIDE_W-16,y+14);
+  int weapon=online?n.weapon[actor]:player?c.equipped:c.botWeapon(bot);
+  if((online?(n.wornMasks[actor]&1)!=0:!player||(c.wornMask&1)!=0)&&PhoneCanvas.enabledWeapon(weapon)&&c.weapons[weapon]!=null){if(wideWeapons[weapon]==null)wideWeapons[weapon]=fit360(c.weapons[weapon],17,17,0);c.img(wideWeapons[weapon],x+4,y+35);}
+  if(online&&n.rewardWaitingMask!=0)small360((n.rewardWaitingMask&(1<<actor))!=0?"Nhận thưởng":"Đã xong",x+WIDE_W/2,y+56,WIDE_W-8);
+  else if(host){if(wideHost==null)wideHost=fit360(c.roomHost,30,8,0);c.img(wideHost,x+4,y+56);}
+  else if(online?(n.readyMask&(1<<actor))!=0:!player||c.offlineDungeon.guestReady){if(wideReady==null)wideReady=fit360(c.roomReady,26,20,0);c.img(wideReady,x+(WIDE_W-26)/2,y+30);}
+ }
+ void drawMap360(boolean online){
+  int stage=online?n.dungeonStage:c.offlineDungeon.stage,diff=online?n.dungeonDifficulty:c.offlineDungeon.difficulty,family=stage>=3?1:0;
+  ClassicRoom360 w=c.loadout.classicWide();final int fx=220,fy=77,fw=96,fh=46;
+  w.frame(fx,fy,fw,fh,0x67472c);
+  load();Image source=family==1?c.tribalArt.smallCover():banner;
+  if(wideMap==null||wideMapStage!=family){wideMap=fit360(source,fw-4,fh-4,0);wideMapStage=family;}
+  c.clip(fx+2,fy+2,fw-4,fh-4);c.img(wideMap,fx+2,fy+2);
+  // Restore the original E6 settings corner, rather than covering the whole map with a footer.
+  Image corner=c.loadout.randomMap;
+  if(corner!=null){for(int row=0;row<17;row++){int width=row+1;c.part(corner,93-width,24+row,width,1,fx+fw-2-width,fy+fh-19+row,false);}}
+  small360("Độ khó: "+difficultyName(diff),fx+43,fy+5,82);
+  small360("Cấp: "+(family==1?"30+":"15+"),fx+23,fy+17,41);
+  small360("Ải: "+(family==1?DungeonRewards.tribalNumber(stage)+"/3":Math.max(1,stage)+"/2"),fx+23,fy+29,41);
+  c.all();
+ }
  final Image[] seatPortraits=new Image[3];final String[] seatKeys=new String[3];Image rewardFrame;
  Image previewCover;int previewStage=-1;
  Image rewardWing;
@@ -310,10 +442,11 @@ final class DungeonScreen {
   for(int i=0;i<count;i++){int item=DungeonRewardPreview.item(stage,diff,i);if(rewardIcons[item]==null)rewardIcons[item]=NativeUi.fit(rewardSource(item),14*c.s,14*c.s,0);rewardItem(i,rewardIcons[item],DungeonRewardPreview.percent(stage,diff,item));}
  }
  void closeRewards(){rewardsOpen=rewardInfo=false;rewardFocus=0;}
- void openRewards(boolean online){rewardStage=online?n.dungeonStage:c.offlineDungeon.stage;rewardDifficulty=online?n.dungeonDifficulty:c.offlineDungeon.difficulty;rewardFocus=0;rewardInfo=false;rewardsOpen=true;c.roomSelection=DungeonRewardPreview.FOCUS;}
+ void openRewards(boolean online){if(c.wideLayout!=null)c.loadout.resetFocus();rewardStage=online?n.dungeonStage:c.offlineDungeon.stage;rewardDifficulty=online?n.dungeonDifficulty:c.offlineDungeon.difficulty;rewardFocus=0;rewardInfo=false;rewardsOpen=true;c.roomSelection=DungeonRewardPreview.FOCUS;}
  int rewardCount(){return DungeonRewardPreview.count(rewardStage,rewardDifficulty);}
  Image largeRewardIcon(int item){if(largeRewardIcons[item]==null){Image src=rewardSource(item);int w=src.getWidth(),h=src.getHeight(),limit=40*c.s;largeRewardIcons[item]=NativeUi.fit(src,Math.max(1,w*limit/Math.max(w,h)),Math.max(1,h*limit/Math.max(w,h)),0);}return largeRewardIcons[item];}
  void drawRewardPopup(){
+  if(c.wideLayout!=null){drawRewardPopup360();return;}
   c.all();
   if(rewardPopupFrame==null){rewardPopupFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),DungeonRewardPreview.PANEL_W,DungeonRewardPreview.PANEL_H,c.s);rewardPopupClose=c.combatRoomArt("bag715-close");}
   c.img(rewardPopupFrame,DungeonRewardPreview.PANEL_X,DungeonRewardPreview.PANEL_Y);
@@ -335,6 +468,30 @@ final class DungeonScreen {
    else c.tooltip.goods(c.gifts.name(DungeonGiftRules.type(DungeonGiftRules.level(rewardDifficulty))),"Quà",c.gifts.dungeonDescription(DungeonGiftRules.level(rewardDifficulty)),anchor);
   }
   c.all();c.img(rewardPopupClose,DungeonRewardPreview.CLOSE_X,DungeonRewardPreview.CLOSE_Y);
+ }
+ void drawRewardPopup360(){
+  boolean old=c.wideLayout.direct;c.wideLayout.direct=true;c.all();
+  try{
+   if(wideRewardPopup==null){wideRewardPopup=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),300,166,c.s);wideRewardClose=fit360(c.combatRoomArt("bag715-close"),19,19,2);}
+   c.img(wideRewardPopup,10,7);small360(c.onlineAccount()?"Quà mặc định (Admin có thể đổi)":"Quà thưởng",160,16,240);c.img(wideRewardClose,285,11);
+   c.wideLayout.control(DungeonRewardPreview.CLOSE_X,DungeonRewardPreview.CLOSE_Y,21,19,285,11,19,19);
+   int count=rewardCount(),cols=DungeonRewardPreview.columns(count),w=280/cols-4;
+   if(wideRewardCell==null||wideRewardCellW!=w){wideRewardCellW=w;wideRewardCell=fit360(c.combatRoomArt("bag715-cell"),w,60,4);}
+   for(int i=0;i<count;i++){
+    int item=DungeonRewardPreview.item(rewardStage,rewardDifficulty,i),x=20+i%cols*(280/cols),y=36+i/cols*64;
+    c.img(wideRewardCell,x,y);Image im=largeRewardIcon(item);c.img(im,x+(w-im.getWidth()/c.s)/2,y+3+(40-im.getHeight()/c.s)/2);
+    c.pcCenter(DungeonRewardPreview.percent(rewardStage,rewardDifficulty,item),x+w/2,y+45);
+    if(i==rewardFocus)c.drawItemSelection(x,y,w,60,rewardInfo);
+    c.wideLayout.control(DungeonRewardPreview.x(count,i),DungeonRewardPreview.y(count,i),DungeonRewardPreview.width(count),72,x,y,w,60);
+   }
+   if(rewardInfo){int item=DungeonRewardPreview.item(rewardStage,rewardDifficulty,rewardFocus);int[] anchor={20+rewardFocus%cols*(280/cols),36+rewardFocus/cols*64,w,60};
+    if(item<5)c.stoneShop.drawInfo(item,anchor);
+    else if(item==DungeonRewardPreview.WEAPON)c.tooltip.goods("VIP Thương Cổ","Vũ khí","Hoàn thành nhiệm vụ Tà Thần Siêu khó để nhận một lần.",anchor);
+    else if(item==DungeonRewardPreview.WING)c.stoneShop.drawInfo(5,anchor);else if(item==DungeonRewardPreview.PROTECT)c.stoneShop.drawInfo(6,anchor);
+    else c.tooltip.goods(c.gifts.name(DungeonGiftRules.type(DungeonGiftRules.level(rewardDifficulty))),"Quà",c.gifts.dungeonDescription(DungeonGiftRules.level(rewardDifficulty)),anchor);
+   }
+   c.all();c.img(wideRewardClose,285,11);
+  }finally{c.wideLayout.direct=old;}
  }
  void keyRewards(int key,int dir,boolean ok){if(key==-7){if(rewardInfo)rewardInfo=false;else closeRewards();return;}if(key==-6||ok){rewardInfo=!rewardInfo;return;}if(dir!=0){rewardInfo=false;rewardFocus=DungeonRewardPreview.move(rewardFocus,rewardCount(),dir);}}
  void pointerRewards(int x,int y){if(DungeonRewardPreview.closeHit(x,y)){closeRewards();return;}int hit=DungeonRewardPreview.hit(rewardCount(),x,y);if(hit>=0){if(hit==rewardFocus)rewardInfo=!rewardInfo;else{rewardFocus=hit;rewardInfo=false;}}}
@@ -443,6 +600,7 @@ final class DungeonScreen {
   beginPicker(online);
  }
  void beginPicker(boolean online){
+  if(c.wideLayout!=null)c.loadout.resetFocus();
   if(!online&&c.offlineDungeon.localGuest){c.message("Chỉ chủ phòng được chọn ải");return;}
   draftDungeon=(online?n.dungeonStage:c.offlineDungeon.stage)>=3?1:0;
   draftDifficulty = online ? n.dungeonDifficulty : c.offlineDungeon.difficulty;
@@ -451,6 +609,7 @@ final class DungeonScreen {
  }
 
  private void setPicker(boolean online, boolean value) {
+  if(!value&&c.wideLayout!=null){c.maps.map360Art=null;c.maps.map360Frame=c.maps.map360Paper=null;}
   if (online) picker = value;
   else c.offlineDungeon.picker = value;
  }
@@ -608,7 +767,7 @@ final class DungeonScreen {
   for (int i=0; i<room.allies.length; i++) {
    int seat=2+i*2;
    if (room.allies[i]<0 && (room.closedSlots & (1<<seat))==0) {
-    room.allies[i]=bot;
+    room.allies[i]=bot;c.presentation.cue(158);
     c.message(PhoneCanvas.BOT_NAMES[bot] + " đã tham gia phòng");
     return;
    }
@@ -631,7 +790,7 @@ final class DungeonScreen {
  void pointerRoom(boolean online, int x, int y) {
   if(rewardsOpen){pointerRewards(x,y);return;}
   if (online ? picker : c.offlineDungeon.picker) {
-   if(x>=14&&x<194&&y>=29&&y<205){draftDungeon=x<106?0:1;if(levelAllowed(draftDungeon))pickerStep=1;}else if(c.maps.hitDifficulty(x,y)>=0){draftDifficulty=c.maps.hitDifficulty(x,y);pickerStep=2;}else if(c.maps.hitConfirm(x,y)){if(pickerStep==0&&!levelAllowed(draftDungeon))return;if(pickerStep<2)pickerStep++;else confirmPicker(online);}else if(x>=295&&y<30)setPicker(online,false);
+   if(x>=14&&x<194&&y>=29&&y<205){draftDungeon=x<106?0:1;if(levelAllowed(draftDungeon))pickerStep=1;}else if(c.maps.hitDifficulty(x,y)>=0){draftDifficulty=c.maps.hitDifficulty(x,y);pickerStep=2;}else if(c.maps.hitConfirm(x,y)){if(pickerStep==0&&!levelAllowed(draftDungeon))return;if(c.wideLayout!=null)confirmPicker(online);else if(pickerStep<2)pickerStep++;else confirmPicker(online);}else if(x>=295&&y<30)setPicker(online,false);
 
    return;
   }

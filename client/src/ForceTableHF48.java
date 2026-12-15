@@ -25,6 +25,16 @@ final class ForceTableHF48 {
  };
  static final String[] DIST={"1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"};
  static void draw(PhoneCanvas c,int page){
+  if(c.wideLayout!=null){boolean old=c.wideLayout.direct;c.wideLayout.direct=true;try{
+   c.all();c.rect(4,3,312,174,0x49321d);c.rect(6,5,308,170,0xb38a49);c.rect(8,7,304,166,0x624524);
+   c.rect(9,8,302,16,0x342416);c.pcCenter("BẢNG CỰ LY - HF48",160,10);c.pcCenter(page==0?"1/2":"2/2",25,10);c.pcCenter("X",299,10);
+   c.pcCenter("1 CL = 32 px • 10 CL = 1 màn hình",160,25);c.rect(10,38,300,11,0x8c602b);
+   for(int col=0;col<10;col++)c.pcCenter(HEAD[col],25+30*col,38);
+   for(int row=0;row<10;row++){int y=49+11*row,i=page*10+row;c.rect(10,y,300,11,(row&1)==0?0x70502f:0x5b4027);c.pcCenter(DIST[i],25,y);for(int col=0;col<9;col++)c.pcCenter(VALUES[i][col],55+30*col,y);}
+   for(int col=0;col<=10;col++)c.line(10+30*col,38,10+30*col,159,0xa78347);
+   c.rect(12,160,98,13,page==0?0xa47d38:0x81592e);c.rect(113,160,94,13,0x81592e);c.rect(210,160,98,13,page==1?0xa47d38:0x81592e);
+   c.pcCenter("< 1-10",61,161);c.pcCenter("Về",160,161);c.pcCenter("11-20 >",259,161);
+  }finally{c.wideLayout.direct=old;}return;}
   c.all();
   c.rect(4,4,312,232,0x49321d);c.rect(6,6,308,228,0xb38a49);c.rect(8,8,304,224,0x624524);
   c.rect(9,9,302,20,0x342416);c.pcCenter(c.onlineBattle()?"BẢNG CỰ LY • ONLINE VẪN CHẠY":"BẢNG CỰ LY - HF48",160,14);c.pcCenter(page==0?"1/2":"2/2",25,14);c.pcCenter("X",299,14);

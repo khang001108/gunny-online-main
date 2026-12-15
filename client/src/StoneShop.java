@@ -38,10 +38,13 @@ final class StoneShop {
   for(int cell=0;cell<6&&first+cell<NAMES.length;cell++){
    int type=ORDER[first+cell];int[] box=c.shop.box(cell);int x=box[0],y=box[1];
    c.img(c.shop.card,x,y);c.img(icon(type),x+3,y+8);
-   if(type==5||type==16||type==17){c.pcText(c.pcShort(type==17?"Dung luyện":"Cường hóa",box[2]-29),x+28,y+1);c.pcText((type==16?15:25)+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
+   if(c.wideLayout!=null){
+    String title=type==5||type==16||type==17?(type==17?"DL ":"CH ")+(type==16?15:25)+"%":type>=7&&type<11?AngelRules.SHORT_NAMES[type-7]:NAMES[type];
+    c.pcText(c.pcShort(title,box[2]-29),x+28,y+5);
+   }else if(type==5||type==16||type==17){c.pcText(c.pcShort(type==17?"Dung luyện":"Cường hóa",box[2]-29),x+28,y+1);c.pcText((type==16?15:25)+"%",x+28,y+13);}else if(type>=7&&type<11){c.pcText("Thiên sứ",x+28,y+1);c.pcText(AngelRules.SHORT_NAMES[type-7],x+28,y+13);}else c.pcText(c.pcShort(NAMES[type],box[2]-29),x+28,y+5);c.img(c.shop.money,x+29,y+26);
    c.pcText(""+price(type),x+43,y+26);
    if(c.shop.pickedProps[type]>0)c.pcText("("+c.shop.pickedProps[type]+")",x+3,y+26);
-   if(focus==first+cell&&c.shop.focus<6)c.drawItemSelection(x,y,box[2],box[3],false);
+   if(focus==first+cell&&c.shop.focus<6)c.shop.drawShopFocus(cell,box,false);
   }
   c.img(c.shop.previous,151,213);c.img(c.shop.next,284,213);
   c.pcCenter("Có "+stock(selectedType())+" • "+(focus/6+1)+"/"+((NAMES.length+5)/6),229,214);

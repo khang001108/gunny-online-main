@@ -2,6 +2,7 @@ import javax.microedition.lcdui.Image;
 
 final class BagScreen {
     void releaseArt() {
+        releaseWide();
         frame = cell = slot = equipOn = equipOff = fashionOn = fashionOff = pagePrevious = pageNext = input = close = preview = propsOn = propsOff = stoneIcon = statsPanel = female = male = moving = null;
         previewKey = "";
         for (int i = 0; i < icons.length; i++)
@@ -208,22 +209,25 @@ final class BagScreen {
     }
 
     void characterFor(int mask, boolean custom, int skin, int[] parts, int weapon) {
-        if (c.wideLayout != null) c.wideLayout.groupOffset = -24;
+        if (c.wideLayout != null) c.wideLayout.groupOffset = c.mode==6 ? -17 : -24;
         load();
-        String key = c.gender + ":" + mask + ":" + skin + ":" + custom;
+        boolean compactBag = c.mode == 8 && c.wideLayout == null;
+        String key = (compactBag ? "legacybag-v34:" : "") + c.gender + ":" + mask + ":" + skin + ":" + custom;
         for (int k = 0; k < 6; k++)
             key += ":" + parts[k];
         if (!key.equals(previewKey)) {
             previewKey = key;
             try {
-                preview = c.equipmentPreview(c.gender, skin, custom, parts, mask, 64, 80);
+                preview = c.equipmentPreview(c.gender, skin, custom, parts, mask, compactBag ? 60 : 64, compactBag ? 75 : 80);
             } catch (Exception ignored) {
                 preview = null;
             }
         }
         // Phòng thử cho phép tháo cánh (-1) mà không thay đổi cánh trang bị thật.
-        c.vip.back(c.vip.exp(), c.mode == 6 ? c.shop.previewWing() : c.vip.wing(), 76, 138, 0, false);
-        c.img(preview, 44, 58);
+        if(compactBag)c.clip(42,57,71,86);
+        c.vip.back(c.vip.exp(), c.mode == 6 ? c.shop.previewWing() : c.vip.wing(), 76, compactBag ? 143 : 138, 0, false);
+        c.img(preview, compactBag ? 46 : 44, compactBag ? 68 : c.wideLayout!=null&&c.mode==6?62:58);
+        if(compactBag)c.all();
         if(c.wideLayout!=null&&c.mode==8)c.wideLayout.groupOffset=-14;
         for (int i = 0; i < 7; i++) {
             int[] b = box(31 + i);
@@ -252,6 +256,7 @@ final class BagScreen {
     }
 
     void draw() {
+        if(wideBag()){draw360();return;}
         c.economy.supplies.refresh();
         list();
         load();
@@ -261,10 +266,11 @@ final class BagScreen {
         HeaderArt.left(c, HeaderArt.BAG, 14, c.wideLayout != null ? 10 : 21);
 
         c.img(close, 289, 12);
-        c.pcCenter(c.pcShort(c.playerName, c.wideLayout!=null?72:110), 77, 46);
         character();
+        // Draw the name after animated VIP art so it stays readable.
+        c.pcCenter(c.pcShort(c.playerName, 70), 77, 42);
         c.img(input, 153, 43);
-        c.pcText(c.pcShort(heldSource >= 0 ? "OK: đặt • 0: mặc • R: huỷ"
+        c.pcText(c.pcShort(heldSource >= 0 ? (c.presentation.showKeyHints?"OK: đặt • 0: mặc • R: huỷ":"Chọn ô để đặt")
                 : focus < PAGE && page * PAGE + focus < count ? entryName(page * PAGE + focus)
                         : tab == 0 ? "Vật phẩm" : filter == 0 ? "Toàn bộ" : PhoneCanvas.BAG_TABS[filter],
                 127), 159, 48);
@@ -308,8 +314,11 @@ final class BagScreen {
 
         drawStats();
         drawTabs();
-        c.img(female, 17, 203); // cao thấp thanh chọn giới tính
-        c.img(male, 43, 203);
+        int[] fb = box(39), mb = box(40);
+        if(legacyFemale==null)legacyFemale=NativeUi.fit(female,19*c.s,14*c.s,2*c.s);
+        if(legacyMale==null)legacyMale=NativeUi.fit(male,19*c.s,14*c.s,2*c.s);
+        c.img(legacyFemale, fb[0], fb[1]);
+        c.img(legacyMale, mb[0], mb[1]);
         c.img(pagePrevious, 155, 203);
         c.pcCenter((page + 1) + "/" + (lastPage() + 1), 222, 205);
         c.img(pageNext, 269, 203);
@@ -323,46 +332,221 @@ final class BagScreen {
         }
         if (info)
             drawInfo();
-
+        drawTouchGhost();
     }
 
-    void drawStats() {
-        if (statsPanel == null)
-            statsPanel = NativeUi.fit(c.combatRoomArt("item752-tooltip"), 99 * c.s, 36 * c.s, 4 * c.s);
-        int vipExp = c.vip.exp();
-        c.vip.badge(vipExp, 44, 135);
-        String vipProgress = VipRules.need(vipExp) == 0 ? "MAX" : VipRules.within(vipExp) + "/" + VipRules.need(vipExp);
-        c.pcText(c.pcShort(vipProgress, 47), 67, 137);
-        c.img(statsPanel, 41, 156); // cao thấp thanh công thủ may
-        int base = Progression.bonus(c.experience);
-        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(), c.gender, c.look[0], c.look[1],
-                c.look[4]);
-        String[] labels = { "Công", "Thủ", "May" };
-        for (int i = 0; i < 3; i++)
-            c.pcText(c.wideLayout!=null?labels[i]+" "+(Progression.growth(c.experience,i)+gear[i]):labels[i] + " " + Progression.growth(c.experience, i) + " (+" + gear[i] + ")", 48, 158 + i * 11); // cao
-                                                                                                                       // thấp
-                                                                                                                       // thanh
-                                                                                                                       // công
-                                                                                                                       // thủ
-                                                                                                                       // may
-        drawBars();
+    // Independent native 320x180 logical layout. Shared shop and legacy modes retain their original boxes.
+    boolean wideBag(){return c.wideLayout!=null&&c.mode==8;}
+    Image wideFrame,wideCell,wideSlot,wideInput,wideFemale,wideMale,widePrev,wideNext;
+    Image[] wideTabs=new Image[4];
+    Image wideLeftSkin,wideRightSkin,wideLeftLeather,wideRightLeather;
+    Image wideStatPaper,wideStatField,wideHpMeter,wideMpMeter;
+    Image legacyStatPaper,legacyStatField,legacyHpMeter,legacyMpMeter,legacyStatLeather,legacyFemale,legacyMale;
+    void releaseWide(){legacyFemale=legacyMale=null;legacyStatPaper=legacyStatField=legacyHpMeter=legacyMpMeter=legacyStatLeather=null;wideStatPaper=wideStatField=wideHpMeter=wideMpMeter=null;wideLeftSkin=wideRightSkin=wideLeftLeather=wideRightLeather=null;wideFrame=wideCell=wideSlot=wideInput=wideFemale=wideMale=widePrev=wideNext=null;for(int i=0;i<4;i++)wideTabs[i]=null;}
+    int[] box360(int id){
+        if(id<PAGE)return new int[]{157+id%5*26,38+id/5*24,23,23};
+        // Left: hat, hair, clothes, costume. Right: glasses, eyes, face, weapon.
+        if(id>=31&&id<=34)return new int[]{13,38+(id-31)*25,24,24};
+        if(id==35||id==36)return new int[]{117,38+(id-35)*25,24,24};
+        if(id==42)return new int[]{117,88,24,24};
+        if(id==37)return new int[]{117,113,24,24};
+        // Wing sits beside the costume slot. Gender buttons now mirror the friend-info popup:
+        // they sit horizontally beside the wing, not on the far right sidebar.
+        if(id==41)return new int[]{39,113,24,24};
+        if(id==39||id==40)return new int[]{id==39?67:89,120,22,16};
+        if(id==25||id==26)return new int[]{291,id==25?37:88,22,45};
+        // Raise paging buttons a little so they do not touch the bottom brown frame.
+        if(id==27||id==28)return new int[]{id==27?158:264,161,20,12};
+        if(id==30)return new int[]{151,25,137,12};
+        if(id==38)return new int[]{289,5,21,19};
+        return new int[]{0,0,0,0};
     }
+    void small360(String value,int x,int y,int max){c.net.waiting.teamText(value,x,y,max);}
+    // Both layers come from the original E6 bag715-frame artwork.
+    // Source coordinates are relative to the frame (not the screen).
+    Image bagSlice(int x,int y,int w,int h,int dw,int dh){
+        int scale=c.s,sw=frame.getWidth()/scale,sh=frame.getHeight()/scale;
+        x=Math.max(0,Math.min(x,sw-1));y=Math.max(0,Math.min(y,sh-1));
+        w=Math.min(w,sw-x);h=Math.min(h,sh-y);
+        Image part=Image.createImage(frame,x*scale,y*scale,w*scale,h*scale,0);
+        return NativeUi.fit(part,dw*scale,dh*scale,2*scale);
+    }
+    void loadWideSkin(){
+        if(wideLeftSkin!=null)return;
+        int bottom=Math.min(214,frame.getHeight()/c.s-3);
+        int split=Math.min(185,bottom-12);
+        wideLeftSkin=bagSlice(8,31,133,split-31,138,114);
+        wideLeftLeather=bagSlice(8,split,133,bottom-split,138,37);
+        wideRightSkin=bagSlice(145,31,144,split-31,143,135);
+        wideRightLeather=bagSlice(145,split,144,bottom-split,143,16);
 
-    void drawBars() {
-        int base = Progression.bonus(c.experience);
-        int[] gear = ForgeRules.gear(c.wornMask, c.equipped, c.economy.bonuses(), c.gender, c.look[0], c.look[1],
-                c.look[4]);
-        int hp = Progression.baseHp(c.experience) + gear[1] + c.vip.hp(),
-                energy = 240 + Progression.growth(c.experience, 2) + gear[2];
-        int[] colors = { 0xd63832, 0x3bba53 };
-        String[] labels = { "HP " + hp, "TL " + energy };
-        for (int i = 0; i < 2; i++) {
-            int y = 197 + i * 13;
-            c.rect(69, y, 69, 12, 0x35271d);
-            c.rect(70, y + 1, 67, 10, colors[i]);
-            c.pcCenter(c.pcShort(labels[i], 65), 103, y + 1);
+    }
+    void draw360(){
+        c.economy.supplies.refresh();list();load();
+        boolean previous=c.wideLayout.direct;c.wideLayout.direct=true;
+        try{
+            c.clip(0,0,320,180);
+            if(wideFrame==null){wideFrame=NativeUi.fit(frame,314*c.s,176*c.s,6*c.s);wideCell=NativeUi.fit(cell,23*c.s,23*c.s,2*c.s);wideSlot=NativeUi.fit(slot,24*c.s,24*c.s,2*c.s);wideInput=NativeUi.fit(input,137*c.s,12*c.s,3*c.s);wideFemale=NativeUi.fit(female,22*c.s,16*c.s,2*c.s);wideMale=NativeUi.fit(male,22*c.s,16*c.s,2*c.s);widePrev=NativeUi.fit(pagePrevious,20*c.s,12*c.s,2*c.s);wideNext=NativeUi.fit(pageNext,20*c.s,12*c.s,2*c.s);}
+            c.img(c.lobbyBackground,0,0);c.img(wideFrame,3,2);
+            HeaderArt.left(c,HeaderArt.BAG,14,12);c.img(close,289,5);
+            loadWideSkin();
+            c.img(wideLeftSkin,8,24);c.img(wideLeftLeather,8,138);
+            c.img(wideRightSkin,148,24);c.img(wideRightLeather,148,159);
+            c.pcCenter(c.pcShort(c.playerName,128),77,26);
+            drawCharacter360();
+            c.img(wideInput,151,25);
+            String label=heldSource>=0?(c.presentation.showKeyHints?"OK: đặt / 0: mặc":"Chọn ô để đặt"):focus<PAGE&&page*PAGE+focus<count?entryName(page*PAGE+focus):tab==0?"Vật phẩm":filter==0?"Toàn bộ":PhoneCanvas.BAG_TABS[filter];
+            small360(label,219,27,131);
+            for(int i=0;i<PAGE;i++){
+                int[] b=box360(i);int x=b[0],y=b[1];c.img(wideCell,x,y);
+                c.clip(x+1,y+1,21,21);
+            int id = page * PAGE + i;
+            if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);small360(GiftBag.quantity(c.angels.count(items[id])),x+12,y+14,21);}
+            else if (id < count && kinds[id] == QUEST_GIFT_KIND){
+                QuestParcel parcel=c.quests.gifts.find(items[id]);if(parcel!=null){c.part(c.quests.gifts.icon(items[id]),(parcel.icon-1)*22,0,22,22,x+1,y+1,false);small360(GiftBag.quantity(QuestParcel.groupQuantity(c.quests.gifts.items(),parcel)),x+12,y+14,21);}
+            }
+            else if (id < count && kinds[id] == VIP_KIND) {
+                c.img(c.vip.cardIcon(items[id]), x + 1, y + 1);
+                small360(items[id] == 12 ? "MAX" : items[id] >= 9 ? "EXP" : "V" + (items[id] + 1),x+12,y+1,22);
+                small360(GiftBag.quantity(c.vip.cardCount(items[id])),x+12,y+14,21);
+            } else if (id < count && kinds[id] == WING_KIND) {
+                c.img(c.vip.wingIcon(items[id]), x + 1, y + 1);
+                if (c.vip.wing() == items[id])
+                    small360("Đeo",x+12,y+14,21);
+            } else if (id < count && kinds[id] == GIFT_KIND) {
+                c.img(c.gifts.icon(items[id]), x + 1, y + 1);
+                if(DungeonGiftRules.bag(items[id]))small360("L"+DungeonGiftRules.tier(items[id]),x+15,y+1,14);
+                small360(items[id] == 0 ? "Lv" + c.gifts.value(0) : GiftBag.quantity(c.gifts.value(items[id])),x+12,y+14,21);
+            } else if (id < count && kinds[id] == STONE_KIND) {
+                c.img(c.stoneShop.icon(items[id]), x + 1, y + 1);
+                if(items[id]==16||items[id]==17)small360((items[id]==16?15:25)+"%",x+12,y+2,22);
+                if (items[id] < 5)
+                    small360("L"+(items[id]+1),x+15,y+1,14);
+                small360(GiftBag.quantity(c.economy.material(items[id])),x+12,y+14,21);
+            } else if (id < count && kinds[id] >= 0 && !isWorn(id)
+                    && !(moving != null && pendingRemove && kinds[id] == pendingKind && items[id] == pendingItem))
+                c.img(itemIcon(kinds[id], items[id]), x + 1, y + 1);
+                c.clip(0,0,320,180);
+            }
+            if(wideTabs[0]==null){String[] names={"bag780-equip-on","bag780-equip-off","bag780-fashion-on","bag780-fashion-off"};for(int i=0;i<4;i++)wideTabs[i]=NativeUi.fit(c.combatRoomArt(names[i]),22*c.s,45*c.s,3*c.s);}
+            c.img(wideTabs[tab==0?0:1],291,37);c.img(wideTabs[tab==1?2:3],291,88);
+            int[] fb=box360(39),mb=box360(40);c.img(wideFemale,fb[0],fb[1]);c.img(wideMale,mb[0],mb[1]);
+            int[] pb=box360(27),nb=box360(28);c.img(widePrev,pb[0],pb[1]);c.img(wideNext,nb[0],nb[1]);small360((page+1)+"/"+(lastPage()+1),220,163,55);
+            int[] b=box(focus);c.drawItemSelection(b[0],b[1],b[2],b[3],info);
+            drawMove();
+            if(heldSource>=0&&focus<PAGE&&page*PAGE+focus!=heldSource){int value=c.bagLayout.current()[c.bagLayout.position(tab,heldSource)];if(value>=0&&c.bagLayout.current()[c.bagLayout.position(tab,page*PAGE+focus)]<0)c.img(itemIcon(WeaponCatalog.bagKind(value),WeaponCatalog.bagItem(value)),b[0]+1,b[1]+1);}
+            if(info)drawInfo();drawTouchGhost();
+        }finally{c.wideLayout.direct=previous;c.all();}
+        // Input uses precisely the same native coordinates as box360; prevent legacy Y remapping.
+        c.wideLayout.control(0,0,320,180,0,0,320,180);
+    }
+    void drawCharacter360(){
+        String key="widebag-v22:"+c.gender+":"+c.wornMask+":"+c.skin+":"+c.customLook;
+        for(int k=0;k<6;k++)key+=":"+c.look[k];
+        if(!key.equals(previewKey)){previewKey=key;try{preview=c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,64,80);}catch(Exception ignored){preview=null;}}
+        // The original portrait ratio (80:100) is preserved. Wings and rings
+        // are clipped to the center column, never over equipped slots or stats.
+        c.clip(32,34,92,90);
+        c.vip.back(c.vip.exp(),c.vip.wing(),76,114,0,false);
+        c.img(preview,44,38);
+        c.clip(0,0,320,180);
+        drawStats360();
+        for(int i=0;i<9;i++){
+            int id=i<7?31+i:i==7?42:41;int[] b=box360(id);int x=b[0],y=b[1];c.img(wideSlot,x,y);c.clip(x+1,y+1,22,22);
+            if(id==41){if(c.vip.wing()>=0)c.img(c.vip.wingIcon(c.vip.wing()),x+1,y+1);else small360("Cánh",x+12,y+8,22);}
+            else{int kind=id==42?7:WORN[id-31];if((c.wornMask&(1<<kind))!=0&&!(moving!=null&&!pendingRemove&&pendingKind==kind))c.img(itemIcon(kind,wornItem(kind)),x+1,y+1);else small360(kind==0?"Vũ khí":kind==1?"Bộ":kind==2?"Áo":kind==3?"Nón":kind==4?"Tóc":kind==5?"Mắt":kind==6?"Kính":"Mặt",x+12,y+8,22);}
+            c.clip(0,0,320,180);
         }
     }
+
+    // PC-style stat table, assembled from existing game artwork. The two
+    // meter sprites are tinted copies of settingspc-fill, not flat rectangles.
+    void loadStats360(){
+        if(wideStatPaper==null){
+            Image art=c.combatRoomArt("settingspc-paper");
+            if(art!=null)wideStatPaper=NativeUi.fit(art,132*c.s,35*c.s,3*c.s);
+        }
+        if(wideStatField==null&&input!=null)wideStatField=NativeUi.fit(input,44*c.s,10*c.s,2*c.s);
+        if(wideHpMeter==null){
+            Image art=c.combatRoomArt("bag360-hp-meter");
+            if(art!=null)wideHpMeter=NativeUi.fit(art,44*c.s,10*c.s,3*c.s);
+        }
+        if(wideMpMeter==null){
+            Image art=c.combatRoomArt("bag360-mp-meter");
+            if(art!=null)wideMpMeter=NativeUi.fit(art,44*c.s,10*c.s,3*c.s);
+        }
+    }
+    void statValue360(String label,int value,int y){
+        small360(label,22,y+1,22);
+        c.img(wideStatField,33,y);
+        small360(String.valueOf(value),55,y+1,40);
+    }
+    void statMeter360(String label,int value,int y,Image art){
+        small360(label,88,y+1,20);
+        c.img(art==null?wideStatField:art,98,y);
+        small360(String.valueOf(value),120,y+1,40);
+    }
+    void drawStats360(){
+        loadStats360();
+        int xp=c.vip.exp();
+        int[] gear=ForgeRules.gear(c.wornMask,c.equipped,c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
+        int hp=Progression.baseHp(c.experience)+gear[1]+c.vip.hp();
+        int energy=240+Progression.growth(c.experience,2)+gear[2];
+        String progress=VipRules.need(xp)==0?"MAX":VipRules.within(xp)+"/"+VipRules.need(xp);
+        c.img(wideStatPaper,11,139);
+        statValue360("Công",Progression.growth(c.experience,0)+gear[0],140);
+        statValue360("Thủ",Progression.growth(c.experience,1)+gear[1],151);
+        statValue360("May",Progression.growth(c.experience,2)+gear[2],162);
+        c.vip.badge(xp,78,139);
+        c.img(wideStatField,98,140);
+        small360(progress,120,141,40);
+        statMeter360("HP",hp,152,wideHpMeter);
+        // MP is the requested display name for the existing energy (TL) value.
+        statMeter360("MP",energy,163,wideMpMeter);
+    }
+
+    // E6/E72 and other legacy Java profiles share the original 320x240 logical canvas.
+    // Keep their original frame/grid and use the same artwork as the 640x360 stat table.
+    void loadLegacyStats(){
+        // Extend the actual leather layer from the original bag frame, not the white panel.
+        if(legacyStatLeather==null&&frame!=null){
+            int bottom=Math.min(214,frame.getHeight()/c.s-3);
+            int split=Math.min(185,bottom-12);
+            legacyStatLeather=bagSlice(8,split,133,bottom-split,133,47);
+        }
+        if(legacyStatPaper==null){
+            Image art=c.combatRoomArt("settingspc-paper");
+            if(art!=null)legacyStatPaper=NativeUi.fit(art,126*c.s,41*c.s,3*c.s);
+        }
+        if(legacyStatField==null&&input!=null)legacyStatField=NativeUi.fit(input,42*c.s,11*c.s,2*c.s);
+        if(legacyHpMeter==null){Image art=c.combatRoomArt("bag360-hp-meter");if(art!=null)legacyHpMeter=NativeUi.fit(art,42*c.s,11*c.s,3*c.s);}
+        if(legacyMpMeter==null){Image art=c.combatRoomArt("bag360-mp-meter");if(art!=null)legacyMpMeter=NativeUi.fit(art,42*c.s,11*c.s,3*c.s);}
+    }
+    void legacyStatCell(String label,String value,int y,boolean right,Image art){
+        int x=right?97:35;
+        c.pcText(label,right?79:14,y+1);
+        c.img(art==null?legacyStatField:art,x,y);
+        if(c.pcWidth(value)<=40)c.pcCenter(value,x+21,y+1);else small360(value,x+21,y+2,40);
+    }
+    void drawStats(){
+        loadLegacyStats();
+        int xp=c.vip.exp();
+        int[] gear=ForgeRules.gear(c.wornMask,c.equipped,c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
+        int hp=Progression.baseHp(c.experience)+gear[1]+c.vip.hp();
+        int energy=240+Progression.growth(c.experience,2)+gear[2];
+        String progress=VipRules.need(xp)==0?"MAX":VipRules.within(xp)+"/"+VipRules.need(xp);
+        c.img(legacyStatLeather,11,177);
+        c.img(legacyStatPaper,15,180);
+        legacyStatCell("AT",String.valueOf(Progression.growth(c.experience,0)+gear[0]),182,false,null);
+        legacyStatCell("DEF",String.valueOf(Progression.growth(c.experience,1)+gear[1]),194,false,null);
+        legacyStatCell("LUK",String.valueOf(Progression.growth(c.experience,2)+gear[2]),206,false,null);
+        c.vip.badge(xp,77,181);
+        c.img(legacyStatField,97,181);
+        if(c.pcWidth(progress)<=40)c.pcCenter(progress,118,182);else small360(progress,118,183,40);
+        legacyStatCell("HP",String.valueOf(hp),194,true,legacyHpMeter);
+        legacyStatCell("MP",String.valueOf(energy),206,true,legacyMpMeter);
+    }
+
 
     void drawTabs() {
         if (propsOn == null) {
@@ -468,12 +652,13 @@ final class BagScreen {
     }
 
     int[] box(int id) {
+        if(wideBag())return box360(id);
         if (id == 42)
-            return new int[] { 113, c.mode == 8 ? 124 : 137, 25, 27 };
+            return new int[] { 113, c.mode == 8 ? 144 : 137, 25, 27 };
         if (id == 41)
-            return new int[] { 16, c.mode == 8 ? 151 : 168, 25, 27 };
+            return c.mode == 8 ? new int[] { 43, 144, 25, 27 } : new int[] { 16, 168, 25, 27 };
         if (id == 39 || id == 40)
-            return new int[] { id == 39 ? 17 : 43, 203, 23, 16 }; // cao thấp thanh chọn giới tính
+            return c.mode == 8 ? new int[] { id == 39 ? 92 : 71, 156, 19, 14 } : new int[] { id == 39 ? 17 : 43, 203, 23, 16 };
         if (id < PAGE)
             return new int[] { 154 + id % 5 * 26, 64 + id / 5 * 26, 25, 25 };
         if (id == 25 || id == 26)
@@ -485,7 +670,7 @@ final class BagScreen {
         if (id == 38)
             return new int[] { 289, 12, 21, 19 };
         int i = id - 31;
-        int startY = c.mode == 8 ? 43 : 56;
+        int startY = c.mode == 8 ? 63 : 56;
 
         return new int[] { i < 4 ? 16 : 113,
                 startY + (i < 4 ? i : i - 4) * 27, 25, 27 };
@@ -528,12 +713,13 @@ final class BagScreen {
                 }
             }
         return best >= 0 ? best
-                : Battle.clamp((anchor[1] + anchor[3] / 2 - 64) / 26, 0, 4) * 5 + (anchor[0] < 154 ? 0 : 4);
+                : Battle.clamp((anchor[1] + anchor[3] / 2 - (wideBag()?38:64)) / (wideBag()?24:26), 0, 4) * 5 + (anchor[0] < 154 ? 0 : 4);
     }
 
     int nearestWorn(int[] a) {
         int best = 31, score = 999999;
-        for (int id = 31; id <= 37; id++) {
+        for (int id = 31; id <= (wideBag()?42:37); id++) {
+            if(id>37&&id<41)continue;
             int[] b = box(id);
             int cost = Math.abs(b[1] * 2 + b[3] - a[1] * 2 - a[3]) * 7 + Math.abs(b[0] - a[0]);
             if (cost < score) {
@@ -545,7 +731,7 @@ final class BagScreen {
     }
 
     void move(int dir) {
-        if (dir == 1 && (focus == 25 || focus == 26) || dir == 2 && focus >= 31 && focus <= 37) {
+        if (!wideBag() && (dir == 1 && (focus == 25 || focus == 26) || dir == 2 && focus >= 31 && focus <= 37)) {
             choose(nearestBag(box(focus)));
             return;
         }
@@ -848,6 +1034,7 @@ final class BagScreen {
     }
 
     void release() {
+        releaseWide();
         propsOn = propsOff = null;
         frame = cell = slot = equipOn = equipOff = fashionOn = fashionOff = pagePrevious = pageNext = input = close = preview = moving = female = male = null;
         previewKey = "";
@@ -908,7 +1095,22 @@ final class BagScreen {
             activate();
     }
 
+    int touchId=-1,touchPage,touchTab,touchX,touchY;long touchAt;boolean touchMoved,touchHeld;int touchNowX,touchNowY;
+    int touchHit(int x,int y){for(int id=42;id>=0;id--)if(valid(id)){int[] b=box(id);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3])return id;}return -1;}
+    boolean touchPress(int x,int y){int id=touchHit(x,y);touchId=-1;if(id<0||id>=PAGE&&id!=31&&id!=32&&id!=33&&id!=34&&id!=35&&id!=36&&id!=37&&id!=41&&id!=42)return false;touchId=id;touchPage=page;touchTab=tab;touchX=x;touchY=y;touchAt=System.currentTimeMillis();touchMoved=touchHeld=false;touchNowX=x;touchNowY=y;return true;}
+    boolean touchDrag(int x,int y){if(touchId<0)return false;if(!touchMoved&&Math.abs(x-touchX)+Math.abs(y-touchY)>=5){touchHeld=System.currentTimeMillis()-touchAt>=450;touchMoved=true;if(touchHeld)info=false;}touchNowX=x;touchNowY=y;return true;}
+    void drawTouchGhost(){if(touchId<0||touchId>=PAGE||!touchHeld||!touchMoved||page!=touchPage||tab!=touchTab)return;int at=page*PAGE+touchId;if(at>=count||kinds[at]<0)return;Image im=itemIcon(kinds[at],items[at]);c.img(im,Battle.clamp(touchNowX-12,0,296),Battle.clamp(touchNowY-12,0,(wideBag()?180:240)-24));}
+    boolean touchRelease(int x,int y){if(touchId<0)return false;int id=touchId;touchId=-1;if(c.mode!=8||c.popup.opened||c.typing.active()||page!=touchPage||tab!=touchTab)return true;int target=touchHit(x,y);boolean longPress=touchHeld;
+        if(touchMoved||target!=id){if(longPress&&id<PAGE&&target>=0&&target<PAGE&&id!=target&&page*PAGE+id<count&&kinds[page*PAGE+id]>=0&&filter==0&&(page*PAGE+target>=count||kinds[page*PAGE+target]==-1)&&c.bagLayout.move(tab,page*PAGE+id,page*PAGE+target)){info=false;heldSource=-1;list();choose(target);}else if(longPress&&id<PAGE&&target>=0&&target<PAGE&&id!=target)c.message("Chọn ô trống để chuyển trang bị");return true;}
+        if(id<PAGE&&(page*PAGE+id>=count||kinds[page*PAGE+id]==-1)){info=false;choose(id);return true;}boolean again=info&&focus==id;choose(id);heldSource=-1;
+        if(again){if(id<PAGE&&page*PAGE+id<count&&kinds[page*PAGE+id]==WING_KIND)wingHeld=page*PAGE+id;activate();info=false;}else{info=false;showInfo();}return true;
+    }
     void pointer(int x, int y) {
+        if(wideBag()){
+            if(info){info=false;return;}
+            for(int id=42;id>=0;id--)if(valid(id)){int[] b=box(id);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]){boolean again=focus==id;choose(id);if(id>=PAGE||again||heldSource>=0)activate();return;}}
+            return;
+        }
         if (x >= 290 && y >= 45 && y < 92) {
             switchTab(0);
             return;

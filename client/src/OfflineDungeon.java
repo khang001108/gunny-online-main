@@ -10,11 +10,11 @@ final class OfflineDungeon {
  void tickRoom(long now){if(active||localRoomId<=0||picker||c.dungeon.rewardsOpen||c.net.social.opened||c.popup.opened||c.offlineLobby.friendsOverlay||c.typing.active())return;
   if(searching){if(now>=searchUntil){searching=guestReady=false;begin();}return;}
   if(guestReady&&now>=readyAt){fillGuestAllies();searching=true;searchUntil=now+1000+now%4001;c.net.waiting.releaseArt();return;}
-  if(!guestReady&&now>=nextJoin){nextJoin=now+2300+now%1800;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+i*2)))==0){int b=(localRoomId+i+(int)(now%BotRoster.COUNT))%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.variant(b,BotDialogue.READY);roomLineUntil=now+3400;break;}}
-  if(!guestReady&&now>=nextRoomChat){nextRoomChat=now+6500;int i=chatIndex++%2,b=allies[i];if(b>=0){roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.pickContext(b,BotDialogue.GO,true);roomLineUntil=now+3400;}}
+  if(!guestReady&&now>=nextJoin){nextJoin=now+2300+now%1800;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+i*2)))==0){int b=(localRoomId+i+(int)(now%BotRoster.COUNT))%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;c.presentation.cue(158);roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.variant(b,BotDialogue.READY);roomLineUntil=now+3400;c.presentation.cue(150);break;}}
+  if(!guestReady&&now>=nextRoomChat){nextRoomChat=now+6500;int i=chatIndex++%2,b=allies[i];if(b>=0){roomSpeaker=2+i*2;roomLine=c.offlineLobby.dialogue.pickContext(b,BotDialogue.GO,true);roomLineUntil=now+3400;c.presentation.cue(150);}}
  }
  void fillGuestAllies(){if(!localGuest)return;for(int i=0;i<2;i++)if(allies[i]<0&&(closedSlots&(1<<(2+2*i)))==0){int b=(localRoomId+i)%BotRoster.COUNT;if(b==allies[1-i])b=(b+1)%BotRoster.COUNT;allies[i]=b;}}
- void readyGuest(){if(searching)return;guestReady=!guestReady;if(guestReady){fillGuestAllies();long now=System.currentTimeMillis();readyAt=now+3400;roomSpeaker=2;roomLine=c.offlineLobby.dialogue.variant(allies[0],BotDialogue.READY_GO);roomLineUntil=readyAt;nextRoomChat=readyAt+1000;}}
+ void readyGuest(){if(searching)return;guestReady=!guestReady;if(guestReady){fillGuestAllies();long now=System.currentTimeMillis();readyAt=now+3400;roomSpeaker=2;roomLine=c.offlineLobby.dialogue.variant(allies[0],BotDialogue.READY_GO);roomLineUntil=readyAt;c.presentation.cue(150);nextRoomChat=readyAt+1000;}}
  void draw(){
   if(searching){c.net.waiting.drawSoloSearch();return;}
   c.dungeon.drawRoom(false);

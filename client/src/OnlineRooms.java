@@ -16,6 +16,13 @@ final class OnlineRooms implements CommandListener {
     List channelList;
     final Command chooseChannel = new Command("Chọn", Command.OK, 1);
     static final int PAGE_SIZE = 6;
+    int pageSize(){return c.wideLayout==null?PAGE_SIZE:4;}
+    static int browserCardX(int slot){return 12+slot%2*150;}
+    static int browserCardY(int slot){return 33+slot/2*42;}
+    static final int[] WIDE_TOOL_X={23,61,99,137,175,287};
+    static final int[] WIDE_MENU_X={7,80,126,187,247}, WIDE_MENU_W={40,40,57,56,61};
+    final Image[] wideMenuArt=new Image[5];
+    Image wideToolbar; final Image[] wideToolIcons=new Image[10];
     int page, filter, teamMode;
     String roomCode = "";
     final int[] visible = new int[32];
@@ -119,7 +126,7 @@ final class OnlineRooms implements CommandListener {
         for (int i = 0; i < roomCount(); i++)
             if (filter == 0 || filter == 1 && kind(i) != 2 || filter == 2 && kind(i) == 2)
                 visible[matches++] = i;
-        page = Math.max(0, Math.min(page, Math.max(0, (matches - 1) / PAGE_SIZE)));
+        page = Math.max(0, Math.min(page, Math.max(0, (matches - 1) / pageSize())));
     }
 
     OnlineRooms(OnlineClient owner) {
@@ -142,6 +149,7 @@ final class OnlineRooms implements CommandListener {
 
     void releaseArt() {
         toolbarTouch = false;
+        wideToolbar=null;for(int i=0;i<wideToolIcons.length;i++)wideToolIcons[i]=null;for(int i=0;i<wideMenuArt.length;i++)wideMenuArt[i]=null;
         for (int i = 0; i < 10; i++)
             toolIcons[i] = null;
         toolbar = background = card = challengeCard = filterArt = searchArt = lock = font = null;
@@ -192,6 +200,7 @@ final class OnlineRooms implements CommandListener {
         load();
         list();
         c.all();
+        if(c.wideLayout!=null){draw360();return;}
         c.img(background, 0, 0);
         c.part(background, 0, 205, 320, 35, 0, 165, false);
         c.part(background, 0, 140, 320, 45, 0, 195, false);
@@ -210,8 +219,8 @@ final class OnlineRooms implements CommandListener {
         }
         glow(1, 151, 15, 78, 14);
         glow(REFRESH, 270, 15, 42, 13);
-        for (int slot = 0; slot < PAGE_SIZE && page * PAGE_SIZE + slot < matches; slot++) {
-            int i = visible[page * PAGE_SIZE + slot], x = 12 + slot % 2 * 150, y = 43 + slot / 2 * 40;
+        for (int slot = 0; slot < pageSize() && page * pageSize() + slot < matches; slot++) {
+            int i = visible[page * pageSize() + slot], x = 12 + slot % 2 * 150, y = 43 + slot / 2 * 40;
             c.img(map(i, slot), x + 60, y + 5);
             c.img(kind(i) == 2 ? challengeCard : card, x, y);
             drawExtendedMapName(mapId(i), x, y);
@@ -229,8 +238,8 @@ final class OnlineRooms implements CommandListener {
         if (!local() && !net.status.equals("Có " + net.roomCount + " phòng") && !net.status.equals("Đã đăng nhập")
                 && !net.status.equals("Đăng ký thành công"))
             c.pcCenter(c.pcShort(net.status, 286), 160, 33);
-        else if (matches > PAGE_SIZE)
-            c.pcCenter("Trang " + (page + 1) + "/" + Math.max(1, (matches + PAGE_SIZE - 1) / PAGE_SIZE), 160, 33);
+        else if (matches > pageSize())
+            c.pcCenter("Trang " + (page + 1) + "/" + Math.max(1, (matches + pageSize() - 1) / pageSize()), 160, 33);
         glow(PREV, 6, 177, 46, 12);
         glow(NEXT, 56, 177, 47, 12);
         glow(TEAM, 105, 169, 61, 27);
@@ -239,6 +248,96 @@ final class OnlineRooms implements CommandListener {
         drawToolTip(net.selection);
     }
 
+    // New 640x360 browser. The original six-card renderer remains untouched for E72/E6.
+    void browserControl360(int ox,int oy,int ow,int oh,int x,int y,int w,int h){
+        if(!c.popup.opened&&!c.typing.active()&&!net.create.opened&&!net.social.opened&&!net.chat.opened&&!c.offlineLobby.chat&&!c.offlineLobby.friendsOverlay&&!c.presentation.settings&&!c.quests.opened)
+            c.wideLayout.control(ox,oy,ow,oh,x,y,w,h);
+    }
+    // Crop the original 320x240 artwork at native scale; do not paint over
+    // its textured list or wooden menu with a flat rectangle. The dock starts
+    // at 148 in both browsers, and each menu has its own original skin.
+    void browserBase360(Image bg,boolean dungeon){
+        if(bg!=null){
+            if(dungeon){
+                // Preserve the ornate title and the original dark search band.
+                c.part(bg,0,0,320,49,0,0,false);
+                c.part(bg,7,153,306,14,7,35,false);
+                c.part(bg,8,23,42,15,8,23,false);
+                // Original stone-row list, not the generic PvP list texture.
+                c.part(bg,0,35,320,71,0,49,false);
+                // Keep the stone outer rim at both sides; paint only the inside of the menu.
+                c.part(bg,0,106,320,28,0,120,false);
+                c.part(bg,6,153,308,14,6,120,false);
+                c.part(bg,6,153,308,14,6,134,false);
+            }else{
+                c.part(bg,0,0,320,120,0,0,false);
+                c.part(bg,0,201,320,4,0,116,false);
+                // First cover every row including both original side rims, then tile wood only inside.
+                c.part(bg,0,140,320,28,0,120,false);
+                for(int x=6;x<314;x+=8)c.part(bg,167,208,Math.min(8,314-x),28,x,120,false);
+            }
+            // Base behind the dock (the dock may contain transparent pixels).
+            c.part(bg,0,140,320,32,0,148,false);
+        }else{
+            // Only a missing resource uses a plain fallback, never a loaded skin.
+            c.rect(0,0,320,180,0x694b30);
+        }
+        // Empty space must not fall through to a legacy invisible card or button.
+        browserControl360(0,0,1,1,0,0,320,180);
+    }
+    void browserToolbar360(int selected){
+        loadToolbar();
+        if(wideToolbar==null&&toolbar!=null)wideToolbar=NativeUi.fit(toolbar,320*c.s,32*c.s,4*c.s);
+        c.img(wideToolbar,0,148);
+        for(int i=0;i<TOOL_IDS.length;i++){
+            if(TOOL_IDS[i]==QuestScreen.TOOL)c.quests.drawTool(WIDE_TOOL_X[i],179,selected==TOOL_IDS[i]);
+            else{
+                int j=(i>2?i-1:i)*2+(selected==TOOL_IDS[i]?1:0);
+                Image src=toolIcons[j];
+                if(wideToolIcons[j]==null&&src!=null){int w=src.getWidth(),h=src.getHeight(),limit=28*c.s;wideToolIcons[j]=NativeUi.fit(src,Math.max(1,w*limit/Math.max(w,h)),Math.max(1,h*limit/Math.max(w,h)),0);}
+                Image im=wideToolIcons[j];if(im!=null)c.img(im,WIDE_TOOL_X[i]-im.getWidth()/(2*c.s),178-im.getHeight()/c.s);
+            }
+        }
+        for(int i=0;i<TOOL_IDS.length;i++)browserControl360(TOOL_X[i]-18,195,36,45,WIDE_TOOL_X[i]-18,148,36,32);
+    }
+    void browserPage360(int page,int count,int size,int y){
+        net.waiting.teamText("Trang",64,y,30);
+        net.waiting.teamText((page+1)+"/"+Math.max(1,(count+size-1)/size),64,y+10,30);
+    }
+    void draw360(){
+        boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+        try{
+            browserBase360(background,false);
+            c.img(filterArt,43,14);c.img(filterArt,94,14);c.rect(44,15,104,12,0x68431f);c.pcCenter(presence(),96,16);
+            if(roomCode.length()>0){c.img(searchArt,151,15);text(roomCode,163,17);}
+            glow(1,151,15,78,14);glow(REFRESH,270,15,42,13);
+            browserControl360(151,15,78,14,151,15,78,14);
+            browserControl360(232,15,34,14,232,15,34,14);
+            browserControl360(270,15,42,14,270,15,42,14);
+            browserPage360(page,matches,pageSize(),124);
+            if(matches==0&&!local()&&!net.status.equals("Có "+net.roomCount+" phòng")&&!net.status.equals("Đã đăng nhập")&&!net.status.equals("Đăng ký thành công"))
+                net.waiting.teamText(net.status,160,99,270);
+            for(int slot=0;slot<pageSize()&&page*pageSize()+slot<matches;slot++){
+                int i=visible[page*pageSize()+slot],x=browserCardX(slot),y=browserCardY(slot);
+                c.img(map(i,slot),x+60,y+5);c.img(kind(i)==2?challengeCard:card,x,y);
+                drawExtendedMapName(mapId(i),x,y);text(players(i)+"/"+seats(i),x+69,y+7);text("Số phòng: "+roomId(i),x+5,y+25);
+                if(locked(i))c.img(lock,x+56,y+8);glow(i+2,x,y,146,38);
+                browserControl360(12+slot%2*150,43+slot/2*40,146,38,x,y,146,38);
+            }
+            if(matches==0){c.pcCenter(local()?"Chưa có phòng Offline":"Chưa có phòng online",160,62);c.pcCenter("Chọn Tạo phòng để bắt đầu",160,80);}
+            // Original button artwork, resized slightly to reserve a central page counter.
+            int[] ids={PREV,NEXT,TEAM,SOLO,0}, sx={6,55,105,175,246}, sy={217,217,209,209,209}, sw={48,48,61,61,66};
+            int[] ox={6,56,105,175,246}, oy={177,177,169,169,169}, ow={46,43,61,61,66};
+            for(int i=0;i<5;i++){
+                int x=WIDE_MENU_X[i],w=WIDE_MENU_W[i],y=i<2?129:121,h=i<2?12:26;
+                if(wideMenuArt[i]==null){Image src=Image.createImage(background,sx[i]*c.s,sy[i]*c.s,sw[i]*c.s,h*c.s,0);wideMenuArt[i]=NativeUi.fit(src,w*c.s,h*c.s,2*c.s);}
+                c.img(wideMenuArt[i],x,y);glow(ids[i],x,y,w,h);
+                browserControl360(ox[i],oy[i],ow[i],h,x,i<2?125:y,w,i<2?20:h);
+            }
+            browserToolbar360(net.selection);
+            for(int i=0;i<TOOL_IDS.length;i++)if(net.selection==TOOL_IDS[i])c.drawTooltip(new String[]{"Shop (Z)","Túi (X)","Nhiệm vụ (C)","Bạn bè (V)","Thiết lập (B)","Về sảnh (N)"}[i],Battle.clamp(WIDE_TOOL_X[i],45,275),134);
+        }finally{c.wideLayout.direct=old;}
+    }
     void channels() {
         channelList = new List("Máy chủ", List.IMPLICIT);
         channelList.append("1", null);
@@ -380,7 +479,7 @@ final class OnlineRooms implements CommandListener {
             page = Math.max(0, page - 1);
         else if (selected == NEXT) {
             list();
-            page = Math.min(Math.max(0, (matches - 1) / PAGE_SIZE), page + 1);
+            page = Math.min(Math.max(0, (matches - 1) / pageSize()), page + 1);
         } else if (selected == TEAM) {
             teamMode = 1;
             net.quick(2);
@@ -392,9 +491,13 @@ final class OnlineRooms implements CommandListener {
     }
 
     int focusX(int id) {
+        if(c.wideLayout!=null){
+            for(int i=0;i<TOOL_IDS.length;i++)if(id==TOOL_IDS[i])return WIDE_TOOL_X[i];
+            int[] ids={PREV,NEXT,TEAM,SOLO,0};for(int i=0;i<ids.length;i++)if(id==ids[i])return WIDE_MENU_X[i]+WIDE_MENU_W[i]/2;
+        }
         if (id >= 2 && id < 34) {
-            for (int i = 0; i < PAGE_SIZE && page * PAGE_SIZE + i < matches; i++)
-                if (visible[page * PAGE_SIZE + i] + 2 == id)
+            for (int i = 0; i < pageSize() && page * pageSize() + i < matches; i++)
+                if (visible[page * pageSize() + i] + 2 == id)
                     return 85 + i % 2 * 150;
         }
         if (id == CHANNEL)
@@ -423,13 +526,13 @@ final class OnlineRooms implements CommandListener {
 
     int focusY(int id) {
         if (id >= 2 && id < 34) {
-            for (int i = 0; i < PAGE_SIZE && page * PAGE_SIZE + i < matches; i++)
-                if (visible[page * PAGE_SIZE + i] + 2 == id)
-                    return 62 + i / 2 * 40;
+            for (int i = 0; i < pageSize() && page * pageSize() + i < matches; i++)
+                if (visible[page * pageSize() + i] + 2 == id)
+                    return c.wideLayout==null?62+i/2*40:browserCardY(i)+19;
         }
         if (id == CHANNEL || id == FILTER || id == 1 || id == REFRESH)
             return 21;
-        return id >= 41 ? 218 : 182;
+        return c.wideLayout==null?(id>=41?218:182):(id>=41?164:134);
     }
 
     void key(int key, int dir, boolean ok) {
@@ -443,8 +546,8 @@ final class OnlineRooms implements CommandListener {
             int n = 0;
             order[n++] = 1;
             order[n++] = REFRESH;
-            for (int slot = 0; slot < PAGE_SIZE && page * PAGE_SIZE + slot < matches; slot++)
-                order[n++] = visible[page * PAGE_SIZE + slot] + 2;
+            for (int slot = 0; slot < pageSize() && page * pageSize() + slot < matches; slot++)
+                order[n++] = visible[page * pageSize() + slot] + 2;
             order[n++] = PREV;
             order[n++] = NEXT;
             order[n++] = TEAM;
@@ -528,10 +631,10 @@ final class OnlineRooms implements CommandListener {
             return;
         }
         list();
-        for (int slot = 0; slot < PAGE_SIZE && page * PAGE_SIZE + slot < matches; slot++) {
+        for (int slot = 0; slot < pageSize() && page * pageSize() + slot < matches; slot++) {
             int rx = 12 + slot % 2 * 150, ry = 43 + slot / 2 * 40;
             if (x >= rx && x < rx + 146 && y >= ry && y < ry + 38) {
-                net.selection = visible[page * PAGE_SIZE + slot] + 2;
+                net.selection = visible[page * pageSize() + slot] + 2;
                 activate();
                 return;
             }

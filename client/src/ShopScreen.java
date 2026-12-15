@@ -88,7 +88,7 @@ final class ShopScreen {
         frame = c.combatRoomArt("shop716-frame");
         card = c.combatRoomArt("shop718-cell");
         cartArt = c.combatRoomArt("shop716-cart");
-        buyArt = c.combatRoomArt("shop-pc-buy");buyArtWide=c.combatRoomArt("shop-pc-buy-wide");
+        buyArt = c.combatRoomArt("shop-pc-buy");buyArtWide=c.wideLayout==null?c.combatRoomArt("shop-pc-buy-wide"):NativeUi.fit(buyArt,58*c.s,20*c.s,0);
         previous = c.combatRoomArt("shop716-previous");
         next = c.combatRoomArt("shop716-next");
         money = c.combatRoomArt("wallet-money");
@@ -98,10 +98,16 @@ final class ShopScreen {
         subTab = c.combatRoomArt("shop-sub-normal");
         activeSubTab = c.combatRoomArt("shop-sub-active");
         narrowSubTab=NativeUi.fit(subTab,32*c.s,20*c.s,3*c.s);narrowActiveSubTab=NativeUi.fit(activeSubTab,32*c.s,20*c.s,3*c.s);
+        if(c.wideLayout!=null){
+            subTab=NativeUi.fit(subTab,38*c.s,17*c.s,3*c.s);
+            activeSubTab=NativeUi.fit(activeSubTab,38*c.s,17*c.s,3*c.s);
+            narrowSubTab=NativeUi.fit(narrowSubTab,30*c.s,17*c.s,3*c.s);
+            narrowActiveSubTab=NativeUi.fit(narrowActiveSubTab,30*c.s,17*c.s,3*c.s);
+        }
         String[] names = {"equipment", "beauty", "props", "exchange"};
         for (int i = 0; i < names.length; i++) {
-            mainTabs[i][0] = NativeUi.fit(c.combatRoomArt("shop-tab-" + names[i]),39*c.s,20*c.s,0);
-            mainTabs[i][1] = NativeUi.fit(c.combatRoomArt("shop-tab-" + names[i] + "-active"),39*c.s,20*c.s,0);
+            mainTabs[i][0] = NativeUi.fit(c.combatRoomArt("shop-tab-" + names[i]),39*c.s,(c.wideLayout!=null?18:20)*c.s,0);
+            mainTabs[i][1] = NativeUi.fit(c.combatRoomArt("shop-tab-" + names[i] + "-active"),39*c.s,(c.wideLayout!=null?18:20)*c.s,0);
         }
     }
 
@@ -208,19 +214,32 @@ final class ShopScreen {
         load();
         rebuildCart();
         c.all();
+        if(c.wideLayout!=null)c.wideLayout.shopMain=true;
         c.img(c.lobbyBackground, 0, 0);
         c.img(frame, 3, 8);
         c.img(curtain, 6, 9);
-        c.img(close, 289, 12);
-        c.pcCenter("Phòng thử", 77, 46);
+        if(c.wideLayout!=null){
+            c.wideLayout.direct=true;
+            c.img(close,289,7);c.pcCenter("Phòng thử",77,32);
+            c.wideLayout.direct=false;
+        }else{c.img(close,289,12);c.pcCenter("Phòng thử",77,46);}
         c.bag.characterFor(trialMask, trialCustom, trialSkin, trialLook, trialWeapon);
         // Vị trí theo nhịp 27 px: ô Bộ Y=137, ô Cánh Y=164.
-        c.img(c.bag.slot,16,164);
         int shownWing = previewWing();
-        if (shownWing >= 0) c.img(c.vip.wingIcon(shownWing),17,165);
-        else c.pcCenter("Cánh",28,173);
-        if (tab < 2 && trialLabel.length()>0)
-            c.pcCenter(c.pcShort(trialLabel, 68), 77, 182);
+        if(c.wideLayout!=null){
+            c.wideLayout.direct=true;
+            c.img(c.bag.slot,43,120);
+            if(shownWing>=0)c.img(c.vip.wingIcon(shownWing),44,121);
+            else c.pcCenter("Cánh",55,129);
+            // Keep trial name above the wallet, not under a worn slot.
+            if(tab<2&&trialLabel.length()>0&&buyCount()==0)c.pcCenter(c.pcShort(trialLabel,42),90,136);
+            c.wideLayout.direct=false;
+        }else{
+            c.img(c.bag.slot,16,164);
+            if(shownWing>=0)c.img(c.vip.wingIcon(shownWing),17,165);
+            else c.pcCenter("Cánh",28,173);
+            if(tab<2&&trialLabel.length()>0)c.pcCenter(c.pcShort(trialLabel,68),77,182);
+        }
         for(int i=0;i<TAB_VALUES.length;i++){int value=TAB_VALUES[i],x=151+i*40;c.img(mainTabs[value==3?2:value==2?3:value][tab==value?1:0],x,38);}
         if (tab == 2) {
             c.exchangePanel.draw();
@@ -262,28 +281,39 @@ final class ShopScreen {
         }
         if(c.wideLayout!=null){
             c.wideLayout.direct=true;
-            c.img(coin,44,148);c.pcText(""+c.coins,58,148);
-            c.img(money,44,160);c.pcText(""+c.shoppingMoney,58,160);
+            c.img(coin,16,146);c.pcText(""+c.coins,30,146);
+            c.img(money,16,156);c.pcText(""+c.shoppingMoney,30,156);
             c.wideLayout.direct=false;
         }else{
             c.img(coin,12,196);c.pcText(""+c.coins,26,196);
             c.img(money,12,208);c.pcText(""+c.shoppingMoney,26,208);
         }
-        if(tab==3)c.pcText("Thông tin",4,229);
+        if(tab==3&&c.wideLayout==null)c.pcText("Thông tin",4,229);
         if (tab != 2) {
-            if(c.wideLayout==null)c.img(buyArt,76,201);else c.img(buyArtWide,106,206);
+            if(c.wideLayout==null)c.img(buyArt,76,201);else{
+                c.wideLayout.direct=true;c.img(buyArtWide,83,149);c.wideLayout.direct=false;
+            }
             int picked=buyCount();if(picked>0){
                 if(c.wideLayout==null)c.pcCenter("("+picked+")",135,195);
-                else{c.wideLayout.direct=true;c.pcCenter("("+picked+")",138,151);c.wideLayout.direct=false;}
+                else{c.wideLayout.direct=true;c.pcCenter("("+picked+")",90,136);c.wideLayout.direct=false;}
             }
             if (focus == 14 && tab == 3)
-                {int[] buy=box(14);c.drawItemSelection(buy[0],buy[1],buy[2],buy[3],false);}
+                {int[] buy=box(14);drawShopFocus(14,buy,false);}
         }
         int[] b = box(focus);
         boolean tabFocus = headerFocus()
                 || category(focus);
         if (!tabFocus && (tab != 3 || focus >= 6) && (tab != 2 || focus != 17))
-            c.drawItemSelection(b[0], b[1], b[2], b[3], true);
+            drawShopFocus(focus,b,true);
+        if(c.wideLayout!=null){
+            // Override generic image/glyph hit boxes with complete control rectangles.
+            // The pointer dispatcher still receives the original 320x240 logical coordinates.
+            for(int id=0;id<=29;id++)if(valid(id)&&!(tab==2&&(id==17||id==14))){
+                int[] old=box(id),now=displayBox(id,old);
+                c.wideLayout.control(old[0],old[1],old[2],old[3],now[0],now[1],now[2],now[3]);
+            }
+            c.wideLayout.shopMain=false;
+        }
         if(wingCategory()&&c.vip.info)c.vip.drawInfo();
         else if(tab==3&&c.stoneShop.infoType>=0)c.stoneShop.drawInfo(c.stoneShop.infoType,box(c.stoneShop.focus%6));
         else if (c.bag.info && focus == WING_FOCUS && c.bag.infoKind == BagScreen.WING_KIND) {
@@ -297,6 +327,23 @@ final class ShopScreen {
 
     }
 
+    // Keep the canonical coordinates for old screens, keyboard navigation and hit dispatch.
+    int[] displayBox(int id,int[] old){
+        if(c.wideLayout==null)return old;
+        if(id==WING_FOCUS)return new int[]{43,120,25,27};
+        if(id==14)return new int[]{83,149,58,20};
+        if(id==15)return new int[]{289,7,21,19};
+        if(id>=20&&id<=26||id==29)return new int[]{old[0],old[1]-17,old[2],old[3]};
+        int h=id<6?28:headerFocusId(id)?18:category(id)?17:old[3];
+        return new int[]{old[0],Native360Layout.shopY(old[0],old[1]),old[2],h};
+    }
+    boolean headerFocusId(int id){return id==6||id==7||id==18||id==19;}
+    void drawShopFocus(int id,int[] old,boolean inspecting){
+        if(c.wideLayout==null){c.drawItemSelection(old[0],old[1],old[2],old[3],inspecting);return;}
+        int[] b=displayBox(id,old);
+        c.wideLayout.direct=true;
+        try{c.drawItemSelection(b[0],b[1],b[2],b[3],inspecting);}finally{c.wideLayout.direct=false;}
+    }
     int[] box(int id) {
         if(id==29)return new int[]{113,137,25,27};
         if (id == WING_FOCUS)
@@ -409,16 +456,16 @@ final class ShopScreen {
                     page++;
                     focus = Math.min(row * 2, count() - 1 - page * 6);
                 } else if (dir == 1)
-                    focus = nearestShopWorn(box(focus));
+                    focus = nearestShopWorn(displayBox(focus,box(focus)));
                 hover();
                 return;
             }
         }
-        int[] f = box(focus);
+        int[] f = displayBox(focus,box(focus));
         int x = f[0] * 2 + f[2], y = f[1] * 2 + f[3], best = focus, score = 999999;
         for (int id = 0; id <= 29; id++)
             if (valid(id) && id != focus) {
-                int[] b = box(id);
+                int[] b = displayBox(id,box(id));
                 int dx = b[0] * 2 + b[2] - x, dy = b[1] * 2 + b[3] - y,
                         along = dir == 1 ? -dx : dir == 2 ? dx : dir == 4 ? -dy : dy,
                         cross = dir == 1 || dir == 2 ? dy : dx;
@@ -437,7 +484,8 @@ final class ShopScreen {
     int nearestShopWorn(int[] anchor) {
         int best = 20, score = 999999;
         for (int id = 20; id <= 29; id++) {
-            int[] b = box(id);
+            if(c.wideLayout!=null&&(!valid(id)||id==28))continue;
+            int[] b = displayBox(id,box(id));
             int cost = Math.abs(b[1] * 2 + b[3] - anchor[1] * 2 - anchor[3]) * 7
                     + Math.abs(b[0] - anchor[0]);
             if (cost < score) {

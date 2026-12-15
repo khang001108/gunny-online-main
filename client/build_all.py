@@ -42,7 +42,7 @@ def preflight(args, devices):
         if not shutil.which(executable):
             errors.append('Install JDK 17+ and add ' + executable + ' to PATH.')
     # Even an all build consumes the canonical ZIPs as its original asset seed.
-    for device in (('e6', 'e72', '640x360') if args.target != 'sisx' else devices):
+    for device in ((('640x360',) if args.device == '640x360' else ('e6', 'e72', '640x360')) if args.target != 'sisx' else devices):
         seed = REPO / 'public/downloads' / (device + '.zip')
         if not seed.is_file() or not zipfile.is_zipfile(seed):
             errors.append('Missing original asset ZIP: ' + str(seed) + ' (run git lfs pull after cloning).')
@@ -72,13 +72,14 @@ def preflight(args, devices):
 
 
 def collect(args, devices):
-    destination = CLIENT / 'build/releases'
+    destination = CLIENT / 'build/releases' / ('640x360' if args.device == '640x360' else '')
     destination.mkdir(parents=True, exist_ok=True)
     files = []
     if args.target != 'sisx':
-        downloads = REPO / 'public/downloads'
-        files += [downloads / (device + '.zip') for device in ('e6', 'e72', '640x360')]
-        files += [downloads / (stem + suffix) for stem in PROFILES.values() for suffix in ('.jar', '.jad')]
+        downloads = CLIENT/'build/640x360-java' if args.device == '640x360' else REPO/'public/downloads'
+        profiles = {'640x360':PROFILES['640x360']} if args.device == '640x360' else PROFILES
+        files += [downloads / (device + '.zip') for device in profiles]
+        files += [downloads / (stem + suffix) for stem in profiles.values() for suffix in ('.jar', '.jad')]
     if args.target != 'jar':
         output = args.workspace / 'output'
         for device in devices:
@@ -93,6 +94,8 @@ def collect(args, devices):
         hashes[target.name] = digest(target)
     # Include previous outputs when building one target separately.
     for target in destination.iterdir():
+        if args.device == '640x360':
+            continue  # Do not advertise stale SISX outputs in the Java-only receipt.
         if target.suffix in ('.jar', '.jad', '.zip', '.sisx') and target.name not in hashes:
             hashes[target.name] = digest(target)
     (destination / 'SHA256SUMS.txt').write_text(''.join(hashes[name] + '  ' + name + '\n' for name in sorted(hashes)), encoding='ascii')
@@ -110,7 +113,7 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=('all', 'jar', 'sisx'), default='all')
-    parser.add_argument('--device', choices=('both', 'e6', 'e72'), default='both', help='Native targets; Java retains all canonical releases')
+    parser.add_argument('--device', choices=('both', 'e6', 'e72', '640x360'), default='both', help='Native targets; 640x360 selects isolated Java-only release')
     parser.add_argument('--tools', type=Path, default=tools_default())
     parser.add_argument('--workspace', type=Path, default=workspace_default())
     parser.add_argument('--prepare', action='store_true', help='Restore missing native SDK/AOT tools and create a local test certificate')
@@ -118,22 +121,26 @@ def main():
     parser.add_argument('--no-cache', action='store_true', help='Regenerate native assets and AOT code instead of reusing cache')
     parser.add_argument('--verbose', action='store_true', help='Show full native compiler output')
     args = parser.parse_args()
+    if args.device == '640x360':
+        if args.target == 'sisx':
+            parser.error('640x360 currently supports Java JAR only')
+        args.target = 'jar'
     args.tools = args.tools.resolve()
     args.workspace = args.workspace.resolve()
-    devices = ('e6', 'e72') if args.device == 'both' else (args.device,)
+    devices = () if args.device == '640x360' else ('e6', 'e72') if args.device == 'both' else (args.device,)
     if args.check and args.prepare:
         parser.error('--check does not download or prepare tools; use it separately from --prepare')
     if args.prepare and args.target != 'jar':
         run([sys.executable, NATIVE / 'prepare_build.py', '--workspace', args.workspace, '--device', args.device])
     preflight(args, devices)
-    print('Target: ' + args.target + '; native: ' + ', '.join(devices), flush=True)
+    print('Target: ' + args.target + '; native: ' + (', '.join(devices) if args.target != 'jar' else 'none'), flush=True)
     print('Java tools: ' + str(args.tools) + '\nNative workspace: ' + str(args.workspace), flush=True)
     if args.check:
         print('Prerequisites OK; no files built or downloaded.')
         return
-    (CLIENT/'build/releases/release-parity.json').unlink(missing_ok=True)
+    (CLIENT/'build/releases'/('640x360' if args.device == '640x360' else '')/'release-parity.json').unlink(missing_ok=True)
     if args.target != 'sisx':
-        run([sys.executable, CLIENT / 'build.py', '--tools', args.tools])
+        run([sys.executable, CLIENT / 'build.py', '--tools', args.tools] + (['--profile','640x360'] if args.device == '640x360' else []))
     if args.target != 'jar':
         for device in devices:
             run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', NATIVE / 'Build-Offline.ps1',

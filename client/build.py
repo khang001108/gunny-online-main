@@ -16,6 +16,7 @@ from tools.prepare_audio import load_pack
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
+parser.add_argument('--profile', choices=('all','640x360'), default='all', help='640x360 is a local-only isolated build')
 parser.add_argument('--tools', type=Path, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
 parser.add_argument('--hall-audio', type=Path, help='Retired: use tools/prepare_audio.py --hall instead')
 parser.add_argument('--menu-audio', type=Path, help='Retired: use tools/prepare_audio.py --menu instead')
@@ -31,11 +32,22 @@ print('Verified compressed audio pack: '+str(len(audio_assets))+' songs, '+str(s
 
 retire_asha(root.parent)
 if (root.parent/'.git').exists():subprocess.run([sys.executable,'-B',str(root.parent/'deploy/setup_git.py')],check=True)
+if args.package_only and args.profile != 'all': parser.error('--package-only is not supported for isolated profile')
 if args.package_only:
     package(root.parent/'public/downloads')
     raise SystemExit(0)
 if args.tools is None:parser.error('--tools is required for compilation')
-restore_missing(root.parent/'public/downloads')
+selected = PROFILES if args.profile == 'all' else {'640x360': PROFILES['640x360']}
+downloads = root.parent/'public/downloads' if args.profile == 'all' else root/'build/640x360-java'
+if args.profile != 'all':
+    import shutil
+    downloads.mkdir(parents=True,exist_ok=True)
+    seed = root.parent/'public/downloads/640x360.zip'
+    shutil.copyfile(seed,downloads/'640x360.zip')
+    # Start from the verified canonical asset seed, never stale local JARs.
+    for p in downloads.glob('Gunny-640x360-Online-*.jar'): p.unlink()
+    for p in downloads.glob('Gunny-640x360-Online-*.jad'): p.unlink()
+restore_missing(downloads, selected)
 tools = args.tools.resolve()
 # Fail before compilation if the release files were not overlaid together.
 APP_VERSION = "7.9.23"
@@ -47,7 +59,6 @@ for release_source in (root/'src/GameRelease.java', root.parent/'backend/src/Gam
     epoch = re.search(r'\bEPOCH\s*=\s*(\d+)', release_text)
     if not version or version.group(1) != APP_VERSION or not epoch or epoch.group(1) != '81':
         raise SystemExit('Release mismatch: '+str(release_source)+'; expected 7.9.23 HF81 (shared throw ballistics and isolated practice). Update client and server together.')
-downloads = root.parent/'public/downloads'
 release_hashes = downloads/'Gunny-7923-SHA256.txt'
 # Invalidate the marker before compiling, not after compilation succeeds.
 if not args.code_only:
@@ -178,7 +189,7 @@ def retired_asset(name):
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 
 with zipfile.ZipFile(build/'preverified.jar') as code:
-    for profile, name in PROFILES.items():
+    for profile, name in selected.items():
         wide = profile == '640x360'
         scale = 1 if profile == 'e72' else 2
         seed_name = PROFILES['e6'] if wide else name
@@ -349,7 +360,7 @@ if release_errors:
 # All installers have been rebuilt successfully. Check JAD/JAR pairs before
 # removing old release seeds. Never remove unrelated downloads or current files.
 release_suffix = APP_VERSION.replace('.', '')
-release_prefixes = tuple(stem.rsplit('-', 1)[0] + '-' for stem in PROFILES.values())
+release_prefixes = tuple(stem.rsplit('-', 1)[0] + '-' for stem in selected.values())
 for prefix in release_prefixes:
     stem = prefix + release_suffix
     current_jar = downloads / (stem + '.jar')
@@ -377,7 +388,7 @@ for path in sorted(downloads.iterdir()):
         cleanup_errors.append(path.name)
 if cleanup_errors:
     raise SystemExit('Build OK, nhung chua xoa duoc file cu. Dong chuong trinh dang mo file va build lai: ' + ', '.join(cleanup_errors))
-print('Rebuilt and verified E72/E6/640x360 '+APP_VERSION+' JAR and JAD with canonical filenames.')
+print('Rebuilt and verified '+','.join(selected)+' '+APP_VERSION+' JAR and JAD with canonical filenames.')
 
 # Release marker checked in Docker. Written only after all builds pass.
 files = [downloads / (prefix + release_suffix + ext) for prefix in release_prefixes for ext in ('.jar','.jad')]
@@ -385,4 +396,4 @@ release_hashes.write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+' 
 print('SHA256 release manifest: '+str(release_hashes))
 
 # Canonical ZIPs are the only Git-published installers; raw pairs stay for local use.
-package(downloads)
+package(downloads, selected)

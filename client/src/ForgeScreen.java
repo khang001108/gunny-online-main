@@ -94,9 +94,9 @@ final class ForgeScreen {
         stone = c.stoneShop.icon(0);
         stoneSmall = NativeUi.fit(stone, 12 * c.s, 12 * c.s, 2 * c.s);
         String prefix="forgepc-strength-"+(compact()?"wide-":"");
-        left=c.combatRoomArt(prefix+"work-skin");inventoryPanel=c.combatRoomArt(prefix+"bag-skin");
+        left=forgeSkin(c.combatRoomArt(prefix+"work-skin"));inventoryPanel=forgeSkin(c.combatRoomArt(prefix+"bag-skin"));
         nameField=NativeUi.fit(c.bag.input,128*c.s,17*c.s,3*c.s);
-        cell = NativeUi.fit(c.bag.cell, 25 * c.s, 25 * c.s, 2 * c.s);
+        cell = NativeUi.fit(c.bag.cell, gridCell() * c.s, gridCell() * c.s, 2 * c.s);
         equipTab = NativeUi.fit(c.bag.equipOn, 21 * c.s, 43 * c.s, 2 * c.s);
         if(titleLabel==null)titleLabel = c.combatRoomArt("home-label-7");
         equipment = c.combatRoomArt("forge780-equipment");
@@ -159,13 +159,16 @@ final class ForgeScreen {
     static final int CONTENT_OFFSET_X = 1, GRID_COLUMNS=5, PAGE_SIZE=25;
     int contentX(int x){return x+CONTENT_OFFSET_X;}
     boolean compact(){return c.wideLayout!=null;}
-    int panelY(){return compact()?17:49;}
-    int gridY(){return compact()?36:70;}
-    int rowPitch(){return compact()?25:28;}
-    int gridIndex(int x,int y){int col=(x-gridX(0))/26,row=(y-gridY())/rowPitch();if(x<gridX(0)||y<gridY()||col>=GRID_COLUMNS||row>=5||(x-gridX(0))%26>=25||(y-gridY())%rowPitch()>=25)return -1;return row*GRID_COLUMNS+col;}
-    int navY(){return compact()?161:208;}
+    int panelY(){return compact()?22:49;}
+    int gridCell(){return compact()?22:25;}
+    Image forgeSkin(Image im){return compact()&&im!=null?NativeUi.fit(im,im.getWidth(),152*c.s,5*c.s):im;}
+    int gridY(){return compact()?42:70;}
+    int rowPitch(){return compact()?23:28;}
+    int colPitch(){return compact()?25:26;}
+    int gridIndex(int x,int y){int col=(x-gridX(0))/colPitch(),row=(y-gridY())/rowPitch();if(x<gridX(0)||y<gridY()||col>=GRID_COLUMNS||row>=5||(x-gridX(0))%colPitch()>=gridCell()||(y-gridY())%rowPitch()>=gridCell())return -1;return row*GRID_COLUMNS+col;}
+    int navY(){return compact()?157:208;}
     int workY(int y){
-        int top=panelY();
+        int top=compact()?19:panelY();
         if(y<72)return top+(compact()?4:5)+y-57;
         if(y<123)return top+(compact()?16:22)+y-72;
         if(y<138)return top+(compact()?70:77)+y-123;
@@ -173,9 +176,9 @@ final class ForgeScreen {
         if(y<171)return top+(compact()?92:102)+y-155;
         if(y<185)return top+(compact()?104:116)+y-171;
         if(y<198)return top+(compact()?116:130)+y-185;
-        return top+(compact()?132:151)+y-198;
+        return top+(compact()?130:151)+y-198;
     }
-    int gridX(int n){return contentX(178)+n%GRID_COLUMNS*26;}
+    int gridX(int n){return contentX(compact()?181:178)+n%GRID_COLUMNS*colPitch();}
     int gridRowY(int n){return gridY()+n/GRID_COLUMNS*rowPitch();}
     /** Each native PC panel includes its own rim, rather than the strengthen rim. */
     Image panelSkin(Image border,Image skin){
@@ -187,15 +190,15 @@ final class ForgeScreen {
     void prepareTheme(){
         if(tab==0||themeTab==tab)return;
         String name="forgepc-"+(tab==1?"fusion":"transfer")+(compact()?"-wide":"");
-        themeLeft=panelSkin(left,c.combatRoomArt(name+"-work-skin"));
-        themeInventory=panelSkin(inventoryPanel,c.combatRoomArt(name+"-bag-skin"));
+        themeLeft=panelSkin(left,forgeSkin(c.combatRoomArt(name+"-work-skin")));
+        themeInventory=panelSkin(inventoryPanel,forgeSkin(c.combatRoomArt(name+"-bag-skin")));
         themeTab=tab;
     }
     void beginPage(String name){
         load();prepareTheme();c.economy.supplies.refresh();c.all();c.img(c.lobbyBackground,0,0);c.img(frame,4,8);
         if(compact())c.wideLayout.direct=true;
-        if(titleLabel!=null)c.img(titleLabel,40,compact()?2:31);else c.pcText("Tiệm rèn",40,compact()?5:31);
-        c.img(closeButton,289,compact()?3:10);c.wallet(compact()?135:153,compact()?3:34);
+        if(titleLabel!=null)c.img(titleLabel,40,compact()?5:31);else c.pcText("Tiệm rèn",40,compact()?5:31);
+        c.img(closeButton,289,compact()?5:10);c.wallet(compact()?135:153,compact()?5:34);
         workshop.inactiveTabs();
         c.img(tab==0?left:themeLeft,contentX(35),panelY());c.img(tab==0?inventoryPanel:themeInventory,contentX(174),panelY());
         c.img(nameField,contentX(178),panelY()+2);c.pcText(c.pcShort(name,120),contentX(181),panelY()+7);
@@ -216,7 +219,7 @@ final class ForgeScreen {
         if(source==null)return;Image icon=fittedIcon(source,width,height);
         c.g.drawImage(icon,c.ox+x*c.s+(width*c.s-icon.getWidth())/2,c.oy+y*c.s+(height*c.s-icon.getHeight())/2,20);
     }
-    void gridSlot(int n,Image icon,String amount,boolean selected){int x=gridX(n),y=gridRowY(n);c.img(cell,x,y);centerIcon(icon,x,y,25,25);if(amount!=null)c.pcText(amount,x+1,y+16);if(selected&&!tabsFocused)c.drawSelectionGlow(x,y,25,25);}
+    void gridSlot(int n,Image icon,String amount,boolean selected){int x=gridX(n),y=gridRowY(n);c.img(cell,x,y);centerIcon(icon,x,y,gridCell(),gridCell());if(amount!=null)c.pcText(amount,x+1,y+(compact()?gridCell()-10:16));if(selected&&!tabsFocused)c.drawSelectionGlow(x,y,gridCell(),gridCell());}
     int pageDirection(int x,int y){
         if(y<navY()-2||y>=navY()+15)return 0;
         if(Math.abs(x-contentX(192))<=12)return -1;
@@ -261,6 +264,7 @@ final class ForgeScreen {
             if(info&&step==2&&(focus==7||focus==8||focus==9||focus==10))c.stoneShop.drawInfo(focus==7?16:focus==10?5:focus==8?6:grade-1,new int[]{contentX(115),workY(72),51,46});
             else if(info&&step==1&&gradeCount>0)c.stoneShop.drawInfo(ownedGrades[stoneSelection]-1,new int[]{gridX(stoneSelection),gridRowY(stoneSelection),25,25});
             else if(info&&count>0)c.tooltip.draw(kind,item,new int[]{gridX(selection%PAGE_SIZE),gridRowY(selection%PAGE_SIZE),25,25});
+            drawTouchGhost();
         }finally{endPage();}
     }
 
@@ -483,6 +487,18 @@ final class ForgeScreen {
         }
     }
 
+    int touchSlot=-1,touchTab,touchStep,touchX,touchY;long touchAt;boolean touchMoved,touchHeld;int touchNowX,touchNowY;
+    boolean touchPress(int x,int y){touchSlot=-1;if(sending()||running||tab>0&&workshop.locked())return false;int slot=gridIndex(x,y);if(slot<0)return false;touchSlot=slot;touchTab=tab;touchStep=step;touchX=x;touchY=y;touchAt=System.currentTimeMillis();touchMoved=touchHeld=false;touchNowX=x;touchNowY=y;return true;}
+    boolean touchDrag(int x,int y){if(touchSlot<0)return false;if(!touchMoved&&Math.abs(x-touchX)+Math.abs(y-touchY)>=5){touchHeld=System.currentTimeMillis()-touchAt>=450;touchMoved=true;if(touchHeld)info=false;}touchNowX=x;touchNowY=y;return true;}
+    void drawTouchGhost(){if(touchSlot<0||!touchMoved||!touchHeld||tab!=touchTab||step!=touchStep)return;Image im=null;
+        if(tab==0){int i=(step==1?0:page*PAGE_SIZE)+touchSlot;if(step==1&&i<gradeCount)im=c.stoneShop.icon(ownedGrades[i]-1);else if(step!=1&&i<count)im=c.bag.itemIcon(kinds[i],items[i]);}
+        else{int i=workshop.selection/PAGE_SIZE*PAGE_SIZE+touchSlot;if(tab==1&&i<ForgeWorkshop.FUSION_ITEMS.length)im=c.stoneShop.icon(ForgeWorkshop.FUSION_ITEMS[i]);else if(tab==2&&i<workshop.count)im=c.bag.itemIcon(workshop.kinds[i],workshop.items[i]);}
+        c.img(im,Battle.clamp(touchNowX-12,0,296),Battle.clamp(touchNowY-12,0,(compact()?180:240)-24));}
+    boolean touchRelease(int x,int y){if(touchSlot<0)return false;int slot=touchSlot;touchSlot=-1;if(c.mode!=18||c.popup.opened||c.typing.active()||tab!=touchTab||step!=touchStep||sending()||running)return true;boolean drop=touchMoved&&touchHeld&&x>=contentX(39)&&x<contentX(170)&&y>=panelY()&&y<workY(185);if(!drop&&(touchMoved||gridIndex(x,y)!=slot))return true;tabsFocused=false;
+        if(tab>0){workshop.touchItem(slot,drop);return true;}
+        int id=(step==1?0:page*PAGE_SIZE)+slot;if(step==1){if(id>=gradeCount)return true;boolean again=info&&stoneSelection==id;stoneSelection=id;previewStone();focus=0;if(drop||again){info=false;key(10,0,true);}else info=true;}
+        else if(id<count){boolean again=info&&selection==id;select(id);focus=0;if(step==2)step=0;if(drop||again){info=false;key(10,0,true);}else info=true;}return true;
+    }
     void pointer(int x,int y){
         if(workshop.tabPointer(x,y))return;
         tabsFocused=false;

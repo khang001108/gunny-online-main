@@ -13,6 +13,7 @@ final class HeaderArt {
         drawTitle(c,value,x,cy,false);
     }
     private static void drawTitle(PhoneCanvas c,String value,int x,int cy,boolean centered){
+        value=c.shortcutLabel(value);
         Graphics g=c.g;
         Font old=g.getFont();
         int color=g.getColor();

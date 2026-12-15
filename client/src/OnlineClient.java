@@ -1541,6 +1541,9 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     }
 
     void readLobby(DataInputStream in) throws IOException {
+        int oldRoom=roomId,oldPhase=phase,oldCount=count;
+        String[] oldMembers=new String[6];boolean[] oldBots=new boolean[6];
+        for(int i=0;i<oldCount&&i<6;i++)if(present[i]){oldMembers[i]=names[i];oldBots[i]=bots[i];}
         int soloSeconds = -1;
         boolean soloExpired = false;
         roomId = in.readInt();
@@ -1698,6 +1701,14 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             soloQueue.observe(roomId, System.currentTimeMillis(), soloSeconds, soloExpired);
         else
             soloQueue.clear();
+        if(oldRoom>0&&oldRoom==roomId&&oldPhase==0&&phase==0){
+            boolean[] matched=new boolean[6];
+            for(int i=0;i<count;i++)if(present[i]){
+                boolean existed=false;
+                for(int j=0;j<oldCount&&j<6;j++)if(!matched[j]&&oldMembers[j]!=null&&oldMembers[j].equals(names[i])&&oldBots[j]==bots[i]){matched[j]=true;existed=true;break;}
+                if(!existed&&!controls[i])c.presentation.cue(158);
+            }
+        }
     }
 
     Image buildStanding(int actor, int w, int h) throws IOException {
@@ -3101,7 +3112,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         results.chosen = in.readUnsignedByte();
                         results.coins = in.readUnsignedShort();
                         if (!results.claimed)
-                            results.revealStarted = System.currentTimeMillis();
+                            results.revealStarted = System.currentTimeMillis();c.presentation.cue(48);
                         results.claimed = true;
                         readProfile(in);
                         status = "Đã nhận xu";

@@ -72,7 +72,16 @@ final class BattleAchievements {
             down = c.combatRoomArt("invite-down");
     }
 
+    WideModalArt wideArt; Image wideFrame;
+    WideModalArt art360(){if(wideArt==null)wideArt=new WideModalArt(c);return wideArt;}
+    void chrome360(String title){
+        c.bag.load();ensureArt();WideModalArt a=art360();
+        if(wideFrame==null)wideFrame=NativeUi.popupFrame(c.combatRoomArt("friend763-frame"),220,174,c.s);
+        c.img(wideFrame,50,3);c.pcText(title,61,11);a.img(c.bag.close,246,6,19,19);
+        a.blank();a.map(246,6,19,19,CLOSE_X,12,22,21);
+    }
     void chrome(String title) {
+        if(c.wideLayout!=null){chrome360(title);return;}
         c.bag.load();
         ensureArt();
 
@@ -215,6 +224,11 @@ final class BattleAchievements {
         if (c.wideLayout != null) c.wideLayout.textMappedY = previous;
     }
     void drawMatchStats(int[] results, boolean available) {
+        if(c.wideLayout!=null){
+            if(statsArt==null)statsArt=c.combatRoomArt("achievement-result-font");
+            for(int i=0;i<3;i++){String t=RESULT_LABELS[i]+" "+(available?compactStat(results[i]):"--");int x=61+i*67;if(c.army.width(t,ArmyFont.BOLD)>64)t=(i==0?"T":i==1?"B":"H")+" "+(available?compactStat(results[i]):"--");statGlyphs(t,x,32,i);}
+            c.line(61,46,259,46,0xbda77e);return;
+        }
         if (statsArt == null) statsArt = c.combatRoomArt("achievement-result-font");
         boolean changed = !statLayoutReady;
         for (int i = 0; i < 3; i++) {
@@ -260,7 +274,7 @@ final class BattleAchievements {
 
     void close() {
         opened = false;
-        frame = track = thumb = up = down = null;
+        frame = track = thumb = up = down = wideFrame = null;wideArt=null;
         dragY = -1;
         releaseIcons();
     }
@@ -304,6 +318,19 @@ final class BattleAchievements {
     }
 
     void drawList(int[] counts, boolean available, int offset) {
+        if(c.wideLayout!=null){
+            WideModalArt a=art360();int p=page(offset);
+            for(int slot=0;slot<PAGE_ROWS;slot++){int i=p*PAGE_ROWS+slot,y=49+slot*54;
+                a.img(icons[i],64,y,164,32);c.pcText("Số lần "+(available?""+counts[i]:"--"),67,y+35);
+                if(slot==0)c.line(62,y+50,233,y+50,0xbda77e);
+            }
+            a.img(track,246,63,10,76);a.img(up,246,49,10,14);a.img(down,246,139,10,14);a.img(thumb,247,64+p*26,8,20);
+            c.pcCenter((p+1)+"/"+PAGE_COUNT,160,159);
+            a.map(60,49,180,108,60,TOP,178,PAGE_ROWS*ROW);
+            a.map(245,49,13,14,BAR_X,TOP,12,TRACK_Y-TOP);
+            a.map(245,63,13,76,BAR_X,TRACK_Y,12,DOWN_Y-TRACK_Y);
+            a.map(245,139,13,14,BAR_X,DOWN_Y,12,19);return;
+        }
         int p = page(offset);
 
         c.clip(60, TOP, 178, PAGE_ROWS * ROW);
@@ -351,7 +378,9 @@ final class BattleAchievements {
 
         c.all();
         c.img(c.lobbyBackground, 0, 0);
-        chrome("Thành tích");
+        boolean wide=c.wideLayout!=null,old=wide&&c.wideLayout.direct;
+        if(wide)c.wideLayout.direct=true;
+        try{chrome("Thành tích");
         ensureArt();
 
         boolean on = c.onlineAccount();
@@ -366,6 +395,7 @@ final class BattleAchievements {
             c.pcText(
                     c.pcShort(
                             error.length() > 0 ? error : "Đang tải...", 70),
-                    LEFT + 11, 206);
+                    LEFT + 11, wide?159:206);
+        }finally{if(wide)c.wideLayout.direct=old;}
     }
 }

@@ -39,7 +39,7 @@ final class ForgeWorkshop {
  // Original open-ended PC tabs touch each other and meet the workspace rim.
  static final int TAB_WIDTH=26,TAB_HEIGHT=46;
  int tabX(){return forge.contentX(35)-TAB_WIDTH+2;}
- int tabY(int i){return (forge.compact()?23:55)+i*(TAB_HEIGHT-1);}
+ int tabY(int i){return (forge.compact()?28:55)+i*(TAB_HEIGHT-1);}
  int tabAt(int position){return position==0?0:position==1?2:1;}
  int nextTab(int current,int direction){return tabAt((tabAt(current)+direction+3)%3);}
  int tabLeft(int position){return tabX()+(tabAt(position)==forge.tab?0:-2);}
@@ -72,7 +72,7 @@ final class ForgeWorkshop {
 
    }
    forge.pages(selection/pageSize(),size);
-   if(forge.info)drawInfo();
+   if(forge.info)drawInfo();forge.drawTouchGhost();
   }finally{forge.endPage();}
  }
  // Same black item tooltip used by the Strengthen tab and the bag.
@@ -99,9 +99,9 @@ final class ForgeWorkshop {
  String formatChance(int chance){return chance/100+(chance%100==0?"":"."+(chance%100<10?"0":"")+chance%100);}
  void workRow(int normal,String text,int rowFocus){c.pcText(c.pcShort(text,128),forge.contentX(40),forge.workY(normal));if(focus==rowFocus&&!forge.tabsFocused)c.drawSelectionGlow(forge.contentX(39),forge.workY(normal)-1,106,13);}
  int workTop(){return forge.panelY();}
- int actionY(){return workTop()+(forge.compact()?(forge.tab==1?136:132):151);}
+ int actionY(){return workTop()+(forge.compact()?(forge.tab==1?125:129):151);}
  int rateY(){return resultY()+result.getHeight()/c.s;}
- int suppliesY(){return workTop()+(forge.compact()?118:133);}
+ int suppliesY(){return workTop()+(forge.compact()?107:133);}
  static final int FUSION_RATE_W=68;
  int feeX(){return 68;}
  int fusionSupplyX(){return 40;}
@@ -160,9 +160,9 @@ final class ForgeWorkshop {
   if(fx||target>=0)forge.centerIcon(c.bag.itemIcon(fx?fxKind:sourceKind,fx?fxTarget:target),tx,sy,46,47);else c.pcCenter("Trang bị",forge.contentX(143),y+54);
   c.pcCenter(fx?"+1":source<0?"Nguồn":"+"+sourceRank,forge.contentX(63),y+85);
   c.pcCenter(fx?"+"+fxRank:target<0?"Nhận":"+"+targetRank,forge.contentX(143),y+85);
-  c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+103);
+  if(!forge.compact())c.pcCenter("Di chuyển thuộc tính",forge.contentX(103),y+103);
   String feeLabel="Chi phí:",feeText="40.000";
-  int feeWidth=c.pcWidth(feeLabel)+5+14+c.pcWidth(feeText),feeLeft=forge.contentX(103)-feeWidth/2,feeY=y+119;
+  int feeWidth=c.pcWidth(feeLabel)+5+14+c.pcWidth(feeText),feeLeft=forge.contentX(103)-feeWidth/2,feeY=y+(forge.compact()?111:119);
   c.pcText(feeLabel,feeLeft,feeY);feeLeft+=c.pcWidth(feeLabel)+5;
   if(c.walletCoin!=null)c.img(c.walletCoin,feeLeft,feeY-1);
   c.pcText(feeText,feeLeft+14,feeY);
@@ -245,6 +245,7 @@ final class ForgeWorkshop {
    else if(dir==4)focus=0;else if(dir==1||dir==2)focus=focus==1?(dir==1?2:3):1;else focus=0;
   }else if(ok){if(focus==0)pick();else if(focus==1)confirm();else if(forge.tab==1){if(focus==2)quantity();else if(focus==3)charm=charm==0?5:0;else forge.info=true;}else{selection=Battle.clamp(selection+(focus==2?-pageSize():pageSize()),0,Math.max(0,count-1));focus=0;}}
  }
+ void touchItem(int slot,boolean drop){if(locked())return;int index=selection/pageSize()*pageSize()+slot,limit=forge.tab==1?FUSION_ITEMS.length:count;if(index<0||index>=limit)return;boolean again=forge.info&&focus==0&&selection==index;selection=index;focus=0;if(drop||again){forge.info=false;pick();}else{if(forge.tab==1)previewFusionStone();forge.info=true;}}
  void pointer(int x,int y){
   if(locked()){if(!sending()&&x>=forge.contentX(69)&&x<forge.contentX(137)&&y>=actionY()&&y<actionY()+20)submit();return;}
   if(forge.info){forge.info=false;return;}

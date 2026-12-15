@@ -18,6 +18,7 @@ final class ExchangePanel {
             input = c.combatRoomArt("exchange744-input");
         }
 
+        if (c.wideLayout != null) { draw360(); return; }
         c.img(frame, 151, 81);
 
         // Tieu de Doi + icon xu
@@ -56,6 +57,55 @@ final class ExchangePanel {
             c.drawItemSelection(
                     box[0], box[1], box[2], box[3], false);
         }
+    }
+
+    // 640x360: all parts of this panel share one 320x180 coordinate system.
+    // Keep the legacy hit boxes for ShopScreen's pointer dispatcher.
+    static int[] displayBox360(int id) {
+        if (id == 0) return new int[] {190, 84, 72, 20};
+        if (id == 1) return new int[] {263, 83, 43, 22};
+        return new int[] {156 + (id-2)*50, 119, 46, 22};
+    }
+
+    Image wideConvert;
+    void draw360() {
+        Native360Layout layout = c.wideLayout;
+        // Retain the existing 360 panel skin: its visible bounds are y=54..147.
+        c.img(frame, 151, 81);
+        boolean previous = layout.direct;
+        layout.direct = true;
+        try {
+            // Title and exchange rate share the same baseline INSIDE the brown bar.
+            c.pcText("Đổi", 161, 63);
+            c.img(c.shop.coin, 182, 62);
+            c.pcText("100", 230, 63);
+            c.img(c.shop.coin, 248, 62);
+            c.pcText("= 1", 263, 63);
+            c.img(c.shop.money, 282, 62);
+
+            c.pcText("Số", 158, 89);
+            c.img(c.shop.money, 175, 88);
+            int[] b = displayBox360(0);
+            c.img(input, b[0], b[1]);
+            c.pcCenter(""+amount, b[0]+b[2]/2, b[1]+5);
+            b = displayBox360(1);
+            if(wideConvert==null)wideConvert=NativeUi.fit(button,43*c.s,22*c.s,3*c.s);c.img(wideConvert, b[0], b[1]);
+            c.pcCenter("Đổi", b[0]+b[2]/2, b[1]+5);
+            c.pcText("Đổi nhanh", 158, 107);
+            for(int i=0;i<3;i++) {
+                b=displayBox360(i+2);
+                c.img(button,b[0],b[1]);
+                c.pcCenter(""+(QUICK[i]*100),b[0]+b[2]/2,b[1]+5);
+            }
+            if(c.shop.focus==17) {
+                b=displayBox360(selected);
+                c.drawItemSelection(b[0],b[1],b[2],b[3],false);
+            }
+            for(int i=0;i<5;i++) {
+                int[] old=box(i), now=displayBox360(i);
+                layout.control(old[0],old[1],old[2],old[3],now[0],now[1],now[2],now[3]);
+            }
+        } finally { layout.direct=previous; }
     }
 
     int[] box(int id) {

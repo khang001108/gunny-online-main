@@ -5,7 +5,7 @@ import javax.microedition.lcdui.Image;
 final class Native360Layout {
     final PhoneCanvas c;
     Graphics screen;
-    boolean world, direct, nativePopup;
+    boolean world, direct, nativePopup, shopMain;
     int groupOffset = 10000;
     int textMappedY = 10000;
     private final int[][] textRuns = new int[128][5];
@@ -33,7 +33,7 @@ final class Native360Layout {
     void begin(Graphics graphics) {
         screen = graphics;
         world = false;
-        direct = nativePopup = false;
+        direct = nativePopup = shopMain = false;
         groupOffset = 10000;
         hitCount = 0;
         textCount = 0;
@@ -79,16 +79,9 @@ final class Native360Layout {
                 if (y >= 196) return y - 63;
             }
         }
-        if (c.mode == 6 && !c.bag.info) {
-            if (((x>=16&&x<41)||(x>=113&&x<138))&&y>=56&&y<191) return y-24;
-            if (x >= 150 && y >= 87 && y < 210) {
-                int row = (y - 87) / 41, offset = (y - 87) % 41;
-                return 64 + row * 32 + Math.max(0, offset - (offset >= 24 ? 6 : 3));
-            }
-            if (x >= 150 && y >= 38 && y < 60) return y - 14;
-            if (x >= 150 && y >= 63 && y < 83) return y - 19;
-            if (y >= 211) return y - 50;
-            if (y >= 180) return y - 48;
+        if (shopMain) {
+            if(c.shop.tab==2&&x>=150&&y>=81)return 54+(y-81)*4/5;
+            return shopY(x,y);
         }
         if (c.mode == 8 && !c.bag.info) {
             if (((x>=16&&x<41)||(x>=113&&x<138))&&y>=43&&y<178) return y-14;
@@ -105,6 +98,20 @@ final class Native360Layout {
         return y * 3 / 4;
     }
 
+    // Shop coordinates are expressed in 320x180 logical pixels. All other screens retain their old mapping.
+    static int shopY(int x,int y) {
+        if(x>=150){
+            if(y>=38&&y<60)return 30+(y-38)*9/10;
+            if(y>=63&&y<83)return 51+(y-63)*17/20;
+            if(y>=87&&y<210){
+                int row=(y-87)/41,off=(y-87)%41;
+                return 72+row*29+(off<=7?off/2:off<=15?3+(off-7)*2/3:Math.min(26,8+(off-15)*2/3));
+            }
+            if(y>=211)return 160+(y-213)*3/4;
+        }
+        if(y<20)return y;
+        return y*3/4;
+    }
     int height(int y, int height) {
         if (!ui() || groupOffset != 10000 || height <= 32) return height;
         if (height >= 180) return height - 60;
@@ -112,6 +119,7 @@ final class Native360Layout {
     }
 
     int textY(String value, int x, int y, int style) {
+        if(shopMain)return y(x,y);
         int target = y(x, y), center = x + c.army.width(value, style) / 2;
         for (int i = textCount - 1; i >= 0; i--) {
             int[] run = textRuns[i];
@@ -336,17 +344,20 @@ final class Native360Layout {
         int top = y(x, y), targetH = h;
         if(c.mode==8&&image==c.bag.statsPanel){box(image,x,top,67,h);return true;}
         if (c.mode == 6 && image == c.shop.curtain) {
-            // A shorter banner assembled from its unchanged label, drapes and end cap.
-            c.g.drawRegion(image, 0, 0, 128 * c.s, h * c.s, 0, x * c.s, 6 * c.s, 20);
-            c.g.drawRegion(image, image.getWidth() - 10 * c.s, 0, 10 * c.s, h * c.s, 0, (x + 128) * c.s, 6 * c.s, 20);
+            // Restore the original E6 curtain, including the full repeating drapes.
+            // Crop only the middle if the original would touch the close button.
+            int width=Math.min(w,282-x),cap=Math.min(10,width);
+            c.g.drawRegion(image,0,0,(width-cap)*c.s,h*c.s,0,c.ox+x*c.s,c.oy+6*c.s,20);
+            c.g.drawRegion(image,(w-cap)*c.s,0,cap*c.s,h*c.s,0,c.ox+(x+width-cap)*c.s,c.oy+6*c.s,20);
             return true;
         }
         if (panel(image) && groupOffset == 10000 && h >= 24) {
             targetH = height(y, h);
-            if (c.mode == 6 && image == c.shop.card) targetH = 32;
+            if (shopMain && image == c.shop.card) targetH = 28;
             if (image == c.bag.cell || image == c.bag.slot) targetH = h;
         }
         if (w <= 32 && h <= 32) targetH = h;
+        if(shopMain && image==c.shop.card)targetH=28;
         if (image == c.shop.frame || image == c.bag.frame || image == c.forge.frame) { top = 2; targetH = 176; }
         if (image == c.forge.inventoryPanel) { top=17; targetH=149; }
         if (c.mode==8 && image==c.bag.input) { top=16; targetH=17; }
@@ -376,12 +387,16 @@ final class Native360Layout {
         return -1;
     }
 
+    boolean guideDirectPointer(){return c.quests.guide.opened&&!c.popup.opened&&!c.typing.active();}
+
     int pointerX(int px, int py) {
         if(c.mode==18)return px;
-        if(nativePopup)return px;
+        if(nativePopup||guideDirectPointer())return px;
+        if(c.quests.wideBoardInput())return c.quests.wideBoardPointer(px/c.s,py/c.s,true)*c.s;
+        if(c.home.wideHomeInput())return c.home.widePointer(px,py,true);
         int x = px / c.s, y = py / c.s;
         if (c.mode >= 1 && c.mode <= 4) {
-            if (y >= 46 && y < 70 && x >= 190 && x < 315) return (296 + (x - 190) % 25) * c.s;
+            if (y >= 125 && y < 149 && x >= 50 && x < 180) return (296 + (x - 50) % 26) * c.s;
             return px;
         }
         int at = hitAt(x, y);
@@ -390,10 +405,12 @@ final class Native360Layout {
 
     int pointerY(int px, int py) {
         if(c.mode==18)return py;
-        if(nativePopup)return py;
+        if(nativePopup||guideDirectPointer())return py;
+        if(c.quests.wideBoardInput())return c.quests.wideBoardPointer(px/c.s,py/c.s,false)*c.s;
+        if(c.home.wideHomeInput())return c.home.widePointer(px,py,false);
         int x = px / c.s, y = py / c.s;
         if (c.mode >= 1 && c.mode <= 4) {
-            if (y >= 46 && y < 70 && x >= 190 && x < 315) return (50 + (x - 190) / 25 * 27 + y - 46) * c.s;
+            if (y >= 125 && y < 149 && x >= 50 && x < 180) return (50 + (x - 50) / 26 * 27 + y - 125) * c.s;
             if (y >= 110 && y < 134 && x >= 184 && x < 271) return py + 60*c.s;
             return y >= 120 ? py + 60 * c.s : py;
         }

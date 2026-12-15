@@ -1,5 +1,11 @@
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.TextBox;
+import javax.microedition.lcdui.TextField;
+import javax.microedition.lcdui.Display;
+import javax.microedition.lcdui.Displayable;
+import javax.microedition.lcdui.Command;
+import javax.microedition.lcdui.CommandListener;
 
 /** Edits a Canvas field using the device's key events. */
 final class InlineText {
@@ -11,6 +17,9 @@ final class InlineText {
     private int mode, room, max, cursor, x, y, width;
     private boolean numeric, secret, panel, chatField, telex = true;
     boolean keyboardSubmit;
+    boolean nativeRequested;
+    private TextBox nativeBox;
+    boolean nativeActive(){return nativeBox!=null;}
     private Image popupFrame, popupClose, popupInput, popupButton;
     private int skinScale;
     // Boxed editor: 248 x 86; input and buttons retain their original anchors.
@@ -54,6 +63,7 @@ final class InlineText {
         room = c.net.roomId;
         done = action;
         c.held = c.fireKey = c.cameraHeld = 0;
+        nativeRequested=c.touchTextDispatch;
     }
 
     boolean active() {
@@ -61,7 +71,31 @@ final class InlineText {
         return done != null;
     }
 
-    void cancel() { done = null; value = ""; }
+    void cancel() { done = null; value = ""; nativeRequested=false; }
+    // TextBox delegates to the phone firmware's text input, including its touch keyboard.
+    void openRequested(){
+        if(!nativeRequested)return;
+        nativeRequested=false;
+        if(!active()||nativeBox!=null)return;
+        try{
+            final TextBox box=new TextBox(label,value,max,numeric?TextField.NUMERIC:secret?(TextField.ANY|TextField.PASSWORD):TextField.ANY);
+            final Command ok=new Command("Xong",Command.OK,1),back=new Command("Hủy",Command.BACK,2);
+            box.addCommand(ok);box.addCommand(back);
+            box.setCommandListener(new CommandListener(){public void commandAction(Command cmd,Displayable screen){
+                synchronized(c){
+                    if(nativeBox!=box)return;
+                    boolean valid=active();
+                    String input=cmd==ok?box.getString():null;
+                    Display.getDisplay(c.app).setCurrent(c);
+                    nativeBox=null;
+                    if(valid&&input!=null){value=input;cursor=value.length();finish();}
+                    else cancel();
+                    c.repaint();
+                }
+            }});
+            nativeBox=box;Display.getDisplay(c.app).setCurrent(box);
+        }catch(Exception e){nativeBox=null;}
+    }
     boolean editingChat(){return active()&&chatField;}
     boolean restoreEmptyChat(String text){if(!active()||!chatField||value.length()!=0)return false;value=text;cursor=value.length();return true;}
 
@@ -111,6 +145,7 @@ final class InlineText {
     boolean pointer(int px, int py) {
         if(panel&&c.mode==18&&c.wideLayout!=null)py+=29;
         if (!active()) return false;
+        if (px>=x&&px<x+width&&py>=y&&py<y+16){nativeRequested=true;return true;}
         if (panel) {
             if (px>=CLOSE_X&&px<CLOSE_X+21&&py>=CLOSE_Y&&py<CLOSE_Y+19) cancel();
             else if (py>=y+22&&py<y+44) {
@@ -125,7 +160,12 @@ final class InlineText {
         if (!active()) return;
         c.all();
         boolean forgeWide=panel&&c.mode==18&&c.wideLayout!=null;
-        if(forgeWide){c.wideLayout.direct=true;c.g.translate(0,-29*c.s);}
+        boolean authWide=c.wideLayout!=null&&!panel&&(c.net.create.opened||c.mode==16&&!c.net.logged);
+        boolean passwordWide=c.wideLayout!=null&&panel&&label!=null&&label.indexOf("Mật mã phòng")>=0;
+        boolean chatWide=c.wideLayout!=null&&!panel&&chatField&&y>=150&&y<175;
+        boolean direct=forgeWide||authWide||passwordWide||chatWide,old=direct&&c.wideLayout.direct;
+        int shift=forgeWide?29:passwordWide?30:0;
+        if(direct){c.wideLayout.direct=true;if(shift!=0)c.g.translate(0,-shift*c.s);}
         try{
         if (panel) {
             loadSkin();
@@ -153,6 +193,7 @@ final class InlineText {
         if(chatField)c.pcText(telex?"VI":"EN",x+width-22,y+3);
         if (System.currentTimeMillis() / 400 % 2 == 0)
             c.rect(x + 4 + c.pcWidth(display.substring(start,cursor)),y + 3,1,10,panel?0x392918:0xffdf95);
-        }finally{if(forgeWide){c.g.translate(0,29*c.s);c.wideLayout.direct=false;}}
+        }finally{if(direct){if(shift!=0)c.g.translate(0,shift*c.s);c.wideLayout.direct=old;}}
+        if(passwordWide)c.wideLayout.control(0,30,320,180,0,0,320,180);
     }
 }

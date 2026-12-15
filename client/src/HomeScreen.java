@@ -6,8 +6,9 @@ import javax.microedition.lcdui.*;
  */
 final class HomeScreen {
     void releaseArt() {
+        if (wideArt != null) wideArt.release();
         background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
-        statusVipRing = statusWing = homeLevelIcon = null;
+        statusVipRing = statusWing = homeLevelIcon = wideAchievement = wideMode = null;
         homeLevelId = -1;
         statusRingTier = statusWingId = -2;
         statusWingWidth = 44;
@@ -20,13 +21,14 @@ final class HomeScreen {
     }
 
     Image achievementIcon, homeAvatar, statusShade, statusFont;
-    Image statusVipRing, statusWing, homeLevelIcon;
+    Image statusVipRing, statusWing, homeLevelIcon, wideAchievement, wideMode;
     int homeLevelId = -1;
     int statusRingTier = -2, statusWingId = -2;
     int statusWingWidth = 44, statusWingHeight = 29;
     int avatarStamp = 0x80000000;
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
+    Home360Art wideArt;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
     static final int FRIENDS = 8, QUEST = 9;
     final Image[] labels = new Image[10], friends = new Image[2];
@@ -46,48 +48,64 @@ final class HomeScreen {
             dungeon = NativeUi.fit(c.combatRoomArt("lobby-online"), 96 * c.s, 72 * c.s, 0);
         }
         c.all();
-        c.img(background, 0, 0);
+        if (c.wideLayout != null) {
+            if (wideArt == null) wideArt = new Home360Art(c);
+            wideArt.drawBackground(background);
+        } else c.img(background, 0, 0);
         for (int i = 0; i < 5; i++) {
             Image image = c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)];
-            c.img(image, x(i) - image.getWidth() / c.s / 2, c.lobbyIconY(i, image.getHeight() / c.s));
+            if (c.wideLayout == null || i == 2)
+                islandImage(image, x(i) - image.getWidth() / c.s / 2, c.lobbyIconY(i, image.getHeight() / c.s));
         }
         if (c.lobbySelection == 7) {
             if (forgeZoom == null) {
                 forgeZoom = c.combatRoomArt("home791-forge-zoom");
                 forgeGlow = c.combatRoomArt("home791-forge-glow");
             }
-            c.img(forgeGlow, 42, 39);
-            c.img(forgeZoom, 45, 42);
+            islandImage(forgeGlow, 42, 39);
+            islandImage(forgeZoom, 45, 42);
         } else
-            c.img(forge, 51, 51);
+            islandImage(forge, 51, 51);
         if (c.lobbySelection == 6) {
             if (onlineZoom == null) {
                 onlineZoom = c.combatRoomArt("home791-online-zoom");
                 onlineGlow = c.combatRoomArt("home791-online-glow");
             }
-            c.img(onlineGlow, 62, 99);
-            c.img(onlineZoom, 65, 102);
+            islandImage(onlineGlow, 62, 99);
+            islandImage(onlineZoom, 65, 102);
         } else
-            c.img(online, 70, 113);
+            islandImage(online, 70, 113);
         if (c.lobbySelection == 5) {
             if (c.onlineHover == null)
                 c.onlineHover = c.combatRoomArt("lobby-online-hover");
-            c.img(c.onlineHover, 183, 109);
+            islandImage(c.onlineHover, 183, 109);
         } else
-            c.img(dungeon, 188, 117);
-        c.img(c.lobbyHallLabel, X[2] - c.lobbyHallLabel.getWidth() / (2 * c.s), 141);
+            islandImage(dungeon, 188, 117);
+        islandImage(c.lobbyHallLabel, X[2] - c.lobbyHallLabel.getWidth() / (2 * c.s), 141);
         drawLabel(6, X[6], 168);
         drawLabel(7, X[7], 101);
-        drawLabel(5, 226, 193);
+        drawLabel(5, 226, c.wideLayout != null ? 181 : 193);
+        // Draw fixed-size tools above the fitted scenery, never behind it.
+        if (c.wideLayout != null) for (int i = 0; i < 5; i++) if (i != 2)
+            wideArt.tool(c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)], x(i));
         int selected = c.lobbySelection;
-        if (c.mode == 0)
-            c.quests.drawTool(x(QUEST), 237, selected == QUEST);
+        if (c.mode == 0) {
+            if (c.wideLayout == null) c.quests.drawTool(x(QUEST), 237, selected == QUEST);
+            else {
+                boolean previous = c.wideLayout.direct;
+                c.wideLayout.direct = true;
+                try { c.quests.drawTool(x(QUEST), Home360Art.TOOL_BOTTOM, selected == QUEST); }
+                finally { c.wideLayout.direct = previous; }
+                c.wideLayout.control(x(QUEST)-20,204,40,36,x(QUEST)-20,Home360Art.TOOL_TOP,40,36);
+            }
+        }
         if (c.onlineAccount()) {
             int state = selected == FRIENDS ? 1 : 0;
             if (friends[state] == null)
                 friends[state] = c.combatRoomArt("room-tool2-" + state);
             Image icon = friends[state];
-            c.img(icon, x(FRIENDS) - icon.getWidth() / (2 * c.s), c.lobbyIconY(FRIENDS, icon.getHeight() / c.s));
+            if (c.wideLayout != null) wideArt.tool(icon, x(FRIENDS));
+            else c.img(icon, x(FRIENDS) - icon.getWidth() / (2 * c.s), c.lobbyIconY(FRIENDS, icon.getHeight() / c.s));
             c.net.chat.drawPreview();
         }
         if (c.mode == 0) {
@@ -96,29 +114,72 @@ final class HomeScreen {
                 if (offlineChatIcon == null)
                     offlineChatIcon = c.combatRoomArt("chat-launch");
                 c.img(offlineChatIcon, 291, 4);
-                c.pcCenter("Enter", 300, 25);
+                if(c.presentation.showKeyHints)c.pcCenter("Enter", 300, 25);
             }
         }
         // Same font, width, border and background as the room toolbar.
         drawToolbarTooltip(selected);
     }
 
+    private void islandImage(Image image, int x, int y) {
+        if (c.wideLayout != null) wideArt.draw(image, x, y);
+        else c.img(image, x, y);
+    }
+
+    // Only the unobstructed home uses this inverse transform. Popup/room
+    // controls keep Native360Layout's own hit mapping and coordinate system.
+    boolean wideHomeInput() {
+        return c.mode == 0 && c.presentation.boot == 2 && !c.presentation.settings
+                && !c.offlineLobby.opened && !c.offlineLobby.friendsOverlay
+                && !c.ranking.opened && !c.net.social.opened && !c.net.chat.opened
+                && !c.quests.opened && !c.quests.guide.opened && !c.popup.opened
+                && !c.typing.active() && !c.battleAchievements.opened
+                && !c.net.chat.roomSpeech.modal() && !c.net.soloSearching();
+    }
+
+    int widePointer(int px, int py, boolean horizontal) {
+        int xx = px / c.s, yy = py / c.s;
+        if (xx < 170 && yy < 54) {
+            if (xx >= 39 && yy >= 21 && yy < 37) return horizontal ? 60*c.s : (xx < 106 ? 25 : 43)*c.s;
+            return horizontal ? 0 : 100*c.s;
+        }
+        if (yy < 29 && xx >= 288)
+            return horizontal ? px : Home360Art.sourceY(yy)*c.s;
+        if (yy >= 120 && yy < 180) {
+            int[] order = c.onlineAccount() ? new int[] {0,1,QUEST,FRIENDS,3,4}
+                    : new int[] {0,1,QUEST,3,4};
+            for (int i=0;i<order.length;i++) {
+                int id = order[i], state = id == c.lobbySelection ? 1 : 0;
+                Image icon = id == QUEST ? null : id == FRIENDS ? friends[state] : c.lobbyMenu[id*2+state];
+                int top = Math.min(Home360Art.TOOL_TOP, Home360Art.TOOL_BOTTOM - (icon == null ? 30 : icon.getHeight()/c.s));
+                if (yy >= top && Math.abs(xx-x(id))<20)
+                    return horizontal ? x(id)*c.s : 217*c.s;
+            }
+        }
+        int building = Home360Art.building(xx, yy);
+        // All four canonical centres are inside their original hit rectangles.
+        if (building >= 0) return (horizontal ? X[building] : Y[building])*c.s;
+        // Sky and empty plots must never activate the old hidden hit rectangles.
+        return horizontal ? 0 : 100*c.s;
+    }
+
     // Native toolbar switch and text share the existing touch target, with no
     // panel.
     void drawStatusShade() {
         if (statusShade == null) {
-            int w = 150 * c.s;
-            int h = 60 * c.s;
+            int w = (c.wideLayout==null?150:170) * c.s;
+            int h = (c.wideLayout==null?60:54) * c.s;
             int[] pixels = new int[w * h];
 
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
                     int alpha = 110;
 
-                    if (x > 126 * c.s)
-                        alpha = alpha * (w - x) / (24 * c.s);
+                    int fadeX=(c.wideLayout==null?24:10)*c.s;
+                    if (x > w-fadeX)
+                        alpha = alpha * (w - x) / fadeX;
 
-                    if (y > 48 * c.s)
+                    if (y > h-12*c.s)
                         alpha = alpha * (h - y) / (12 * c.s);
 
                     pixels[y * w + x] = alpha << 24;
@@ -132,7 +193,7 @@ final class HomeScreen {
     }
 
     void statusText(String value, int x, int y) {
-        c.pcText(value, x, y);
+        c.pcText(c.shortcutLabel(value), x, y);
     }
 
     // Reuse the original animated VIP and wing atlases, behind the home avatar.
@@ -191,6 +252,11 @@ final class HomeScreen {
     }
 
     void drawModeSwitch() {
+        if(c.wideLayout==null){drawModeSwitchContent();return;}
+        boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+        try{drawModeSwitchContent();}finally{c.wideLayout.direct=old;}
+    }
+    void drawModeSwitchContent() {
         drawStatusShade();
 
         if (modeSwitch == null)
@@ -231,12 +297,23 @@ final class HomeScreen {
         }
         c.img(homeLevelIcon, 40, 0);
         int expX = homeLevelIcon == null ? 61 : 43 + homeLevelIcon.getWidth() / c.s;
-        statusText("EXP " + c.expProgress(), expX, 5);
+        String exp="EXP "+c.expProgress();
+        if(c.wideLayout!=null&&c.pcWidth(exp)>160-expX)c.net.waiting.teamText(exp,(expX+160)/2,5,160-expX);
+        else statusText(exp,expX,5);
 
         // Thanh tich
         if (achievementIcon == null)
             achievementIcon = c.combatRoomArt("achievement-cap");
 
+        if(c.wideLayout!=null){
+            if(wideAchievement==null&&achievementIcon!=null)wideAchievement=NativeUi.fit(achievementIcon,13*c.s,13*c.s,0);
+            if(wideMode==null&&modeSwitch!=null)wideMode=NativeUi.fit(modeSwitch,12*c.s,12*c.s,0);
+            c.img(wideAchievement,39,22);c.net.waiting.teamText(c.shortcutLabel("Thành tích (A)"),80,25,53);
+            c.img(wideMode,106,22);c.oval(119,26,3,3,c.onlineAccount()?0x39e274:0xff4545);
+            boolean busy=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
+            c.net.waiting.teamText(c.shortcutLabel(busy?"Đang xử lý":c.onlineAccount()?"Online (O)":"Offline (O)"),145,25,44);
+            return;
+        }
         c.img(achievementIcon, 39, 20);
         statusText("Thành tích (A)", 61, 22);
 
@@ -292,7 +369,13 @@ final class HomeScreen {
             default:
                 return;
         }
-        c.drawTooltip(label, x(selected), 168);
+        if (c.wideLayout == null) c.drawTooltip(label, x(selected), 168);
+        else {
+            boolean previous = c.wideLayout.direct;
+            c.wideLayout.direct = true;
+            try { c.drawTooltip(label, x(selected), 124); }
+            finally { c.wideLayout.direct = previous; }
+        }
     }
 
     void drawLabel(int index, int center, int y) {
@@ -300,7 +383,7 @@ final class HomeScreen {
             labels[index] = c.combatRoomArt("home-label-" + index);
         Image label = labels[index];
         if (label != null)
-            c.img(label, center - label.getWidth() / (2 * c.s), y);
+            islandImage(label, center - label.getWidth() / (2 * c.s), y);
     }
 
     // Cached gold contours follow the enlarged building, with its feet anchored to
@@ -389,6 +472,7 @@ final class HomeScreen {
 
     void activate() {
         int choice = c.lobbySelection;
+        if(choice==2||choice==5||choice==6||choice==7)c.presentation.cue(47);
         if (choice == QUEST) {
             c.quests.openBoard();
             return;

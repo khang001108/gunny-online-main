@@ -21,7 +21,7 @@ final class Ranking793 {
     }
 
     void releaseArt() {
-        frame = title = close = null;
+        frame = title = close = rank360Frame = null;rank360Art=null;
         for (int i = 0; i < 128; i++) levels[i] = heads[i] = null;
         for (int i = 0; i < weapons.length; i++) weapons[i] = null;
     }
@@ -69,7 +69,27 @@ final class Ranking793 {
         poll = System.currentTimeMillis();
     }
 
+    WideModalArt rank360Art;Image rank360Frame;
+    void draw360(){
+        if(rank360Art==null)rank360Art=new WideModalArt(c);WideModalArt a=rank360Art;
+        if(rank360Frame==null)rank360Frame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),308,174,c.s);
+        if(close==null)close=c.combatRoomArt("bag715-close");boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+        try{c.all();c.img(rank360Frame,6,3);c.pcCenter("Xếp hạng",160,11);a.img(close,289,6,19,19);a.blank();a.map(289,6,19,19,285,10,21,21);
+            c.rect(16,30,288,17,0x987342);String[] labels={"#","Cấp","Tên","Vũ khí","Dame","Thắng"};int[] xx={20,37,86,157,214,267};for(int i=0;i<6;i++)c.pcText(labels[i],xx[i],33);
+            int first=selected/6*6;
+            for(int row=0;row<6&&first+row<count;row++){int i=first+row,y=48+row*18;
+                c.pcText(""+(i+1),20,y+3);a.img(c.levelIcon(xp[i]),36,y,17,17);
+                if(heads[i]==null)try{heads[i]=head(i);}catch(IOException ignored){}a.img(heads[i],62,y,17,17);
+                c.pcText(c.pcShort(names[i],69),86,y+3);int w=weapon[i];if(WeaponCatalog.valid(w))a.img(c.weapons[w],170,y,17,17);
+                c.pcText(""+damage[i],214,y+3);c.pcText(""+wins[i],271,y+3);if(i==selected)c.drawSelectionGlow(16,y,288,18);
+                a.map(16,y,288,18,16,70+row*24,288,24);
+            }
+            c.pcCenter(count==0?"Chưa có tài khoản đủ điều kiện":((selected/6+1)+"/"+Math.max(1,(count+5)/6)+(c.onlineAccount()?"":" • Offline BOT")),160,160);
+            if(count>6){a.img("shop716-previous",22,157,20,14);a.img("shop716-next",278,157,20,14);a.map(20,156,24,20,5,225,24,12);a.map(277,156,24,20,291,225,24,12);}
+        }finally{c.wideLayout.direct=old;}
+    }
     void draw() {
+        if(c.wideLayout!=null){draw360();return;}
         if (frame == null) frame = NativeUi.fit(c.combatRoomArt("settings743-popup"), 308 * c.s, 228 * c.s, 5 * c.s);
         if (close == null) close = c.combatRoomArt("bag715-close");
         if (title == null) try { title = c.load("home-label-6"); } catch (IOException ignored) {}
@@ -169,6 +189,7 @@ final class Ranking793 {
     }
 
     void pointer(int x, int y) {
+        if(c.wideLayout!=null&&y>=225&&y<237){if(x<29)selected=Math.max(0,selected-6);else if(x>=291)selected=Math.min(Math.max(0,count-1),selected+6);return;}
         if (x >= 285 && x < 306 && y >= 10 && y < 31) { close(); return; }
         final int listTop = 70, rowH = 24, listBottom = listTop + 6 * rowH;
         if (y < listTop || y >= listBottom || x < 16 || x > 304) return;

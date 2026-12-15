@@ -4,14 +4,14 @@ import java.io.InputStream;
 import javax.microedition.media.Manager;
 import javax.microedition.media.Player;
 
-/** One decoder and one compressed song. All device audio I/O stays off the game loop. */
+/** Music and bounded one-shot effects. All decoder I/O stays off the game loop. */
 class MapSound implements Runnable {
  static final int WAIT_MS=4000,MAX_BYTES=2*1024*1024;
  private String wanted="";
  private int generation;
  private long requestedAt;
  private boolean dirty,settled=true,closed;
- private int pendingEffect;private boolean diagnosed;private volatile boolean toneFailed;
+ private int pendingEffect;private long pendingAt;private final int[] effectQueue=new int[24];private final long[] effectTimes=new long[24];private int queueSize;private boolean cancelCharge,clearSfx;private boolean diagnosed;private volatile boolean toneFailed;
  private volatile String diagnostic="Chua khoi tao MMAPI";
  String diagnostics(){return diagnostic;}
  private int preferred=1;
@@ -24,7 +24,7 @@ class MapSound implements Runnable {
  private InputStream source;
  synchronized void request(String track){
   if(closed||track.equals(wanted))return;
-  wanted=track;pendingEffect=0;generation++;requestedAt=System.currentTimeMillis();settled=track.length()==0;dirty=true;
+  wanted=track;generation++;requestedAt=System.currentTimeMillis();settled=track.length()==0;dirty=true;
   if(worker==null){worker=new Thread(this);worker.start();}
   notifyAll();
  }
@@ -36,9 +36,52 @@ class MapSound implements Runnable {
   }
   return settled;
  }
- synchronized void shutdown(){pendingEffect=0;closed=true;generation++;dirty=true;notifyAll();}
- synchronized void effect(int event){if(closed||toneFailed)return;if(event>=pendingEffect)pendingEffect=event;if(worker==null){worker=new Thread(this);worker.start();}notifyAll();}
- synchronized void clearEffect(){pendingEffect=0;}
+ synchronized void shutdown(){pendingEffect=0;queueSize=0;closed=true;generation++;dirty=true;notifyAll();}
+ synchronized void effect(int event){
+  if(closed||sfxVolume<=0||event<=0||event>=lastCue.length)return;
+  long now=System.currentTimeMillis();
+  if(now-lastCue[event]<cooldown(event))return;
+  lastCue[event]=now;
+  if(queueSize==effectQueue.length){for(int i=1;i<queueSize;i++){effectQueue[i-1]=effectQueue[i];effectTimes[i-1]=effectTimes[i];}queueSize--;}
+  effectQueue[queueSize]=event;effectTimes[queueSize++]=now;
+  if(worker==null){worker=new Thread(this);worker.start();}notifyAll();
+ }
+ synchronized void clearEffect(){pendingEffect=0;queueSize=0;clearSfx=true;notifyAll();}
+ synchronized void endCharge(){for(int i=0;i<queueSize;i++)if(effectQueue[i]==20){for(int j=i+1;j<queueSize;j++){effectQueue[j-1]=effectQueue[j];effectTimes[j-1]=effectTimes[j];}queueSize--;i--;}cancelCharge=true;notifyAll();}
+ boolean originalEffects(){return true;}
+ private final long[] lastCue=new long[160];
+ private static int priority(int e){return e==40?10:e==158?7:e==150?5:e==21||e==23||e==47||e==67||e==39?9:e==48?8:e==19||e==42||e==63||e==64?7:e==16||e==38?6:e==39||e==4||e==3?5:e==14||e==67?4:e==20?3:e==78?2:1;}
+ private static int cooldown(int e){return e==39||e==47||e==150||e==158?0:e==6?80:e==44?350:e==8?80:e==78?500:40;}
+ private static int duration(int e){switch(e){case 150:return 287;case 158:return 1384;case 21:return 1662;case 23:return 1896;case 40:return 2355;case 47:return 950;case 6:return 184;case 8:return 584;case 14:return 248;case 16:return 1426;case 19:return 735;case 20:return 3673;case 38:return 938;case 39:return 1664;case 42:return 1740;case 44:return 341;case 48:return 677;case 63:return 8375;case 64:return 8352;case 67:return 1136;case 78:return 1374;default:return 200;}}
+ private Player fx;private InputStream fxSource;private long fxUntil;private int fxEvent;private boolean musicPaused;private long fxStarted;
+ private boolean mixing(){try{return "true".equalsIgnoreCase(System.getProperty("supports.mixing"));}catch(Throwable ex){return false;}}
+ private void closeFx(boolean resume){
+  if(fx!=null){try{fx.stop();}catch(Throwable ignored){}try{fx.close();}catch(Throwable ignored){}fx=null;}
+  if(fxSource!=null){try{fxSource.close();}catch(Throwable ignored){}fxSource=null;}
+  fxEvent=0;fxUntil=0;
+  if(musicPaused){musicPaused=false;if(resume&&player!=null&&musicVolume>0)try{player.prefetch();player.start();}catch(Throwable ex){log("resume music: "+ex);}}
+ }
+ private void fxVolume(){if(fx!=null)try{javax.microedition.media.Control v=fx.getControl("VolumeControl");if(v instanceof javax.microedition.media.control.VolumeControl)((javax.microedition.media.control.VolumeControl)v).setLevel(sfxVolume);}catch(Throwable ignored){}}
+ private void playEffect(int e){
+  if(sfxVolume<=0)return;
+  if(fx!=null&&fxEvent==40&&e!=40)return;
+  if(fx!=null&&e!=39&&e!=19&&e!=20&&e!=21&&e!=23&&e!=67&&priority(e)<priority(fxEvent))return;
+  if(fx!=null&&fxEvent==e){try{fx.stop();fx.setMediaTime(0);fx.start();fxStarted=System.currentTimeMillis();fxUntil=fxStarted+duration(e);return;}catch(Throwable ignored){}}
+  // Do not interrupt music for frequent UI/angle/footstep sounds on single-decoder devices.
+  if(player!=null&&!mixing()&&priority(e)<=2)return;
+  boolean wasPaused=musicPaused;closeFx(false);musicPaused=wasPaused;
+  if(e<6){closeFx(true);tone(e);return;} // keep existing generic explosion/message fallback
+  if(player!=null&&!mixing()&&!musicPaused)try{player.stop();musicPaused=true;player.deallocate();}catch(Throwable ex){log("pause music: "+ex);closeFx(true);return;}
+  String name="/sfx-"+(e<10?"00":e<100?"0":"")+e;
+  for(int i=0;i<2;i++)try{
+   fxSource=getClass().getResourceAsStream(name+(i==0?".dat":"-mp.dat"));
+   if(fxSource==null)continue;
+   fx=Manager.createPlayer(fxSource,i==0?"audio/x-wav":"audio/mpeg");fx.realize();fx.prefetch();fxVolume();fx.setLoopCount(1);fx.start();
+   fxEvent=e;fxStarted=System.currentTimeMillis();fxUntil=fxStarted+duration(e);return;
+  }catch(Throwable ex){log("SFX "+e+" codec="+i+": "+ex);boolean paused=musicPaused;closeFx(false);musicPaused=paused;}
+  closeFx(true);
+ }
+
  private void log(String message){String old=diagnostic;diagnostic=old.length()>640?old.substring(old.length()-640)+"\n"+message:old+"\n"+message;try{System.out.println("[GunnyAudio] "+message);}catch(Throwable ignored){}}
  private void diagnose(){if(diagnosed)return;diagnosed=true;try{log("platform="+System.getProperty("microedition.platform")+" MMAPI="+System.getProperty("microedition.media.version")+" mixing="+System.getProperty("supports.mixing"));String[] types=Manager.getSupportedContentTypes(null);if(types!=null)for(int i=0;i<types.length;i++)log("type="+types[i]);}catch(Throwable ex){log("capability query: "+ex);}}
  private void tone(int event){if(toneFailed||sfxVolume<=0)return;try{if(player!=null&&!"true".equalsIgnoreCase(System.getProperty("supports.mixing")))return;Manager.playTone(event==1?79:event==2?88:event==4?36:48,event==4?180:event==1?120:70,sfxVolume);}catch(Throwable ex){toneFailed=true;log("SFX failed: "+ex);}}
@@ -81,14 +124,26 @@ class MapSound implements Runnable {
  }
  public void run(){
   for(;;){
-   String track;int token,event=0;boolean change,adjust;
+   String track;int token,event=0;boolean change,adjust,clear,stopCharge;long eventAt=0;
    synchronized(this){
-    while(!dirty&&!closed&&pendingEffect==0&&!volumeDirty){try{wait();}catch(InterruptedException ignored){}}
+    while(!dirty&&!closed&&queueSize==0&&!volumeDirty&&!clearSfx&&!cancelCharge){
+     long remaining=fxUntil-System.currentTimeMillis();if(fxUntil!=0&&remaining<=0)break;
+     try{if(fxUntil!=0)wait(remaining);else wait();}catch(InterruptedException ignored){}
+    }
+    if(!dirty&&!closed&&!clearSfx&&!cancelCharge&&queueSize>0&&effectQueue[0]==39&&fxEvent==39&&System.currentTimeMillis()-fxStarted<150){try{wait(Math.max(1,150-(System.currentTimeMillis()-fxStarted)));}catch(InterruptedException ignored){}continue;}
+    // Keep the join cue audible before a greeting from the new participant.
+    if(!dirty&&!closed&&!clearSfx&&!cancelCharge&&queueSize>0&&effectQueue[0]==150&&fxEvent==158&&fxUntil>System.currentTimeMillis()){try{wait(Math.max(1,fxUntil-System.currentTimeMillis()));}catch(InterruptedException ignored){}continue;}
+    clear=clearSfx;clearSfx=false;stopCharge=cancelCharge;cancelCharge=false;
     adjust=volumeDirty;volumeDirty=false;change=dirty||closed;track=closed?"":wanted;token=generation;
-    if(change)dirty=false;else{event=pendingEffect;pendingEffect=0;}
+    if(change)dirty=false;else if(queueSize>0){event=effectQueue[0];eventAt=effectTimes[0];for(int i=1;i<queueSize;i++){effectQueue[i-1]=effectQueue[i];effectTimes[i-1]=effectTimes[i];}queueSize--;}
    }
-   if(!change){if(adjust)volume();if(event!=0)tone(event);continue;}
-   release();
+   if(!change){
+    if(clear||sfxVolume<=0||stopCharge&&fxEvent==20||fxUntil!=0&&System.currentTimeMillis()>=fxUntil)closeFx(true);
+    if(adjust){volume();fxVolume();}
+    if(event!=0&&System.currentTimeMillis()-eventAt<(event==39||event==40||event==47||event==150||event==158?2500:600)&&!clear)playEffect(event);
+    continue;
+   }
+   closeFx(false);release();
    synchronized(this){if(closed)return;}
    if(track.length()==0||!current(token))continue;
    diagnose();

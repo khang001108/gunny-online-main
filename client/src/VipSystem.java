@@ -55,6 +55,7 @@ final class VipSystem {
     }
 
     void release() {
+        for(int i=0;i<roomRings.length;i++){roomRings[i]=roomLargeRings[i]=null;roomRingTried[0][i]=roomRingTried[1][i]=false;}for(int i=0;i<roomWings.length;i++){roomWings[i]=roomLargeWings[i]=null;roomWingTried[0][i]=roomWingTried[1][i]=false;}
         battleReady=false; battleBytes=0;
         clearPackedWings();
         clearBattleRings();
@@ -252,6 +253,7 @@ final class VipSystem {
     }
 
     void releaseLargeEffects() {
+        for(int i=0;i<roomRings.length;i++){roomRings[i]=roomLargeRings[i]=null;roomRingTried[0][i]=roomRingTried[1][i]=false;}for(int i=0;i<roomWings.length;i++){roomWings[i]=roomLargeWings[i]=null;roomWingTried[0][i]=roomWingTried[1][i]=false;}
         powWingImage=null;powWingId=-1;
         if(battleReady&&battleScreen())return;
         for (int i = 0; i < 3; i++){
@@ -406,6 +408,18 @@ final class VipSystem {
         }
     }
 
+    private final Image[] roomRings=new Image[3],roomWings=new Image[6],roomLargeRings=new Image[3],roomLargeWings=new Image[6];
+    private final boolean[][] roomRingTried=new boolean[2][3],roomWingTried=new boolean[2][6];
+    private Image roomAtlas(String name,int frames,int w,int h){try{Image src=c.combatRoomArt(name);if(src==null||src.getWidth()<frames*c.s||src.getHeight()<c.s)return null;return NativeUi.fit(src,frames*w*c.s,h*c.s,0);}catch(OutOfMemoryError low){return null;}catch(IllegalArgumentException bad){return null;}}
+    void roomBack(int xp,int wing,int x,int feet){roomBackSized(xp,wing,x,feet,false);}
+    void roomBackLarge(int xp,int wing,int x,int feet){roomBackSized(xp,wing,x,feet,true);}
+    void roomBackSized(int xp,int wing,int x,int feet,boolean large){
+        int lv=VipRules.level(xp),rs=large?59:36,ws=large?90:50,wh=large?58:32;long now=System.currentTimeMillis();Image[] ra=large?roomLargeRings:roomRings,wa=large?roomLargeWings:roomWings;
+        if(lv>0){int kind=(lv-1)/3;if(!roomRingTried[large?1:0][kind]){roomRingTried[large?1:0][kind]=true;ra[kind]=roomAtlas("vip-ring-"+kind+"-44",16,rs,rs);}
+            c.part(ra[kind],(int)(now/75%16)*rs,0,rs,rs,x-rs/2,feet-rs,false);}
+        if(wing>=0&&wing<6){if(!roomWingTried[large?1:0][wing]){roomWingTried[large?1:0][wing]=true;wa[wing]=roomAtlas("wing796-show-"+wing+"-64",20,ws,wh);}
+            c.part(wa[wing],(int)(now/65%20)*ws,0,ws,wh,x-ws/2,feet-wh*3/4,false);}
+    }
     void backStatic(int xp, int wing, int x, int feet, int context) {
         if(!battleScreen())releaseBattleWings();
         int lv = VipRules.level(xp);
@@ -519,7 +533,7 @@ final class VipSystem {
             }
             if(c.shop.pickedWing==i&&(wingOwned()&(1<<i))==0)c.pcText("(1)",b[0]+3,b[1]+26);
             if (i == shopFocus)
-                c.drawItemSelection(b[0], b[1], b[2], b[3], false);
+                c.shop.drawShopFocus(i,b,false);
         }
         c.pcCenter("OK: thử/chọn • B: mua", 229, 217);
     }

@@ -6,7 +6,7 @@ import javax.microedition.lcdui.*;
 final class LobbyChat {
     private static final int PUBLIC = 0, CONTACTS = -1, CLOSED = -2;
     private static final int VISIBLE = 8, MESSAGE_ROWS = 3, MESSAGE_H = 40;
-    private int visibleRows(){return channel==CONTACTS?VISIBLE:MESSAGE_ROWS;}
+    private int visibleRows(){return channel==CONTACTS?(c.wideLayout!=null?6:VISIBLE):displayRows();}
     private static final int[] BUTTON_X = { 20, 231, 254, 276 };
     private static final int[] BUTTON_W = { 210, 22, 22, 22 };
     private static final int PANEL_X = 12, PANEL_Y = 20, PANEL_W = 296, PANEL_H = 216;
@@ -213,8 +213,8 @@ final class LobbyChat {
             return;
         }
         if(anchor!=0){for(int i=0;i<historyCount;i++)if(history[i].id==anchor){first=i;break;}}
-        first=Battle.clamp(first,0,Math.max(0,historyCount-MESSAGE_ROWS));
-        selected=Battle.clamp(selected,0,Math.max(0,Math.min(MESSAGE_ROWS,historyCount-first)-1));
+        first=Battle.clamp(first,0,Math.max(0,historyCount-displayRows()));
+        selected=Battle.clamp(selected,0,Math.max(0,Math.min(displayRows(),historyCount-first)-1));
     }
 
     void localMessage(int bot,String body,int link,int target,int emoji){
@@ -229,7 +229,7 @@ final class LobbyChat {
         for(int i=Math.min(localCount,localLog.length-1);i>0;i--)localLog[i]=localLog[i-1];
         localLog[0]=m;if(localCount<localLog.length)localCount++;
         if(opened&&channel==target)refreshLocal();
-        if(!m.localMine&&c.mode==0)c.presentation.feedback(2);
+        if(c.mode==0||opened&&channel==target)c.presentation.cue(150);
     }
 
     String nextRequest(long now) {
@@ -310,7 +310,7 @@ final class LobbyChat {
             if (previewCount > 5) throw new IOException("Sai danh sách chat.");
             long latest=feedbackMessage;boolean incoming=false;
             for (int i = 0; i < previewCount; i++) {Message m=new Message(in);if(m.id>feedbackMessage&&!m.author.equals(c.playerName))incoming=true;if(m.id>latest)latest=m.id;}
-            if(feedbackPrimed&&(incoming||unread&&!previouslyUnread)&&lobby())c.presentation.feedback(2);
+            if(feedbackPrimed&&(incoming||unread&&!previouslyUnread)&&lobby())c.presentation.cue(150);
             feedbackMessage=latest;feedbackPrimed=true;
             int count = in.readUnsignedByte();
             if (count > 17) throw new IOException("Sai lịch sử chat.");
@@ -326,8 +326,8 @@ final class LobbyChat {
                     for (int i = 0; i < historyCount; i++)
                         if (history[i].id == anchor) { first = i; break; }
                 }
-                first = Math.min(first, Math.max(0, historyCount - MESSAGE_ROWS));
-                selected = Math.min(selected, Math.max(0, Math.min(MESSAGE_ROWS, historyCount - first) - 1));
+                first = Math.min(first, Math.max(0, historyCount - displayRows()));
+                selected = Math.min(selected, Math.max(0, Math.min(displayRows(), historyCount - first) - 1));
                 loading = false;
             }
         } else if (op.equals("chatfriends")) {
@@ -362,6 +362,7 @@ final class LobbyChat {
             pickerFirst = pickerSelected = 0;
             note = "";
         } else if (op.equals("chatsend")) {
+            c.presentation.cue(150);
             if (channel == sendChannel && generation == sendGeneration) {
                 cursor = 0;
                 first = selected = 0;
@@ -398,7 +399,7 @@ final class LobbyChat {
 
     private void compose() {
         if (channel < PUBLIC) return;
-        c.typing.field("Trò chuyện",draft,160,false,false,20,INPUT_Y+3,210,new InlineText.Done(){
+        c.typing.field("Trò chuyện",draft,160,false,false,20,(c.wideLayout!=null?151:INPUT_Y)+3,210,new InlineText.Done(){
             public void accept(String value) { draft=value; submitDraft(); if(c.typing.keyboardSubmit&&opened&&!namePicker&&!queued.equals("chatmentions"))compose(); }
         });
     }
@@ -500,9 +501,9 @@ final class LobbyChat {
     }
 
     private void older() {
-        int last = Math.max(0, historyCount - MESSAGE_ROWS);
+        int last = Math.max(0, historyCount - displayRows());
         if (first < last) {
-            first = Math.min(first + MESSAGE_ROWS, last);
+            first = Math.min(first + displayRows(), last);
             selected = 0;
         } else olderPage();
     }
@@ -609,7 +610,7 @@ final class LobbyChat {
             switchChannel(x < 110 ? PUBLIC : CONTACTS, "");
         } else if (x >= 27 && x < 293 && y >= ROW_Y && y < ROW_Y + visibleRows() * (channel==CONTACTS?14:MESSAGE_H)) {
             int row = (y - ROW_Y) / (channel==CONTACTS?14:MESSAGE_H);
-            int index = channel == CONTACTS ? row : Math.min(MESSAGE_ROWS, historyCount - first) - 1 - row;
+            int index = channel == CONTACTS ? row : Math.min(displayRows(), historyCount - first) - 1 - row;
             if (index >= 0) {
                 selected = index;
                 chooseRow(index);
@@ -630,7 +631,7 @@ final class LobbyChat {
         if (!available) return;
         if (launchIcon == null) launchIcon = c.combatRoomArt("chat-launch");
         c.img(launchIcon, 291, 4);
-        c.pcCenter(c.economy.testCheats ? "Chat" : "Chat (G)", 300, 25);
+        c.pcCenter(c.economy.testCheats || !c.presentation.showKeyHints ? "Chat" : "Chat (G)", 300, 25);
         if (unread) dot(310, 4);
     }
 
@@ -639,8 +640,37 @@ final class LobbyChat {
         c.g.fillArc(c.ox + x * c.s, c.oy + y * c.s, 6 * c.s, 6 * c.s, 0, 360);
     }
 
+    private boolean compactDraw;
+    private Image compactFrame,compactInput;
+    private int displayRows(){return c.wideLayout!=null?2:MESSAGE_ROWS;}
+    private int rowTop(){return compactDraw?43:ROW_Y;}
+    private int inputTop(){return compactDraw?151:INPUT_Y;}
+    boolean pointer360(int x,int y){
+        if(!opened||!lobby())return false;
+        if(quick.opened){quick.pointer(x,y);return true;}
+        if(x>=282&&y<28){if(namePicker||emojiPicker)namePicker=emojiPicker=false;else close();return true;}
+        if(emojiPicker){int i=(x-52)/21+(y-30)/19*10;if(x>=52&&x<262&&y>=30&&i>=0&&i<emojiCount())choosePicker(i);return true;}
+        if(namePicker){int i=pickerFirst+(y-43)/14;if(y>=43&&y<155&&i<names.length)choosePicker(i);return true;}
+        if(y>=26&&y<43&&x>=22&&x<194){switchChannel(x<110?PUBLIC:CONTACTS,"");return true;}
+        if(y>=151&&y<174&&channel>=PUBLIC){for(int i=0;i<BUTTON_X.length;i++)if(x>=BUTTON_X[i]&&x<BUTTON_X[i]+BUTTON_W[i]){button(i);break;}return true;}
+        if(y>=127&&y<150){if(channel==CONTACTS)shiftContacts(x<160?-6:6);else if(x<160)older();else{first=Math.max(0,first-displayRows());selected=0;}return true;}
+        if(y>=43&&y<127){int row=(y-43)/(channel==CONTACTS?14:MESSAGE_H),index=channel==CONTACTS?row:Math.min(displayRows(),historyCount-first)-1-row;if(index>=0&&index<visibleRows()){selected=index;chooseRow(index);}return true;}
+        return true;
+    }
+    void draw360(){boolean old=c.wideLayout.direct;c.wideLayout.direct=true;compactDraw=true;try{
+        c.all();if(compactFrame==null){compactFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),296,174,c.s);closeIcon=c.combatRoomArt("bag715-close");input=c.combatRoomArt("chat-input");quickIcon=c.combatRoomArt("chat-quick");smileIcon=c.combatRoomArt("chat-smile");sendIcon=c.combatRoomArt("chat-send");}
+        c.img(compactFrame,12,3);HeaderArt.center(c,HeaderArt.CHAT,160,9);c.img(closeIcon,283,7);
+        c.rect(22,43,276,84,0xffffff);c.drawSelectionGlowPhase(20,42,280,86,0);
+        if(namePicker||emojiPicker){if(emojiPicker){for(int i=0;i<emojiCount();i++){int x=52+i%10*21,y=30+i/10*19;if(i==pickerSelected)c.rect(x,y,20,18,0xebce72);drawEmoji(expandedEmoji?i+6:i,x+2,y);}}else drawPicker();return;}
+        c.ui.button("Công khai",22,26,84,17,channel==PUBLIC);c.ui.button("Bạn bè",110,26,84,17,channel!=PUBLIC);if(local)c.pcText("Bot Offline",207,29);
+        c.clip(22,43,276,84);if(channel==CONTACTS)drawContacts();else drawMessages();c.all();
+        c.ui.button("Trang trước",24,130,85,16,false);c.ui.button("Trang sau",211,130,85,16,false);
+        if(channel>=PUBLIC){c.img(input,15,151);c.rect(18,154,238,16,0x292119);c.pcText(c.pcShort(draft.length()>0?draft:"Nhập tin nhắn...",175),24,157);c.img(sendIcon,233,155);c.img(quickIcon,257,155);c.img(smileIcon,279,155);if(draftEmoji>=0)drawEmoji(draftEmoji,209,154);}
+        if(quick.opened)quick.draw();
+    }finally{compactDraw=false;c.all();c.wideLayout.direct=old;}}
     void draw() {
         if (!opened || !lobby()) return;
+        if(c.wideLayout!=null){draw360();return;}
         if (backdrop == null) {
             // Use the same native frame as the shared popup system. Chat only owns
             // the white content surface inside that frame.
@@ -686,15 +716,15 @@ final class LobbyChat {
     }
 
     private void row(int i, boolean active) {
-        if (active) c.drawSelectionGlow(25, ROW_Y + i * 14, 270, 14);
+        if (active) c.drawSelectionGlow(25, rowTop() + i * 14, 270, 14);
     }
 
     private void drawContacts() {
-        for (int i = 0; i < VISIBLE && first + i < contacts.length; i++) {
+        for (int i = 0; i < visibleRows() && first + i < contacts.length; i++) {
             Contact contact = contacts[first + i];
             row(i, i == selected);
-            c.pcText(c.pcShort(contact.name, 249), 31, ROW_Y + 2 + i * 14);
-            if (contact.unread) dot(278, ROW_Y + 4 + i * 14);
+            c.pcText(c.pcShort(contact.name, 249), 31, rowTop() + 2 + i * 14);
+            if (contact.unread) dot(278, rowTop() + 4 + i * 14);
         }
         if (contacts.length == 0 || loading)
             c.pcCenter(loading ? "Đang tải..." : "Chưa có bạn bè", 160, 114);
@@ -705,7 +735,7 @@ final class LobbyChat {
     }
 
     private void shiftContacts(int delta) {
-        first = Battle.clamp(first + delta, 0, Math.max(0, contacts.length - VISIBLE));
+        first = Battle.clamp(first + delta, 0, Math.max(0, contacts.length - visibleRows()));
         selected = 0;
     }
 
@@ -737,9 +767,9 @@ final class LobbyChat {
         lines[1]=tail;return lines;
     }
     private void drawMessages() {
-        int drawn=Math.min(MESSAGE_ROWS,historyCount-first);
+        int drawn=Math.min(displayRows(),historyCount-first);
         for(int i=0;i<drawn;i++){
-            int index=drawn-1-i;Message m=history[first+index];boolean mine=local?m.localMine:m.author.equals(c.playerName);int y=ROW_Y+i*MESSAGE_H;
+            int index=drawn-1-i;Message m=history[first+index];boolean mine=local?m.localMine:m.author.equals(c.playerName);int y=rowTop()+i*MESSAGE_H;
             int ax=mine?269:26;Image head=avatar(m);c.rect(ax,y+9,24,24,0xf0e3c6);
             if(head!=null)c.img(head,ax,y+9);else c.pcCenter("?",ax+12,y+16);
             if(m.wrappedBody==null)m.wrappedBody=wrapBody(m.body,m.emoji>=0?174:194);
@@ -762,6 +792,7 @@ final class LobbyChat {
             renderedId = history[0].id;
             renderedChannel = channel;
         }
+        if(compactDraw)return;
         c.img(input, 15, INPUT_Y);
         c.rect(18,INPUT_Y + 3,238,16,0x292119);
         c.pcText(c.pcShort(draft.length() > 0 ? draft : "Nhập tin nhắn...", 175), 24, INPUT_Y + 6);
@@ -798,7 +829,7 @@ final class LobbyChat {
             return;
         }
         for (int i = pickerFirst; i < names.length && i < pickerFirst + VISIBLE; i++) {
-            int y = ROW_Y + (i - pickerFirst) * 14;
+            int y = rowTop() + (i - pickerFirst) * 14;
             if (i == pickerSelected) c.drawSelectionGlow(27, y, 266, 14);
             c.pcText(names[i], 49, y + 2);
         }

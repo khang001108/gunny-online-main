@@ -40,11 +40,12 @@ final class NativePopup {
  }
  void layout(String heading,String message,String[] choices){
   if(forgePopup()){choiceCount=choices.length;forgeLayout(message);return;}
-  choiceCount=choices.length;boolean paged=opened&&action==4;int natural=c.pcWidth(message),wanted=(int)Math.sqrt(Math.max(1,natural)*30)+40;
-  int choicesWidth=0;for(int i=0;i<choices.length;i++)choicesWidth=Math.max(choicesWidth,c.pcWidth(choices[i])+28);if(choices.length==2)choicesWidth=choicesWidth*2+36;else choicesWidth+=28;width=paged?256:Battle.clamp(Math.max(choicesWidth,Math.max(c.pcWidth(heading)+60,wanted)),190,292);if(c.wideLayout!=null)width=Math.max(256,width);rows=0;String remaining=message;
+  choiceCount=choices.length;boolean paged=opened&&action==4;boolean compactSound=c.wideLayout!=null&&GamePresentation.SOUND_TITLE.equals(heading)&&GamePresentation.SOUND_MESSAGE.equals(message)&&choices.length==2;int natural=c.pcWidth(message),wanted=(int)Math.sqrt(Math.max(1,natural)*30)+40;
+  int choicesWidth=0;for(int i=0;i<choices.length;i++)choicesWidth=Math.max(choicesWidth,c.pcWidth(choices[i])+28);if(choices.length==2)choicesWidth=choicesWidth*2+36;else choicesWidth+=28;width=paged?256:Battle.clamp(Math.max(choicesWidth,Math.max(c.pcWidth(heading)+60,wanted)),190,292);if(c.wideLayout!=null){if(compactSound)width=Math.max(220,Math.min(236,width));else if(c.mode==6&&choices.length<=2)width=Math.max(288,width);else width=Math.max(256,width);}rows=0;String remaining=message;
   while(remaining.length()>0&&rows<lines.length){int newline=remaining.indexOf('\n'),end=newline<0?remaining.length():newline;while(end>1&&c.pcWidth(remaining.substring(0,end))>width-28)end--;if(end<remaining.length()&&end!=newline){int space=remaining.lastIndexOf(' ',end);if(space>0)end=space;}lines[rows++]=remaining.substring(0,end).trim();remaining=remaining.substring(Math.min(remaining.length(),end+(end==newline?1:0))).trim();}
-  visibleRows=Math.min(rows,choices.length>=3?5:10);if(paged)visibleRows=Math.min(rows,c.notices.hasAppeal()?4:5);height=paged?128:Math.max(84,visibleRows*12+(choices.length>=3?110+(choices.length-3)*24:68)+(rows>visibleRows?12:0)+(soloHint()?17:0)+(playerPortrait!=null?66:0));if(c.wideLayout!=null){int fixed=(choices.length>=3?82:58)+(playerPortrait!=null?66:0)+(soloHint()?17:0)+(opened&&action==4&&c.notices.hasAppeal()?14:0);visibleRows=Math.min(rows,Math.max(1,(152-fixed)/12));height=Math.max(84,Math.min(164,fixed+visibleRows*12+(rows>visibleRows?12:0)));}left=(320-width)/2;top=((c.wideLayout!=null?180:240)-height)/2;scroll=Battle.clamp(scroll,0,Math.max(0,rows-visibleRows));
+  visibleRows=Math.min(rows,choices.length>=3?5:10);if(paged)visibleRows=Math.min(rows,c.notices.hasAppeal()?4:5);height=paged?128:Math.max(84,visibleRows*12+(choices.length>=3?110+(choices.length-3)*24:68)+(rows>visibleRows?12:0)+(soloHint()?17:0)+(playerPortrait!=null?66:0));if(c.wideLayout!=null){if(compactSound){visibleRows=Math.min(rows,2);height=88;}else{int fixed=(choices.length>=3?82:58)+(playerPortrait!=null?66:0)+(soloHint()?17:0)+(opened&&action==4&&c.notices.hasAppeal()?14:0);int bodyLimit=(c.mode==6?164:152);visibleRows=Math.min(rows,Math.max(1,(bodyLimit-fixed)/12));height=Math.max(84,Math.min(c.mode==6?176:164,fixed+visibleRows*12+(rows>visibleRows?12:0)));}}left=(320-width)/2;top=((c.wideLayout!=null?180:240)-height)/2;scroll=Battle.clamp(scroll,0,Math.max(0,rows-visibleRows));
  }
+
  int buttonWidth(String label){return Battle.clamp(c.pcWidth(label)+28,52,(choiceCount==2||c.wideLayout!=null&&choiceCount>=3)?(width-36)/2:width-28);}
  int choiceX(int count,int index,int w){return count==2||c.wideLayout!=null&&count>=3?left+width*(2*(index%2)+1)/4-w/2:(320-w)/2;}
  int choiceY(int count,int index){if(c.wideLayout!=null)return top+height-30-(count>=3?(1-index/2)*24:0);return opened&&action==4?buttonY(count,index):top+height-31-(count>=3?(count-1-index)*24:0);}
@@ -152,6 +153,7 @@ final class NativePopup {
  void pointer(int x,int y){
   if(rangeOpen()){
    if(!rangeBattle()){closeRange(false);return;}
+   if(c.wideLayout!=null){if(x>=286&&y>=8&&y<25||y>=160&&y<174&&x>=112&&x<208)closeRange(true);else if(y>=160&&y<174){if(x>=12&&x<112)rangePage=0;else if(x>=208&&x<308)rangePage=1;}return;}
    if(x>=286&&y>=8&&y<30||y>=208&&y<232&&x>=112&&x<208)closeRange(true);
    else if(y>=208&&y<232){if(x>=12&&x<112)rangePage=0;else if(x>=208&&x<308)rangePage=1;}
    return;

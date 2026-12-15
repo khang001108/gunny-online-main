@@ -30,7 +30,7 @@ final class ItemTooltip {
         }
     }
     int[] bounds(int[] anchor,int kind){
-        if(c.mode==18){int h=kind==0?150:134;return new int[]{48,((c.wideLayout==null?240:180)-h)/2,224,h};}
+        if(c.mode==18||c.mode==8&&c.wideLayout!=null){int h=kind==0?150:134;return new int[]{48,((c.wideLayout==null?240:180)-h)/2,224,h};}
         int right=316-(anchor[0]+anchor[2]+4),left=anchor[0]-8;
         boolean after=right>=138;
         int w=Math.min(180,after?right:left),h=kind==0?150:134;
@@ -138,9 +138,10 @@ final class ItemTooltip {
         prepare();
         int[] b=bounds(anchor,2);b[2]=Math.max(180,b[2]);layout(description,b[2]-16);
         if(rows.length>13){b[2]=216;layout(description,b[2]-16);}
-        int count=Math.min(c.mode==18&&c.wideLayout!=null?10:14,rows.length);b[3]=Math.max(88,51+count*12);
+        boolean compactRoom=c.wideLayout!=null&&(c.mode==8||c.net.waiting.classic360());
+        int count=Math.min(compactRoom||c.mode==18&&c.wideLayout!=null?10:14,rows.length);b[3]=Math.max(88,51+count*12);
         b[0]=Battle.clamp(anchor[0]+anchor[2]+4+b[2]<=316?anchor[0]+anchor[2]+4:anchor[0]-4-b[2],4,316-b[2]);
-        b[1]=Battle.clamp(anchor[1],4,(c.mode==18&&c.wideLayout!=null?176:236)-b[3]);lastBox=b;
+        b[1]=Battle.clamp(anchor[1],4,(compactRoom||c.mode==18&&c.wideLayout!=null?176:236)-b[3]);lastBox=b;
         paintPanel(b);int x=b[0]+8,y=b[1]+8;
         colored(c.pcShort(title,width-16),x,y,orange);
         String cat="Loại: "+category;c.pcText(c.pcShort(cat,width-16),x,y+16);
