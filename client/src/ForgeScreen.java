@@ -195,7 +195,7 @@ final class ForgeScreen {
         themeTab=tab;
     }
     void beginPage(String name){
-        load();prepareTheme();c.economy.supplies.refresh();c.all();c.img(c.lobbyBackground,0,0);c.img(frame,4,8);
+        load();prepareTheme();c.economy.supplies.refresh();c.all();c.drawMenuBackground();c.img(frame,4,8);
         if(compact())c.wideLayout.direct=true;
         if(titleLabel!=null)c.img(titleLabel,40,compact()?5:31);else c.pcText("Tiệm rèn",40,compact()?5:31);
         c.img(closeButton,289,compact()?5:10);c.wallet(compact()?135:153,compact()?5:34);

@@ -773,13 +773,13 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             int[] pixels = new int[80 * 100 * s * s], blend = new int[pixels.length];
             if (onlineBattle()) {
                 int sex = net.sex[actor], mask = net.wornMasks[actor];
-                if ((mask & 2) != 0)
+                if (!net.custom[actor])
                     blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[actor]), blend);
                 else {
                     blendOutfit(pixels, sex, net.look[actor], mask, blend);
                 }
             } else if (actor == 0) {
-                if ((wornMask & 2) != 0)
+                if (!customLook)
                     blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
                 else {
                     blendOutfit(pixels, gender, look, wornMask, blend);
@@ -1509,7 +1509,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             else
                 look[kind - 2] = item;
         }
-        customLook = (wornMask & 2) == 0;
+        customLook = ItemRules.customAfter(wornMask, customLook, kind, remove);
         loadLook();
         inventory.save();
         saveBag();
@@ -3308,6 +3308,11 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         return index == 2 ? 92 - height / 2 : 237 - height;
     }
 
+    void drawMenuBackground() {
+        all();
+        if(!home.studioArt.draw(-1)) { loadLegacyLobbyArt(); img(lobbyBackground,0,0); }
+    }
+
     void drawLobby() {
         home.draw();
     }
@@ -3315,7 +3320,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void drawLegacyLobby() {
         loadHomeBase();loadLegacyLobbyArt();
         all();
-        img(lobbyBackground, 0, 0);
+        img(lobbyBackground,0,0);
         for (int i = 0; i < 5; i++) {
             boolean selected = i == lobbySelection;
             Image icon = lobbyMenu[i * 2 + (selected ? 1 : 0)];
@@ -3426,7 +3431,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void drawPlayerInfo() {
         loadLegacyLobbyArt();
         all();
-        img(lobbyBackground, 0, 0);
+        drawMenuBackground();
         panel(25, 25, 270, 186);
         center("THÔNG TIN", 160, 35);
         standingAppearance(43, 76);
@@ -3440,8 +3445,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     boolean hallRoomHit(int x, int y) {
-        if(home.studioArt.active())return false;
-        return x >= 138 && x < 211 && y >= 58 && y < 130;
+        return !home.studioArt.active() && x >= 138 && x < 211 && y >= 58 && y < 130;
     }
 
     void activateLobby() {
@@ -6128,10 +6132,6 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             battleAchievements.open();
             return;
         }
-        if (mode == 0 && (rawKey == 'o' || rawKey == 'O') && !offlineLobby.opened) {
-            entry.toggle();
-            return;
-        }
         if (mode == 19) {
             offlineDungeon.key(key, dir, ok);
             return;
@@ -6224,7 +6224,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (mode == 14) {
             presentation.prepareMap(map);
             if (!onlineBattle() && !offlineTest && !quests.practice.active
-                    && (key == '0' || key == -7 || key == 'o' || key == 'O')) {
+                    && (key == '0' || key == -7)) {
                 popup.pausedOffline = true;
                 popup.open("Thoát trận", "Bạn muốn rời trận đang tải?", new String[] { "Ở lại", "Thoát trận" }, 3);
                 return;
@@ -6681,6 +6681,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             if(mode==8&&bag.touchPress(rawX,rawY)){repaint();return;}
             if(mode==18&&forge.touchPress(rawX,rawY)){repaint();return;}
         }
+        if(wideLayout!=null&&battleAchievements.opened&&!popup.opened){battleAchievements.pointer360(rawX,rawY);repaint();return;}
         int mappedX = pointerX(px, py), mappedY = pointerY(px, py);
         px = mappedX;
         py = mappedY;
@@ -6909,8 +6910,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 pressTouch = 3;
             } else if (hallRoomHit(x, y)) {
                 lobbySelection = 2;
-                activateLobby();
-            }
+                pressTouch = 3;
+            } else { lobbySelection=-1; pressTouch=-1; }
+            repaint();
             return;
         }
         if (mode == 14) {
@@ -7056,14 +7058,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         if (keyBindings.opened) return;
-        if (wideLayout != null && (x < 0 || y < 0 || x >= 640 || y >= 360))
-            return;
+        if (wideLayout != null && (x < 0 || y < 0 || x >= 640 || y >= 360)) {
+            if(mode==0&&pressTouch==3)lobbySelection=-1;
+            if(net.rooms.toolbarTouch)net.rooms.cancelToolbarHover();
+            if(loadout.toolbarTouch)loadout.toolbarHover=-1;
+            repaint();return;
+        }
         if (presentation.boot < 2)
             return;
         if (popup.rangeOpen())
             return;
         if (battleAchievements.opened) {
-            battleAchievements.drag((pointerY(x, y) - oy) / s);
+            if(wideLayout!=null)battleAchievements.drag360((y-oy)/s);else battleAchievements.drag((pointerY(x, y) - oy) / s);
             repaint();
             return;
         }
@@ -7087,18 +7093,18 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             net.auth.footerDrag((x - ox) / s, (y - oy) / s);
             return;
         }
-        if (loadout.toolbarTouch && (mode == 10 || mode == 16 || mode == 19)) {
+        if (loadout.toolbarTouch && (mode == 10 || mode == 16 || mode == 19 || mode == 0 && offlineLobby.waiting)) {
             loadout.dragToolbar((x - ox) / s, (y - oy) / s);
             return;
         }
-        if (mode == 16 && net.rooms.toolbarTouch) {
+        if ((mode == 16 || mode == 0 && offlineLobby.browser()) && net.rooms.toolbarTouch) {
             net.rooms.drag((x - ox) / s, (y - oy) / s);
             return;
         }
         if (mode == 0 && pressTouch == 3) {
             int hit = lobbyHit((x - ox) / s, (y - oy) / s);
-            if (hit >= 0)
-                lobbySelection = hit;
+            lobbySelection = hit;
+            repaint();
             return;
         }
         if (pressTouch == 2) {
@@ -7132,7 +7138,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             return;
         }
         if (battleAchievements.opened) {
-            battleAchievements.dragY = -1;
+            battleAchievements.releaseDrag();
             return;
         }
         if (net.social.viewing && net.social.opened) {
@@ -7152,18 +7158,20 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             net.auth.footerRelease((x - ox) / s, (y - oy) / s);
             return;
         }
-        if (loadout.toolbarTouch && (mode == 10 || mode == 16 || mode == 19)) {
+        if (loadout.toolbarTouch && (mode == 10 || mode == 16 || mode == 19 || mode == 0 && offlineLobby.waiting)) {
             loadout.releaseToolbar((x - ox) / s, (y - oy) / s);
             return;
         }
-        if (mode == 16 && net.rooms.toolbarTouch) {
+        if ((mode == 16 || mode == 0 && offlineLobby.browser()) && net.rooms.toolbarTouch) {
             net.rooms.release((x - ox) / s, (y - oy) / s);
             return;
         }
         if (mode == 0 && pressTouch == 3) {
             pressTouch = -1;
-            if (lobbyHit((x - ox) / s, (y - oy) / s) == lobbySelection)
-                activateLobby();
+            int hit=lobbyHit((x - ox) / s, (y - oy) / s);
+            if (hit>=0 && hit == lobbySelection) activateLobby();
+            else lobbySelection=-1;
+            repaint();
             return;
         }
         aimKeys.release(held & 12);

@@ -8,6 +8,7 @@ final class OnlineRooms implements CommandListener {
     final OnlineClient net;
     final PhoneCanvas c;
     boolean toolbarTouch;
+    int toolbarHover=-1;
     final Image[] toolIcons = new Image[10];
     final Image[] cardMaps = new Image[7];
     Image challengeCard;
@@ -168,6 +169,7 @@ final class OnlineRooms implements CommandListener {
     }
 
     void drawToolbar(int selected) {
+        if(toolbarTouch)selected=toolbarHover;
         loadToolbar();
         c.img(toolbar, 0, 195);
         for (int i = 0; i < TOOL_IDS.length; i++) {
@@ -190,6 +192,7 @@ final class OnlineRooms implements CommandListener {
     }
 
     void drawToolTip(int selected) {
+        if(toolbarTouch)selected=toolbarHover;
         for (int i = 0; i < TOOL_IDS.length; i++)
             if (selected == TOOL_IDS[i])
                 c.drawTooltip(new String[] { "Shop (Z)", "Túi (X)", "Nhiệm vụ (C)", "Bạn bè (V)", "Thiết lập (B)",
@@ -286,6 +289,7 @@ final class OnlineRooms implements CommandListener {
         browserControl360(0,0,1,1,0,0,320,180);
     }
     void browserToolbar360(int selected){
+        if(toolbarTouch)selected=toolbarHover;
         loadToolbar();
         if(wideToolbar==null&&toolbar!=null)wideToolbar=NativeUi.fit(toolbar,320*c.s,32*c.s,4*c.s);
         c.img(wideToolbar,0,148);
@@ -335,7 +339,7 @@ final class OnlineRooms implements CommandListener {
                 browserControl360(ox[i],oy[i],ow[i],h,x,i<2?125:y,w,i<2?20:h);
             }
             browserToolbar360(net.selection);
-            for(int i=0;i<TOOL_IDS.length;i++)if(net.selection==TOOL_IDS[i])c.drawTooltip(new String[]{"Shop (Z)","Túi (X)","Nhiệm vụ (C)","Bạn bè (V)","Thiết lập (B)","Về sảnh (N)"}[i],Battle.clamp(WIDE_TOOL_X[i],45,275),134);
+            for(int i=0;i<TOOL_IDS.length;i++)if((toolbarTouch?toolbarHover:net.selection)==TOOL_IDS[i])c.drawTooltip(new String[]{"Shop (Z)","Túi (X)","Nhiệm vụ (C)","Bạn bè (V)","Thiết lập (B)","Về sảnh (N)"}[i],Battle.clamp(WIDE_TOOL_X[i],45,275),134);
         }finally{c.wideLayout.direct=old;}
     }
     void channels() {
@@ -593,7 +597,7 @@ final class OnlineRooms implements CommandListener {
         int hit = toolHit(x, y);
         if (hit < 0)
             return false;
-        toolbarTouch = true;
+        toolbarTouch = true; toolbarHover=hit;
         if (expeditionList())
             c.dungeon.focus = hit;
         else
@@ -601,16 +605,16 @@ final class OnlineRooms implements CommandListener {
         return true;
     }
 
+    void cancelToolbarHover(){toolbarHover=-1;}
     void drag(int x, int y) {
-        if (toolbarTouch)
-            pressToolbar(x, y);
+        if (toolbarTouch && !pressToolbar(x,y)) cancelToolbarHover();
     }
 
     void release(int x, int y) {
-        toolbarTouch = false;
-        int hit = toolHit(x, y);
-        if (hit >= 0 && hit == (expeditionList() ? c.dungeon.focus : net.selection))
-            activateTool(hit);
+        int hit=toolHit(x,y);
+        boolean activate=toolbarTouch&&hit>=0&&hit==toolbarHover;
+        toolbarTouch=false; toolbarHover=-1;
+        if(activate)activateTool(hit);
     }
 
     void pointer(int x, int y) {

@@ -25,8 +25,8 @@ final class GuideDialog {
  void tick(){if(completed<0||opened||c.offlineLobby.opened||c.mode==19||c.net.busy||c.net.pending.length()>0)return;int story=completed;completed=-1;q.awaiting=false;if(story==1&&!replay){if(c.onlineAccount())tour.onlineHall=true;else tour.begin();}if(story==0){if(q.available(1)&&!q.seen(1))open(1,false);return;}if(story==1)navigate(GuideData.TARGET[story]);}
  int target(){if(preview||id<0||c.mode!=0||c.offlineLobby.opened||q.opened||c.net.chat.opened||c.presentation.settings)return 0;
   switch(id){case 1:return GuideData.HALL;default:return 0;}}
- int targetX(){int t=target();return t==GuideData.HALL?163:t==GuideData.BAG?64:t==GuideData.SHOP?22:t==GuideData.FORGE?83:t==GuideData.DUNGEON?236:t==GuideData.QUEST?108:-1;}
- int targetY(){int t=target();return t==GuideData.HALL?91:t==GuideData.BAG||t==GuideData.SHOP?216:t==GuideData.FORGE?79:t==GuideData.DUNGEON?161:t==GuideData.QUEST?200:-1;}
+ int targetX(){int t=target();if(t==GuideData.HALL&&c.home.studioArt.active())return c.home.studioArt.center(2,true)/c.s;return t==GuideData.HALL?163:t==GuideData.BAG?64:t==GuideData.SHOP?22:t==GuideData.FORGE?83:t==GuideData.DUNGEON?236:t==GuideData.QUEST?108:-1;}
+ int targetY(){int t=target();if(t==GuideData.HALL&&c.home.studioArt.active())return c.home.studioArt.center(2,false)/c.s;return t==GuideData.HALL?91:t==GuideData.BAG||t==GuideData.SHOP?216:t==GuideData.FORGE?79:t==GuideData.DUNGEON?161:t==GuideData.QUEST?200:-1;}
  int panelY(){return targetY()>=150?3:c.wideLayout!=null?68:125;}
  int previewY(){return panelY()==3?121:c.wideLayout!=null?8:75;}
  void navigate(int target){if(c.onlineBattle()||c.net.roomId!=0)return;q.opened=false;q.directBoard=false;if(target==GuideData.BAG||target==GuideData.VIP||target==GuideData.WING){c.bagTab=target==GuideData.WING?1:0;c.openBag();if(target==GuideData.BAG){for(int i=0;i<c.bag.count;i++)if(c.bag.kinds[i]==BagScreen.QUEST_GIFT_KIND){c.bag.selected=i;c.bag.page=i/BagScreen.PAGE;c.bag.focus=i%BagScreen.PAGE;break;}}if(target==GuideData.WING){c.bag.tab=1;c.bag.list();}return;}if(target==GuideData.SHOP){c.openShop();return;}if(target==GuideData.FORGE){c.forge.open();return;}if(c.mode!=0)c.openLobby();if(target==GuideData.HALL){c.lobbySelection=2;c.home.activate();}else if(target==GuideData.DUNGEON){if(c.onlineAccount())c.net.openDungeon();else c.offlineDungeon.open();}else if(target==GuideData.TRAIN){if(c.onlineAccount()){c.message("Nhấn O ở sảnh để chuyển Offline và luyện tập.");q.openNpc(1);}else q.practice.start(true,false,PhoneCanvas.ACTIVE_WEAPONS[q.weapon],q.map);}else q.openBoard();}
@@ -76,7 +76,7 @@ final class GuideDialog {
    int x=targetX(),y=targetY();
    if(page==pages.length-1&&x>=14&&x<=306&&y>=42&&y<240){
     // The home island is fitted uniformly and centered, the toolbar is not.
-    if(target()==GuideData.HALL||target()==GuideData.FORGE||target()==GuideData.DUNGEON){x=Home360Art.x(x);y=Home360Art.y(y);}
+    if(target()==GuideData.HALL&&c.home.studioArt.active()){ /* native island coordinate */ }else if(target()==GuideData.HALL||target()==GuideData.FORGE||target()==GuideData.DUNGEON){x=Home360Art.x(x);y=Home360Art.y(y);}
     else y=Home360Art.TOOL_BOTTOM-33;
     tour.marker360(x-14,y,28,Math.min(28,180-y));
    }

@@ -490,7 +490,7 @@ final class RoomLoadout {
         toolbarHover = -1;
         if (activate) {
             c.roomSelection = id;
-            activate(c.onlineAccount());
+            if(c.mode==0&&c.offlineLobby.waiting)c.offlineLobby.waitingAction();else activate(c.onlineAccount());
         }
     }
 

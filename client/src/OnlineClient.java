@@ -1507,7 +1507,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         c.button("HUỶ / CHƠI OFFLINE", 43, 169, 234, 27, true);
     }
 
-    void readProfile(DataInputStream in) throws IOException {
+    void readProfile(DataInputStream in) throws IOException { readProfile(in,true); }
+    void readProfile(DataInputStream in, boolean loadAppearance) throws IOException {
         int oldSex = c.gender, oldSkin = c.skin;
         boolean oldCustom = c.customLook;
         int[] oldLook = new int[6];
@@ -1526,7 +1527,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         for (int i = 0; i < 6; i++)
             if (oldLook[i] != c.look[i])
                 changed = true;
-        if (changed)
+        if (changed && loadAppearance)
             c.loadLook();
     }
 
@@ -2468,7 +2469,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             waiting.drawSoloSearch();
             return;
         }
-        c.img(c.lobbyBackground, 0, 0);
+        c.drawMenuBackground();
         if (social.opened) {
             c.all();
             if (roomId > 0) {
@@ -3085,8 +3086,10 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         c.bag.list();
                         status = "Đã sắp xếp túi";
                     } else if (op.equals("gender")) {
-                        readProfile(in);
+                        readProfile(in,false);
                         c.inventory.read(in);
+                        // Profile is read before the worn mask. Rebuild with the final mask.
+                        c.loadLook();
                         c.bag.previewKey = "";
                         c.bag.iconSex = -1;
                         c.bag.list();

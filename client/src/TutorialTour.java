@@ -50,6 +50,7 @@ final class TutorialTour {
  void box(int a,int x,int y,int w,int h){action=a;tx=x;ty=y;tw=w;th=h;}
  // N8/E7 use the actual 320x180 UI rectangles, not the legacy 320x240 hit boxes.
  int target(){int a=legacyTarget();if(a!=0&&c.wideLayout!=null)nativeTarget(a);return a;}
+ void questHouse(int a){int[] b=StudioLobbyConfig.BOX[c.home.studioArt.profile()][0];box(a,b[0]/c.s,b[1]/c.s,Math.max(1,b[2]/c.s),Math.max(1,b[3]/c.s));}
  void copyBox(int a,int[] r){box(a,r[0],r[1],r[2],r[3]);}
  void nativeTarget(int a){
   switch(a){
@@ -70,7 +71,7 @@ final class TutorialTour {
    case FORGE_CLOSE:box(a,289,5,17,16);break;
    case DUNGEON_CLOSE:box(a,OnlineRooms.WIDE_TOOL_X[5]-18,148,36,32);break;
    case RANK_CLOSE:box(a,289,6,19,19);break;
-   case QUEST_OPEN:box(a,c.home.x(HomeScreen.QUEST)-15,Home360Art.TOOL_BOTTOM-33,30,30);break;
+   case QUEST_OPEN:if(c.home.studioArt.active())questHouse(a);else box(a,c.home.x(HomeScreen.QUEST)-15,Home360Art.TOOL_BOTTOM-33,30,30);break;
    case CLAIM:box(a,188,150,60,18);break;
    case QUEST_CLOSE:box(a,293,2,21,21);break;
    case RESULT:OnlineResult r=c.net.results;if(q.practice.lesson){if(r.stage==0)box(a,160,169,160,11);else if(r.claimed)box(a,165,4,150,23);else box(a,r.cardX360(r.selected),r.cardY360(r.selected),OnlineResult.CARD360_W,OnlineResult.CARD360_H);}else box(a,50,132,220,28);break;
@@ -93,7 +94,7 @@ final class TutorialTour {
   if(phase==14&&c.mode==18){if(uiStep==0&&c.forge.step==0&&c.forge.count>0){if(c.forge.selection!=0)c.forge.select(0);box(FORGE_ITEM,154,78,25,25);}else if(uiStep==1&&c.forge.step==1&&c.forge.gradeCount>0){box(FORGE_STONE,154,78,25,25);}else if(uiStep==2&&c.forge.step==2){box(FORGE_LUCK,c.forge.contentX(39),c.forge.workY(157)-13,128,14);}else if(uiStep==3&&c.forge.step==2){box(FORGE_PROTECT,c.forge.contentX(39),c.forge.workY(173)-2,128,14);}else box(FORGE_CLOSE,289,10,21,23);return action;}
   if(phase==15&&l.browser()&&l.tab==2){c.dungeon.focus=47;box(DUNGEON_CLOSE,274,198,44,40);return action;}
   if(phase==16&&c.ranking.opened){box(RANK_CLOSE,285,10,21,21);return action;}
-  if(phase==19&&home()){c.lobbySelection=HomeScreen.QUEST;box(QUEST_OPEN,c.home.x(HomeScreen.QUEST)-15,204,30,33);return action;}
+  if(phase==19&&home()){c.lobbySelection=HomeScreen.QUEST;if(c.home.studioArt.active())questHouse(QUEST_OPEN);else box(QUEST_OPEN,c.home.x(HomeScreen.QUEST)-15,204,30,33);return action;}
   if(phase==18&&q.opened&&!q.loading){if(q.count==0||q.rows[q.selected]==null||q.rows[q.selected].id!=41){for(int i=0;i<q.local.book.rows.length;i++){QuestBook.Row r=q.local.book.rows[i];if(r!=null&&r.id==41&&r.ready()){selectGraduation();break;}}}if(q.count>0&&q.rows[q.selected]!=null&&q.rows[q.selected].id==41&&q.claimEnabled())box(CLAIM,QuestScreen.CLAIM_X,QuestScreen.CLAIM_Y,QuestScreen.CLAIM_W,QuestScreen.CLAIM_H);else box(QUEST_CLOSE,293,3,22,22);return action;}
   return 0;
  }

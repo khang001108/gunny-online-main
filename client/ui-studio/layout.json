@@ -13,18 +13,18 @@
           "elements": [
             {
               "id": "event",
-              "label": "Event",
+              "label": "Nhiệm vụ",
               "x": 111,
               "y": 26,
               "w": 42,
               "h": 51,
               "z": 66,
               "visible": true,
-              "showLabel": false,
+              "showLabel": true,
               "labelX": 132,
-              "labelY": 75,
+              "labelY": 78,
               "type": "building",
-              "action": false
+              "action": true
             },
             {
               "id": "maze",
@@ -52,22 +52,22 @@
               "visible": true,
               "showLabel": true,
               "labelX": 91,
-              "labelY": 91,
+              "labelY": 94,
               "type": "building",
               "action": true
             },
             {
               "id": "abyss",
               "label": "Ải Viễn Chinh",
-              "x": 206,
+              "x": 214,
               "y": 44,
               "w": 48,
               "h": 48,
               "z": 87,
               "visible": true,
               "showLabel": true,
-              "labelX": 220,
-              "labelY": 90,
+              "labelX": 250,
+              "labelY": 93,
               "type": "building",
               "action": true
             },
@@ -112,7 +112,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 163,
-              "labelY": 126,
+              "labelY": 129,
               "type": "building",
               "action": true
             },
@@ -127,7 +127,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 92,
-              "labelY": 157,
+              "labelY": 160,
               "type": "building",
               "action": true
             },
@@ -142,7 +142,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 144,
-              "labelY": 176,
+              "labelY": 179,
               "type": "building",
               "action": true
             },
@@ -157,7 +157,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 211,
-              "labelY": 183,
+              "labelY": 186,
               "type": "building",
               "action": true
             }
@@ -3554,18 +3554,18 @@
           "elements": [
             {
               "id": "event",
-              "label": "Event",
+              "label": "Nhiệm vụ",
               "x": 222,
               "y": 51,
               "w": 84,
               "h": 101,
               "z": 131,
               "visible": true,
-              "showLabel": false,
+              "showLabel": true,
               "labelX": 264,
-              "labelY": 149,
+              "labelY": 153,
               "type": "building",
-              "action": false
+              "action": true
             },
             {
               "id": "maze",
@@ -3593,7 +3593,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 182,
-              "labelY": 182,
+              "labelY": 186,
               "type": "building",
               "action": true
             },
@@ -3607,8 +3607,8 @@
               "z": 174,
               "visible": true,
               "showLabel": true,
-              "labelX": 440,
-              "labelY": 180,
+              "labelX": 484,
+              "labelY": 184,
               "type": "building",
               "action": true
             },
@@ -3653,7 +3653,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 325,
-              "labelY": 251,
+              "labelY": 255,
               "type": "building",
               "action": true
             },
@@ -3668,7 +3668,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 184,
-              "labelY": 313,
+              "labelY": 317,
               "type": "building",
               "action": true
             },
@@ -3683,22 +3683,22 @@
               "visible": true,
               "showLabel": true,
               "labelX": 287,
-              "labelY": 352,
+              "labelY": 356,
               "type": "building",
               "action": true
             },
             {
               "id": "expedition",
               "label": "Server",
-              "x": 355,
-              "y": 265,
+              "x": 412,
+              "y": 212,
               "w": 132,
               "h": 103,
               "z": 356,
               "visible": true,
               "showLabel": true,
-              "labelX": 421,
-              "labelY": 365,
+              "labelX": 478,
+              "labelY": 316,
               "type": "building",
               "action": true
             }
@@ -7095,18 +7095,18 @@
           "elements": [
             {
               "id": "event",
-              "label": "Event",
+              "label": "Nhiệm vụ",
               "x": 247,
               "y": 38,
               "w": 63,
               "h": 76,
               "z": 98,
               "visible": true,
-              "showLabel": false,
+              "showLabel": true,
               "labelX": 278,
-              "labelY": 112,
+              "labelY": 115,
               "type": "building",
-              "action": false
+              "action": true
             },
             {
               "id": "maze",
@@ -7134,22 +7134,22 @@
               "visible": true,
               "showLabel": true,
               "labelX": 217,
-              "labelY": 137,
+              "labelY": 140,
               "type": "building",
               "action": true
             },
             {
               "id": "abyss",
               "label": "Ải Viễn Chinh",
-              "x": 389,
+              "x": 388,
               "y": 65,
               "w": 72,
               "h": 72,
               "z": 131,
               "visible": true,
               "showLabel": true,
-              "labelX": 410,
-              "labelY": 135,
+              "labelX": 442,
+              "labelY": 138,
               "type": "building",
               "action": true
             },
@@ -7194,7 +7194,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 324,
-              "labelY": 188,
+              "labelY": 192,
               "type": "building",
               "action": true
             },
@@ -7209,7 +7209,7 @@
               "visible": true,
               "showLabel": true,
               "labelX": 218,
-              "labelY": 235,
+              "labelY": 238,
               "type": "building",
               "action": true
             },
@@ -7224,22 +7224,22 @@
               "visible": true,
               "showLabel": true,
               "labelX": 295,
-              "labelY": 264,
+              "labelY": 267,
               "type": "building",
               "action": true
             },
             {
               "id": "expedition",
               "label": "Server",
-              "x": 346,
-              "y": 199,
+              "x": 390,
+              "y": 162,
               "w": 99,
               "h": 77,
               "z": 267,
               "visible": true,
               "showLabel": true,
-              "labelX": 396,
-              "labelY": 274,
+              "labelX": 440,
+              "labelY": 240,
               "type": "building",
               "action": true
             }

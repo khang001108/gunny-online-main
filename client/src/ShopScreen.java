@@ -186,7 +186,7 @@ final class ShopScreen {
             trialSkin = i;
         else
             trialLook[kind - 2] = i;
-        trialCustom = (trialMask & 2) == 0;
+        trialCustom = kind>=2||ItemRules.customAfter(trialMask,trialCustom,kind,false);
         rebuildCart();
     }
 
@@ -215,7 +215,7 @@ final class ShopScreen {
         rebuildCart();
         c.all();
         if(c.wideLayout!=null)c.wideLayout.shopMain=true;
-        c.img(c.lobbyBackground, 0, 0);
+        c.drawMenuBackground();
         c.img(frame, 3, 8);
         c.img(curtain, 6, 9);
         if(c.wideLayout!=null){
@@ -759,7 +759,7 @@ final class ShopScreen {
         else if (focus >= 20&&focus<=26) {
             int k = BagScreen.WORN[focus - 20];
             previewArmed=false;trialLabel="";trialMask = ItemRules.maskAfter(trialMask, k, true);
-            trialCustom = (trialMask & 2) == 0;
+            trialCustom = ItemRules.customAfter(trialMask,trialCustom,k,true);
             rebuildCart();
         }
     }

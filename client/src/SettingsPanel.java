@@ -67,7 +67,7 @@ final class SettingsPanel {
     scrollArt.img("invite-thumb",sx+1,sy+10+scroll*Math.max(0,trackH-14)/maxScroll(),8,14);
     if(wide)c.wideLayout.control(0,0,320,180,0,0,320,180);
    }
-   c.img(button,x()+18+(width()-W)/2,bottom()+2);c.pcCenter("Đồng ý",x()+50+(width()-W)/2,bottom()+7);c.img(button,x()+106+(width()-W)/2,bottom()+2);c.pcCenter("Hủy",x()+138+(width()-W)/2,bottom()+7);
+   c.img(button,x()+18+(width()-W)/2,bottom()+2);c.pcCenter("Xác nhận",x()+50+(width()-W)/2,bottom()+7);c.img(button,x()+106+(width()-W)/2,bottom()+2);c.pcCenter("Hủy",x()+138+(width()-W)/2,bottom()+7);
    int count=count();if(focus>=count)c.drawSelectionGlow(x()+(focus==count?17:105),bottom()+1,66,22);
   }finally{if(wide)c.wideLayout.direct=false;}
  }
@@ -85,10 +85,10 @@ final class SettingsPanel {
   if(tab==0){if(focus==0)p.setEffectsLevel(p.effects?0:100);else if(focus==1)p.explosionEffects=!p.explosionEffects;else if(focus==2)p.showFps=!p.showFps;else if(focus==4)p.showKeyHints=!p.showKeyHints;else if(focus==5)c.keyBindings.open();else if(focus==6){if(c.onlineAccount()||p.canResetOffline()){finish(true);p.lastOption();}else c.message("Gunny Java "+c.app.appVersion());}}
   else if(focus==0)p.masterAudio=!p.masterAudio;else if(focus==2)p.music=!p.music;else if(focus==4)p.sfx=!p.sfx;else if(focus==6){p.vibration=!p.vibration;if(p.vibration)p.vibrate(140);else p.cancelVibration();}p.applyLevels();
  }
- void key(int key,int dir,boolean ok){begin();if(key==-7){finish(false);return;}if(key=='1'||key=='2'||key=='*'){tab=key=='*'?1-tab:key-'1';focus=scroll=0;return;}
+ void key(int key,int dir,boolean ok){begin();if(key==-6){finish(true);return;}if(key==-7){finish(false);return;}if(key=='1'||key=='2'||key=='*'){tab=key=='*'?1-tab:key-'1';focus=scroll=0;return;}
   if(dir==4||dir==8){focus=(focus+(dir==4?count()+1:1))%(count()+2);visible();}
   else if(dir==1||dir==2){if(isSlider()){change(Battle.clamp(value()+(dir==1?-5:5),0,100));if(tab==1&&focus==7)p.vibrate(140);}else{tab=1-tab;focus=scroll=0;}}
-  else if(ok||key==-6)activate();
+  else if(ok)activate();
  }
  boolean point(int px,int py){begin();if(px<x()||px>=x()+width()||py<y()||py>=y()+h()){finish(false);return true;}if(px>=x()+width()-27&&py<y()+25){finish(false);return true;}
   if(py>=y()+27&&py<y()+47){tab=px<160?0:1;focus=scroll=0;return true;}

@@ -6,8 +6,8 @@ HERE=Path(__file__).resolve().parent
 CLIENT=HERE.parent
 DEV={'E72':(320,240,'assets1'),'E6':(640,480,'assets2'),'N8':(640,360,'assets2')}
 IDS=['event','maze','forge','abyss','manor','treasure','hall','guild','ranking','expedition']
-ACTIONS={'forge':7,'hall':2,'ranking':6,'abyss':5,'guild':10,'expedition':11}
-ROLE_LABELS={'abyss':'Ải Viễn Chinh','guild':'Thành tích','expedition':'Server'}
+ACTIONS={'event':9,'forge':7,'hall':2,'ranking':6,'abyss':5,'guild':10,'expedition':11}
+ROLE_LABELS={'event':'Nhiệm vụ','abyss':'Ải Viễn Chinh','guild':'Thành tích','expedition':'Server'}
 def integer(v,lo,hi,name):
     if isinstance(v,bool) or not isinstance(v,int) or not lo<=v<=hi: raise ValueError(f'{name}: expected integer {lo}..{hi}')
     return v
@@ -22,6 +22,10 @@ def apply(data):
         if len(els)!=len(sc['elements']) or set(els)!=set(IDS): raise ValueError('Cần đúng 10 ID công trình '+dev)
         dest=CLIENT/folder; dest.mkdir(exist_ok=True)
         pending.append((src/'background.png',dest/('studio-'+dev.lower()+'-bg.png'),(w,h)))
+        for label in ["quest","forge","hall","expedition","achievement","ranking","server"]:
+            path=src/"labels"/(label+".png")
+            with Image.open(path) as im: size=im.size
+            pending.append((path,dest/("studio-"+dev.lower()+"-label-"+label+".png"),size))
         drows=[]; dl=[]; en=[]
         for id in IDS:
             e=els[id];

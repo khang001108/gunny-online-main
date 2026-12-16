@@ -7,7 +7,8 @@ import javax.microedition.lcdui.*;
 final class HomeScreen {
     void releaseArt() {
         if (wideArt != null) wideArt.release();
-        studioArt.release();
+        studioArt.release(); compactDock=null; compactDockWidth=0;
+        for(int i=0;i<compactDockIcons.length;i++)compactDockIcons[i]=null;
         background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
         statusVipRing = statusWing = homeLevelIcon = wideAchievement = wideMode = null;
         homeLevelId = -1;
@@ -22,6 +23,8 @@ final class HomeScreen {
     }
 
     Image achievementIcon, homeAvatar, statusShade, statusFont;
+    Image compactDock; int compactDockWidth;
+    final Image[] compactDockIcons=new Image[18];
     Image statusVipRing, statusWing, homeLevelIcon, wideAchievement, wideMode;
     int homeLevelId = -1;
     int statusRingTier = -2, statusWingId = -2;
@@ -91,17 +94,13 @@ final class HomeScreen {
         drawLabel(6, X[6], 168);
         drawLabel(7, X[7], 101);
         drawLabel(5, 226, c.wideLayout != null ? 181 : 193);
-        } else if (c.wideLayout == null) {
-            for (int i=0;i<5;i++) if(i!=2) {
-                Image image=c.lobbyMenu[i*2+(i==c.lobbySelection?1:0)];
-                islandImage(image,x(i)-image.getWidth()/c.s/2,c.lobbyIconY(i,image.getHeight()/c.s));
-            }
         }
         // Draw fixed-size tools above the fitted scenery, never behind it.
-        if (c.wideLayout != null) for (int i = 0; i < 5; i++) if (i != 2)
+        if (newIsland) drawCompactDock();
+        else if (c.wideLayout != null) for (int i = 0; i < 5; i++) if (i != 2)
             wideArt.tool(c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)], x(i));
         int selected = c.lobbySelection;
-        if (c.mode == 0) {
+        if (c.mode == 0 && !newIsland) {
             if (c.wideLayout == null) c.quests.drawTool(x(QUEST), 237, selected == QUEST);
             else {
                 boolean previous = c.wideLayout.direct;
@@ -116,7 +115,8 @@ final class HomeScreen {
             if (friends[state] == null)
                 friends[state] = c.combatRoomArt("room-tool2-" + state);
             Image icon = friends[state];
-            if (c.wideLayout != null) wideArt.tool(icon, x(FRIENDS));
+            if (newIsland) { /* already drawn in compact dock */ }
+            else if (c.wideLayout != null) wideArt.tool(icon, x(FRIENDS));
             else c.img(icon, x(FRIENDS) - icon.getWidth() / (2 * c.s), c.lobbyIconY(FRIENDS, icon.getHeight() / c.s));
             c.net.chat.drawPreview();
         }
@@ -131,6 +131,28 @@ final class HomeScreen {
         }
         // Same font, width, border and background as the room toolbar.
         drawToolbarTooltip(selected);
+    }
+
+    private static final int[] DOCK_ON={1,0,FRIENDS,3,4}, DOCK_OFF={1,0,3,4};
+    private int[] dockIds(){return c.onlineAccount()?DOCK_ON:DOCK_OFF;}
+    private int dockStep(){return c.wideLayout==null?38:32;}
+    private int dockLeft(){return c.wideLayout==null?(c.onlineAccount()?126:164):317-dockIds().length*dockStep();}
+    private int dockCenter(int id){int[] ids=dockIds();for(int i=0;i<ids.length;i++)if(ids[i]==id)return dockLeft()+dockStep()/2+i*dockStep();return -1;}
+    private int dockBottom(){return c.wideLayout==null?237:177;}
+    private int dockHit(int x,int y){if(y<dockBottom()-(c.wideLayout==null?36:31)||y>=dockBottom()+3)return -1;int[] ids=dockIds();for(int i=0;i<ids.length;i++){int center=dockCenter(ids[i]),half=dockStep()/2;if(c.wideLayout==null?Math.abs(x-center)<half:x>=center-half&&x<center+half)return ids[i];}return -1;}
+    private Image compactDockIcon(Image icon,int id,int state){
+        if(icon==null||c.wideLayout==null)return icon;
+        int index=id*2+state;
+        if(compactDockIcons[index]==null)try{compactDockIcons[index]=NativeUi.fit(icon,Math.max(1,(icon.getWidth()*85+50)/100),Math.max(1,(icon.getHeight()*85+50)/100),0);}catch(OutOfMemoryError low){return icon;}
+        return compactDockIcons[index];
+    }
+    private void drawCompactDock(){
+        int left=dockLeft(), width=320-left-3, bottom=dockBottom();
+        int height=c.wideLayout==null?32:27, top=c.wideLayout==null?30:25;
+        if(compactDock==null||compactDockWidth!=width){Image source=c.combatRoomArt("room-toolbar");if(source!=null){compactDock=NativeUi.fit(source,width*c.s,height*c.s,5*c.s);compactDockWidth=width;}}
+        boolean old=c.wideLayout!=null&&c.wideLayout.direct;if(c.wideLayout!=null)c.wideLayout.direct=true;
+        try{c.img(compactDock,left,bottom-top);int[] ids=dockIds();for(int i=0;i<ids.length;i++){int id=ids[i],state=id==c.lobbySelection?1:0;Image icon;if(id==FRIENDS){if(friends[state]==null)friends[state]=c.combatRoomArt("room-tool2-"+state);icon=friends[state];}else icon=c.lobbyMenu[id*2+state];icon=compactDockIcon(icon,id,state);if(icon!=null)c.img(icon,dockCenter(id)-icon.getWidth()/c.s/2,bottom-icon.getHeight()/c.s);}}
+        finally{if(c.wideLayout!=null)c.wideLayout.direct=old;}
     }
 
     private void islandImage(Image image, int x, int y) {
@@ -157,6 +179,11 @@ final class HomeScreen {
         }
         if (yy < 29 && xx >= 288)
             return horizontal ? px : Home360Art.sourceY(yy)*c.s;
+        if(studioArt.active()){
+            int tool=dockHit(xx,yy);if(tool>=0)return (horizontal?dockCenter(tool):217)*c.s;
+            int b=studioArt.hit(xx,yy);if(b>=0)return (horizontal?X[b]:Y[b])*c.s;
+            return horizontal?0:100*c.s;
+        }
         if (yy >= 120 && yy < 180) {
             int[] order = c.onlineAccount() ? new int[] {0,1,QUEST,FRIENDS,3,4}
                     : new int[] {0,1,QUEST,3,4};
@@ -220,7 +247,8 @@ final class HomeScreen {
             statusRingTier = tier;
             if (tier >= 0 && tier < 3) {
                 try {
-                    statusVipRing = c.combatRoomArt("vip-ring-" + tier + "-44");
+                    Image ring = c.combatRoomArt("vip-ring-" + tier + "-44");
+                    if(ring!=null)statusVipRing=NativeUi.fit(ring,16*34*c.s,34*c.s,0);
                 } catch (OutOfMemoryError low) {
                     statusVipRing = null;
                 }
@@ -255,8 +283,8 @@ final class HomeScreen {
 
         long now = System.currentTimeMillis();
         if (statusVipRing != null)
-            c.part(statusVipRing, (int)(now / 75 % 16) * 44, 0,
-                    44, 44, 0, 0, false);
+            c.part(statusVipRing, (int)(now / 75 % 16) * 34, 0,
+                    34, 34, 5, 5, false);
         if (statusWing != null)
             c.part(statusWing, (int)(now / 65 % 20) * statusWingWidth, 0,
                     statusWingWidth, statusWingHeight,
@@ -333,7 +361,7 @@ final class HomeScreen {
             c.img(wideAchievement,39,22);c.net.waiting.teamText(c.shortcutLabel("Thành tích (A)"),80,25,53);
             c.img(wideMode,106,22);c.oval(119,26,3,3,c.onlineAccount()?0x39e274:0xff4545);
             boolean busy=c.net.homeAfterLogin||c.net.pending.equals("logout")||c.net.operation.equals("logout");
-            c.net.waiting.teamText(c.shortcutLabel(busy?"Đang xử lý":c.onlineAccount()?"Online (O)":"Offline (O)"),145,25,44);
+            c.net.waiting.teamText(c.shortcutLabel(busy?"Đang xử lý":c.onlineAccount()?"Online":"Offline"),145,25,44);
             return;
         }
         c.img(achievementIcon, 39, 20);
@@ -349,7 +377,7 @@ final class HomeScreen {
             || c.net.operation.equals("logout");
 
         statusText(loading ? "Đang xử lý" :
-            (c.onlineAccount() ? "Online (O)" : "Offline (O)"),
+            (c.onlineAccount() ? "Online" : "Offline"),
             65, 38);
     }
 
@@ -362,6 +390,7 @@ final class HomeScreen {
     }
 
     int x(int index) {
+        if(studioArt.active()&&dockCenter(index)>=0)return dockCenter(index);
         return index == 3 ? (c.onlineAccount() ? 194 : c.mode == 0 ? 151 : 108) : X[index];
     }
 
@@ -381,6 +410,7 @@ final class HomeScreen {
                 label = "Thoát (N)";
                 break;
             case QUEST:
+                if(studioArt.active())return;
                 label = "Nhiệm vụ (C)";
                 break;
             case FRIENDS:
@@ -429,22 +459,19 @@ final class HomeScreen {
     }
 
     int hit(int x, int y) {
+        if(studioArt.active()){
+            if(c.wideLayout==null){int t=dockHit(x,y);return t>=0?t:studioArt.hit(x,y);}
+            // N8 widePointer returns a canonical coordinate for buildings and tools.
+            for(int i=0;i<X.length;i++)if(studioArt.center(i,true)>=0&&x==X[i]&&y==Y[i])return i;
+            if(y==217){int[] ids=dockIds();for(int i=0;i<ids.length;i++)if(x==dockCenter(ids[i]))return ids[i];}
+            return -1;
+        }
         if (y >= 204 && y < 240) {
             int[] order = c.onlineAccount() ? new int[] { 0, 1, QUEST, FRIENDS, 3, 4 }
                     : new int[] { 0, 1, QUEST, 3, 4 };
             for (int i = 0; i < order.length; i++)
                 if (Math.abs(x - x(order[i])) < 20)
                     return order[i];
-        }
-        if (studioArt.active()) {
-            if(c.wideLayout==null) {
-                return studioArt.hit(x,y);
-            }
-            // widePointer returns these canonical coordinates only for real building hits.
-            for(int i=0;i<X.length;i++) {
-                if(studioArt.center(i,true)>=0 && x==X[i] && y==Y[i]) return i;
-            }
-            return -1;
         }
         if (x >= 48 && x < 118 && y >= 48 && y < 113)
             return 7;
@@ -466,7 +493,7 @@ final class HomeScreen {
 
     private int studioCenter(int choice,boolean horizontal) {
         int v=studioArt.center(choice,horizontal);if(v>=0)return v;
-        if(choice==2||choice==5||choice==6||choice==7||choice==ACHIEVEMENT||choice==SERVER)return -1;
+        if(choice==2||choice==5||choice==6||choice==7||choice==ACHIEVEMENT||choice==SERVER||choice==QUEST)return -1;
         if(choice==FRIENDS&&!c.onlineAccount())return -1;
         return horizontal?x(choice)*c.s:(c.wideLayout==null?217:160)*c.s;
     }

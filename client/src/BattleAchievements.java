@@ -20,7 +20,7 @@ final class BattleAchievements {
             STATS_Y = 43, TRACK_Y = 74, DOWN_Y = 172,
             PAGE_ROWS = 2, PAGE_COUNT = 3;
 
-    int scroll, dragY = -1;
+    int scroll, dragY = -1; boolean dragBar;
 
     BattleAchievements(PhoneCanvas canvas) {
         c = canvas;
@@ -226,8 +226,8 @@ final class BattleAchievements {
     void drawMatchStats(int[] results, boolean available) {
         if(c.wideLayout!=null){
             if(statsArt==null)statsArt=c.combatRoomArt("achievement-result-font");
-            for(int i=0;i<3;i++){String t=RESULT_LABELS[i]+" "+(available?compactStat(results[i]):"--");int x=61+i*67;if(c.army.width(t,ArmyFont.BOLD)>64)t=(i==0?"T":i==1?"B":"H")+" "+(available?compactStat(results[i]):"--");statGlyphs(t,x,32,i);}
-            c.line(61,46,259,46,0xbda77e);return;
+            for(int i=0;i<3;i++){String t=RESULT_LABELS[i]+" "+(available?compactStat(results[i]):"--");int w=c.army.width(t,ArmyFont.BOLD);if(w>64){t=(i==0?"T":i==1?"B":"H")+" "+(available?compactStat(results[i]):"--");w=c.army.width(t,ArmyFont.BOLD);}statGlyphs(t,61+i*66+(66-w)/2,35,i);}
+            c.line(61,47,259,47,0xbda77e);return;
         }
         if (statsArt == null) statsArt = c.combatRoomArt("achievement-result-font");
         boolean changed = !statLayoutReady;
@@ -310,6 +310,15 @@ final class BattleAchievements {
         }
     }
 
+    void pointer360(int x,int y){
+        dragY=-1;dragBar=false;
+        if(x>=246&&x<268&&y>=6&&y<25){close();return;}
+        if(x>=245&&x<259&&y>=49&&y<153){if(y<63)scroll=step(scroll,-1);else if(y>=139)scroll=step(scroll,1);else{dragBar=true;scroll=wideBarScroll(y);}return;}
+        if(x>=60&&x<245&&y>=49&&y<157)dragY=y;
+    }
+    int wideBarScroll(int y){return barScroll(TRACK_Y+(y-63)*(DOWN_Y-TRACK_Y)/76);}
+    void drag360(int y){if(dragBar){scroll=wideBarScroll(y);return;}if(dragY>=0&&Math.abs(dragY-y)>=17){scroll=step(scroll,dragY>y?1:-1);dragY=y;}}
+    void releaseDrag(){dragY=-1;dragBar=false;}
     void drag(int y) {
         if (dragY >= 0 && Math.abs(dragY - y) >= 24) {
             scroll = step(scroll, dragY > y ? 1 : -1);
@@ -377,7 +386,7 @@ final class BattleAchievements {
             return;
 
         c.all();
-        c.img(c.lobbyBackground, 0, 0);
+        c.drawMenuBackground();
         boolean wide=c.wideLayout!=null,old=wide&&c.wideLayout.direct;
         if(wide)c.wideLayout.direct=true;
         try{chrome("Thành tích");

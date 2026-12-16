@@ -7,7 +7,7 @@ final class ItemRules {
  static final int[] LUCK={60,30,40,40,95,40,0,180,25,250,40,130,40,130,100,145,44,30,180,145};
  static int weaponDamage(int item){return WEAPON_DAMAGE[Math.max(0,Math.min(WEAPON_DAMAGE.length-1,item))];}
  static int weaponEffectiveAttack(int item){return weaponDamage(item)*(1000+PC_ATTACK[item])/1000;}
- static boolean validMask(int mask){return mask>=0&&mask<=255&&((mask&2)==0||(mask&252)==0);}
+ static boolean validMask(int mask){return mask>=0&&mask<=255;}
  static int clothes(int mask){int n=0;for(int k=1;k<7;k++)if((mask&(1<<k))!=0)n++;return n;}
  static int attack(int kind,int item){return kind==7?(item>0?5:0):kind==1?MaleSuitCatalog.base(item):kind==0?weaponEffectiveAttack(item):5;}
  static int defense(int kind,int item){return kind==7?(item>0?5:0):kind==1?MaleSuitCatalog.base(item):kind==0?DEFENSE[item]:kind==2||kind==3?10:5;}
@@ -20,7 +20,9 @@ final class ItemRules {
  static int baseStat(int mask,int weapon,int stat,int sex,int cloth,int hat){int n=baseStat(mask,weapon,stat,sex,cloth);if(stat==1&&(mask&8)!=0&&HatCatalog.matched(sex,3,hat))n+=HatCatalog.base(sex,hat)-10;return n;}
  static int baseStat(int mask,int weapon,int stat,int sex,int cloth){int n=baseStat(mask,weapon,stat);if((mask&4)!=0&&GarmentCatalog.matched(sex,2,cloth))n+=GarmentCatalog.base(sex,cloth)-(stat==1?10:5);return n;}
  static int baseStat(int mask,int weapon,int stat){int total=0;for(int k=0;k<8;k++)if((mask&(1<<k))!=0)total+=k==1||k==7?5:stat==0?attack(k,weapon):stat==1?defense(k,weapon):luck(k,weapon);return total;}
- static int maskAfter(int mask,int kind,boolean remove){if(remove)return mask&~(1<<kind);if(kind==1)return(mask&1)|2;if(kind>=2)return(mask&~2)|(1<<kind);return mask|1;}
+ static int maskAfter(int mask,int kind,boolean remove){if(remove)return mask&~(1<<kind);return mask|(1<<kind);}
+ static boolean customAfter(int mask,boolean old,int kind,boolean remove){return (mask&2)==0||((kind!=1||remove)&&old);}
+ static boolean validAppearance(int mask,boolean custom){return validMask(mask)&&(custom||(mask&2)!=0);}
  static void stats(Battle.Unit u,int mask){
   u.statsEnabled=true;u.wornMask=mask;
   int armor=(mask&4)!=0&&u.clothBase>=0?u.clothBase:-1,hat=(mask&8)!=0&&u.hatDefense>=0?u.hatDefense:-1,glass=(mask&64)!=0&&u.glassLuck>=0?u.glassLuck:-1;

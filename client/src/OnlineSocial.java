@@ -394,7 +394,7 @@ final class OnlineSocial implements CommandListener {
     void drawInfo() {
         c.bag.load();
         if(infoFrame==null)infoFrame=c.combatRoomArt("friend763-frame");
-        c.all();c.img(c.lobbyBackground,0,0);
+        c.all();c.drawMenuBackground();
         if(infoAchievementView){drawFriendAchievements();c.all();return;}
         loadProfileArt();
         boolean wide=profileWide(),previous=wide&&c.wideLayout.direct;
