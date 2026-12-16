@@ -502,8 +502,8 @@ final class BagScreen {
     }
     void drawStats360(){
         int[] gear=ForgeRules.gear(c.wornMask,c.equipped,c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
-        int hp=Progression.baseHp(c.experience)+gear[1]+c.vip.hp();
-        int energy=240+Progression.growth(c.experience,2)+gear[2];
+        int hp=Progression.maxHp(c.experience,Progression.growth(c.experience,1)+gear[1],c.vip.hp());
+        int energy=Progression.energy(c.experience);
         drawSharedStats360(0,c.experience,c.vip.exp(),gear,hp,energy);
     }
 
@@ -534,8 +534,8 @@ final class BagScreen {
         loadLegacyStats();
         int xp=c.vip.exp();
         int[] gear=ForgeRules.gear(c.wornMask,c.equipped,c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
-        int hp=Progression.baseHp(c.experience)+gear[1]+c.vip.hp();
-        int energy=240+Progression.growth(c.experience,2)+gear[2];
+        int hp=Progression.maxHp(c.experience,Progression.growth(c.experience,1)+gear[1],c.vip.hp());
+        int energy=Progression.energy(c.experience);
         String progress=VipRules.need(xp)==0?"MAX":VipRules.within(xp)+"/"+VipRules.need(xp);
         c.img(legacyStatLeather,11,177);
         c.img(legacyStatPaper,15,180);

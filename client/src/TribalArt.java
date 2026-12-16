@@ -60,13 +60,13 @@ final class TribalArt {
   if(i<0||sceneArt[i]==null)return false;
   int sx=i==0?20:i==1?10:i==2?12:0,sy=i==0?26:i==1?20:i==2?14:0;
   int w=i==0?58:i==1?72:i==2?33:56,h=i==0?68:i==1?76:i==2?42:56;
-  c.part(sceneArt[i],c.lite?0:tick%4*w,c.lite?0:tick/4*h,w,h,x-cell/2+(flip?cell-sx-w:sx),y-cell+5+sy,flip);return true;
+  c.part(sceneArt[i],tick%4*w,tick/4*h,w,h,x-cell/2+(flip?cell-sx-w:sx),y-cell+5+sy,flip);return true;
  }
  void header(int kind){if(headers[kind]==null)headers[kind]=safeLoad("tribal797-portrait-"+kind);c.img(headers[kind],0,10);}
  void draw(int actor){
   Battle b=c.game;Battle.Unit u=b.units[actor];int kind=u.npc;
   if(SulanRules.active(b)&&actor==1&&b.tribalState==TribalRules.OPENING&&SulanRules.INTRO-b.tribalFx<60)return;
-  if(kind<4||kind>15||u.maxHp==0||u.hp<=0&&u.flashTicks==0&&b.tribalState!=TribalRules.DEAD&&!(actor==1&&b.tribalState==TribalRules.TRANSFORM))return;
+  if(kind<4||kind>15||!TribalRules.npcVisible(b,actor))return;
   if(u.x-c.cameraX< -96||u.x-c.cameraX>416||u.y-c.cameraY< -140||u.y-c.cameraY>380)return;
   encounter();
   boolean goldDeath=SulanRules.active(b)&&actor==1&&b.tribalState==TribalRules.TRANSFORM&&SulanRules.TRANSFORM-b.tribalFx<SulanRules.GOLD_END;
@@ -75,10 +75,11 @@ final class TribalArt {
   int cell=size(kind),row=0,tick=poseClock()/3%8;boolean acting=actor==b.active||(b.dungeonStage==3||SulanRules.active(b))&&u.npc==TribalRules.SPEAR&&b.units[b.active].npc==TribalRules.SPEAR;
   if(SulanRules.active(b)&&kind==TribalRules.BEAN&&(b.active==actor&&b.tribalState==TribalRules.SPECIAL||b.tribalState==TribalRules.TRANSFORM&&SulanRules.TRANSFORM-b.tribalFx>=SulanRules.BEAN_TALK)){row=2;tick=b.tribalState==TribalRules.TRANSFORM?Math.min(7,(SulanRules.TRANSFORM-b.tribalFx-SulanRules.BEAN_TALK)*8/40):Math.min(7,u.walk*8/65);}
   else if(SulanRules.active(b)&&kind==TribalRules.BEAN&&b.tribalState==TribalRules.TRANSFORM&&SulanRules.TRANSFORM-b.tribalFx>=SulanRules.BEAN_AT&&SulanRules.TRANSFORM-b.tribalFx<SulanRules.BEAN_AT+30){row=7;tick=(SulanRules.TRANSFORM-b.tribalFx-SulanRules.BEAN_AT)*8/30;}
-  else if(SulanRules.active(b)&&actor==1&&b.tribalState==TribalRules.DEAD){int age=SulanRules.DEATH-b.tribalFx;row=age<70?0:6;tick=age<70?poseClock()/3%8:Math.min(6,(age-70)*7/80);}
+  else if(SulanRules.active(b)&&actor==1&&b.tribalState==TribalRules.DEAD){int age=SulanRules.DEATH-b.tribalFx;row=age<70?0:6;tick=age<70?0:Math.min(6,(age-70)*7/80);}
+  else if(TribalRules.sulanDeathWaiting(b,actor)){row=0;tick=0;}
   else if(goldDeath){row=6;tick=Math.min(7,(SulanRules.TRANSFORM-b.tribalFx)*8/SulanRules.GOLD_END);}
-  else if(u.hp<=0){row=6;tick=Math.min(7,(30-Math.min(30,u.flashTicks))*8/30);}
-  else if(kind==TribalRules.RAGE&&b.tribalState==TribalRules.TRANSFORM){int age=SulanRules.TRANSFORM-b.tribalFx;row=age<SulanRules.RED_END?7:0;tick=age<SulanRules.RED_END?Math.min(7,(age-SulanRules.GOLD_END)*8/(SulanRules.RED_END-SulanRules.GOLD_END)):poseClock()/3%8;}
+  else if(u.hp<=0){row=6;tick=TribalRules.npcDeathFrame(u.flashTicks);}
+  else if(kind==TribalRules.RAGE&&b.tribalState==TribalRules.TRANSFORM){int age=SulanRules.TRANSFORM-b.tribalFx;row=age<SulanRules.RED_END?7:0;tick=age<SulanRules.RED_END?Math.min(6,(age-SulanRules.GOLD_END)*7/(SulanRules.RED_END-SulanRules.GOLD_END)):poseClock()/3%8;}
   else if(kind==TribalRules.SULAN&&b.tribalState==TribalRules.OPENING&&b.sulanLine==SulanRules.ROAR&&SulanRules.INTRO-b.tribalFx<SulanRules.ROAR_CAMERA){row=3;tick=Math.min(7,Math.max(0,SulanRules.INTRO-b.tribalFx-SulanRules.ROAR_AT)*8/36);}
   else if(u.flashTicks>0&&u.lastBuff==14){row=7;tick=Math.min(7,(30-Math.min(30,u.flashTicks))*8/30);}
   else if(u.flashTicks>0&&u.lastBuff!=13){row=5;tick=Math.min(7,(36-Math.min(36,u.flashTicks))*8/36);}
@@ -94,8 +95,8 @@ final class TribalArt {
   else {
    boolean split=rowAtlas(kind);Image art=split?poseRow(kind,row):atlas(kind);int drawRow=split?0:row;
    // In a transient allocation failure use the moving idle row, never permanently lock a sprite.
-   if(art==null&&split&&row!=0){art=poseRow(kind,0);tick=poseClock()/3%8;}
-   if(art!=null)c.part(art,c.lite?0:tick*cell,drawRow*cell,cell,cell,x-cell/2,y-cell+5,u.face>0);
+   if(art==null&&split&&row!=0){art=poseRow(kind,0);tick=u.hp<=0?0:poseClock()/3%8;}
+   if(art!=null)c.part(art,c.lite&&u.hp>0&&row!=7?0:tick*cell,drawRow*cell,cell,cell,x-cell/2,y-cell+5,u.face>0);
    else c.rect(x-7,y-22,14,22,u.team==0?0x50ba68:0xbd6739);
   }
   if(u.hp<=0)return;
@@ -155,8 +156,8 @@ final class TribalArt {
   }
   if(b.tribalState==TribalRules.TRANSFORM&&b.tribalFx>0){c.pcCenter("Sulan thức tỉnh!",160,76);return;}
   if(b.botPhase>0&&(b.tribalFx>0||b.units[b.active].walk<95)){
-   int actor=TribalRules.speaker(b);Battle.Unit u=b.units[actor];int x=u.x-c.cameraX,y=u.y-c.cameraY-(u.npc>=14?64:40);
-   if(x>=-20&&x<340)c.drawSpeechBubble(Battle.clamp(x,25,295),Battle.clamp(y,65,190),cachedLines(TribalRules.dialogue(b)),65);
+   int actor=TribalRules.speaker(b);Battle.Unit u=b.units[actor];int x=u.x-c.cameraX;
+   if(x>=-20&&x<340)c.drawDungeonSpeech(u,cachedLines(TribalRules.dialogue(b)));
   }
  }
  void drawBulanTitle(int age){
@@ -180,14 +181,8 @@ final class TribalArt {
   if(talkLine!=b.sulanLine||talkLines==null){talkLine=b.sulanLine;talkLines=lines(SulanRules.dialogue(talkLine));}
   int actor=b.sulanSpeaker;Battle.Unit u=b.units[actor];
   if(u.hp<=0&&u.npc==TribalRules.BEAN)return;
-  int x=u.x-c.cameraX,y=u.y-c.cameraY-(u.npc>=14?64:u.npc==TribalRules.BEAN?45:36);
-  // Anchor the tail to the speaker, never the active player's HUD. If the head
-  // is too near the HUD, put the bubble below it with an upward tail.
-  int height=talkLines.length*11+10,feet=u.y-c.cameraY+6;
-  boolean below=y<65+height+9&&feet+height+9<=240;
-  int tip=below?feet:y,top=below||y>=65+height+9?65:4;
   if(SulanRules.red(b)){if(redSpeech==null)redSpeech=c.army.image(ArmyFont.SMALL,ArmyFont.RED);c.speechOverride=redSpeech;}
-  try{if(c.speechFont==null)c.speechFont=c.army.image(ArmyFont.SMALL,ArmyFont.INK);if(c.speechFont==null){if(talkLines.length>0)c.pcCenter(talkLines[0],160,75);return;}if(x>=0&&x<320&&y>=0&&y<240)c.drawSpeechBubble(x,tip,talkLines,top,below);}finally{c.speechOverride=null;}
+  try{c.drawDungeonSpeech(u,talkLines);}finally{c.speechOverride=null;}
  }
  void worldEffects(){
   Battle b=c.game;

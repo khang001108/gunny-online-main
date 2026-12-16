@@ -288,11 +288,7 @@ final class Battle {
         b.age += 4;
     }
 
-    static int baseDamage(int weapon) {
-        return weapon == 0 ? 290
-                : weapon == 1 ? 390
-                        : weapon == 2 ? 300 : weapon == 4 ? 370 : weapon == 8 ? 410 : weapon == 7 ? 315 : 330;
-    }
+    static int baseDamage(int weapon){return ItemRules.weaponDamage(weapon);}
 
     static int baseRadius(int weapon) {
         return weapon == 0 ? 15 : weapon == 1 ? 10 : weapon == 2 ? 10 : weapon == 4 ? 17 : weapon == 7 ? 14 : 12;
@@ -1413,7 +1409,7 @@ final class Battle {
             b.radius = 32;
             b.homing = b.guided = false;
         }
-        int base = baseDamage(u.weapon) + u.attackBonus + u.attackBuff + (u.angelSlayActive ? 1000 : 0);
+        int base = baseDamage(u.weapon) + u.attackBonus + u.attackBuff + (u.angelSlayActive?Math.min(1000,Math.max(0,baseDamage(u.weapon)+u.attackBonus)/2):0);
         b.damage = CombatBalance.projectileDamage(base, boost, triple, extra, pow, dungeonStage == 0 && u.statsEnabled);
         if (b.guided)
             b.damage = b.damage / 2;

@@ -7,6 +7,7 @@ import javax.microedition.lcdui.*;
 final class HomeScreen {
     void releaseArt() {
         if (wideArt != null) wideArt.release();
+        studioArt.release();
         background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
         statusVipRing = statusWing = homeLevelIcon = wideAchievement = wideMode = null;
         homeLevelId = -1;
@@ -29,25 +30,30 @@ final class HomeScreen {
     static final int CONFIRM_OFFLINE = 7;
     final PhoneCanvas c;
     Home360Art wideArt;
+    final StudioLobbyArt studioArt;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
-    static final int FRIENDS = 8, QUEST = 9;
+    static final int FRIENDS = 8, QUEST = 9, ACHIEVEMENT = 10, SERVER = 11;
     final Image[] labels = new Image[10], friends = new Image[2];
-    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108 },
-            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217 };
+    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108, 60, 65 },
+            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217, 25, 43 };
 
     HomeScreen(PhoneCanvas canvas) {
         c = canvas;
+        studioArt = new StudioLobbyArt(c);
     }
 
     void draw() {
         c.loadHomeBase();
-        if (background == null) {
+        c.all();
+        boolean newIsland = studioArt.draw(c.lobbySelection);
+        if (!newIsland && background == null) {
             background = c.combatRoomArt("lobby780");
             online = c.combatRoomArt("lobby780-online");
             forge = c.combatRoomArt("lobby780-forge");
             dungeon = NativeUi.fit(c.combatRoomArt("lobby-online"), 96 * c.s, 72 * c.s, 0);
         }
-        c.all();
+        if (c.wideLayout != null && wideArt == null) wideArt = new Home360Art(c);
+        if (!newIsland) {
         if (c.wideLayout != null) {
             if (wideArt == null) wideArt = new Home360Art(c);
             wideArt.drawBackground(background);
@@ -85,6 +91,12 @@ final class HomeScreen {
         drawLabel(6, X[6], 168);
         drawLabel(7, X[7], 101);
         drawLabel(5, 226, c.wideLayout != null ? 181 : 193);
+        } else if (c.wideLayout == null) {
+            for (int i=0;i<5;i++) if(i!=2) {
+                Image image=c.lobbyMenu[i*2+(i==c.lobbySelection?1:0)];
+                islandImage(image,x(i)-image.getWidth()/c.s/2,c.lobbyIconY(i,image.getHeight()/c.s));
+            }
+        }
         // Draw fixed-size tools above the fitted scenery, never behind it.
         if (c.wideLayout != null) for (int i = 0; i < 5; i++) if (i != 2)
             wideArt.tool(c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)], x(i));
@@ -139,7 +151,7 @@ final class HomeScreen {
 
     int widePointer(int px, int py, boolean horizontal) {
         int xx = px / c.s, yy = py / c.s;
-        if (xx < 170 && yy < 54) {
+        if (!studioArt.active() && xx < 170 && yy < 54) {
             if (xx >= 39 && yy >= 21 && yy < 37) return horizontal ? 60*c.s : (xx < 106 ? 25 : 43)*c.s;
             return horizontal ? 0 : 100*c.s;
         }
@@ -156,7 +168,7 @@ final class HomeScreen {
                     return horizontal ? x(id)*c.s : 217*c.s;
             }
         }
-        int building = Home360Art.building(xx, yy);
+        int building = studioArt.active() ? studioArt.hit(xx, yy) : Home360Art.building(xx, yy);
         // All four canonical centres are inside their original hit rectangles.
         if (building >= 0) return (horizontal ? X[building] : Y[building])*c.s;
         // Sky and empty plots must never activate the old hidden hit rectangles.
@@ -167,8 +179,8 @@ final class HomeScreen {
     // panel.
     void drawStatusShade() {
         if (statusShade == null) {
-            int w = (c.wideLayout==null?150:170) * c.s;
-            int h = (c.wideLayout==null?60:54) * c.s;
+            int w = (studioArt.active()?116:(c.wideLayout==null?150:170)) * c.s;
+            int h = (studioArt.active()?46:(c.wideLayout==null?60:54)) * c.s;
             int[] pixels = new int[w * h];
 
             for (int y = 0; y < h; y++) {
@@ -257,7 +269,7 @@ final class HomeScreen {
         try{drawModeSwitchContent();}finally{c.wideLayout.direct=old;}
     }
     void drawModeSwitchContent() {
-        drawStatusShade();
+        if (!studioArt.active()) drawStatusShade();
 
         if (modeSwitch == null)
             modeSwitch = NativeUi.fit(
@@ -284,7 +296,7 @@ final class HomeScreen {
         // Avatar va ten nhan vat
         drawStatusEffects();
         c.img(homeAvatar, 6, 3);
-        c.pcCenter(c.pcShort(c.playerName, 38), 20, 41);
+        c.pcCenter(c.pcShort(c.playerName, 42), 22, 42);
         int level = Progression.level(c.experience);
         if (homeLevelIcon == null || homeLevelId != level) {
             Image source = c.levelIcon(c.experience);
@@ -298,6 +310,16 @@ final class HomeScreen {
         c.img(homeLevelIcon, 40, 0);
         int expX = homeLevelIcon == null ? 61 : 43 + homeLevelIcon.getWidth() / c.s;
         String exp="EXP "+c.expProgress();
+        if(studioArt.active()) {
+            // Level and EXP share the top row, connection state directly below.
+            if (c.pcWidth(exp) <= 155-expX) c.pcText(exp, expX, 5);
+            else c.net.waiting.teamText(exp, (expX+155)/2, 5, 155-expX);
+            boolean busy=c.net.homeAfterLogin || c.net.pending.equals("logout") || c.net.operation.equals("logout");
+            c.oval(42, 25, 5, 5, 0x35271c);
+            c.oval(43, 26, 3, 3, busy ? 0xffbf45 : c.onlineAccount() ? 0x39e274 : 0xff4545);
+            c.pcText(busy ? "Đang xử lý" : c.onlineAccount() ? "Online" : "Offline", 50, 22);
+            return;
+        }
         if(c.wideLayout!=null&&c.pcWidth(exp)>160-expX)c.net.waiting.teamText(exp,(expX+160)/2,5,160-expX);
         else statusText(exp,expX,5);
 
@@ -332,11 +354,11 @@ final class HomeScreen {
     }
 
     boolean modeSwitchHit(int x, int y) {
-        return x >= 37 && x < 158 && y >= 37 && y < 54;
+        return !studioArt.active() && x >= 37 && x < 158 && y >= 37 && y < 54;
     }
 
     boolean achievementHit(int x, int y) {
-        return x >= 37 && x < 153 && y >= 19 && y < 37;
+        return !studioArt.active() && x >= 37 && x < 153 && y >= 19 && y < 37;
     }
 
     int x(int index) {
@@ -414,6 +436,16 @@ final class HomeScreen {
                 if (Math.abs(x - x(order[i])) < 20)
                     return order[i];
         }
+        if (studioArt.active()) {
+            if(c.wideLayout==null) {
+                return studioArt.hit(x,y);
+            }
+            // widePointer returns these canonical coordinates only for real building hits.
+            for(int i=0;i<X.length;i++) {
+                if(studioArt.center(i,true)>=0 && x==X[i] && y==Y[i]) return i;
+            }
+            return -1;
+        }
         if (x >= 48 && x < 118 && y >= 48 && y < 113)
             return 7;
         if (x >= 67 && x < 122 && y >= 110 && y < 180)
@@ -432,8 +464,28 @@ final class HomeScreen {
         return -1;
     }
 
+    private int studioCenter(int choice,boolean horizontal) {
+        int v=studioArt.center(choice,horizontal);if(v>=0)return v;
+        if(choice==2||choice==5||choice==6||choice==7||choice==ACHIEVEMENT||choice==SERVER)return -1;
+        if(choice==FRIENDS&&!c.onlineAccount())return -1;
+        return horizontal?x(choice)*c.s:(c.wideLayout==null?217:160)*c.s;
+    }
+    private void studioMove(int dir) {
+        int at=c.lobbySelection;
+        if(at<0||studioCenter(at,true)<0){
+            c.lobbySelection=studioCenter(2,true)>=0?2:0;return;
+        }
+        int best=at,score=99999,x0=studioCenter(at,true),y0=studioCenter(at,false);
+        for(int i=0;i<X.length;i++){
+            if(i==at)continue;int cx=studioCenter(i,true),cy=studioCenter(i,false);if(cx<0||cy<0)continue;
+            int dx=cx-x0,dy=cy-y0,along=dir==1?-dx:dir==2?dx:dir==4?-dy:dy,cross=dir==1||dir==2?Math.abs(dy):Math.abs(dx);
+            if(along>0&&along+cross*2<score){score=along+cross*2;best=i;}
+        }
+        c.lobbySelection=best;
+    }
     void move(int dir) {
-        if (c.lobbySelection < 0 || c.lobbySelection == FRIENDS && !c.onlineAccount()) {
+        if(studioArt.active()){studioMove(dir);return;}
+        if (c.lobbySelection < 0 || c.lobbySelection >= ACHIEVEMENT || c.lobbySelection == FRIENDS && !c.onlineAccount()) {
             c.lobbySelection = 2;
             return;
         }
@@ -458,7 +510,7 @@ final class HomeScreen {
         }
         int best = c.lobbySelection, score = 99999;
         for (int i = 0; i < X.length; i++)
-            if (i != c.lobbySelection && (i != FRIENDS || c.onlineAccount())) {
+            if (i < ACHIEVEMENT && i != c.lobbySelection && (i != FRIENDS || c.onlineAccount())) {
                 int dx = x(i) - x(c.lobbySelection), dy = Y[i] - Y[c.lobbySelection],
                         along = dir == 1 ? -dx : dir == 2 ? dx : dir == 4 ? -dy : dy,
                         cross = dir == 1 || dir == 2 ? Math.abs(dy) : Math.abs(dx);
@@ -473,6 +525,14 @@ final class HomeScreen {
     void activate() {
         int choice = c.lobbySelection;
         // PhoneCanvas already plays Sound008 for the confirming key/touch.
+        if (choice == ACHIEVEMENT) {
+            c.battleAchievements.open();
+            return;
+        }
+        if (choice == SERVER) {
+            c.entry.toggle();
+            return;
+        }
         if (choice == QUEST) {
             c.quests.openBoard();
             return;

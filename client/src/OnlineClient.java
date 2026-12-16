@@ -2093,9 +2093,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             }
             if (u.npc == 0 && (equipmentCap || actorsCap)) {
                 int wireHp = u.maxHp, wireEnergy = u.maxEnergy;
-                if (expansionCap)
-                    u.wingHp = Math.max(0, wireHp - Progression.baseHp(u.experience) - ItemRules.baseStat(wornMasks[i],
-                            u.weapon, 1, sex[i], look[i][0], look[i][1], look[i][4], skin[i]) - u.forgeDefense);
+                if (expansionCap) u.wingHp=0;
                 u.clothBase = GarmentCatalog.matched(sex[i], 2, look[i][0]) ? GarmentCatalog.base(sex[i], look[i][0])
                         : -1;
                 u.hatDefense = HatCatalog.matched(sex[i], 3, look[i][1]) ? HatCatalog.base(sex[i], look[i][1]) : -1;
@@ -2103,6 +2101,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 u.suitBase = (wornMasks[i] & 2) != 0 ? MaleSuitCatalog.base(skin[i]) : -1;
                 ItemRules.stats(u, wornMasks[i]);
                 if (expansionCap) {
+                    u.wingHp=Math.max(0,wireHp-Progression.maxHp(u.experience,u.defense,0));
                     u.maxHp = wireHp;
                     u.maxEnergy = wireEnergy;
                 }
@@ -2222,7 +2221,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 Battle.Unit u = b.units[i];
                 // Extra NPC wire records omit flash/landing ticks. Age local visual flags
                 // on every received frame instead of pinning them forever at the hit pose.
-                if (SulanRules.active(b)) {
+                if (TribalRules.active(b)) {
                     if (u.flashTicks > 0)
                         u.flashTicks--;
                     if (u.landingTicks > 0)
@@ -2587,13 +2586,14 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             create.pointer(x, y);
             return;
         }
+        // Login remains visible during auto-connect; route its actual cancel button first.
+        if (!logged) {
+            auth.pointer(x, y);
+            return;
+        }
         if (wake.waiting) {
             if (y >= 169 && y < 200)
                 cancelWake();
-            return;
-        }
-        if (!logged) {
-            auth.pointer(x, y);
             return;
         }
         if (roomId == 0) {

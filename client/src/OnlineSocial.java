@@ -326,8 +326,8 @@ final class OnlineSocial implements CommandListener {
         Image mpArt=wide?c.bag.wideMpMeter:c.bag.legacyMpMeter;
         int y=wide?140:182, step=wide?11:12, offset=84, w=wide?44:42;
         int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);
-        int hp=Progression.baseHp(infoExp)+gear[1]+VipRules.hp(infoWing);
-        int energy=240+Progression.growth(infoExp,2)+gear[2];
+        int hp=Progression.maxHp(infoExp,Progression.growth(infoExp,1)+gear[1],VipRules.hp(infoWing));
+        int energy=Progression.energy(infoExp);
         if(wide){c.bag.drawSharedStats360(offset,infoExp,infoVip,gear,hp,energy);return;}
         String[] labels={"AT","DEF","LUK"};
         c.img(paper,offset+(wide?11:15),wide?139:180);
@@ -808,6 +808,40 @@ final class OnlineSocial implements CommandListener {
         }
     }
 
+    // Capture rows before pointerPressed can invite/open a player. Only a tap
+    // dispatches the old action; a drag changes page without polling the server.
+    private int listDownX, listDownY, listTapX, listTapY, listDownTab;
+    private boolean listTouch, listMoved, listTrack;
+    boolean listPress(int rawX,int rawY,int mappedX,int mappedY){
+        listTouch=false;
+        if(!opened||viewing||searching||!inviting)return false;
+        boolean wide=c.wideLayout!=null;
+        int top=wide?48:66, left=wide?60:70, right=wide?243:239, bottom=wide?150:204;
+        int trackX=wide?246:239, trackTop=wide?60:80, trackEnd=wide?138:190;
+        listTrack=rawX>=trackX&&rawX<trackX+(wide?10:12)&&rawY>=trackTop&&rawY<trackEnd;
+        if(!listTrack&&!(rawX>=left&&rawX<right&&rawY>=top&&rawY<bottom))return false;
+        listTouch=true;listMoved=false;listDownX=rawX;listDownY=rawY;listTapX=mappedX;listTapY=mappedY;listDownTab=tab;
+        if(listTrack)listDrag(rawX,rawY);
+        return true;
+    }
+    boolean listDrag(int x,int y){
+        if(!listTouch)return false;
+        if(!opened||viewing||searching||tab!=listDownTab){listMoved=true;return true;}
+        boolean wide=c.wideLayout!=null;
+        if(listTrack){page=ListSwipe.track(y,wide?60:80,wide?137:189,count,rows());listMoved=true;}
+        else if(!listMoved&&ListSwipe.swipe(x-listDownX,y-listDownY,wide?10:14)){
+            page=ListSwipe.page(page,y<listDownY?1:-1,count,rows());listMoved=true;
+        }else return true;
+        nav=1;selected=friendsSearchTab()?-1:0;
+        return true;
+    }
+    boolean listRelease(int x,int y){
+        if(!listTouch)return false;
+        listDrag(x,y);listTouch=false;
+        int threshold=c.wideLayout!=null?10:14;
+        if(!listMoved&&!listTrack&&opened&&!viewing&&!searching&&tab==listDownTab&&Math.abs(x-listDownX)<threshold&&Math.abs(y-listDownY)<threshold)popupPointer(listTapX,listTapY);
+        return true;
+    }
     void popupPointer(int x, int y) {
         if (x >= 233 && x < 254 && y >= 14 && y < 33) {
             opened = false;

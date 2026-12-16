@@ -511,12 +511,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             pcCenter("Ải Viễn Chinh", 160, wide?46:74);
         else
             img(versusMode, 139, wide?44:73);
-        if (dungeonStage >= 3){if(wide)loading360Art.img(tribalArt.cover(dungeonStage-2),235,11,65,83);else img(tribalArt.cover(dungeonStage - 2),224,48);}
+        if (dungeonStage >= 3){if(wide)loading360Art.img(tribalArt.cover(dungeonStage-2),235,27,65,83);else img(tribalArt.cover(dungeonStage - 2),224,48);}
         else if (dungeonStage > 0) {
             int stageIndex = dungeonStage == 2 ? 1 : 0;
             if (dungeonLoadingCovers[stageIndex] == null)
                 dungeonLoadingCovers[stageIndex] = combatRoomArt("dungeon-loading-stage-" + (stageIndex + 1));
-            if(wide)loading360Art.img(dungeonLoadingCovers[stageIndex],235,11,65,83);else img(dungeonLoadingCovers[stageIndex],220,48);
+            if(wide)loading360Art.img(dungeonLoadingCovers[stageIndex],235,27,65,83);else img(dungeonLoadingCovers[stageIndex],220,48);
         }
         for (int i = 0; i < game.unitCount && i < 6; i++) {
             if (!loadingParticipant(i))
@@ -537,8 +537,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                     loadingWidths[i] = width;
                 }
             }
-            if(wide)vip.loadingBack360(vip.actorExp(i),vip.actorWing(i),center,feet,width>=46);
-            else vip.backStatic(vip.actorExp(i), vip.actorWing(i), center, feet, width >= 52 ? 0 : 1);
+            vip.backStatic(vip.actorExp(i), vip.actorWing(i), center, feet, width >= (wide ? 46 : 52) ? 0 : 1);
             if (loadingHeroes[i] != null)
                 img(loadingHeroes[i], center - width / 2, feet - height);
             else if (actorStand[i] != null)
@@ -3441,6 +3440,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     boolean hallRoomHit(int x, int y) {
+        if(home.studioArt.active())return false;
         return x >= 138 && x < 211 && y >= 58 && y < 130;
     }
 
@@ -4220,7 +4220,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             speaker = 1;
             lines = QUEEN_HIT;
         } else if (phase == AntCaveRules.QUEEN_WARNING) {
-            drawSpeechBubble(160, 100, QUEEN_WARNING);
+            drawDungeonSpeech(game.units[1], QUEEN_WARNING);
             return;
         } else if (AntCaveRules.summoning(game)) {
             speaker = 1;
@@ -4234,7 +4234,86 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         int x = unit.x - cameraX, y = unit.y - cameraY;
         if (unit.hp <= 0 && !AntCaveRules.dying(game) || unit.npc == 0 || x < -12 || x > 332)
             return;
-        drawSpeechBubble(x, y - (unit.npc == 3 ? AntCaveRules.dying(game) ? 63 : 89 : 36), lines);
+        drawDungeonSpeech(unit, lines);
+    }
+
+    // NPC dialogue uses world/screen coordinates, not the legacy 240px HUD clamp.
+    // Prefer clear space around the entire group, never push a bubble down over a sprite.
+    private String[] npcSpeechSource, npcSpeechLines;
+    private String[] compactNpcSpeech(String[] lines) {
+        if (npcSpeechSource == lines && npcSpeechLines != null) return npcSpeechLines;
+        java.util.Vector wrapped = new java.util.Vector();
+        for (int row = 0; row < lines.length; row++) {
+            String text = lines[row];
+            int start = 0;
+            while (start < text.length()) {
+                int end = start + 1, lastSpace = -1;
+                while (end <= text.length() && pcWidth(text.substring(start, end)) <= 142) {
+                    if (end < text.length() && text.charAt(end) == ' ') lastSpace = end;
+                    end++;
+                }
+                int next = end > text.length() ? text.length() : lastSpace > start ? lastSpace : Math.max(start + 1, end - 1);
+                wrapped.addElement(text.substring(start, next));
+                start = next;
+                while (start < text.length() && text.charAt(start) == ' ') start++;
+            }
+        }
+        npcSpeechSource = lines;
+        npcSpeechLines = new String[wrapped.size()];
+        wrapped.copyInto(npcSpeechLines);
+        return npcSpeechLines;
+    }
+
+    private int dungeonSpeechHeight(Battle.Unit u) {
+        return u.npc >= 4 ? tribalArt.size(u.npc) : u.npc == 3 ? 100 : u.npc > 0 ? 42 : 48;
+    }
+
+    private int dungeonSpeechOverlap(int left, int top, int w, int h, Battle.Unit speaker) {
+        int overlap = 0;
+        for (int i = 0; i < game.unitCount; i++) {
+            Battle.Unit u = game.units[i];
+            if (u != speaker && u.hp <= 0) continue;
+            int x = u.x - cameraX, feet = u.y - cameraY;
+            int tall = dungeonSpeechHeight(u), half = u.npc >= 14 || u.npc == 3 ? 38 : u.npc >= 4 ? 25 : 23;
+            int dx = Math.min(left + w, x + half + 3) - Math.max(left, x - half - 3);
+            int dy = Math.min(top + h, feet + 9) - Math.max(top, feet - tall - 3);
+            if (dx > 0 && dy > 0) overlap += dx * dy;
+        }
+        return overlap;
+    }
+
+    void drawDungeonSpeech(Battle.Unit speaker, String[] text) {
+        if (speaker == null || text == null || text.length == 0) return;
+        int x = speaker.x - cameraX, feet = speaker.y - cameraY;
+        if (x < -12 || x > 332 || feet < 0 || feet - dungeonSpeechHeight(speaker) >= viewHeight()) return;
+        String[] lines = compactNpcSpeech(text);
+        if (lines.length == 0) return;
+        int w = 0;
+        for (int i = 0; i < lines.length; i++) w = Math.max(w, pcWidth(lines[i]));
+        w = Math.max(32, w + 20);
+        int h = lines.length * 11 + 10, head = feet - dungeonSpeechHeight(speaker) - 4;
+        int bottom = viewHeight() - 5;
+        if (h + 8 > bottom) return;
+        int best = Integer.MAX_VALUE, bestLeft = 0, bestY = 0;
+        // The first positions follow the speaker. Edge lanes are fallbacks for crowded waves.
+        for (int pass = 0; pass < 2 && best == Integer.MAX_VALUE; pass++) {
+            int top = pass == 0 ? 29 : 4;
+            if (top + h > bottom) continue;
+            for (int j = 0; j < 5; j++) {
+                int left = Battle.clamp(j == 0 ? x - w / 2 : j == 1 ? x - w - 12 : j == 2 ? x + 12 : j == 3 ? 4 : 316 - w, 4, 316 - w);
+                for (int k = 0; k < 4; k++) {
+                    int yy = Battle.clamp(k == 0 ? head - h - 9 : k == 1 ? feet + 18 : k == 2 ? top : bottom - h, top, bottom - h);
+                    if (dungeonSpeechOverlap(left, yy, w, h, speaker) != 0) continue;
+                    int cost = Math.abs(left + w / 2 - x) + Math.abs(yy + h / 2 - head) + (k == 1 ? 12 : 0);
+                    if (cost < best) { best = cost; bestLeft = left; bestY = yy; }
+                }
+            }
+        }
+        if (best == Integer.MAX_VALUE) return; // No safe space in this frame; do not obscure the mob.
+        boolean tailUp = bestY >= head;
+        int tip = tailUp ? bestY - 9 : bestY + h + 9;
+        int tailX = Battle.clamp(x, bestLeft + 6, bestLeft + w - 6);
+        drawSpeechBubbleBox(tailX, tip, lines, bestLeft, bestY, w, h, tailUp);
     }
 
     void drawSpeechBubble(int x, int tip, String[] lines) {
@@ -4263,6 +4342,10 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             tip = Math.max(top + h + 9, tip);
         int left = speechBubbleLeft(x, w, tailUp);
         int y = tailUp ? Math.max(top, tip + 9) : tip - h - 9;
+        drawSpeechBubbleBox(x, tip, lines, left, y, w, h, tailUp);
+    }
+
+    private void drawSpeechBubbleBox(int x, int tip, String[] lines, int left, int y, int w, int h, boolean tailUp) {
         int tail = Battle.clamp(x, left + 14, left + w - 14);
         int px = ox + left * s, py = oy + y * s;
         g.setColor(0x302d2e);
@@ -5420,6 +5503,32 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     final boolean[] sfxFalling=new boolean[64],sfxLanding=new boolean[64];
     final int[] sfxAegisHits=new int[64];
     boolean sfxShieldBlock;
+    final int[] npcSfxX=new int[64],npcSfxAttack=new int[64],npcSfxHP=new int[64],npcSfxKind=new int[64];
+    int npcSfxLastPayload=-1,npcSfxState=-1;
+    // NPC melee never increments shotSerial; grouped walking is not just active actor.
+    void dungeonAudio(boolean first){
+        if(game.dungeonStage<=0){npcSfxLastPayload=-1;return;}
+        if(first){npcSfxLastPayload=-1;npcSfxState=game.tribalState;}
+        boolean step=false,melee=false,damage=false,heal=false;
+        int activeKind=game.units[game.active].npc;
+        for(int i=0;i<game.unitCount&&i<npcSfxX.length;i++){
+            Battle.Unit a=game.units[i];boolean same=!first&&npcSfxKind[i]==a.npc&&npcSfxHP[i]>0;
+            if(same&&a.npc>0&&a.hp>0){
+                if(a.x!=npcSfxX[i]&&Math.abs(a.x-npcSfxX[i])<=8&&a.walk>0)step=true;
+                if(DungeonSound.melee(a.npc)&&a.attackTicks>npcSfxAttack[i])melee=true;
+                if(a.hp>npcSfxHP[i])heal=true;
+            }
+            if(same&&a.npc==0&&a.hp<npcSfxHP[i])damage=true;
+            npcSfxX[i]=a.x;npcSfxAttack[i]=a.attackTicks;npcSfxHP[i]=a.hp;npcSfxKind[i]=a.npc;
+        }
+        if(first)return;
+        if(step)presentation.cue(44);
+        if(melee)presentation.cue(DungeonSound.MELEE_START);
+        // Ant contact attacks have no Blast/hitSerial. Other NPC impacts use the normal serial.
+        if(damage&&DungeonSound.melee(activeKind)&&game.hitSerial==hitSound)presentation.cue(DungeonSound.MELEE_HIT);
+        if(heal||game.tribalState!=npcSfxState&&(game.tribalState==TribalRules.SUMMON||game.tribalState==TribalRules.TRANSFORM))presentation.cue(WeaponSound.PROP_ACTIVATE);
+        npcSfxState=game.tribalState;
+    }
     void soundBattleEvents(){
         sfxShieldBlock=false;
         if((mode!=1&&mode!=3)||game.unitCount<=0||game.active<0||game.active>=game.unitCount)return;
@@ -5429,6 +5538,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         boolean first=!sfxInit;
         boolean fresh=first||sfxTurn!=game.turn||sfxActor!=game.active;
         if(first){sfxInit=true;sfxShot=game.shotSerial;hitSound=game.hitSerial;sfxDead=dead;for(int i=0;i<sfxFalling.length;i++){sfxFalling[i]=sfxLanding[i]=false;sfxAegisHits[i]=i<game.unitCount?game.units[i].aegisHits:0;}}
+        dungeonAudio(first);
         if(fresh){if(sfxCharging)presentation.sound.endCharge();sfxTurn=game.turn;sfxActor=game.active;sfxAngle=u.angle;sfxWalk=u.walk;sfxProps=game.usedPropCount;sfxSecond=sec;sfxCharging=false;
             // Holy's second heal is a support cue, only on the new recipient turn.
             if(!first&&u.lastBuff==AngelRules.HOLY_TICK_FX&&u.flashTicks>0&&u.propHeal>0)presentation.cue(WeaponSound.SUPPORT_IMPACT);
@@ -5437,7 +5547,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             if(isLocalTurn()&&u.angle!=sfxAngle&&game.input())presentation.cue(6);
             // Original SelfPlayerWalkAction/PlayerWalkAction uses Sound044.
             // walk increments only after a successful step (also synced online).
-            if(u.walk>sfxWalk&&!game.over&&!u.dead&&u.hp>0)presentation.cue(44);
+            if(u.npc==0&&u.walk>sfxWalk&&!game.over&&!u.dead&&u.hp>0)presentation.cue(44);
             // Flash GameLiving.doUseItemAnimation uses Sound039 for accepted props.
             for(int n=sfxProps;n<game.usedPropCount;n++)presentation.cue(WeaponSound.PROP_ACTIVATE);
             if(isLocalTurn()&&sec!=sfxSecond&&sec>0&&sec<=3)presentation.cue(67);
@@ -5451,9 +5561,14 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             Battle.Ball newest=null;
             for(int i=0;i<game.ballCount;i++){Battle.Ball b=game.balls[i];if(b!=null&&(newest==null||b.age<newest.age))newest=b;}
             if(newest!=null){
-                presentation.cue(WeaponSound.shot(newest.fly,newest.freeze,newest.angel,newest.nuclear,newest.weapon,newest.powered));
+                if(game.dungeonStage>0&&DungeonSound.reserved(newest.weapon)){
+                    npcSfxLastPayload=newest.weapon;
+                    int npc=newest.owner>=0&&newest.owner<game.unitCount?game.units[newest.owner].npc:0;
+                    presentation.cue(DungeonSound.launch(newest.weapon,npc));
+                }else{npcSfxLastPayload=-1;presentation.cue(WeaponSound.shot(newest.fly,newest.freeze,newest.angel,newest.nuclear,newest.weapon,newest.powered));}
             }else{
-                presentation.cue(WeaponSound.shot(game.fly,game.freezeShot,game.angelShot,game.nuclearShot,u.weapon,game.pow));
+                if(game.dungeonStage>0&&u.npc==3){npcSfxLastPayload=AntCaveRules.QUEEN_ARROW;presentation.cue(DungeonSound.launch(npcSfxLastPayload,u.npc));}
+                else if(game.dungeonStage==0||u.npc==0){npcSfxLastPayload=-1;presentation.cue(WeaponSound.shot(game.fly,game.freezeShot,game.angelShot,game.nuclearShot,u.weapon,game.pow));}
             }
         }
         if((dead&~sfxDead)!=0)presentation.cue(42);
@@ -5484,6 +5599,12 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             // A single cue per observed impact update avoids three simultaneous
             // decoders on legacy Nokia when a triple volley hits at once.
             int cue=newest==null?(sfxShieldBlock?WeaponSound.AEGIS_BLOCK:3):WeaponSound.hit(newest.freeze,newest.angel,newest.nuclear,sfxShieldBlock,newest.weapon,powered);
+            if(game.dungeonStage>0&&!sfxShieldBlock){
+                if(newest!=null&&DungeonSound.reserved(newest.weapon))cue=newest.weapon==TribalRules.SPEAR_SHOT&&newest.radius<=1?DungeonSound.MELEE_HIT:DungeonSound.impact(newest.weapon);
+                // Queen arrows render as weapon 9 in Blast (including network snapshots).
+                else if(newest!=null&&newest.weapon==9&&npcSfxLastPayload==AntCaveRules.QUEEN_ARROW)cue=DungeonSound.impact(AntCaveRules.QUEEN_ARROW);
+                else if(newest==null&&game.units[game.active].npc>0)cue=DungeonSound.MELEE_HIT;
+            }
             if(cue==3||cue==4)presentation.feedback(cue);
             else{if(mode==1||mode==3)presentation.vibrate(powered?450:140);presentation.cue(cue);}
         }
@@ -6511,6 +6632,26 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     boolean touchTextDispatch;
+    int socialTouch;
+    LobbyChat contactTouchChat;
+    // Screen-space coordinates avoid jumping between mapped row hitboxes.
+    boolean socialTouchPress(int px,int py){
+        socialTouch=0;contactTouchChat=null;
+        if(presentation.boot<2||presentation.settings||popup.opened||typing.active()||keyBindings.opened||quests.opened||quests.guide.opened||battleAchievements.opened)return false;
+        int x=(px-ox)/s,y=(py-oy)/s,mx=(pointerX(px,py)-ox)/s,my=(pointerY(px,py)-oy)/s;
+        if(net.social.opened&&net.social.listPress(x,y,mx,my)){socialTouch=1;return true;}
+        LobbyChat chat=offlineLobby.localChat!=null&&offlineLobby.localChat.opened?offlineLobby.localChat:net.chat;
+        if(!net.social.opened&&chat!=null&&chat.contactPress(x,y,mx,my)){socialTouch=2;contactTouchChat=chat;return true;}
+        return false;
+    }
+    boolean socialTouchMove(int px,int py,boolean release){
+        if(socialTouch==0)return false;
+        int x=(px-ox)/s,y=(py-oy)/s;
+        if(socialTouch==1){if(release)net.social.listRelease(x,y);else net.social.listDrag(x,y);}
+        else if(contactTouchChat!=null){if(release)contactTouchChat.contactRelease(x,y);else contactTouchChat.contactDrag(x,y);}
+        if(release){socialTouch=0;contactTouchChat=null;}
+        return true;
+    }
     protected synchronized void pointerPressed(int px,int py){
         if(typing.nativeActive())return;
         if(!presentation.resultPrelude()&&mode!=1&&mode!=3&&!typing.active()&&px>=0&&py>=0&&px<getWidth()&&py<getHeight())presentation.cue(8);
@@ -6530,6 +6671,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         int rawX=(px-ox)/s,rawY=(py-oy)/s;
         if(presentation.settings){presentation.controls.point(wideLayout!=null?rawX:(pointerX(px,py)-ox)/s,wideLayout!=null?rawY:(pointerY(px,py)-oy)/s);repaint();return;}
         if(wideLayout!=null&&popup.rangeOpen()){popup.pointer(rawX,rawY);repaint();return;}
+        if(socialTouchPress(px,py)){repaint();return;}
         if(wideLayout!=null&&!typing.active()&&!popup.opened){if(net.chat.opened&&net.chat.pointer360(rawX,rawY)){repaint();return;}if(offlineLobby.localChat!=null&&offlineLobby.localChat.opened&&offlineLobby.localChat.pointer360(rawX,rawY)){repaint();return;}}
         // The guided target is expressed in the native N8/E7 coordinates.
         // Consume that touch before bag/forge drag or quest tree remaps it.
@@ -6898,6 +7040,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
 
     protected synchronized void pointerDragged(int x, int y) {
         if(typing.nativeActive())return;
+        if(socialTouchMove(x,y,false)){repaint();return;}
         if(quests.treeDrag((x-ox)/s,(y-oy)/s)||bag.touchDrag((x-ox)/s,(y-oy)/s)||forge.touchDrag((x-ox)/s,(y-oy)/s)){repaint();return;}
         if (wideLayout!=null && loadout.classicWide!=null && loadout.classicWide.drag(x,y)) {repaint();return;}
         if (presentation.settings && !keyBindings.opened) { presentation.controls.move(wideLayout!=null?(x-ox)/s:(pointerX(x,y)-ox)/s,wideLayout!=null?(y-oy)/s:(pointerY(x,y)-oy)/s); repaint(); return; }
@@ -6975,6 +7118,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         try{pointerReleasedBody(x,y);}finally{touchTextDispatch=false;typing.openRequested();}
     }
     private void pointerReleasedBody(int x, int y) {
+        if(socialTouchMove(x,y,true)){repaint();return;}
         if(quests.treeRelease((x-ox)/s,(y-oy)/s)||bag.touchRelease((x-ox)/s,(y-oy)/s)||forge.touchRelease((x-ox)/s,(y-oy)/s)){repaint();return;}
         if (wideLayout!=null && loadout.classicWide!=null && loadout.classicWide.releaseTouch(x,y)) {repaint();return;}
         if (presentation.settings && !keyBindings.opened) { presentation.controls.release(); repaint(); return; }

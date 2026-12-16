@@ -3,9 +3,9 @@ final class DungeonBalance {
  static final int MAX_DIFFICULTY=3;
  // NPC IDs 1..15. Rows: red ant, blue ant, queen, spear, javelin, elite, bean,
  // Bulan brother/sister, chain/fatigue/heal/bomb totems, Sulan gold/red.
- private static final int[] HP={0,360,480,5800,650,750,2800,1800,6500,6500,850,850,1200,1000,7500,9000};
- private static final int[] ATK={0,210,260,650,320,360,570,0,740,740,0,0,0,450,740,900};
- private static final int[] DEF={0,35,50,170,75,90,180,70,220,220,90,90,130,110,260,320};
+ private static final int[] HP={0,300,420,3400,500,650,2200,1500,4200,4200,650,650,900,800,5000,6200};
+ private static final int[] ATK={0,140,180,350,240,280,400,0,450,450,0,0,0,300,500,600};
+ private static final int[] DEF={0,35,50,120,75,90,150,70,180,180,90,90,110,100,210,250};
  private static final int[] LUCK={0,20,30,90,45,50,100,0,140,140,0,0,0,60,180,240};
  private static final int[] HP_TIER={100,145,205,310}, ATK_TIER={100,140,200,300}, DEF_TIER={100,150,220,330}, LUCK_TIER={100,170,260,420};
  static int tier(int d){return Battle.clamp(d,0,MAX_DIFFICULTY);}

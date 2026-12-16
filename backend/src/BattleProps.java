@@ -8,9 +8,9 @@ final class BattleProps {
   "Đạn trong lượt bỏ qua hộ giáp. Không dùng với bay / đạn băng.",
   "Đảo hướng gió, giữ nguyên độ mạnh. Gió lặng không dùng được.",
   "Thay đạn trong lượt bằng Nguyên tử, nổ rộng và đào đất. Không dùng chung bất kỳ buff khác trong lượt.",
-  "Hồi 3.000 HP cho bản thân khi mất máu, tối đa bằng HP tối đa. Không dùng chung buff khác trong lượt.",
-  "Tạm tăng 1.000 hộ giáp đến đầu lượt kế của bản thân. Không dùng chung buff khác trong lượt.",
-  "Tăng 1.000 sát thương gốc của các phát bắn trong lượt hiện tại. Không dùng chung buff khác trong lượt.",
+  "Hồi 20% HP tối đa (tối đa 3.000) mỗi lượt trong 2 lượt. Không dùng chung buff khác trong lượt.",
+  "Hấp thụ 15% HP tối đa (tối đa 1.000 sát thương) đến khi hết giáp. Không dùng chung buff khác trong lượt.",
+  "Tăng 50% sát thương gốc (tối đa 1.000) của các phát bắn trong lượt nhận buff. Không dùng chung buff khác trong lượt.",
   "Tăng 1.000 hộ giáp trong lượt hiện tại và lượt kế của bản thân.","Ném trúng đồng đội đã ngã để hồi sinh 75% HP tối đa.","Chặn hoàn toàn 3 viên / tia đạn trúng người. Không tính theo lượt người chơi. Nhận từ túi phó bản Lv1-4 (1-4%) hoặc hộp đạo cụ (1%)."};
  static boolean valid(int id){return id>=0&&id<Battle.ITEM_COST.length&&id!=Battle.EMPTY_ITEM;}
  static int availableCount(){return Battle.ITEM_COST.length-1;}

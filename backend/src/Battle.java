@@ -94,7 +94,7 @@ final class Battle {
     // Four-substep coarse sample for Bot search; exact velocity and midpoint
     // displacement, with only a small position-rounding approximation.
     void advanceAimSample(Ball b){int delta=windDelta(b,b.age,b.age+4),g=gravity(b);b.x+=b.vx+delta*5/8;b.y+=b.vy+g*5/2;b.vx+=delta;b.vy+=g*4;b.age+=4;}
-    static int baseDamage(int weapon){return weapon==0?290:weapon==1?390:weapon==2?300:weapon==4?370:weapon==8?410:weapon==7?315:330;}
+    static int baseDamage(int weapon){return ItemRules.weaponDamage(weapon);}
     static int baseRadius(int weapon){return weapon==0?15:weapon==1?10:weapon==2?10:weapon==4?17:weapon==7?14:12;}
     void configureTeam(int ally){resetSpawns();teams=true;unitCount=4;hotseat=false;int roster=rand(4);for(int i=0;i<4;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=u.suitBase=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=i==0||i==2&&ally==2;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=u.walk=u.attackTicks=u.slope=u.flashTicks=u.landingTicks=u.deathX=u.deathY=u.lastBuff=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;spawn(i,i,4);u.face=u.x<W/2?1:-1;u.botStyle=(roster+i)%4;u.weapon=new int[]{0,3,5,9}[(roster+i)%4];refreshAim(u);}}
     void configureOnlineTeam(){configureTeam(1);resetSpawns();unitCount=6;for(int i=0;i<6;i++){Unit u=units[i];for(int k=0;k<u.weaponForge.length;k++)u.weaponForge[k]=0;u.forgeWeaponBonus=0;u.clothBase=u.hatDefense=u.glassLuck=u.suitBase=-1;u.wingHp=0;u.npc=0;u.team=i%2;u.human=true;u.maxHp=MAXHP;u.maxEnergy=240;u.attackBonus=u.defense=u.luck=u.experience=u.forgeAttack=u.forgeDefense=u.forgeLuck=0;u.statsEnabled=false;u.hp=MAXHP;u.energy=240;u.rage=0;u.heals=5;u.dead=false;u.vy=0;u.angle=45;u.power=65;u.lastPower=u.pendingPower=-1;spawn(i,i,6);u.face=u.x<W/2?1:-1;refreshAim(u);}}
@@ -373,7 +373,7 @@ final class Battle {
             b.vy=(targetY(target)*256-b.y)*4/steps-gravity(b)*(steps+1)/2;
         }
         if(b.nuclear)b.radius=60;if(b.angel>0){b.radius=32;b.homing=b.guided=false;}
-        int base=baseDamage(u.weapon)+u.attackBonus+u.attackBuff+(u.angelSlayActive?1000:0);
+        int base=baseDamage(u.weapon)+u.attackBonus+u.attackBuff+(u.angelSlayActive?Math.min(1000,Math.max(0,baseDamage(u.weapon)+u.attackBonus)/2):0);
         b.damage=CombatBalance.projectileDamage(base,boost,triple,extra,pow,dungeonStage==0&&u.statsEnabled);
         if(b.guided)b.damage=b.damage/2;
         return b;

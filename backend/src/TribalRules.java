@@ -52,7 +52,7 @@ final class TribalRules {
  static int speaker(Battle b){if(twins(b)&&b.tribalState==OPENING)return introActor(b);if(b.botPhase==BEAN_LINE||b.botPhase==BEAN_POWER){for(int i=6;i<13;i++)if(b.units[i].npc==BEAN&&b.units[i].hp>0)return i;}return b.units[b.active].npc>0?b.active:1;}
  static void place(Battle b,int slot,int x){Battle.Unit u=b.units[slot];u.x=Battle.clamp(x,18,Battle.W-18);u.y=b.ground.surface(u.x,5);u.vy=0;b.refreshAim(u);}
  static void spawn(Battle b,int slot,int kind,int x){
-  Battle.Unit u=b.units[slot];u.npc=kind;u.team=kind==BEAN?0:1;u.human=false;u.dead=false;
+  Battle.Unit u=b.units[slot];u.npc=kind;u.team=kind==BEAN?0:1;u.human=false;u.dead=false;u.deathX=u.deathY=0;u.vy=0;
   u.weapon=8;DungeonBalance.spawn(b,u);
   u.face=-1;u.angle=45;u.power=0;u.flashTicks=30;u.attackTicks=u.walk=u.frozen=u.freezeTurns=0;u.lastBuff=14;place(b,slot,x);
   if(floats(u))platform(b,u,3);
@@ -64,7 +64,8 @@ final class TribalRules {
   Battle.Unit chief=b.units[1];int placed=0;
   for(int k=1;k<ENEMIES.length&&placed<amount;k++){
    int slot=ENEMIES[k];if(b.units[slot].hp>0)continue;
-   int x=Battle.clamp(chief.x-chief.face*(46+placed*18),18,Battle.W-18);while(x>36&&b.occupied(x,slot,15))x-=18;
+   int preferred=Battle.clamp(chief.x-chief.face*(46+placed*18),18,Battle.W-18);
+   int x=freeGround(b,preferred,18,Battle.W-18,slot,15);if(x<0)continue;
    spawn(b,slot,SPEAR,x);placed++;b.tribalDead3++;
   }
   if(placed>0)b.tribalWave++;
@@ -81,6 +82,10 @@ final class TribalRules {
   b.active=twins(b)?3:1;b.botWait=0;b.countdown=b.turnLimit;b.over=false;b.winner=-1;b.charging=false;
  }
  static boolean alive(Battle b,int kind){for(int i=0;i<b.unitCount;i++)if(b.units[i].npc==kind&&b.units[i].hp>0)return true;return false;}
+ static boolean sulanDeathWaiting(Battle b,int actor){return SulanRules.active(b)&&actor==1&&b.units[actor].hp<=0&&b.tribalState!=TRANSFORM&&b.tribalState!=DEAD;}
+ // The final atlas cell is an alive/reset pose, not part of the death animation.
+ static int npcDeathFrame(int remaining){return Battle.clamp((30-Battle.clamp(remaining,0,30))*7/30,0,6);}
+ static boolean npcVisible(Battle b,int actor){Battle.Unit u=b.units[actor];return u.maxHp>0&&(u.hp>0||u.flashTicks>0||SulanRules.active(b)&&actor==1&&(b.tribalState==TRANSFORM||b.tribalState==DEAD||sulanDeathWaiting(b,actor)));}
  static boolean fighter(Battle.Unit u){return u.hp>0&&u.npc!=BEAN&&(u.npc<CHAIN||u.npc>=SULAN);}
  static int target(Battle b,int actor){
   int best=-1,distance=99999;Battle.Unit who=b.units[actor];
@@ -111,7 +116,27 @@ final class TribalRules {
   }
   for(int n=1;n<=b.unitCount;n++){int k=(actor+n)%b.unitCount;if(fighter(b.units[k])){if(k<=actor)round(b);return k;}}return actor;
  }
- static int summon(Battle b,int kind,int x){int live=0;for(int n=6;n<13;n++)if(b.units[n].hp>0&&b.units[n].npc==kind)live++;if(live>=(kind==BEAN||kind==CHAIN||kind==FATIGUE?1:2))return -1;for(int i=6;i<13;i++)if(b.units[i].hp<=0){spawn(b,i,kind,x);return i;}return -1;}
+ // Pick a real standable surface; do not count an NPC that falls into a map gap as a spawned wave.
+ static int freeGround(Battle b,int preferred,int low,int high,int except,int gap){
+  for(int d=0;d<=high-low;d++)for(int side=0;side<(d==0?1:2);side++){
+   int x=preferred+(side==0?d:-d);if(x<low||x>high||b.occupied(x,except,gap))continue;
+   if(b.ground.surface(x,5)<Battle.H-12&&b.ground.surface(x-5,5)<Battle.H-12&&b.ground.surface(x+5,5)<Battle.H-12)return x;
+  }return -1;
+ }
+ // Bulan arena has two floating columns and a central floor only. Never spawn on the gaps.
+ static int bulanTotemX(Battle b,int kind){
+  int center=Battle.W/2,anchor=Battle.mapCoordinate(kind==FATIGUE?176:312);
+  int low=kind==FATIGUE?Battle.mapCoordinate(160):center+35;
+  int high=kind==FATIGUE?center-35:Battle.mapCoordinate(336);
+  for(int pass=0;pass<2;pass++)for(int d=0;d<=high-low;d++)for(int side=0;side<(d==0?1:2);side++){
+   int x=anchor+(side==0?d:-d);if(x<low||x>high)continue;
+   int y=b.ground.surface(x,5);if(y>=Battle.H-12||y<Battle.H/2)continue;
+   if(b.ground.surface(x-5,5)>=Battle.H-12||b.ground.surface(x+5,5)>=Battle.H-12)continue;
+   if(pass==0&&b.occupied(x,-1,20))continue;
+   return x;
+  }return -1;
+ }
+ static int summon(Battle b,int kind,int x){if(twins(b)&&(kind==CHAIN||kind==FATIGUE)){x=bulanTotemX(b,kind);if(x<0)return -1;}int live=0;for(int n=6;n<13;n++)if(b.units[n].hp>0&&b.units[n].npc==kind)live++;if(live>=(kind==BEAN||kind==CHAIN||kind==FATIGUE?1:2))return -1;for(int i=6;i<13;i++)if(b.units[i].hp<=0){spawn(b,i,kind,x);return i;}return -1;}
  static void heal(Battle b,Battle.Unit u,int amount){if(u.hp<=0)return;u.hp=Math.min(u.maxHp,u.hp+amount);u.flashTicks=36;u.lastBuff=13;}
  static void round(Battle b){
   b.tribalRound++;
@@ -128,6 +153,8 @@ final class TribalRules {
 
  }
  static void beginTurn(Battle b){if(SulanRules.active(b))SulanRules.beginTurn(b);if(stage(b)==1&&b.units[b.active].npc==SPEAR)wave(b);b.tribalClock=0;if(b.tribalFx==0)b.tribalState=IDLE;else if(b.tribalState==SPECIAL)b.botPhase=BEAN_POWER;
+  if(SulanRules.active(b)&&b.active==1&&b.tribalPhase==1&&b.units[1].hp<=0&&b.tribalFx==0){SulanRules.transform(b);return;}
+  if(twins(b)&&b.units[b.active].npc==0){for(int i=6;i<b.unitCount;i++){Battle.Unit t=b.units[i];if(t.hp>0&&(t.npc==CHAIN||t.npc==FATIGUE)&&++t.power>4){t.hp=0;t.dead=true;t.deathX=t.x;t.deathY=t.y;t.flashTicks=30;t.attackTicks=0;t.walk=0;}}}
   if(b.units[b.active].npc==0&&alive(b,FATIGUE))b.units[b.active].energy=Math.max(0,b.units[b.active].energy-fatigue(b));
  }
  static void march(Battle b,int actor,int dir){Battle.Unit u=b.units[actor];int nx=u.x+dir;if(u.hp<=0||nx<18||nx>Battle.W-18)return;for(int i=0;i<b.unitCount;i++)if(b.units[i].hp>0&&b.units[i].team!=u.team&&Math.abs(nx-b.units[i].x)<20)return;int rise=0;while(rise<6&&(b.ground.solid(nx-2,u.y-rise-1)||b.ground.solid(nx+2,u.y-rise-1)))rise++;if(rise>=6)return;u.face=dir;u.x=nx;u.y=stage(b)==1?b.ground.surface(nx,5):u.y-rise;u.vy=0;u.walk++;b.refreshAim(u);}
@@ -147,7 +174,7 @@ final class TribalRules {
   if(b.tribalOutcome>=0){if(b.tribalFx<=0&&!b.busy())b.finishMatch(b.tribalOutcome);return b.over;}
   boolean player=false,enemy=false;
   for(int i=0;i<b.unitCount;i++){
-   Battle.Unit u=b.units[i];if(u.hp<=0&&!u.dead){u.dead=true;u.deathX=u.x;u.deathY=u.y;u.flashTicks=30;
+   Battle.Unit u=b.units[i];if(u.hp<=0&&!u.dead){u.dead=true;u.deathX=u.x;u.deathY=u.y;u.flashTicks=30;u.attackTicks=0;u.walk=0;
     if(stage(b)==1&&u.team==1&&u.npc==SPEAR){b.tribalDead1++;b.tribalGoal=Math.max(0,b.tribalGoal-1);}
     if(twins(b)&&i==1)b.tribalDead1=b.tribalRound;if(twins(b)&&i==3)b.tribalDead3=b.tribalRound;
    }
@@ -157,7 +184,10 @@ final class TribalRules {
   if(!player){if(b.tribalFx==0)b.finishMatch(1);return b.over;}
   if(SulanRules.active(b)&&b.tribalState==TRANSFORM&&b.tribalFx>0)return false;
   if(stage(b)==4&&b.units[1].hp<=0&&b.tribalPhase==1){
-   SulanRules.transform(b);return false;
+   // The golden boss is already non-combatant, but the cutscene belongs to its next scheduled turn.
+   // In a party, remaining players can finish their turns; no early victory or repeated death animation.
+   if(b.active==1)SulanRules.transform(b);
+   return false;
   }
   if(stage(b)==1&&b.tribalGoal>0&&!enemy){if(b.turn>200){b.finishMatch(1);return b.over;}return false;}
   if(stage(b)==1&&b.tribalGoal==0||stage(b)==4&&b.units[1].hp<=0||twins(b)&&b.units[1].hp<=0&&b.units[3].hp<=0||!enemy&&stage(b)!=1){b.tribalOutcome=0;b.tribalState=DEAD;b.tribalFx=stage(b)==4?SulanRules.DEATH:35;if(stage(b)==4){b.sulanFireCount=0;SulanRules.say(b,SulanRules.FAREWELL,1,85);}b.ballCount=b.bursts=b.settle=0;b.charging=b.pendingNext=false;return false;}
@@ -208,7 +238,7 @@ final class TribalRules {
   if(t==61)u.attackTicks=36;
   if(t==75){
    if(action==1){if(b.shotObserver!=null)b.shotObserver.beforeShot();projectile(b,b.active,target(b,b.active),SPIRIT_SHOT,0);b.shotSerial++;}
-   else if(action==2||action==3)summon(b,action==2?FATIGUE:CHAIN,action==2?178:300);
+   else if(action==2||action==3)summon(b,action==2?FATIGUE:CHAIN,0);
    else if(action==4){int slot=summon(b,ELITE,platformX(u.npc));if(slot>=0){Battle.Unit add=b.units[slot];add.y=platformY(b,u.npc,4);add.face=u.face;add.vy=0;}}
   }
   if(t==87&&action==10){for(int i=0;i<6;i+=2)if(b.units[i].hp>0)strike(b,i,enemyDamage(b));b.hitSerial++;}

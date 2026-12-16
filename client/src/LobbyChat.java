@@ -645,6 +645,30 @@ final class LobbyChat {
     private int displayRows(){return c.wideLayout!=null?2:MESSAGE_ROWS;}
     private int rowTop(){return compactDraw?43:ROW_Y;}
     private int inputTop(){return compactDraw?151:INPUT_Y;}
+    private boolean contactTouch,contactMoved;
+    private int contactDownX,contactDownY,contactTapX,contactTapY,contactBase;
+    boolean contactPress(int x,int y,int mx,int my){
+        contactTouch=false;
+        boolean wide=c.wideLayout!=null;int top=wide?43:ROW_Y;
+        if(!opened||!lobby()||channel!=CONTACTS||quick.opened||emojiPicker||namePicker||x<(wide?22:27)||x>=(wide?298:293)||y<top||y>=top+visibleRows()*14)return false;
+        contactTouch=true;contactMoved=false;contactDownX=x;contactDownY=y;contactTapX=mx;contactTapY=my;contactBase=first;return true;
+    }
+    boolean contactDrag(int x,int y){
+        if(!contactTouch)return false;
+        if(!opened||channel!=CONTACTS){contactMoved=true;return true;}
+        int dy=contactDownY-y;
+        if(contactMoved||ListSwipe.swipe(x-contactDownX,dy,8)){
+            contactMoved=true;int n=dy>=0?(dy+7)/14:-((-dy+7)/14);
+            first=Battle.clamp(contactBase+n,0,Math.max(0,contacts.length-visibleRows()));selected=0;
+        }
+        return true;
+    }
+    boolean contactRelease(int x,int y){
+        if(!contactTouch)return false;
+        contactDrag(x,y);contactTouch=false;
+        if(!contactMoved&&opened&&channel==CONTACTS&&Math.abs(x-contactDownX)<8&&Math.abs(y-contactDownY)<8){if(c.wideLayout!=null)pointer360(contactDownX,contactDownY);else pointer(contactTapX,contactTapY);}
+        return true;
+    }
     boolean pointer360(int x,int y){
         if(!opened||!lobby())return false;
         if(quick.opened){quick.pointer(x,y);return true;}

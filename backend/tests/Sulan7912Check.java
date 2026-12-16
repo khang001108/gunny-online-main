@@ -3,7 +3,7 @@ import java.io.*;import java.net.*;import java.nio.file.*;import java.util.*;
 public final class Sulan7912Check {
  static int checks;static void ok(boolean v,String text){if(!v)throw new AssertionError(text);checks++;}
  static Battle raid(int people,int diff){Battle b=TribalCheck.battle(4,diff);b.tribalState=0;for(int n=0;n<6;n+=2){b.units[n].hp=n/2<people?30000:0;b.units[n].maxHp=30000;b.units[n].human=true;}return b;}
- static void red(Battle b){b.units[1].hp=0;b.check();for(int i=0;i<SulanRules.TRANSFORM;i++)b.tick();ok(b.tribalPhase==2&&b.units[1].npc==15&&!b.over,"Red form resumes same battle");}
+ static void red(Battle b){b.units[1].hp=0;b.check();for(int n=0;n<b.unitCount&&b.tribalFx==0&&!b.over;n++)b.next();for(int i=0;i<SulanRules.TRANSFORM;i++)b.tick();ok(b.tribalPhase==2&&b.units[1].npc==15&&!b.over,"Red form resumes same battle");}
  static void turn(Battle b,int actor){b.beginTurn(actor);int old=b.turn;for(int t=0;t<1200&&b.turn==old&&!b.over;t++)b.tick();ok(b.turn!=old||b.over,"Sulan/bean turn terminates without a loading deadlock");}
  static void intro(){Battle b=raid(1,0);SulanRules.reset(b);b.tribalState=TribalRules.OPENING;int hp=b.units[0].hp;
   for(int i=0;i<60;i++){ok(SulanRules.cameraActor(b)==0,"First two seconds stay on player");b.tick();}

@@ -37,8 +37,8 @@ final class SulanRules {
   int victim=b.units[b.active].npc==0&&b.units[b.active].hp>0&&b.units[b.active].team==0?b.active:TribalRules.target(b,1);if(victim!=1&&b.units[victim].x!=boss.x)boss.face=b.units[victim].x<boss.x?-1:1;
  }
  static void callHealTotem(Battle b){
-  Battle.Unit u=b.units[1];if(b.units[12].hp<=0)TribalRules.spawn(b,12,TribalRules.HEAL,Battle.clamp(u.x-u.face*35,18,Battle.W-18));
-  // One call per red boss turn; only the fifth call heals, then repeat.
+  Battle.Unit u=b.units[1];if(b.units[12].hp<=0){int x=TribalRules.freeGround(b,Battle.clamp(u.x-u.face*35,18,Battle.W-18),Math.max(18,u.x-100),Math.min(Battle.W-18,u.x+100),12,24);if(x>=0)TribalRules.spawn(b,12,TribalRules.HEAL,x);}
+  // Red form calls the HP totem; preserve the port's five-turn healing cadence.
   if(u.power%5==0&&b.units[12].npc==TribalRules.HEAL&&b.units[12].hp>0){TribalRules.heal(b,u,u.maxHp*15/100);say(b,21,1,80);}
  }
  static int firstPlayer(Battle b){for(int i=0;i<6;i+=2)if(b.units[i].hp>0)return i;return 0;}

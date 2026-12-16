@@ -29,7 +29,9 @@ public final class HF38SulanRecoveryCheck {
    for(int people=1;people<=3;people++)for(int diff=0;diff<3;diff++){
     var r=room(s,people,diff);var b=r.battle;
     advance(r,SulanRules.INTRO+5);ok(frames(r,5)>=SulanRules.INTRO,"full intro streamed");ok(r.chunkTerminal,"intro ends with terminal chunk");ack(r);
-    b.units[1].hp=0;b.check();ok(b.tribalFx==SulanRules.TRANSFORM,"golden death starts original transform");
+    b.units[1].hp=0;b.check();ok(b.tribalFx==0&&TribalRules.sulanDeathWaiting(b,1),"golden death waits for the scheduled boss turn");
+    for(int n=0;n<people;n++){var member=r.members[2*n];r.command(member,member.sequence+1,4,0);ok(b.pendingNext,"finish remaining player turn");ack(r);}
+    ok(b.active==1&&b.tribalFx==SulanRules.TRANSFORM,"golden death starts original transform on boss turn");
     advance(r,SulanRules.TRANSFORM+5);ok(b.tribalFx==0&&b.tribalPhase==2&&b.units[1].npc==TribalRules.RAGE,"red form finishes");ok(b.units[6].npc==TribalRules.BEAN&&b.units[6].hp>0,"pea summons");ok(frames(r,5)>=SulanRules.TRANSFORM,"full transformation streamed");ok(r.chunkTerminal,"transformation terminal emitted");
     if(people==1&&diff==0&&System.getProperty("hf38.fixture")!=null)fixture(r);
     // Last segment delivered but no playback progress: recover only lagging peer.

@@ -5,9 +5,11 @@ final class Progression {
  static int experienceForLevel(int lv){return XP[Math.max(1,Math.min(70,lv))-1];}
  // Preserve level and fractional progress; keep surplus XP above the cap.
  static int migrateLegacy(int exp){int x=Math.max(0,exp),lv=1;while(lv<70&&x>=25*lv*(lv+1))lv++;if(lv==70)return (int)Math.min(2147483647L,(long)XP[69]+x-120750);int old=25*(lv-1)*lv;return XP[lv-1]+(int)((long)(x-old)*(XP[lv]-XP[lv-1])/(50*lv));}
- static int baseHp(int exp){return 4650+150*(level(exp)-1);}
+ static int baseHp(int exp){int lv=level(exp),hp=950+50*lv;for(int i=10;i<=60;i+=10)if(lv>i)hp+=(lv-i)*(i+20);return hp;}
+ static int maxHp(int exp,int defense,int wingHp){return baseHp(exp)+Math.max(0,defense)/10+Math.max(0,wingHp);}
+ static int energy(int exp){return 240;}
  static int bonus(int exp){return growth(exp,0);}
- static int growth(int exp,int stat){return (level(exp)-1)*(stat==0?5:stat==1?8:3); }
+ static int growth(int exp,int stat){return stat==0?(baseHp(exp)-1000)/7:(level(exp)-1)*(stat==1?3:2); }
  static final int[] BOT_LEVELS=BotRoster.LEVEL;
  static int botForgeRank(int exp){return Math.min(15,level(exp)/4);}
  static int botExperience(int bot){return experienceForLevel(BOT_LEVELS[Math.max(0,Math.min(BotRoster.COUNT-1,bot))]);}

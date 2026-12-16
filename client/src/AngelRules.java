@@ -8,13 +8,13 @@ final class AngelRules {
  static boolean buyable(int index){return index>=0&&index<COUNT&&PRICES[index]>=0;}
  static boolean stock(int id){return index(id)>=0;}
  static boolean is(int id){int index=index(id);return index>=0&&index<4;}
- static String description(int i){if(i>=4)return BattleProps.DETAILS[IDS[i]];return i==0?"Ném trúng: hồi 3.000 HP ngay và 3.000 HP ở lượt kế của người nhận. Tổng 2 lượt.":i==1?"Ném trúng: tạo giáp hấp thụ 1.000 sát thương, giữ đến khi hết giáp.":i==2?"Ném trúng: +1.000 sát thương trong lượt kế của người nhận.":"Ném trúng đồng đội đã ngã: hồi sinh với 75% HP tối đa.";}
+ static String description(int i){if(i>=4)return BattleProps.DETAILS[IDS[i]];return i==0?"Ném trúng: hồi 20% HP tối đa (tối đa 3.000) ngay và ở lượt kế của người nhận. Tổng 2 lượt.":i==1?"Ném trúng: tạo giáp hấp thụ 15% HP tối đa (tối đa 1.000) sát thương, giữ đến khi hết giáp.":i==2?"Ném trúng: +50% sát thương gốc (tối đa 1.000) trong lượt kế của người nhận.":"Ném trúng đồng đội đã ngã: hồi sinh với 75% HP tối đa.";}
  static boolean arm(Battle b,int id){Battle.Unit u=b.units[b.active];int i=index(id);if(i<0||u.angelCounts[i]<1)return false;u.angelHolding=b.angelShot=id;return true;}
  static void reset(Battle b){b.angelShot=0;b.angelFired=false;for(int i=0;i<b.units.length;i++){Battle.Unit u=b.units[i];u.angelHolding=u.angelShield=u.angelHoly=u.angelSlay=0;u.angelSlayActive=false;}}
  static void turn(Battle b,int actor){
   Battle.Unit previous=b.units[b.active];if(previous.angelSlayActive){previous.angelSlay=0;previous.angelSlayActive=false;}
   Battle.Unit u=b.units[actor];
-  if(u.hp>0&&u.angelHoly>0){u.angelHoly--;heal(u,3000);u.lastBuff=HOLY_TICK_FX;}
+  if(u.hp>0&&u.angelHoly>0){u.angelHoly--;heal(u,Math.min(3000,Math.max(1,u.maxHp/5)));u.lastBuff=HOLY_TICK_FX;}
   if(u.hp>0&&u.angelSlay>0)u.angelSlayActive=true;
  }
  static void heal(Battle.Unit u,int amount){if(u.hp<=0||u.dead)return;u.propHeal=Math.min(amount,Math.max(0,u.maxHp-u.hp));u.hp+=u.propHeal;u.lastBuff=21;u.flashTicks=36;}
@@ -30,8 +30,8 @@ final class AngelRules {
   Battle.Blast fx=new Battle.Blast();fx.x=x;fx.y=y;fx.angel=ball.angel;fx.owner=ball.owner;if(b.blastCount<b.blasts.length)b.blasts[b.blastCount++]=fx;
   if(best>=0){
    Battle.Unit u=b.units[best];
-   if(ball.angel==10){heal(u,3000);u.angelHoly=1;}
-   else if(ball.angel==11){u.angelShield=1000;u.lastBuff=22;u.flashTicks=36;}
+   if(ball.angel==10){heal(u,Math.min(3000,Math.max(1,u.maxHp/5)));u.angelHoly=1;}
+   else if(ball.angel==11){u.angelShield=Math.min(1000,Math.max(1,u.maxHp*15/100));u.lastBuff=22;u.flashTicks=36;}
    else if(ball.angel==12){u.angelSlay=1;u.angelSlayActive=false;u.lastBuff=23;u.flashTicks=36;}
    else {int px=u.deathX,py=b.ground.surface(px,Math.max(0,u.deathY-8));if(py>=Battle.H||!MapSpawns.safe(b.ground,px,py)){b.spawn(best,best,b.unitCount);px=u.x;py=u.y;}u.x=px;u.y=py;u.vy=0;u.dead=false;u.hp=Math.max(1,u.maxHp*75/100);u.freezeTurns=u.frozen=u.invisible=0;u.angelHoly=u.angelSlay=u.angelShield=0;u.angelSlayActive=false;u.propHeal=u.hp;u.lastBuff=25;u.flashTicks=36;b.refreshAim(u);}
   }

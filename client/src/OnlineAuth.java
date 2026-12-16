@@ -8,7 +8,7 @@ final class OnlineAuth {
     boolean footerTouch;
     int footerHover = -1;
     Image logo, smallLogo, loginPanel, registerPanel, input, button, close;
-    Image wideFrame,wideInput,wideButton,wideClose;
+    Image wideFrame,wideRegisterFrame,wideInput,wideButton,wideClose,wideLogo;
 
     OnlineAuth(OnlineClient owner) {
         net = owner;
@@ -23,7 +23,7 @@ final class OnlineAuth {
     }
 
     void releaseArt() {
-        logo = smallLogo = loginPanel = registerPanel = input = button = close = wideFrame = wideInput = wideButton = wideClose = null;
+        logo = smallLogo = loginPanel = registerPanel = input = button = close = wideFrame = wideRegisterFrame = wideInput = wideButton = wideClose = wideLogo = null;
     }
 
     void clearEditor() {
@@ -46,23 +46,23 @@ final class OnlineAuth {
     }
 
     int rowY(int i) {
-        return c.wideLayout!=null?(net.registration?44+i*16:60+i*22):net.registration ? 56 + i * 22 : 74 + i * 28;
+        return c.wideLayout!=null?(net.registration?58+i*18:67+i*23):net.registration ? 61 + i * 21 : 86 + i * 24;
     }
 
     int top() {
-        return net.registration ? 29 : 43;
+        return c.wideLayout!=null?(net.registration?22:28):net.registration ? 29 : 43;
     }
 
     int checksY() {
-        return net.registration ? 148 : 129;
+        return c.wideLayout!=null?(net.registration?129:114):net.registration ? 148 : 135;
     }
 
     int submitY() {
-        return net.registration ? 164 : 145;
+        return c.wideLayout!=null?(net.registration?144:129):net.registration ? 164 : 151;
     }
 
     int linksY() {
-        return net.registration ? 189 : 169;
+        return c.wideLayout!=null?(net.registration?164:156):net.registration ? 189 : 175;
     }
 
     boolean blocked() {
@@ -85,13 +85,13 @@ final class OnlineAuth {
         int n = fields();
         if(c.wideLayout!=null&&id<100){
             if(id<n)return new int[]{110,rowY(id),157,16};
-            if(id==n)return new int[]{120,123,80,21};
-            if(id==n+1)return new int[]{164,148,111,15};
-            if(id==n+2)return new int[]{106,148,55,15};
-            if(id==n+3)return new int[]{268,23,19,19};
-            if(id==n+4)return new int[]{46,109,116,14};
-            if(id==n+5)return new int[]{170,109,114,14};
-            return new int[]{38,147,65,19};
+            if(id==n)return new int[]{120,submitY(),80,18};
+            if(id==n+1)return new int[]{164,linksY()-1,122,13};
+            if(id==n+2)return new int[]{106,linksY()-1,55,13};
+            if(id==n+3)return new int[]{268,top()+4,19,19};
+            if(id==n+4)return new int[]{46,checksY()-1,116,13};
+            if(id==n+5)return new int[]{170,checksY()-1,114,13};
+            return new int[]{38,linksY()-3,65,16};
         }
         if (id == n + 6)
             return new int[] { 5, 216, 90, 19 };
@@ -140,9 +140,7 @@ final class OnlineAuth {
         c.ui.checkbox(net.autoLogin,173,checksY(),12);
         c.pcText("Tự đăng nhập", 187, checksY() + 1);
         c.img(button, 111, submitY());
-        c.pcCenter(blocked() ? "Đang nối "
-                + Math.max(0, (net.transportSince == 0 ? 0 : System.currentTimeMillis() - net.transportSince) / 1000)
-                + "s" : net.registration ? "Đăng ký" : "Đăng nhập", 160, submitY() + 7);
+        c.pcCenter(blocked() ? "Hủy kết nối" : net.registration ? "Đăng ký" : "Đăng nhập", 160, submitY() + 7);
         c.pcText("Máy chủ", 112, linksY());
         c.pcText(net.registration ? "Đã có TK? Đăng nhập" : "Chưa có TK? Đăng ký", 171, linksY());
         c.button("Offline", 5, 216, 90, 19, selected == fields() + 6);
@@ -159,20 +157,28 @@ final class OnlineAuth {
 
     void draw360(){
         int previous=c.lobbySelection;c.lobbySelection=-1;c.drawLobby();c.lobbySelection=previous;
-        if(wideFrame==null){wideFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),268,151,c.s);wideInput=NativeUi.fit(input,157*c.s,16*c.s,3*c.s);wideButton=NativeUi.fit(button,80*c.s,21*c.s,4*c.s);wideClose=NativeUi.fit(close,19*c.s,19*c.s,2*c.s);}
+        if(wideFrame==null)wideFrame=NativeUi.popupFrame(loginPanel,268,145,c.s);
+        if(net.registration&&wideRegisterFrame==null)wideRegisterFrame=NativeUi.popupFrame(registerPanel,268,154,c.s);
+        if(wideInput==null)wideInput=NativeUi.fit(input,157*c.s,16*c.s,3*c.s);
+        if(wideButton==null)wideButton=NativeUi.fit(button,80*c.s,18*c.s,4*c.s);
+        if(wideClose==null)wideClose=NativeUi.fit(close,19*c.s,19*c.s,2*c.s);
+        if(wideLogo==null&&logo!=null){int h=22*c.s;wideLogo=NativeUi.fit(logo,Math.max(1,logo.getWidth()*h/logo.getHeight()),h,0);}
         boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
-        try{c.all();c.img(wideFrame,26,19);c.pcText(net.registration?"ĐĂNG KÝ TÀI KHOẢN":"ĐĂNG NHẬP",39,28);c.img(wideClose,268,23);
+        try{c.all();
+            if(wideLogo!=null)c.img(wideLogo,160-wideLogo.getWidth()/(2*c.s),Math.max(0,top()-22));
+            c.img(net.registration?wideRegisterFrame:wideFrame,26,top());
+            c.pcText(net.registration?"ĐĂNG KÝ TÀI KHOẢN":"ĐĂNG NHẬP",39,top()+8);c.img(wideClose,268,top()+4);
             for(int i=0;i<fields();i++){
                 int y=rowY(i);c.pcText(label(i),39,y+3);c.img(wideInput,110,y);
                 TextField f=field(i);String value=f==null?"":f.getString();
                 if(f!=null&&(f.getConstraints()&TextField.PASSWORD)!=0)value="******************".substring(0,Math.min(18,value.length()));
                 c.pcText(c.pcShort(value.length()==0?"OK để nhập":value,149),114,y+3);
             }
-            c.ui.checkbox(net.remember,46,110,12);c.pcText("Lưu mật khẩu",61,111);
-            c.ui.checkbox(net.autoLogin,170,110,12);c.pcText("Tự đăng nhập",185,111);
-            c.img(wideButton,120,123);c.pcCenter(blocked()?"Đang nối...":net.registration?"Đăng ký":"Đăng nhập",160,128);
-            c.button("Offline",38,147,65,19,selected==fields()+6);c.pcText("Máy chủ",107,151);
-            c.pcText(net.registration?"Đã có TK? Đăng nhập":"Chưa có TK? Đăng ký",164,151);
+            c.ui.checkbox(net.remember,46,checksY(),12);c.pcText("Lưu mật khẩu",61,checksY()+1);
+            c.ui.checkbox(net.autoLogin,170,checksY(),12);c.pcText("Tự đăng nhập",185,checksY()+1);
+            c.img(wideButton,120,submitY());c.pcCenter(blocked()?"Hủy kết nối":net.registration?"Đăng ký":"Đăng nhập",160,submitY()+4);
+            c.button("Offline",38,linksY()-3,65,16,selected==fields()+6);c.pcText("Máy chủ",107,linksY());
+            c.pcText(net.registration?"Đã có TK? Đăng nhập":"Chưa có TK? Đăng ký",164,linksY());
             if(selected<100&&selected!=fields()+6){int[] r=box(selected);c.drawSelectionGlow(r[0],r[1],r[2],r[3]);}
         }finally{c.wideLayout.direct=old;c.all();}
         c.wideLayout.control(0,0,320,180,0,0,320,180);
@@ -255,8 +261,10 @@ final class OnlineAuth {
                 leave();
             return;
         }
-        if (blocked())
+        if (blocked()) {
+            if (selected == n) net.cancelWake();
             return;
+        }
         if (selected == n + 6) {
             c.entry.enterOffline();
             return;
@@ -345,7 +353,7 @@ final class OnlineAuth {
             return;
         }
         if (blocked()) {
-            if (ok && selected == fields() + 3)
+            if (ok && (selected == fields() + 3 || selected == fields()))
                 activate();
             return;
         }
@@ -385,8 +393,14 @@ final class OnlineAuth {
             activate();
             return;
         }
-        if (blocked())
+        if (blocked()) {
+            int[] submitBox = box(n);
+            if (x >= submitBox[0] && x < submitBox[0] + submitBox[2] && y >= submitBox[1] && y < submitBox[1] + submitBox[3]) {
+                selected = n;
+                activate();
+            }
             return;
+        }
         int id = footerHit(x, y);
         if (id >= 0) {
             footerTouch = true;
