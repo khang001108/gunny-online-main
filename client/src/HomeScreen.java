@@ -472,7 +472,7 @@ final class HomeScreen {
 
     void activate() {
         int choice = c.lobbySelection;
-        if(choice==2||choice==5||choice==6||choice==7)c.presentation.cue(47);
+        // PhoneCanvas already plays Sound008 for the confirming key/touch.
         if (choice == QUEST) {
             c.quests.openBoard();
             return;

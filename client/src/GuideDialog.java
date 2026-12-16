@@ -75,8 +75,10 @@ final class GuideDialog {
    c.pcText((page+1)+"/"+pages.length+"  Tiếp tục",108,py+10+h);
    int x=targetX(),y=targetY();
    if(page==pages.length-1&&x>=14&&x<=306&&y>=42&&y<240){
-    if(c.mode==0&&target()==GuideData.HALL){x=40+x*3/4;y=y*3/4;}
-    tour.marker(x-14,y,28,Math.min(28,180-y));
+    // The home island is fitted uniformly and centered, the toolbar is not.
+    if(target()==GuideData.HALL||target()==GuideData.FORGE||target()==GuideData.DUNGEON){x=Home360Art.x(x);y=Home360Art.y(y);}
+    else y=Home360Art.TOOL_BOTTOM-33;
+    tour.marker360(x-14,y,28,Math.min(28,180-y));
    }
   }finally{layout.direct=previous;}
  }

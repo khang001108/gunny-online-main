@@ -48,7 +48,35 @@ final class TutorialTour {
  boolean launchTraining(){if(!soloLesson())return false;phase=9;c.offlineLobby.close();c.offlineLobby.match=false;q.local.book.tutorialStep=0;q.practice.start(true,false,c.equipped,0);if(!q.practice.active)phase=1;return true;}
  // The single target is used by drawing, keyboard, and touch. No per-frame allocation.
  void box(int a,int x,int y,int w,int h){action=a;tx=x;ty=y;tw=w;th=h;}
- int target(){action=0;if(!active()||g.opened||g.preview||c.popup.opened||c.typing.active()||skipPrompt||c.presentation.settings)return 0;
+ // N8/E7 use the actual 320x180 UI rectangles, not the legacy 320x240 hit boxes.
+ int target(){int a=legacyTarget();if(a!=0&&c.wideLayout!=null)nativeTarget(a);return a;}
+ void copyBox(int a,int[] r){box(a,r[0],r[1],r[2],r[3]);}
+ void nativeTarget(int a){
+  switch(a){
+   case CREATE:box(a,OnlineRooms.WIDE_MENU_X[4],121,OnlineRooms.WIDE_MENU_W[4],26);break;
+   case CONFIRM:copyBox(a,OnlineCreate.WIDE_BOXES[2]);break;
+   case INVITE:box(a,220,134,44,44);break;
+   case INVITE_ROW:box(a,208,49,34,15);break;
+   case SLOT:box(a,190,33+ClassicRoom360.LEFT_OFFSET,16,14);break;
+   case START:box(a,272,134,44,44);break;
+   case BAG_FASHION:copyBox(a,c.bag.box360(26));break;
+   case BAG_EQUIP:copyBox(a,c.bag.box360(25));break;
+   case BAG_INFO:copyBox(a,c.bag.box360(0));break;
+   case BAG_CLOSE:copyBox(a,c.bag.box360(38));break;
+   case SHOP_INFO:copyBox(a,c.shop.displayBox(0,c.shop.box(0)));break;
+   case SHOP_CLOSE:copyBox(a,c.shop.displayBox(15,c.shop.box(15)));break;
+   case FORGE_ITEM:case FORGE_STONE:box(a,c.forge.gridX(0),c.forge.gridRowY(0),c.forge.gridCell(),c.forge.gridCell());break;
+   case FORGE_LUCK:case FORGE_PROTECT:break; // workY() is already native.
+   case FORGE_CLOSE:box(a,289,5,17,16);break;
+   case DUNGEON_CLOSE:box(a,OnlineRooms.WIDE_TOOL_X[5]-18,148,36,32);break;
+   case RANK_CLOSE:box(a,289,6,19,19);break;
+   case QUEST_OPEN:box(a,c.home.x(HomeScreen.QUEST)-15,Home360Art.TOOL_BOTTOM-33,30,30);break;
+   case CLAIM:box(a,188,150,60,18);break;
+   case QUEST_CLOSE:box(a,293,2,21,21);break;
+   case RESULT:OnlineResult r=c.net.results;if(q.practice.lesson){if(r.stage==0)box(a,160,169,160,11);else if(r.claimed)box(a,165,4,150,23);else box(a,r.cardX360(r.selected),r.cardY360(r.selected),OnlineResult.CARD360_W,OnlineResult.CARD360_H);}else box(a,50,132,220,28);break;
+  }
+ }
+ int legacyTarget(){action=0;if(!active()||g.opened||g.preview||c.popup.opened||c.typing.active()||skipPrompt||c.presentation.settings)return 0;
   if(uiPhase!=phase){uiPhase=phase;uiStep=0;}
   OfflineLobby l=c.offlineLobby;
   if(c.mode==0&&l.opened&&!l.searching&&!l.chat&&phase>=2&&phase<=7){
@@ -97,15 +125,32 @@ final class TutorialTour {
  }}
  boolean locked(){return active()&&!g.opened&&!g.preview&&!c.popup.opened&&!c.typing.active()&&!c.presentation.settings&&!(q.practice.active&&(c.mode==1||c.mode==5&&q.practice.lesson));}
  boolean key(int key,boolean ok){if(!locked())return false;if(skipPrompt){if(ok)skip();else if(key=='0'||key==-7)skipPrompt=false;return true;}if(key=='0'||key==-7){if(phase!=8&&c.mode!=14)skipPrompt=true;return true;}if(ok||target()==QUEST_OPEN&&(key=='c'||key=='C')||action==BAG_FASHION&&(key=='l'||key=='L')||action==BAG_EQUIP&&(key=='p'||key=='P'))execute();return true;}
- boolean pointer(int x,int y){if(!locked())return false;if(skipPrompt){if(y>=139&&y<169){if(x>=160&&x<280)skip();else if(x>=40&&x<160)skipPrompt=false;}return true;}if(target()!=0&&x>=tx&&x<tx+tw&&y>=ty&&y<ty+th)execute();return true;}
+ boolean pointer(int x,int y){if(!locked())return false;if(skipPrompt){if(c.wideLayout!=null){if(y>=116&&y<143){if(x>=165&&x<275)skip();else if(x>=45&&x<155)skipPrompt=false;}}else if(y>=139&&y<169){if(x>=160&&x<280)skip();else if(x>=40&&x<160)skipPrompt=false;}return true;}if(target()!=0&&x>=tx&&x<tx+tw&&y>=ty&&y<ty+th)execute();return true;}
  boolean onboardingPending(){return !c.onlineAccount()&&!g.preview&&(q.local.book.storySeen&DONE)==0&&(active()||q.practice.active&&q.practice.lesson||g.opened&&!g.replay&&(g.id==0||g.id==1)||(q.local.book.storySeen&STARTED)!=0);}
  boolean persistSkip(){long old=q.local.book.storySeen;q.local.book.storySeen|=DONE|STARTED|3L;if(!q.local.save()){q.local.book.storySeen=old;return false;}reset();g.completed=-1;q.awaiting=false;q.autoChecked=false;return true;}
  void skipOnExit(){if(q.features.feature>=0)q.features.finish();if(onboardingPending())persistSkip();}
  void skip(){if(!persistSkip()){skipPrompt=false;c.message("Chưa lưu được. Hãy thử lại.");return;}g.close();q.closeBoard();c.net.social.opened=c.net.social.offlineInvite=false;if(q.practice.active)q.practice.leave();c.openLobby();c.message("Đã bỏ qua hướng dẫn. Có thể luyện tập lại với Mia.");}
  void marker(int x,int y,int w,int h){if(x<0||y<0||w<1||h<1||x+w>320||y+h>240)return;int col=0xffd54a; /* Native focus belongs to the screen; only draw the pointer here. */int ax=Battle.clamp(x+w/2,14,306);if(y>=42)g.arrow(ax,y);else{int ay=y+h+3;if(ay+12<240){c.g.setColor(col);c.g.fillTriangle(c.ox+ax*c.s,c.oy+ay*c.s,c.ox+(ax-7)*c.s,c.oy+(ay+10)*c.s,c.ox+(ax+7)*c.s,c.oy+(ay+10)*c.s);}}}
- void drawTarget(){if(!active()||g.opened||g.preview||c.popup.opened||c.typing.active())return;if(skipPrompt){c.rect(40,85,240,84,0x48351f);c.pcCenter("Bỏ qua hướng dẫn?",160,101);c.pcCenter("0: ở lại • OK: bỏ qua",160,117);c.ui.button("Ở lại",45,139,110,27,false);c.ui.button("Bỏ qua",165,139,110,27,true);return;}if(target()!=0){if(c.wideLayout!=null&&c.net.waiting.classic360()&&(action==INVITE||action==START||action==SLOT)){
- boolean old=c.wideLayout.direct;c.wideLayout.direct=true;try{int ax=action==SLOT?195:action==INVITE?242:294;int ay=action==SLOT?33+ClassicRoom360.LEFT_OFFSET:134;c.g.setColor(0xffd54a);c.g.fillTriangle(c.ox+(ax-6)*c.s,c.oy+(ay-8)*c.s,c.ox+(ax+6)*c.s,c.oy+(ay-8)*c.s,c.ox+ax*c.s,c.oy+ay*c.s);if(action!=SLOT){c.rect(219,122,96,11,0x42321d);c.pcCenter(c.pcShort(targetHint(),92),267,122);}}finally{c.wideLayout.direct=old;}return;}
- marker(tx,ty,tw,th);int y=ty<25?228:1;String text=targetHint();c.rect(64,y,192,11,0x42321d);c.pcCenter(c.pcShort(text,188),160,y+1);}}
+ // All native arrows are drawn without the generic 4:3 transform: only the
+ // target is converted, never the 42px arrow sprite origin a second time.
+ void marker360(int x,int y,int w,int h){
+  if(x<0||y<0||w<1||h<1||x+w>320||y+h>180)return;
+  boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
+  try{
+   int ax=Battle.clamp(x+w/2,14,306);
+   if(y>=42)g.arrow(ax,y);
+   else if(y+h+12<=180){int ay=y+h;c.g.setColor(0xffd54a);c.g.fillTriangle(c.ox+ax*c.s,c.oy+ay*c.s,c.ox+(ax-7)*c.s,c.oy+(ay+10)*c.s,c.ox+(ax+7)*c.s,c.oy+(ay+10)*c.s);}
+   else if(y>=10){c.g.setColor(0xffd54a);c.g.fillTriangle(c.ox+ax*c.s,c.oy+y*c.s,c.ox+(ax-7)*c.s,c.oy+(y-10)*c.s,c.ox+(ax+7)*c.s,c.oy+(y-10)*c.s);}
+  }finally{c.wideLayout.direct=old;}
+ }
+ void drawTarget(){
+  if(!active()||g.opened||g.preview||c.popup.opened||c.typing.active()||c.presentation.settings)return;
+  boolean wide=c.wideLayout!=null;
+  if(skipPrompt){boolean old=wide&&c.wideLayout.direct;if(wide)c.wideLayout.direct=true;try{int dy=wide?-23:0;c.rect(40,85+dy,240,84,0x48351f);c.pcCenter("Bỏ qua hướng dẫn?",160,101+dy);c.pcCenter("0: ở lại • OK: bỏ qua",160,117+dy);c.ui.button("Ở lại",45,139+dy,110,27,false);c.ui.button("Bỏ qua",165,139+dy,110,27,true);}finally{if(wide)c.wideLayout.direct=old;}return;}
+  if(target()==0)return;
+  if(wide){boolean old=c.wideLayout.direct;c.wideLayout.direct=true;try{marker360(tx,ty,tw,th);int y=ty<75?168:1;String text=targetHint();c.rect(64,y,192,11,0x42321d);c.pcCenter(c.pcShort(text,188),160,y+1);}finally{c.wideLayout.direct=old;}return;}
+  marker(tx,ty,tw,th);int y=ty<25?228:1;String text=targetHint();c.rect(64,y,192,11,0x42321d);c.pcCenter(c.pcShort(text,188),160,y+1);
+ }
  String targetHint(){switch(action){case CREATE:return "Tạo phòng";case CONFIRM:return "Xác nhận tạo phòng";case INVITE:return "Mời đồng đội";case INVITE_ROW:return "Mời Bot";case SLOT:return phase==4?"Mời Bot ra":phase==5?"Đóng ô chờ":"Mở ô chờ";case START:return "Bắt đầu luyện tập";case BAG_FASHION:return "L: Thời trang";case BAG_EQUIP:return "P: Trang bị";case BAG_INFO:return "Xem thông tin vật phẩm";case SHOP_INFO:return "Xem thông tin món đồ";case FORGE_ITEM:return "Chọn trang bị";case FORGE_STONE:return "Chọn đá";case FORGE_LUCK:return "Xem bùa may mắn";case FORGE_PROTECT:return "Xem bùa bảo vệ";case QUEST_OPEN:return "C: Nhiệm vụ";case CLAIM:return "Nhận thưởng";case RESULT:if(q.practice.lesson){OnlineResult r=c.net.results;return r.stage==0?(r.eligible()?"Xem thẻ thưởng":"Tiếp tục"):r.claimed?"Về sảnh":"Chọn thẻ để lật";}return "Trở về / tiếp tục";default:return "Trở về / tiếp tục";}}
  static String bag(){return "Đây là túi đồ của bạn. Mình cùng xem qua nhé!|~P: Trang bị. L: Thời trang.|Dùng phím điều hướng để chọn vật phẩm.|~Nhấn Enter/OK một lần để xem và nhấc trang bị.|Dùng phím điều hướng để chuyển tới ô trống; OK để đặt. Nhấn OK lại tại ô nguồn để mặc đồ.|~Phím mềm trái: xem thông tin. Phím mềm phải: trở về.|~Thẻ EXP VIP: chọn thẻ và nhấn OK để cộng EXP VIP. Tích EXP để lên cấp VIP.|Cánh và trang phục giúp bạn đẹp hơn, hãy xem chỉ số trước khi mặc.|Bạn có thể thử các thao tác rồi trở về sảnh.";}
  static String shop(){return "Chào bạn! Cùng mình khám phá cửa hàng nhé.|Di chuyển để chọn món đồ. Nhân vật trong phòng thử giữ nguyên đồ đang thử.|~OK lần 1: mặc thử. OK lần 2 trên cùng món: thêm vào giỏ hoặc bỏ chọn.|Bạn có thể thử áo, nón, tóc, kính và các món khác để phối đồ trước khi mua.|~Đạo cụ: nhấn OK, nhập số lượng rồi xác nhận để thêm vào giỏ. Chưa trừ tiền.|~B hoặc Mua: mở giỏ hàng. Tích hoặc bỏ tích từng món rồi xác nhận thanh toán.|Mua xong, mở túi đồ để trang bị. Hãy trở về sảnh khi đã xem xong.";}

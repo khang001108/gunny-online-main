@@ -476,33 +476,35 @@ final class BagScreen {
             if(art!=null)wideMpMeter=NativeUi.fit(art,44*c.s,10*c.s,3*c.s);
         }
     }
-    void statValue360(String label,int value,int y){
-        small360(label,22,y+1,22);
-        c.img(wideStatField,33,y);
-        small360(String.valueOf(value),55,y+1,40);
+    void statValue360(String label,int value,int y,int offset){
+        small360(label,offset+22,y+1,22);
+        c.img(wideStatField,offset+33,y);
+        small360(String.valueOf(value),offset+55,y+1,40);
     }
-    void statMeter360(String label,int value,int y,Image art){
-        small360(label,88,y+1,20);
-        c.img(art==null?wideStatField:art,98,y);
-        small360(String.valueOf(value),120,y+1,40);
+    void statMeter360(String label,int value,int y,Image art,int offset){
+        small360(label,offset+88,y+1,20);
+        c.img(art==null?wideStatField:art,offset+98,y);
+        small360(String.valueOf(value),offset+120,y+1,40);
+    }
+    // Both the bag and the friend profile use the same native-size stat renderer.
+    void drawSharedStats360(int offset,int exp,int xp,int[] gear,int hp,int energy){
+        loadStats360();
+        String progress=VipRules.need(xp)==0?"MAX":VipRules.within(xp)+"/"+VipRules.need(xp);
+        c.img(wideStatPaper,offset+11,139);
+        statValue360("Công",Progression.growth(exp,0)+gear[0],140,offset);
+        statValue360("Thủ",Progression.growth(exp,1)+gear[1],151,offset);
+        statValue360("May",Progression.growth(exp,2)+gear[2],162,offset);
+        c.vip.badge(xp,offset+78,139);
+        c.img(wideStatField,offset+98,140);
+        small360(progress,offset+120,141,40);
+        statMeter360("HP",hp,152,wideHpMeter,offset);
+        statMeter360("MP",energy,163,wideMpMeter,offset);
     }
     void drawStats360(){
-        loadStats360();
-        int xp=c.vip.exp();
         int[] gear=ForgeRules.gear(c.wornMask,c.equipped,c.economy.bonuses(),c.gender,c.look[0],c.look[1],c.look[4]);
         int hp=Progression.baseHp(c.experience)+gear[1]+c.vip.hp();
         int energy=240+Progression.growth(c.experience,2)+gear[2];
-        String progress=VipRules.need(xp)==0?"MAX":VipRules.within(xp)+"/"+VipRules.need(xp);
-        c.img(wideStatPaper,11,139);
-        statValue360("Công",Progression.growth(c.experience,0)+gear[0],140);
-        statValue360("Thủ",Progression.growth(c.experience,1)+gear[1],151);
-        statValue360("May",Progression.growth(c.experience,2)+gear[2],162);
-        c.vip.badge(xp,78,139);
-        c.img(wideStatField,98,140);
-        small360(progress,120,141,40);
-        statMeter360("HP",hp,152,wideHpMeter);
-        // MP is the requested display name for the existing energy (TL) value.
-        statMeter360("MP",energy,163,wideMpMeter);
+        drawSharedStats360(0,c.experience,c.vip.exp(),gear,hp,energy);
     }
 
     // E6/E72 and other legacy Java profiles share the original 320x240 logical canvas.

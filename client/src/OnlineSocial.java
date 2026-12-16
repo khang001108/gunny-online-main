@@ -328,6 +328,7 @@ final class OnlineSocial implements CommandListener {
         int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);
         int hp=Progression.baseHp(infoExp)+gear[1]+VipRules.hp(infoWing);
         int energy=240+Progression.growth(infoExp,2)+gear[2];
+        if(wide){c.bag.drawSharedStats360(offset,infoExp,infoVip,gear,hp,energy);return;}
         String[] labels={"AT","DEF","LUK"};
         c.img(paper,offset+(wide?11:15),wide?139:180);
         for(int i=0;i<3;i++){

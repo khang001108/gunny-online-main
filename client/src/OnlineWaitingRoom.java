@@ -186,7 +186,7 @@ final class OnlineWaitingRoom {
             int width=count==1?76:count==2?51:35,height=count==1?92:count==2?70:54;
             int center=(count==1?75:count==2?42+pos*65:26+pos*49)+(!dungeonSearch&&l.kind==1&&l.localSide==1?169:0);
             if(!searchTried[slot]){searchTried[slot]=true;try{searchParty[slot]=bot<0?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,width,height):c.botStandingPreview(bot,width,height);}catch(Exception ignored){}catch(OutOfMemoryError ignored){}}
-            if(bot<0)c.vip.backStatic(c.vip.exp(),c.vip.wing(),center,145,count==1?0:1);
+            if(bot<0){if(c.wideLayout!=null)c.vip.loadingBack360(c.vip.exp(),c.vip.wing(),center,145,count==1);else c.vip.backStatic(c.vip.exp(),c.vip.wing(),center,145,count==1?0:1);}
             if(searchParty[slot]!=null)c.img(searchParty[slot],center-width/2,145-height);
             int weapon=bot<0?c.equipped:BotRoster.WEAPON[bot];if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],center+width/3-7,127);
             c.pcCenter(c.pcShort(bot<0?c.playerName:BotRoster.NAMES[bot],count==1?84:count==2?62:46),center,c.wideLayout!=null?151:165);
@@ -220,7 +220,7 @@ final class OnlineWaitingRoom {
                     soloHero=net.buildStanding(actor,76,92);
                     soloHeroKey=key;
                 }
-                c.vip.backStatic(net.actorVip[actor],net.actorWing[actor],75,wide?115:145,wide?1:0);
+                if(wide)c.vip.loadingBack360(net.actorVip[actor],net.actorWing[actor],75,115,true);else c.vip.backStatic(net.actorVip[actor],net.actorWing[actor],75,145,0);
                 c.img(soloHero,37,wide?23:53);
                 int weapon=net.weapon[actor];
                 if(weapon>=0&&weapon<c.weapons.length)c.img(c.weapons[weapon],92,wide?97:127);
@@ -286,7 +286,7 @@ final class OnlineWaitingRoom {
                 else classicEffects.draw(c,c.vip.exp(),c.vip.wing(),x+26,y+h);
             }
             c.img(portraits[actor],x,y);
-            c.drawLevel(player?c.experience:Progression.matchedBotExperience(b,c.experience),x+(team?14:35),y-4);
+            c.drawLevel(player?c.experience:Progression.matchedBotExperience(b,c.experience),x+(team?14:35),y-4+(!team&&c.wideLayout!=null?1:0));
         }catch(Exception ignored){}
     }
     void drawLocal(){load();c.all();if(c.offlineLobby.kind==1)drawTeams();else drawClassic();}
@@ -543,7 +543,7 @@ final class OnlineWaitingRoom {
         final int ringX = slotX + 52;
         final int feetY = 166;
         final int levelX = slotX + 70;
-        final int levelY = 90;
+        final int levelY = c.wideLayout!=null?98:90;
         if(localRoom()){localPortrait(actor,portraitX,portraitY,false);return;}
 
         c.net.chat.roomSpeech.head(actor, slotX + 49, 82);

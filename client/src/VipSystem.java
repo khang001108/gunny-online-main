@@ -20,6 +20,8 @@ final class VipSystem {
     final Image[][] rings = new Image[3][4], wings = new Image[6][3];
     // HF34: independent static HUD cache survives releaseLoadingArt().
     final Image[][] battleRings = new Image[3][2];
+    // Separate low-memory equipment fallback; never controlled by weapon VFX.
+    final Image[] battleFallbackWings = new Image[6];
     final Image[] badges = new Image[10], wingIcons = new Image[6], cardIcons = new Image[2];
     Image progress, fill;
     Image powWingImage;int powWingId=-1;
@@ -82,6 +84,9 @@ final class VipSystem {
     }
 
     void releaseLoadingArt() {
+        // Animated wide loading previews are temporary; keep equipped battle art.
+        for(int i=0;i<roomRings.length;i++){roomRings[i]=roomLargeRings[i]=null;roomRingTried[0][i]=roomRingTried[1][i]=false;}
+        for(int i=0;i<roomWings.length;i++){roomWings[i]=roomLargeWings[i]=null;roomWingTried[0][i]=roomWingTried[1][i]=false;}
         for(int i=0;i<staticRings.length;i++)for(int j=0;j<staticRings[i].length;j++)staticRings[i][j]=null;
         for(int i=0;i<staticWings.length;i++)for(int j=0;j<staticWings[i].length;j++)staticWings[i][j]=null;
     }
@@ -243,6 +248,9 @@ final class VipSystem {
         }
         preparePowRings(ringMask);
 
+        // Secure a visible equipment frame before optional animated/rotated atlases.
+        for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0&&battleFallbackWings[w]==null)
+            battleFallbackWings[w]=preloadSmall("wing796-static-"+w+"-64",64*42*4*c.s*c.s,true);
         preparePackedWings(wingMask);
         for(int w=0;w<6;w++)if((wingMask&(1<<w))!=0)for(int context=1;context<=2;context++){
             int size=WING_SIZE[context];
@@ -420,6 +428,19 @@ final class VipSystem {
         if(wing>=0&&wing<6){if(!roomWingTried[large?1:0][wing]){roomWingTried[large?1:0][wing]=true;wa[wing]=roomAtlas("wing796-show-"+wing+"-64",20,ws,wh);}
             c.part(wa[wing],(int)(now/65%20)*ws,0,ws,wh,x-ws/2,feet-wh*3/4,false);}
     }
+    void loadingBack360(int xp,int wing,int x,int feet,boolean large){
+        roomBackSized(xp,wing,x,feet,large);
+        int lv=VipRules.level(xp),context=large?0:1;
+        if(lv>0){int k=(lv-1)/3;if((large?roomLargeRings:roomRings)[k]==null){
+            int size=SIZE[context];if(staticRings[k][context]==null)try{staticRings[k][context]=c.combatRoomArt("vip796-ring-static-"+k+"-"+size);}catch(OutOfMemoryError low){}
+            c.img(staticRings[k][context],x-size/2,feet-size);
+        }}
+        if(wing>=0&&wing<6&&(large?roomLargeWings:roomWings)[wing]==null){
+            int size=WING_SIZE[context],h=WING_HEIGHT[context];if(staticWings[wing][context]==null)try{staticWings[wing][context]=c.combatRoomArt("wing796-static-"+wing+"-"+size);}catch(OutOfMemoryError low){}
+            c.img(staticWings[wing][context],x-size/2,feet-h*3/4);
+        }
+    }
+
     void backStatic(int xp, int wing, int x, int feet, int context) {
         if(!battleScreen())releaseBattleWings();
         int lv = VipRules.level(xp);
@@ -438,6 +459,7 @@ final class VipSystem {
     }
 
     void clearBattleRings() {
+        for(int w=0;w<6;w++)battleFallbackWings[w]=null;
         for(int k=0;k<3;k++)for(int i=0;i<2;i++)battleRings[k][i]=null;
     }
 
@@ -466,7 +488,12 @@ final class VipSystem {
         // E72 must not vanish simply because one exact angle could not fit.
         // Keep full animation and the current pose anchor; approximate angle only as last resort.
         if(art==null||(art.nativeAtlas==null&&wingWork==null))art=closestPackedAngle(wing,wanted);
-        if(art==null)return; // no atlas for this wing could be allocated
+        if(art==null){
+            // Keep wings visible even when a packed pose cannot fit in RAM.
+            // Draw once behind the body, never on the front layer too.
+            if(!outer){Image fallback=battleFallbackWings[wing];if(fallback!=null){int w=fallback.getWidth()/c.s,h=fallback.getHeight()/c.s;c.part(fallback,0,0,w,h,u.x-c.cameraX-w/2,u.y-c.cameraY-h*3/4,u.face<0);}}
+            return;
+        }
         int ax=WingAttachment.jointX(wing,pose,u.face,slope),ay=WingAttachment.jointY(wing,pose,u.face,slope);
         int scale=c.s;
         art.draw(c.g,c.frame/2%WingPackedArt.FRAMES,outer?1:0,u.face<0,

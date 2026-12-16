@@ -22,8 +22,12 @@ final class GamePresentation {
  void silence(){sound.clearEffect();stopMusic();}
  void vibrate(int duration){if(vibration&&vibrationLevel>0&&c.running)try{Vibration.pulse(c.app,duration,vibrationLevel);}catch(Throwable ignored){}}
  void cancelVibration(){try{Vibration.pulse(c.app,0,0);}catch(Throwable ignored){}}
- void feedback(int event){if(event==2){cue(150);return;}if(c.mode==1||c.mode==3)vibrate(event==1?260:event==4?450:140);if(effectiveSfx()>0&&c.running)sound.effect(event==1?16:event);}
- void cue(int event){if(effectiveSfx()>0&&c.running)sound.effect(event);}
+ // Treat loading, combat and playback as one sound scene. A menu tap can
+ // cross a scene boundary, but old combat/social/reward cues must not.
+ int audioScene=-1;
+ void syncAudioScene(){int mode=c.mode;int scene=mode==1||mode==2||mode==3||mode==14?1:mode;if(scene!=audioScene){if(audioScene!=-1)sound.sceneChanged();audioScene=scene;}}
+ void feedback(int event){syncAudioScene();if(event==2){cue(150);return;}if(c.mode==1||c.mode==3)vibrate(event==1?260:event==4?450:140);if(effectiveSfx()>0&&c.running)sound.effect(event==1?16:event);}
+ void cue(int event){syncAudioScene();if(effectiveSfx()>0&&c.running)sound.effect(event);}
  void shutdown(){cancelVibration();playing="";sound.shutdown();}
  void prepareMap(int map){if(effectiveMusic()>0&&boot==2)play(MapAudio.map(map));}
  void play(String track){if(!track.equals(playing)){playing=track;sound.request(track);}}
@@ -40,7 +44,7 @@ final class GamePresentation {
  }
  int sfxMode=-1;long resultIntroUntil;boolean resultCueDone;
  boolean resultPrelude(){return c.mode==5&&sound.originalEffects()&&effectiveSfx()>0&&(sfxMode!=5||System.currentTimeMillis()<resultIntroUntil); }
- void tick(){if(c.mode!=sfxMode){int prev=sfxMode;sfxMode=c.mode;if(prev==1)sound.endCharge();if(c.mode==5){resultCueDone=false;resultIntroUntil=System.currentTimeMillis()+(sound.originalEffects()&&effectiveSfx()>0?2500:0);cue(40);}}if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(resultPrelude())return;if(effectiveMusic()==0||boot==0){stopMusic();if(c.mode==5&&!resultCueDone){resultCueDone=true;cue(c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?63:64);}return;}play(musicTrack());}
+ void tick(){syncAudioScene();if(c.mode!=sfxMode){int prev=sfxMode;sfxMode=c.mode;if(prev==1)sound.endCharge();if(c.mode==5){resultCueDone=false;resultIntroUntil=System.currentTimeMillis()+(sound.originalEffects()&&effectiveSfx()>0?2500:0);cue(40);}}if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(resultPrelude())return;if(effectiveMusic()==0||boot==0){stopMusic();if(c.mode==5&&!resultCueDone){resultCueDone=true;cue(c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?63:64);}return;}if(c.mode==5)resultCueDone=true;play(musicTrack());}
  boolean searching(){return c.onlineAccount()?c.net.roomId>0&&c.net.phase==0&&(c.net.matchQueued||c.net.roomKind==1&&c.net.waitingSeconds>0):offlineSearch>0;}
  void toggleSearch(){if(!searching()&&c.requireWeapon())return;if(c.onlineAccount()){if(c.net.roomKind==1){c.net.request("leave");return;}if(c.net.host)c.net.request("start");return;}if(offlineSearch>0)offlineSearch=0;else offlineSearch=System.currentTimeMillis();}
  void bot(){if(c.onlineAccount()){if(c.net.roomKind==0&&!c.net.host){c.message("Chờ chủ phòng chọn đấu bot");return;}if(c.net.queueSeconds()>0)c.net.request("botvote");}else{offlineSearch=0;c.chosenAllyBot=c.game.rand(BotRoster.COUNT);c.training=false;c.loadingRequested=true;c.resetPending=true;}}

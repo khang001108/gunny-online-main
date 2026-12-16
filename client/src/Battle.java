@@ -1144,6 +1144,7 @@ final class Battle {
             refreshAim(u);
         }
         boolean wasBusy = busy();
+        cancelDeadVolley();
         if (bursts > 0 && --burstDelay <= 0) {
             // Reserve space for the complete volley, never silently lose a ray.
             if (ballCount + (triple ? 3 : 1) <= balls.length) {
@@ -1205,6 +1206,8 @@ final class Battle {
                     removeBall(i);
                 }
             }
+        // An impact may kill the shooter during this tick. Cancel only shots not yet launched.
+        cancelDeadVolley();
         if (wasBusy && ballCount == 0 && bursts == 0 && settle <= 0) {
             settle = 24;
             for (int i = 0; i < damagePopupCount; i++)
@@ -1234,7 +1237,9 @@ final class Battle {
         check();
         if (over || ending() || pendingNext || TribalRules.active(this) && tribalFx > 0 || AntCaveRules.dying(this))
             return;
-        if ((dungeonStage == 0 && !laboratory || TribalRules.active(this)) && units[active].hp <= 0) {
+        if ((dungeonStage == 0 && !laboratory || TribalRules.active(this)
+                || dungeonStage > 0 && units[active].npc == 0)
+                && (units[active].hp <= 0 || units[active].dead)) {
             next();
             return;
         }
@@ -1413,6 +1418,14 @@ final class Battle {
         if (b.guided)
             b.damage = b.damage / 2;
         return b;
+    }
+
+    private void cancelDeadVolley() {
+        Unit u = units[active];
+        if (u.hp > 0 && !u.dead) return;
+        bursts = burstDelay = 0;
+        charging = botPowQueued = false;
+        u.attackTicks = 0;
     }
 
     void emit() {
@@ -1620,8 +1633,8 @@ final class Battle {
                     right = true;
             }
         }
-        // Do not cancel subsequent bursts, flight, or the existing impact settle
-        // period.
+        // Allow already launched projectiles and impact settle to finish.
+        // A dead shooter cannot launch further volleys (cancelled in tick).
         if (busy())
             return;
         if ((dungeonStage == 1 || dungeonStage == 2 && units[1].hp > 0) && turn > 200) {

@@ -295,6 +295,7 @@ final class Battle {
             refreshAim(u);
         }
         boolean wasBusy=busy();
+        cancelDeadVolley();
         if(bursts>0&&--burstDelay<=0){
             // Reserve space for the complete volley, never silently lose a ray.
             if(ballCount+(triple?3:1)<=balls.length){emit();bursts--;burstDelay=BURST_INTERVAL_TICKS;}
@@ -308,11 +309,13 @@ final class Battle {
             if(hit){impact(b);removeBall(i);}
             else if((sequentialAttack&&b.weapon!=AntCaveRules.QUEEN_ARROW&&(x<viewX||x>=viewX+viewWidth||y<viewY||y>=viewY+viewHeight))||x< -25||x>W+25||y>H+35||b.age>1600){if(b.sulanVictim>=0)impact(b);removeBall(i);}
         }
+        // Cancel only unlaunched shots if an impact killed the shooter.
+        cancelDeadVolley();
         if(wasBusy&&ballCount==0&&bursts==0&&settle<=0){settle=24;for(int i=0;i<damagePopupCount;i++)settle=Math.max(settle,43-damagePopups[i].age);}
         if(wasBusy)check();
         if(settle>0){if(--settle==0){check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;if(!SulanRules.npcTurn(this)){next();return;}}if(!SulanRules.npcTurn(this))return;}
         if(busy()){if(SulanRules.npcTurn(this))SulanRules.tickAI(this);return;}check();if(over||ending()||pendingNext||TribalRules.active(this)&&tribalFx>0||AntCaveRules.dying(this))return;
-        if((dungeonStage==0||TribalRules.active(this))&&units[active].hp<=0){next();return;}
+        if((dungeonStage==0||TribalRules.active(this)||dungeonStage>0&&units[active].npc==0)&&(units[active].hp<=0||units[active].dead)){next();return;}
         if(dungeonStage>0&&!TribalRules.active(this)&&units[active].hp<=0&&units[active].npc>0){
             int peer=AntCaveRules.firstAnt(this,units[active].npc);
             if(peer<0){next();return;}
@@ -375,6 +378,7 @@ final class Battle {
         if(b.guided)b.damage=b.damage/2;
         return b;
     }
+    private void cancelDeadVolley(){Unit u=units[active];if(u.hp>0&&!u.dead)return;bursts=burstDelay=0;charging=botPowQueued=false;u.attackTicks=0;}
     void emit(){
         int first=ballCount;Unit u=units[active];refreshAim(u);u.attackTicks=8;for(int n=triple?-1:0;n<=(triple?1:0);n++)if(ballCount<balls.length)balls[ballCount++]=(u.npc==0&&!fly&&!freezeShot?make(u.angle,u.power,n*TRIPLE_SPREAD):make(u.angle+n*7,u.power));
         for(int i=first;i<ballCount;i++)balls[i].launchSerial=shotSerial+1;
@@ -439,7 +443,7 @@ final class Battle {
         if(TribalRules.active(this)){TribalRules.check(this);return;}
         boolean left=false,right=false;
         for(int i=0;i<unitCount;i++){Unit u=units[i];if(u.hp<=0&&!u.dead&&(dungeonStage==0||u.maxHp>0)){u.dead=true;u.deathX=clamp(u.x,12,W-12);u.deathY=clamp(u.y,40,H-4);}if(u.hp>0){if((teams?u.team:i)==0)left=true;else right=true;}}
-        // Do not cancel subsequent bursts, flight, or the existing impact settle period.
+        // Let launched projectiles and impact settle finish; dead shooter volleys are cancelled in tick.
         if(busy())return;
         if((dungeonStage==1||dungeonStage==2&&units[1].hp>0)&&turn>200){finishMatch(1);return;}
         if(dungeonStage==2&&units[1].hp<=0){if(!AntCaveRules.dying(this)){charging=pendingNext=false;botPhase=AntCaveRules.QUEEN_DEATH;}return;}

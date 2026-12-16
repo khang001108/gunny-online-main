@@ -403,6 +403,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 }
                 lastTurn = -1;
                 feedbackTurn=-1;sfxInit=false;
+                soundBattleEvents();
                 syncTurnNotice();
             }
         }
@@ -536,7 +537,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                     loadingWidths[i] = width;
                 }
             }
-            vip.backStatic(vip.actorExp(i), vip.actorWing(i), center, feet, wide?1:width >= 52 ? 0 : 1);
+            if(wide)vip.loadingBack360(vip.actorExp(i),vip.actorWing(i),center,feet,width>=46);
+            else vip.backStatic(vip.actorExp(i), vip.actorWing(i), center, feet, width >= 52 ? 0 : 1);
             if (loadingHeroes[i] != null)
                 img(loadingHeroes[i], center - width / 2, feet - height);
             else if (actorStand[i] != null)
@@ -807,7 +809,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void drawPowCutin() {
-        if (!showingPowCutin())
+        if (presentation.effectsLevel < 25 || !showingPowCutin())
             return;
         if (wideLayout != null) {
             int age = POW_CUTIN_TIME - powCutinTicks;
@@ -1921,6 +1923,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                             frameGap.idle();
                         if (mode != 1 || !onlineBattle())
                             pacer.reset();
+                        if ((mode==1||mode==3)&&!sfxInit)soundBattleEvents();
                         if (mode == 1 && onlineBattle()) {
                             boolean scene = SulanRules.cinematic(game) || net.chunks.scenePlayback()
                                     || AntCaveRules.dying(game) || queenDeathPending();
@@ -1929,6 +1932,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                 pacer.reset();
                             for (int step = 0; step < steps && mode == 1 && onlineBattle(); step++) {
                                 net.animate();
+                                battleFeedback(); // observe each playback step, not just the final frame
                                 // A catch-up tick may launch or reveal a projectile. Never
                                 // consume another frame in the same render after that.
                                 if (projectilePacing() || SulanRules.cinematic(game) || net.chunks.scenePlayback()
@@ -2006,6 +2010,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                                 }
                             }
                         }
+                        if(mode==3)battleFeedback(); // accepted props while the item panel is open
                         if (toastTicks > 0)
                             toastTicks--;
                         if (buffFlash > 0)
@@ -2498,6 +2503,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         mode = 1;
         started = true;
         shootSound = hitSound = 0;
+        presentation.sound.clearEffect();
+        soundBattleEvents();
         toast = loadingRequested ? "" : "Đến lượt bạn!";
         toastTicks = loadingRequested ? 0 : 55;
     }
@@ -4464,7 +4471,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
         int x = u.x - cameraX, y = u.y - cameraY;
 
-        if (lite || !(showingPowCutin() && powCutinActor == index))
+        if (lite || presentation.effectsLevel < 25 || !(showingPowCutin() && powCutinActor == index))
             vip.battleWing(index, false);
         if (u.rage >= 100)
             part(hudPowAura, lite ? 0 : frame / 3 % 5 * 64, 0, 64, 54, x - 32, y - 50, false);
@@ -4500,7 +4507,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
         if (presentation.effects && u.angelHolding == 0)
             combatWeapons.launch(index, x, y);
-        if (lite || !(showingPowCutin() && powCutinActor == index))
+        if (lite || presentation.effectsLevel < 25 || !(showingPowCutin() && powCutinActor == index))
             vip.battleWing(index, true);
         if (u.freezeTurns > 0)
             loadout.frost(x, y);
@@ -5411,44 +5418,74 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     int sfxTurn=-1,sfxActor=-1,sfxAngle,sfxWalk,sfxSecond=-1,sfxProps,sfxShot,sfxDead;
     boolean sfxCharging,sfxInit;
     final boolean[] sfxFalling=new boolean[64],sfxLanding=new boolean[64];
+    final int[] sfxAegisHits=new int[64];
+    boolean sfxShieldBlock;
     void soundBattleEvents(){
-        if(mode!=1||game.unitCount<=0||game.active<0||game.active>=game.unitCount)return;
+        sfxShieldBlock=false;
+        if((mode!=1&&mode!=3)||game.unitCount<=0||game.active<0||game.active>=game.unitCount)return;
         Battle.Unit u=game.units[game.active];
         int sec=(game.countdown+29)/30,dead=0;
         for(int i=0;i<game.unitCount&&i<31;i++)if(game.units[i].dead||game.units[i].hp<=0)dead|=1<<i;
-        boolean fresh=!sfxInit||sfxTurn!=game.turn||sfxActor!=game.active;
-        if(!sfxInit){sfxInit=true;sfxShot=game.shotSerial;sfxDead=dead;for(int i=0;i<sfxFalling.length;i++)sfxFalling[i]=sfxLanding[i]=false;}
-        if(fresh){if(sfxCharging)presentation.sound.endCharge();sfxTurn=game.turn;sfxActor=game.active;sfxAngle=u.angle;sfxWalk=u.walk;sfxProps=game.usedPropCount;sfxSecond=sec;sfxCharging=false;}
+        boolean first=!sfxInit;
+        boolean fresh=first||sfxTurn!=game.turn||sfxActor!=game.active;
+        if(first){sfxInit=true;sfxShot=game.shotSerial;hitSound=game.hitSerial;sfxDead=dead;for(int i=0;i<sfxFalling.length;i++){sfxFalling[i]=sfxLanding[i]=false;sfxAegisHits[i]=i<game.unitCount?game.units[i].aegisHits:0;}}
+        if(fresh){if(sfxCharging)presentation.sound.endCharge();sfxTurn=game.turn;sfxActor=game.active;sfxAngle=u.angle;sfxWalk=u.walk;sfxProps=game.usedPropCount;sfxSecond=sec;sfxCharging=false;
+            // Holy's second heal is a support cue, only on the new recipient turn.
+            if(!first&&u.lastBuff==AngelRules.HOLY_TICK_FX&&u.flashTicks>0&&u.propHeal>0)presentation.cue(WeaponSound.SUPPORT_IMPACT);
+        }
         else{
             if(isLocalTurn()&&u.angle!=sfxAngle&&game.input())presentation.cue(6);
-            // Sound044 reported incorrect; do not play it for crawling until the correct sample is identified.
-            for(int n=sfxProps;n<game.usedPropCount;n++)presentation.cue(39);
+            // Original SelfPlayerWalkAction/PlayerWalkAction uses Sound044.
+            // walk increments only after a successful step (also synced online).
+            if(u.walk>sfxWalk&&!game.over&&!u.dead&&u.hp>0)presentation.cue(44);
+            // Flash GameLiving.doUseItemAnimation uses Sound039 for accepted props.
+            for(int n=sfxProps;n<game.usedPropCount;n++)presentation.cue(WeaponSound.PROP_ACTIVATE);
             if(isLocalTurn()&&sec!=sfxSecond&&sec>0&&sec<=3)presentation.cue(67);
         }
         if(!game.over&&isLocalTurn()&&game.charging&&!sfxCharging)presentation.cue(20);
         if(sfxCharging&&!game.charging)presentation.sound.endCharge();
-        if(game.shotSerial!=sfxShot){presentation.sound.endCharge();boolean flying=game.fly;for(int i=0;i<game.ballCount;i++)if(game.balls[i].fly)flying=true;presentation.cue(flying?21:19);}
+        if(game.shotSerial>sfxShot){
+            presentation.sound.endCharge();
+            // Newest projectile, not the current player's equipped weapon: online
+            // snapshots and extra shots may contain projectiles from earlier volleys.
+            Battle.Ball newest=null;
+            for(int i=0;i<game.ballCount;i++){Battle.Ball b=game.balls[i];if(b!=null&&(newest==null||b.age<newest.age))newest=b;}
+            if(newest!=null){
+                presentation.cue(WeaponSound.shot(newest.fly,newest.freeze,newest.angel,newest.nuclear,newest.weapon,newest.powered));
+            }else{
+                presentation.cue(WeaponSound.shot(game.fly,game.freezeShot,game.angelShot,game.nuclearShot,u.weapon,game.pow));
+            }
+        }
         if((dead&~sfxDead)!=0)presentation.cue(42);
         for(int i=0;i<game.unitCount&&i<sfxFalling.length;i++){
             Battle.Unit a=game.units[i];boolean falling=a.vy>2&&!a.dead&&a.hp>0;
-            if(a.landingTicks>0&&!sfxLanding[i])presentation.cue(23);
+            // Aegis consumes a charge on a real block, not on a visual frame.
+            if(!first&&a.aegisHits<sfxAegisHits[i]&&a.aegisTicks>0)sfxShieldBlock=true;
+            sfxAegisHits[i]=a.aegisHits;
+            if(a.landingTicks>0&&!sfxLanding[i])presentation.cue(WeaponSound.PLANE_LAND);
             sfxLanding[i]=a.landingTicks>0;
             if(sfxFalling[i]&&!falling&&!a.dead&&a.hp>0&&a.landingTicks==0)presentation.cue(78);
             sfxFalling[i]=falling;
         }
-        sfxAngle=u.angle;sfxWalk=u.walk;sfxProps=game.usedPropCount;sfxSecond=sec;sfxCharging=isLocalTurn()&&game.charging;sfxShot=game.shotSerial;sfxDead=dead;
+        sfxAngle=u.angle;sfxWalk=u.walk;sfxProps=game.usedPropCount;sfxSecond=sec;sfxCharging=isLocalTurn()&&game.charging;sfxShot=Math.max(sfxShot,game.shotSerial);sfxDead=dead;
     }
     void battleFeedback(){
+        if(mode!=1&&mode!=3)return;
         soundBattleEvents();
         if(mode==1&&!game.over&&(!onlineBattle()||net.phase==1)&&game.turn!=feedbackTurn){
             feedbackTurn=game.turn;
             if(isLocalTurn())presentation.feedback(1);else presentation.cue(38);
         }
-        if(game.hitSerial!=hitSound){
+        if(game.hitSerial>hitSound){
             hitSound=game.hitSerial;
-            boolean powered=false;
-            int age=999;for(int i=0;i<game.blastCount;i++){Battle.Blast b=game.blasts[i];if(b!=null&&b.time<=age){if(b.time<age)powered=false;age=b.time;powered=powered||b.powered;}}
-            presentation.feedback(powered?4:3);
+            Battle.Blast newest=null;
+            for(int i=0;i<game.blastCount;i++){Battle.Blast b=game.blasts[i];if(b!=null&&(newest==null||b.time<newest.time||b.time==newest.time&&b.powered&&!newest.powered))newest=b;}
+            boolean powered=newest!=null&&newest.powered;
+            // A single cue per observed impact update avoids three simultaneous
+            // decoders on legacy Nokia when a triple volley hits at once.
+            int cue=newest==null?(sfxShieldBlock?WeaponSound.AEGIS_BLOCK:3):WeaponSound.hit(newest.freeze,newest.angel,newest.nuclear,sfxShieldBlock,newest.weapon,powered);
+            if(cue==3||cue==4)presentation.feedback(cue);
+            else{if(mode==1||mode==3)presentation.vibrate(powered?450:140);presentation.cue(cue);}
         }
     }
 
@@ -6476,7 +6513,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     boolean touchTextDispatch;
     protected synchronized void pointerPressed(int px,int py){
         if(typing.nativeActive())return;
-        if(mode!=1&&mode!=3&&!typing.active()&&px>=0&&py>=0&&px<getWidth()&&py<getHeight())presentation.cue(8);
+        if(!presentation.resultPrelude()&&mode!=1&&mode!=3&&!typing.active()&&px>=0&&py>=0&&px<getWidth()&&py<getHeight())presentation.cue(8);
         touchTextDispatch=true;
         try{pointerPressedBody(px,py);}finally{touchTextDispatch=false;typing.openRequested();}
     }
@@ -6494,6 +6531,9 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if(presentation.settings){presentation.controls.point(wideLayout!=null?rawX:(pointerX(px,py)-ox)/s,wideLayout!=null?rawY:(pointerY(px,py)-oy)/s);repaint();return;}
         if(wideLayout!=null&&popup.rangeOpen()){popup.pointer(rawX,rawY);repaint();return;}
         if(wideLayout!=null&&!typing.active()&&!popup.opened){if(net.chat.opened&&net.chat.pointer360(rawX,rawY)){repaint();return;}if(offlineLobby.localChat!=null&&offlineLobby.localChat.opened&&offlineLobby.localChat.pointer360(rawX,rawY)){repaint();return;}}
+        // The guided target is expressed in the native N8/E7 coordinates.
+        // Consume that touch before bag/forge drag or quest tree remaps it.
+        if(wideLayout!=null&&presentation.boot>=2&&!battleAchievements.opened&&quests.guide.tour.pointer(rawX,rawY)){pressTouch=-1;repaint();return;}
         if(presentation.boot>=2&&quests.treePress(rawX,rawY)){repaint();return;}
         if(presentation.boot>=2&&!popup.opened&&!typing.active()&&!quests.opened&&!quests.guide.opened&&!presentation.settings&&!net.social.opened&&!battleAchievements.opened){
             if(mode==8&&bag.touchPress(rawX,rawY)){repaint();return;}

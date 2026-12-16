@@ -16,5 +16,7 @@ final class MapSound {
     // Native does not start a looping charge sample, so nothing to cancel.
     boolean originalEffects(){return false;}
     void endCharge(){}
+    // Shared GamePresentation calls this on scene transitions. Native has no Java SFX queue.
+    void sceneChanged(){clearEffect();}
     void clearEffect(){}String diagnostics(){return Host.text(60,0,null);}
 }

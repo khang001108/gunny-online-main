@@ -1,0 +1,1 @@
+N8/E7 Java 640x360: tutorial target rectangles follow actual UI. Touch uses native coordinates before bag/forge/quest remaps. Battle tutorial matches HUD, five horizontal props and POW. Previous weapon/plane/prop sound patch retained. Java syntax and source geometry checked; JAR not built and physical device not tested.
