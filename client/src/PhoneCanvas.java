@@ -970,7 +970,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     boolean customLook;
     final int[] look = { 0, 0, 0, 0, 0, 0 };
     final Image[] lookLayers = new Image[6], bagIcons = new Image[10];
-    static final String[] BAG_TABS = { "Vũ khí", "Nguyên bộ", "Quần áo", "Mũ", "Tóc", "Mắt", "Kính", "Mặt" };
+    static final String[] BAG_TABS = { "Vũ khí", "Set", "Quần áo", "Mũ", "Tóc", "Mắt", "Kính", "Mặt" };
     int gender, createFocus, lastTurn;
     boolean hasProfile, training, tutorialDone;
     String playerName = "Gunner";

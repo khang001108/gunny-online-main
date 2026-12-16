@@ -322,12 +322,7 @@ final class Native360Layout {
             for(int row=0;row<ShopScreen.CART_ROWS;row++){
                 int i=s.cartPage*ShopScreen.CART_ROWS+row,y=38+row*29;
                 if(i>=s.cartCount)break;
-                c.img(s.confirmCard,48,y);c.ui.checkbox((s.checkedMask&(1<<i))!=0,55,y+9,12);
-                c.img(c.bag.slot,73,y+1);
-                Image icon=s.cartIcon(i);
-                if(icon!=null)c.img(icon,73+(25-icon.getWidth()/c.s)/2,y+1+(27-icon.getHeight()/c.s)/2);
-                c.pcText(s.cartLabel(i),103,y+9);c.img(s.money,206,y+9);c.pcText(""+s.cartPrices[i],220,y+9);
-                if(s.cartCursor==i)c.drawSelectionGlowPhase(48,y,224,29,0);
+                s.drawCartRow(i,y);
                 control(48,ShopScreen.CART_TOP+row*ShopScreen.CART_ROW,224,ShopScreen.CART_ROW,48,y,224,29);
             }
             c.img(s.confirmButton,65,157);c.pcCenter("Mua",100,163);

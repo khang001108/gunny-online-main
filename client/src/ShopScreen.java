@@ -252,7 +252,7 @@ final class ShopScreen {
                 c.img(kind == cats[i] || focus == categoryId(i) ? (cats.length==5?narrowActiveSubTab:activeSubTab) : (cats.length==5?narrowSubTab:subTab), x, 63);
                 c.pcCenter(
                         cats[i] == 8 ? "Cánh" : cats[i] == 0 ? "Vũ khí"
-                                : cats[i] == 1 ? "Bộ"
+                                : cats[i] == 1 ? "Set"
                                         : cats[i] == 2 ? "Áo" : cats[i] == 3 ? "Nón" : PhoneCanvas.BAG_TABS[cats[i]],
                         x + categoryWidth()/2, 68);
             }
@@ -572,7 +572,19 @@ final class ShopScreen {
         showCart();
     }
     long checkedTotal(){long n=0;for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0)n+=cartPrices[i];return n;}
-    String cartLabel(int i){return cartMode==2?c.pcShort(cartName(i),72)+" x"+cartQty[i]:c.pcShort(cartName(i),100);}
+    String cartLabel(int i){String suffix=cartMode==2?" x"+cartQty[i]:"";return c.pcShort(cartName(i),Math.max(1,91-c.pcWidth(suffix)))+suffix;}
+    void drawCartRow(int i,int y){
+        c.img(confirmCard,48,y);
+        c.ui.checkbox((checkedMask&(1<<i))!=0,55,y+8,12);
+        Image im=cartIcon(i);
+        c.img(c.bag.slot,73,y+1);
+        if(im!=null)c.img(im,73+(25-im.getWidth()/c.s)/2,y+1+(27-im.getHeight()/c.s)/2);
+        c.pcText(cartLabel(i),104,y+9);
+        c.img(money,201,y+9);
+        String price=String.valueOf(cartPrices[i]);
+        c.pcText(c.pcShort(price,52),218,y+9);
+        if(cartCursor==i)c.drawSelectionGlowPhase(48,y,224,29,0);
+    }
     String cartName(int i){return cartMode==1?c.vip.wingName(cartItems[i]):cartMode==2?StoneShop.NAMES[cartItems[i]]:name(cartKinds[i],cartItems[i]);}
     Image cartIcon(int i){return cartMode==1?c.vip.wingIcon(cartItems[i]):cartMode==2?c.stoneShop.icon(cartItems[i]):icon(cartKinds[i],cartItems[i]);}
     int cartPages(){return Math.max(1,(cartCount+CART_ROWS-1)/CART_ROWS);}
@@ -587,13 +599,7 @@ final class ShopScreen {
         for(int row=0;row<CART_ROWS;row++){
             int i=cartPage*CART_ROWS+row,y=CART_TOP+row*CART_ROW;
             if(i>=cartCount)break;
-            c.img(confirmCard,48,y);c.ui.checkbox((checkedMask&(1<<i))!=0,55,y+9,12);
-            c.img(c.bag.slot,73,y+1);
-            Image im=cartIcon(i);
-            if(im!=null)c.img(im,73+(25-im.getWidth()/c.s)/2,y+1+(27-im.getHeight()/c.s)/2);
-            c.pcText(cartLabel(i),103,y+9);
-            c.img(money,206,y+9);c.pcText(""+cartPrices[i],220,y+9);
-            if(cartCursor==i)c.drawSelectionGlow(48,y,224,29);
+            drawCartRow(i,y);
         }
         if(cartPages()>1){c.img(previous,49,166);c.img(next,250,166);}
         c.pcCenter((cartPage+1)+"/"+cartPages(),160,168);

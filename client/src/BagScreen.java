@@ -239,7 +239,7 @@ final class BagScreen {
             else
                 c.pcCenter(
                         kind == 0 ? "Vũ khí"
-                                : kind == 1 ? "Bộ"
+                                : kind == 1 ? "Set"
                                         : kind == 2 ? "Áo"
                                                 : kind == 3 ? "Nón" : kind == 4 ? "Tóc" : kind == 5 ? "Mắt" : "Kính",
                         b[0] + 12, b[1] + 10);
@@ -457,7 +457,7 @@ final class BagScreen {
         for(int i=0;i<9;i++){
             int id=i<7?31+i:i==7?42:41;int[] b=box360(id);int x=b[0],y=b[1];c.img(wideSlot,x,y);c.clip(x+1,y+1,22,22);
             if(id==41){if(c.vip.wing()>=0)c.img(c.vip.wingIcon(c.vip.wing()),x+1,y+1);else small360("Cánh",x+12,y+8,22);}
-            else{int kind=id==42?7:WORN[id-31];if((c.wornMask&(1<<kind))!=0&&!(moving!=null&&!pendingRemove&&pendingKind==kind))c.img(itemIcon(kind,wornItem(kind)),x+1,y+1);else small360(kind==0?"Vũ khí":kind==1?"Bộ":kind==2?"Áo":kind==3?"Nón":kind==4?"Tóc":kind==5?"Mắt":kind==6?"Kính":"Mặt",x+12,y+8,22);}
+            else{int kind=id==42?7:WORN[id-31];if((c.wornMask&(1<<kind))!=0&&!(moving!=null&&!pendingRemove&&pendingKind==kind))c.img(itemIcon(kind,wornItem(kind)),x+1,y+1);else small360(kind==0?"Vũ khí":kind==1?"Set":kind==2?"Áo":kind==3?"Nón":kind==4?"Tóc":kind==5?"Mắt":kind==6?"Kính":"Mặt",x+12,y+8,22);}
             c.clip(0,0,320,180);
         }
     }
@@ -809,8 +809,8 @@ final class BagScreen {
     void drawSuitToggle(){
         if((c.wornMask&2)==0&&focus==43)focus=34;
         int[] b=box(43);int x=b[0],y=b[1];
-        c.rect(x,y,10,10,0x56371b);c.rect(x+1,y+1,8,8,(c.wornMask&2)==0?0xb6ab94:0xffe5a6);
-        if((c.wornMask&2)!=0&&!c.customLook){c.rect(x+2,y+4,2,3,0x287a37);c.rect(x+4,y+6,2,2,0x287a37);c.rect(x+6,y+2,2,5,0x287a37);}
+        if((c.wornMask&2)==0)return;
+        c.ui.checkbox(!c.customLook,x,y,10);
         if(focus==43){int color=(System.currentTimeMillis()/180%2==0)?0xfff36b:0xf6a42b;c.rect(x,y,10,1,color);c.rect(x,y+9,10,1,color);c.rect(x,y,1,10,color);c.rect(x+9,y,1,10,color);}
     }
     void toggleSuit(){

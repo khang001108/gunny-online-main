@@ -16,6 +16,18 @@ public class CostumeVisibilityCheck {
   store.equip(p.id,8,1);check(!p.custom&&p.wornMask==mask&&Arrays.equals(p.look,parts));
   store.equip(p.id,8,0);store.switchGender(p,1);store.switchGender(p,0);check(p.custom&&p.wornMask==mask&&Arrays.equals(p.look,parts));
   store.equip(p.id,1,-1);check(p.custom&&p.wornMask==125);try{store.equip(p.id,8,1);throw new AssertionError("Accepted hidden unequipped costume");}catch(IllegalArgumentException ok){n++;}
+  // Each real shared suit contributes its full local stat value while other slots stay active.
+  p.gender=0;p.wornMask=125;p.custom=true;p.look=new int[6];p.equipped=0;
+  for(int item=10;item<MaleSuitCatalog.COUNT;item++){
+   MaleSuitCatalog.grant(p.maleSuits,item);int[] old=ForgeRules.gear(p.wornMask,p.equipped,Expansion780.bonuses(p));
+   store.equip(p.id,1,item);int[] shown=ForgeRules.gear(p.wornMask,p.equipped,Expansion780.bonuses(p));
+   for(int stat=0;stat<3;stat++)check(shown[stat]-old[stat]==MaleSuitCatalog.base(item));
+   int[] bonus=Expansion780.bonuses(p);Battle.Unit u=new Battle.Unit();u.weapon=p.equipped;ForgeRules.apply(u,bonus);ItemRules.apply(u,p.wornMask);
+   check(u.maxHp==Progression.maxHp(u.experience,u.defense,u.wingHp));int hp=u.maxHp;
+   store.equip(p.id,8,0);check(Arrays.equals(shown,ForgeRules.gear(p.wornMask,p.equipped,Expansion780.bonuses(p))));
+   ForgeRules.apply(u,Expansion780.bonuses(p));ItemRules.apply(u,p.wornMask);check(u.maxHp==hp);
+   store.equip(p.id,1,-1);check(Arrays.equals(old,ForgeRules.gear(p.wornMask,p.equipped,Expansion780.bonuses(p))));
+  }
   System.out.println("PASS "+n+" costume checks");
  }
 }

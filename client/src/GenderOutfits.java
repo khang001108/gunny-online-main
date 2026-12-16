@@ -5,7 +5,8 @@ final class GenderOutfits {
     static int[] empty(){int[] a=new int[LENGTH];for(int i=0;i<a.length;i++)a[i]=-1;return a;}
     static void capture(int[] a,int sex,int skin,int mask,int[] look){capture(a,sex,skin,mask,look,(mask&2)==0);}
     static void capture(int[] a,int sex,int skin,int mask,int[] look,boolean custom){int at=sex*WIDTH;a[at]=skin;a[at+1]=(mask&254)|(((mask&2)!=0&&custom)?1:0);System.arraycopy(look,0,a,at+2,6);}
-    static int[] restore(int[] a,int sex,int skin,int mask,int[] look,Owned owned){
+    static int[] restore(int[] a,int sex,int skin,int mask,int[] look,Owned owned){return restore(a,sex,skin,mask,look,(mask&2)==0,owned);}
+    static int[] restore(int[] a,int sex,int skin,int mask,int[] look,boolean custom,Owned owned){
         int at=sex*WIDTH;int[] out=new int[WIDTH+1];
         // First visit: keep any compatible, owned item IDs, otherwise use base appearance.
         boolean saved=a[at]>=0&&ItemRules.validMask(a[at+1]);
@@ -18,7 +19,7 @@ final class GenderOutfits {
             out[2+k]=id;
         }
         if(out[7]==0)out[1]&=~128;
-        out[8]=((out[1]&2)==0||(saved&&(desired&1)!=0))?1:0;
+        out[8]=((out[1]&2)==0||(saved?(desired&1)!=0:custom))?1:0;
         return out;
     }
 }

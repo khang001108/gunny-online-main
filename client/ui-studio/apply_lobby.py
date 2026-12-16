@@ -14,6 +14,16 @@ def integer(v,lo,hi,name):
 def java(s): return json.dumps(s,ensure_ascii=True)
 def apply(data):
     if data.get('schema')!='gunny-ui-studio/v1': raise ValueError('Sai schema JSON')
+    # E72 and E6 are the same 4:3 screen at a 1:2 pixel ratio.
+    # Derive E72 geometry from E6 before exporting; keep its native art paths.
+    e72=data['devices']['E72']['screens']['home']['elements']
+    e6={e['id']:e for e in data['devices']['E6']['screens']['home']['elements']}
+    for e in e72:
+        ref=e6[e['id']]
+        for k in ('x','y','w','h','z','labelX','labelY'):
+            e[k]=(ref[k]+1)//2
+        for k in ('visible','showLabel','label','action'):
+            e[k]=ref[k]
     pending=[]; rows=[]; labels=[]; enabled=[]
     for dev,(w,h,folder) in DEV.items():
         sc=data['devices'][dev]['screens']['home']; src=HERE/'assets'/dev

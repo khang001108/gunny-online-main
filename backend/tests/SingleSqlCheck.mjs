@@ -10,6 +10,14 @@ try{
  await db.query("insert into auth.users(id,email,encrypted_password,raw_app_meta_data,email_confirmed_at)values($1,$2,$3,'{\"account_type\":\"virtual\"}',now())",[id,'single@local.test','existing-password-hash']);await db.query('insert into public.gunny_account_admin(user_id,retention_since)values($1,now())',[id]);
  await db.query('update public.profiles set gender=1,coins=12345,shopping_money=87654,experience=654321,wardrobe[1]=3,wardrobe[7]=1,forge_levels[230]=11,forge_progress[230]=35 where id=$1',[id]);
  await db.query('select public.gunny_checkout_male_suits($1,1,$2::int[],50,36,31,26,27,22,15)',[id,cart]);await db.query('select public.gunny_equip($1,1,15)',[id]);const get=async()=>(await db.query('select * from public.profiles where id=$1',[id])).rows[0];let p=await get(),money=p.shopping_money;await db.query('select public.gunny_checkout_male_suits($1,1,$2::int[],50,36,31,26,27,22,15)',[id,cart]);ck((await get()).shopping_money===money,'Shared suit and female cart never charge owned items twice');await bad(()=>db.query('select public.gunny_equip($1,1,1)',[id]));
+ // Equip owned clothing alongside the shared costume; visibility must not alter equipment.
+ await db.query('select public.gunny_equip($1,2,50)',[id]);await db.query('select public.gunny_equip($1,3,36)',[id]);await db.query('select public.gunny_equip($1,6,31)',[id]);
+ let worn=await get();ck((worn.worn_mask&78)===78&&!worn.custom_look,'Set, clothing, hat and glasses stack');
+ await db.query('select public.gunny_equip($1,8,0)',[id]);let hidden=await get();ck(hidden.custom_look&&hidden.worn_mask===worn.worn_mask&&hidden.skin===worn.skin,'Hide only changes visibility');assert.deepEqual(hidden.look,worn.look);checks++;
+ await db.query('select public.gunny_equip($1,8,1)',[id]);ck(!(await get()).custom_look,'Show restores costume');
+ await db.query('select public.gunny_equip($1,1,-1)',[id]);ck((await get()).worn_mask===(worn.worn_mask&~2),'Remove suit only clears suit slot');
+ await db.query('select public.gunny_equip($1,1,15)',[id]);await db.query('select public.gunny_equip($1,8,0)',[id]);
+ ck((await get()).gender_outfits.length===16,'Master SQL contains the two gender snapshots');
  let layout=Array(475).fill(-1);layout[424]=layout[474]=1541;await db.query('select public.gunny_bag_layout($1,$2::int[])',[id,layout]);
  await db.query('update public.gunny_retention_policy set offline_days=333,enabled=false');await db.query("update public.gunny_account_admin set delete_at='2035-01-02',delete_reason='Existing schedule',offline_days=222 where user_id=$1",[id]);
  const quest=async(op,data={})=>(await db.query('select public.gunny_quests($1,$2,$3::jsonb) value',[id,op,JSON.stringify(data)])).rows[0].value;

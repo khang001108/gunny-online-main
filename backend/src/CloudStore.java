@@ -109,7 +109,7 @@ class CloudStore {
     Profile exchange(String id,int amount,String key)throws Exception{request("/rest/v1/rpc/gunny_exchange","POST",Json.write(Map.of("p_user",id,"p_amount",amount,"p_key",key)),true);return profile(id);}
     Profile switchGender(Profile p,int sex)throws Exception {
         if(sex==p.gender)return p;
-        if(!p.genderOutfitsSupported)throw new IllegalStateException("Cập nhật migration gender_outfits trước khi đổi nhân vật.");
+        if(!p.genderOutfitsSupported)throw new IllegalStateException("Cập nhật supabase/GUNNY-ALL.sql trước khi đổi nhân vật.");
         int[] snapshots=p.genderOutfits.clone();GenderOutfits.capture(snapshots,p.gender,p.skin,p.wornMask,p.look,p.custom);
         int[] next=genderAppearance(p,sex,snapshots);int[] look=Arrays.copyOfRange(next,2,8);
         UUID.fromString(p.id);
@@ -117,7 +117,7 @@ class CloudStore {
         return profile(p.id);
     }
     static int[] genderAppearance(Profile p,int sex,int[] snapshots){
-        return GenderOutfits.restore(snapshots,sex,p.skin,p.wornMask,p.look,(kind,id)->id>=0&&GarmentCatalog.valid(sex,kind,id)&&(kind==1?MaleSuitCatalog.owns(sex,p.wardrobe,p.maleSuits,id):GarmentCatalog.owns(sex,kind,id,p.wardrobe,p.femaleClothes,p.femaleHats,p.femaleGlasses,p.maleClothes,p.maleHats,p.maleGlasses,p.maleHair,p.maleEyes,p.maleFace,p.maleSuits,p.femaleHair,p.femaleEyes,p.femaleFace)));
+        return GenderOutfits.restore(snapshots,sex,p.skin,p.wornMask,p.look,p.custom,(kind,id)->id>=0&&GarmentCatalog.valid(sex,kind,id)&&(kind==1?MaleSuitCatalog.owns(sex,p.wardrobe,p.maleSuits,id):GarmentCatalog.owns(sex,kind,id,p.wardrobe,p.femaleClothes,p.femaleHats,p.femaleGlasses,p.maleClothes,p.maleHats,p.maleGlasses,p.maleHair,p.maleEyes,p.maleFace,p.maleSuits,p.femaleHair,p.femaleEyes,p.femaleFace)));
     }
     Profile appearanceEquipped(String id,String name,int sex,int skin,boolean custom,int[] look,int mask)throws Exception{UUID.fromString(id);request("/rest/v1/profiles?id=eq."+id,"PATCH",Json.write(Map.of("display_name",name,"gender",sex,"skin",skin,"custom_look",custom,"look",Arrays.stream(look).boxed().toList(),"worn_mask",mask,"character_chosen",true)),true);return profile(id);}
     Profile checkout(String id,int sex,int[] cart,int cloth,int hat,int glass,int hair,int eyes,int face,int suit)throws Exception{if(suit<0)return checkout(id,sex,cart,cloth,hat,glass,hair,eyes,face);validateSuit(sex,suit);ShopCatalog.validate(cart);request("/rest/v1/rpc/gunny_checkout_male_suits","POST",Json.write(Map.of("p_user",id,"p_sex",sex,"p_cart",Arrays.stream(cart).boxed().toList(),"p_cloth",cloth,"p_hat",hat,"p_glass",glass,"p_hair",hair,"p_eyes",eyes,"p_face",face,"p_suit",suit)),true);return profile(id);}

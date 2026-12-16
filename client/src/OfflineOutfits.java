@@ -13,7 +13,7 @@ final class OfflineOutfits {
     static boolean change(final PhoneCanvas c,int sex){
         int oldSex=c.gender;int[] a;
         try{a=read();GenderOutfits.capture(a,oldSex,c.skin,c.wornMask,c.look,c.customLook);save(a);}catch(Exception e){c.message("Không lưu được trang bị. Thử lại.");return false;}
-        c.gender=sex;int[] next=GenderOutfits.restore(a,sex,c.skin,c.wornMask,c.look,new GenderOutfits.Owned(){public boolean owns(int kind,int id){return id>=0&&GarmentCatalog.valid(c.gender,kind,id)&&c.inventory.owns(kind,id);}});
+        c.gender=sex;int[] next=GenderOutfits.restore(a,sex,c.skin,c.wornMask,c.look,c.customLook,new GenderOutfits.Owned(){public boolean owns(int kind,int id){return id>=0&&GarmentCatalog.valid(c.gender,kind,id)&&c.inventory.owns(kind,id);}});
         c.skin=next[0];c.wornMask=next[1];System.arraycopy(next,2,c.look,0,6);c.customLook=next[8]!=0;return true;
     }
 }
