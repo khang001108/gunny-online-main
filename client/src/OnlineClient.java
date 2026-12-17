@@ -16,7 +16,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     boolean questsCap;
     boolean sulan7912Cap;
     boolean tribal797Cap;
-    boolean clock793;
+    boolean clock793,visibilityCap;
     int sentLoading = -1;
     long rewardDeadline, loadPercentPoll;
     final int[] loadingPercent = new int[6];
@@ -136,6 +136,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     final int[] queueSeq = new int[256], queueKind = new int[256], queueArg = new int[256];
     int queueCount;
     boolean sequenceResync;
+    final int[] hiddenAccessories=new int[6];
+    int visualMask(int actor){return AppearanceVisibility.visualMask(wornMasks[actor],hiddenAccessories[actor]);}
     final int[] wornMasks = { 3, 3, 3, 3, 3, 3 };
     final String[] names = new String[6];
     final int[] sex = new int[6], skin = new int[6], weapon = new int[6];
@@ -148,7 +150,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     String roomTitle = "Thi đấu vui vẻ";
     String joinSecret = "";
     String networkStage = "";
-    int offlineMoney, offlineMask, offlineGender;
+    int offlineMoney, offlineMask, offlineGender, offlineHiddenAccessories;
     String offlineName;
     boolean offlineCustom, offlineTutorial, offlineCheatAim;
     final int[] offlineData = new int[12];
@@ -160,7 +162,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         c.game.cheatAim = false;
         c.offlineExperience = c.experience;
         offlineMoney = c.shoppingMoney;
-        offlineMask = c.wornMask;
+        offlineMask = c.wornMask;offlineHiddenAccessories=c.hiddenAccessories;
         offlineGender = c.gender;
         offlineName = c.playerName;
         offlineCustom = c.customLook;
@@ -189,7 +191,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             c.equipped = offlineData[3];
             c.gender = offlineGender;
             c.shoppingMoney = offlineMoney;
-            c.wornMask = offlineMask;
+            c.wornMask = offlineMask;c.hiddenAccessories=offlineHiddenAccessories;
             c.skin = offlineData[5];
             for (int i = 0; i < 6; i++)
                 c.look[i] = offlineData[i + 6];
@@ -984,6 +986,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 out.writeShort(c.bagLayout.online[i]);
         } else if (op.equals("loadpct")) {
             out.writeByte(c.loadingPercent());
+        } else if(op.equals("shop")&&visibilityCap){
+            out.writeByte(0x49);
         } else if (op.equals("equip")) {
             out.writeByte(equipKind);
             out.writeByte(equipItem);
@@ -1416,6 +1420,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         sulan7912Cap = content.indexOf("\"sulan7912\":1") >= 0;
         tribal797Cap = content.indexOf("\"tribal797\":1") >= 0;
         clock793 = content.indexOf("\"clock793\":1") >= 0;
+        visibilityCap=content.indexOf("\"appearanceVisibility\":1")>=0;
         vipCap = content.indexOf("\"vip\":1") >= 0;
         deckCap = content.indexOf("\"deck\":1") >= 0;
         giftCap = content.indexOf("\"gifts\":1") >= 0;
@@ -1510,20 +1515,20 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     void readProfile(DataInputStream in) throws IOException { readProfile(in,true); }
     void readProfile(DataInputStream in, boolean loadAppearance) throws IOException {
         int oldSex = c.gender, oldSkin = c.skin;
-        boolean oldCustom = c.customLook;
+        boolean oldCustom = c.customLook;int oldHidden=c.hiddenAccessories;
         int[] oldLook = new int[6];
         System.arraycopy(c.look, 0, oldLook, 0, 6);
         c.playerName = in.readUTF();
         c.gender = in.readUnsignedByte();
         c.skin = in.readUnsignedByte();
-        c.customLook = in.readBoolean();
+        int visual=in.readUnsignedByte();c.customLook=visual!=0;if(c.customLook)c.hiddenAccessories=AppearanceVisibility.fromWire(visual);
         for (int i = 0; i < 6; i++)
             c.look[i] = in.readUnsignedByte();
         c.coins = in.readInt();
         c.wins = in.readInt();
         c.owned = in.readInt();
         c.equipped = in.readUnsignedByte();
-        boolean changed = oldSex != c.gender || oldSkin != c.skin || oldCustom != c.customLook;
+        boolean changed = oldSex != c.gender || oldSkin != c.skin || oldCustom != c.customLook || oldHidden!=c.hiddenAccessories;
         for (int i = 0; i < 6; i++)
             if (oldLook[i] != c.look[i])
                 changed = true;
@@ -1562,9 +1567,10 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         for (int i = 0; i < count; i++) {
             String name = in.readUTF();
             int nextSex = in.readUnsignedByte(), nextSkin = in.readUnsignedByte();
-            boolean nextCustom = in.readBoolean();
+            int visual=in.readUnsignedByte();boolean nextCustom=visual!=0;int hidden=AppearanceVisibility.fromWire(visual);
             boolean changed = standingKeys[i] == null || !name.equals(names[i]) || sex[i] != nextSex
-                    || skin[i] != nextSkin || custom[i] != nextCustom;
+                    || skin[i] != nextSkin || custom[i] != nextCustom || hiddenAccessories[i]!=hidden;
+            hiddenAccessories[i]=hidden;
             names[i] = name;
             sex[i] = nextSex;
             skin[i] = nextSkin;
@@ -1589,7 +1595,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     hostActor = i;
             }
             if (changed) {
-                String key = wornMasks[i] + ":" + names[i] + sex[i] + ":" + skin[i] + ":" + custom[i];
+                String key = visualMask(i) + ":" + names[i] + sex[i] + ":" + skin[i] + ":" + custom[i];
                 for (int k = 0; k < 6; k++)
                     key += ":" + look[i][k];
                 standingKeys[i] = key;
@@ -1721,7 +1727,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             skin[actor],
             custom[actor],
             look[actor],
-            wornMasks[actor],
+            visualMask(actor),
             w, h
         );
     }
@@ -1949,7 +1955,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             c.actorSex[i] = sex[i];
             c.actorSkin[i] = skin[i];
             boolean own = controls[i] && sex[i] == c.gender && skin[i] == c.skin && custom[i] == c.customLook
-                    && wornMasks[i] == c.wornMask;
+                    && wornMasks[i] == c.wornMask && hiddenAccessories[i]==c.hiddenAccessories;
             for (int k = 0; k < 6; k++)
                 if (look[i][k] != c.look[k])
                     own = false;
@@ -1960,7 +1966,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
             if (custom[i])
                 for (int k = 0; k < 6; k++) {
                     layers[i][k] = null;
-                    String name = c.layerName(sex[i], k, look[i][k], wornMasks[i], "look", look[i][1]);
+                    String name = c.layerName(sex[i], k, look[i][k], visualMask(i), "look", look[i][1]);
                     if (name != null)
                         layers[i][k] = own && c.lookLayers[k] != null ? c.lookLayers[k] : c.load(name);
                 }
@@ -3043,6 +3049,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         chunks.recovering = false;
                         revision = roomId = 0;
                         inBattle = false;
+                        c.hiddenAccessories=0;
                         readProfile(in);
                         status = created ? "Đăng ký thành công" : "Đã đăng nhập";
                         homeAfterLogin = true;
@@ -3055,6 +3062,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         }
                     } else if (op.equals("shop")) {
                         c.inventory.read(in);
+                        if(visibilityCap&&in.available()>0){c.hiddenAccessories=in.readUnsignedByte()&3;c.loadLook();}
                         if (c.mode == 6)
                             c.shop.resetTrial();
                         if (homeAfterLogin)
@@ -3097,6 +3105,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     } else if (op.equals("equip")) {
                         readProfile(in);
                         c.inventory.read(in);
+                        if(equipKind==9&&in.available()>0){c.hiddenAccessories=in.readUnsignedByte()&3;c.loadLook();}
                         c.bag.confirmMove();
                         if (c.mode == 6)
                             c.shop.resetTrial();

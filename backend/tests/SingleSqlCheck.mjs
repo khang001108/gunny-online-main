@@ -15,6 +15,8 @@ try{
  let worn=await get();ck((worn.worn_mask&78)===78&&!worn.custom_look,'Set, clothing, hat and glasses stack');
  await db.query('select public.gunny_equip($1,8,0)',[id]);let hidden=await get();ck(hidden.custom_look&&hidden.worn_mask===worn.worn_mask&&hidden.skin===worn.skin,'Hide only changes visibility');assert.deepEqual(hidden.look,worn.look);checks++;
  await db.query('select public.gunny_equip($1,8,1)',[id]);ck(!(await get()).custom_look,'Show restores costume');
+ for(let flags=0;flags<8;flags++){await db.query('select public.gunny_equip($1,9,$2)',[id,flags]);let state=await get();ck(state.hidden_accessories===(flags&3)&&state.custom_look===Boolean(flags&4)&&state.worn_mask===worn.worn_mask&&state.skin===worn.skin,'Appearance flags only');assert.deepEqual(state.look,worn.look);checks++;}
+ await bad(()=>db.query('select public.gunny_equip($1,9,8)',[id]));await bad(()=>db.query('select public.gunny_equip($1,9,-1)',[id]));
  await db.query('select public.gunny_equip($1,1,-1)',[id]);ck((await get()).worn_mask===(worn.worn_mask&~2),'Remove suit only clears suit slot');
  await db.query('select public.gunny_equip($1,1,15)',[id]);await db.query('select public.gunny_equip($1,8,0)',[id]);
  ck((await get()).gender_outfits.length===16,'Master SQL contains the two gender snapshots');

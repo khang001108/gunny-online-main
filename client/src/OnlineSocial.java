@@ -37,13 +37,9 @@ final class OnlineSocial implements CommandListener {
     String infoName;
     int infoVip, infoWing = -1;
     int infoSex, infoSkin, infoMask, infoWeapon, infoExp, infoWins, infoRank;
+    int infoVisibility=-1,infoVisibilitySex=-1;
     final int[] infoForge = new int[3], infoRanks = new int[ForgeRules.SLOTS];
     final int[] infoLook = new int[6];
-    final int[] profileSkin = new int[2], profileMask = new int[2];
-    final int[][] profileLook = new int[2][6];
-    final boolean[] profileAvailable = new boolean[2];
-    final int[][] profileForge = new int[2][3];
-
     Image infoHero;
     final Image[] infoIcons = new Image[8];
     static final int FACE_SLOT = 10;
@@ -54,6 +50,7 @@ final class OnlineSocial implements CommandListener {
     int infoScroll, infoDragY = -1;
 
     void readInfo(DataInputStream in) throws IOException {
+        infoVisibility=-1;infoVisibilitySex=-1;
         infoName = in.readUTF();
         infoSex = in.readUnsignedByte();
         infoSkin = in.readUnsignedByte();
@@ -76,29 +73,14 @@ final class OnlineSocial implements CommandListener {
             infoVip = in.readInt();
             infoWing = in.readByte();
         }
-        profileAvailable[0] = profileAvailable[1] = false;
         for (int i = 0; i < 6; i++)
             infoTitles[i] = 0;
         infoTitlesKnown = infoResultsKnown = false;
-        savePreview(infoSex, infoSkin, infoMask, infoLook);
-        System.arraycopy(infoForge, 0, profileForge[infoSex], 0, 3);
         while (in.available() > 0) {
             int marker = in.readUnsignedByte();
             if (marker == 0x12 && in.available() >= 9) {
-                int other = in.readUnsignedByte(), skin = in.readUnsignedByte(), mask = in.readUnsignedByte();
-                int[] look = new int[6];
-                for (int k = 0; k < 6; k++)
-                    look[k] = in.readUnsignedByte();
-                boolean valid = other >= 0 && other < 2 && other != infoSex && GarmentCatalog.valid(other, 1, skin)
-                        && ItemRules.validMask(mask);
-                for (int k = 0; k < 6; k++)
-                    if (!GarmentCatalog.valid(other, k + 2, look[k]))
-                        valid = false;
-                if (valid) {
-                    savePreview(other, skin, mask, look);
-                    int[] forge = ForgeRules.equipped(infoRanks, other, mask, infoWeapon, skin, look);
-                    System.arraycopy(forge, 0, profileForge[other], 0, 3);
-                }
+                // Consume legacy alternate appearance without exposing a gender switch.
+                for(int i=0;i<9;i++)in.readUnsignedByte();
             } else if (marker == 0x34 && in.available() >= 24) {
                 for (int i = 0; i < 6; i++) {
                     infoTitles[i] = in.readInt();
@@ -109,35 +91,29 @@ final class OnlineSocial implements CommandListener {
             } else if (marker == 0x35 && in.available() >= 12) {
                 BattleAchievements.readResults(in, infoResults);
                 infoResultsKnown = true;
-            } else
+            } else if(marker==0x49&&in.available()>=1){infoVisibility=in.readUnsignedByte();infoVisibilitySex=infoSex;}else
                 break;
         }
-        previewGender(infoSex);
+        loadActiveAppearance();
         profileLoading = false;
         profileError = "";
         itemInfo = false;
         infoAchievementView = false;
         infoScroll = 0;
         infoDragY = -1;
-        infoFocus = infoSex == 1 ? 8 : 9;
-        for (int n = 0; n < 7; n++)
-            if (infoIcons[BagScreen.WORN[n]] != null) {
-                infoFocus = n;
-                break;
-            }
+        infoFocus = firstInfoSlot();
     }
 
-    void savePreview(int sex, int skin, int mask, int[] look) {
-        profileSkin[sex] = skin;
-        profileMask[sex] = mask;
-        System.arraycopy(look, 0, profileLook[sex], 0, 6);
-        profileAvailable[sex] = true;
+    int firstInfoSlot(){
+        for(int n=0;n<=FACE_SLOT;n++)if(infoHas(n))return n;
+        return -1;
     }
 
-    void previewGender(int sex) throws IOException {
-        int skin = profileSkin[sex], mask = profileMask[sex];
-        int[] look = profileLook[sex];
-        Image hero = c.equipmentPreview(sex, skin, (mask & 2) == 0, look, mask, c.wideLayout != null ? 64 : 60, c.wideLayout != null ? 80 : 75);
+    void loadActiveAppearance() throws IOException {
+        int sex=infoSex,skin=infoSkin,mask=infoMask;
+        int[] look=infoLook;
+        boolean custom=(mask&2)==0;int visualMask=mask;if(infoVisibility>=0&&sex==infoVisibilitySex){custom=AppearanceVisibility.custom(mask,infoVisibility);visualMask=AppearanceVisibility.visualMask(mask,infoVisibility);}
+        Image hero = c.equipmentPreview(sex, skin, custom, look, visualMask, c.wideLayout != null ? 64 : 60, c.wideLayout != null ? 80 : 75);
         Image[] icons = new Image[8];
         for (int k = 0; k < 7; k++)
             if ((mask & (1 << k)) != 0)
@@ -151,30 +127,9 @@ final class OnlineSocial implements CommandListener {
                 // A missing optional icon must not prevent viewing the profile.
             }
         }
-        infoSex = sex;
-        infoSkin = skin;
-        infoMask = mask;
         infoHero = hero;
-        System.arraycopy(look, 0, infoLook, 0, 6);
         System.arraycopy(icons, 0, infoIcons, 0, infoIcons.length);
-        System.arraycopy(profileForge[sex], 0, infoForge, 0, 3);
-        if (infoFocus == FACE_SLOT && infoIcons[7] == null)
-            infoFocus = sex == 1 ? 8 : 9;
         itemInfo = false;
-    }
-
-    void selectInfoGender(int sex) {
-        itemInfo = false;
-        if (!profileAvailable[sex]) {
-            c.message("Cập nhật máy chủ để xem giới tính còn lại");
-            return;
-        }
-        if (sex != infoSex)
-            try {
-                previewGender(sex);
-            } catch (IOException e) {
-                c.message("Không tải được trang bị");
-            }
     }
 
     void flipInfoView() {
@@ -235,15 +190,13 @@ final class OnlineSocial implements CommandListener {
 
     boolean profileWide(){return c.wideLayout!=null;}
 
-    // Same surrounding equipment arrangement as BagScreen V27. Gender preview
-    // remains inside this narrow popup, beside the wing and below the hero.
+    // Same surrounding equipment arrangement as BagScreen; active appearance only.
     int[] infoBox(int n) {
         boolean wide=profileWide();
         int top=wide?38:63, step=wide?25:27, h=wide?24:27, w=wide?24:25;
         int bottom=top+3*step;
         if(n==FACE_SLOT)return new int[]{197,top+(wide?2:3)*step,w,h};
         if(n==7)return new int[]{127,bottom,w,h};
-        if(n==8||n==9)return wide?new int[]{n==9?153:174,bottom+7,20,16}:new int[]{n==9?155:176,bottom+13,19,14};
         if(n>=0&&n<7){
             int row=n<4?n:n==6?(wide?3:2):n-4;
             return new int[]{n<4?100:197,top+row*step,w,h};
@@ -252,6 +205,7 @@ final class OnlineSocial implements CommandListener {
     }
 
     void infoMove(int dir) {
+        if(!infoHas(infoFocus)){infoFocus=firstInfoSlot();itemInfo=false;return;}
         int[] a = infoBox(infoFocus);
         int best = infoFocus, score = 999999;
         for (int n = 0; n <= FACE_SLOT; n++)
@@ -273,27 +227,21 @@ final class OnlineSocial implements CommandListener {
     }
 
     boolean infoHas(int n) {
-        return n == 8 || n == 9 || (n == FACE_SLOT ? infoIcons[7] != null
-                : n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null);
+        return n == FACE_SLOT ? infoIcons[7] != null
+                : n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null;
     }
 
     void infoToggle() {
-        if (infoFocus == 8 || infoFocus == 9) {
-            selectInfoGender(infoFocus == 8 ? 1 : 0);
-            return;
-        }
         if (infoHas(infoFocus))
             itemInfo = !itemInfo;
     }
 
     Image infoStats, infoWideFrame, infoWideSkin, infoWideLeather, infoWideSlot, infoLegacyLeather;
-    Image infoMale, infoFemale, infoLevelSource, infoLevel;
+    Image infoLevelSource, infoLevel;
 
     void loadProfileArt(){
         c.bag.load();
         if(infoFrame==null)infoFrame=c.combatRoomArt("friend763-frame");
-        if(infoMale==null)infoMale=NativeUi.fit(c.bag.male,(profileWide()?20:19)*c.s,(profileWide()?16:14)*c.s,2*c.s);
-        if(infoFemale==null)infoFemale=NativeUi.fit(c.bag.female,(profileWide()?20:19)*c.s,(profileWide()?16:14)*c.s,2*c.s);
         if(profileWide()){
             if(infoWideFrame==null)infoWideFrame=NativeUi.fit(infoFrame,147*c.s,176*c.s,5*c.s);
             if(infoWideSlot==null)infoWideSlot=NativeUi.fit(c.bag.slot,24*c.s,24*c.s,2*c.s);
@@ -384,8 +332,6 @@ final class OnlineSocial implements CommandListener {
         c.img(infoLevel,176,wide?41:57);
         for(int n=0;n<8;n++)profileSlot(n);
         profileSlot(FACE_SLOT);
-        int[] male=infoBox(9),female=infoBox(8);
-        c.img(infoMale,male[0],male[1]);c.img(infoFemale,female[0],female[1]);
         profileStats();
         int[] b=infoBox(infoFocus);
         if(infoHas(infoFocus))c.drawItemSelection(b[0],b[1],b[2],b[3],itemInfo);
@@ -450,7 +396,7 @@ final class OnlineSocial implements CommandListener {
         viewing = profileLoading = itemInfo = false;
         profileError = "";
         c.battleAchievements.releaseIcons();
-        infoWideFrame=infoWideSkin=infoWideLeather=infoWideSlot=infoLegacyLeather=infoMale=infoFemale=infoLevel=infoLevelSource=null;
+        infoWideFrame=infoWideSkin=infoWideLeather=infoWideSlot=infoLegacyLeather=infoLevel=infoLevelSource=null;
         infoAchievementView = false;
         infoScroll = 0;
         infoDragY = -1;
@@ -1033,14 +979,6 @@ final class OnlineSocial implements CommandListener {
             }
             if (profileLoading || profileError.length() > 0)
                 return;
-            for (int n = 8; n < 10; n++) {
-                int[] b = infoBox(n);
-                if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {
-                    infoFocus = n;
-                    infoToggle();
-                    return;
-                }
-            }
             int[] faceBox = infoBox(FACE_SLOT);
             if (infoHas(FACE_SLOT) && x >= faceBox[0] && x < faceBox[0] + faceBox[2]
                     && y >= faceBox[1] && y < faceBox[1] + faceBox[3]) {

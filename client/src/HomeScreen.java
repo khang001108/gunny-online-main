@@ -306,7 +306,7 @@ final class HomeScreen {
 
         int stamp = c.gender + c.skin * 31
             + (c.customLook ? 997 : 0)
-            + c.wornMask * 7919;
+            + c.wornMask * 7919 + c.hiddenAccessories * 1237;
 
         for (int i = 0; i < c.look.length; i++)
             stamp = stamp * 31 + c.look[i];

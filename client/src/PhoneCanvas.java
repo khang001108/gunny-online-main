@@ -96,6 +96,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
 
     int experience, offlineExperience, serverRank;
     int shoppingMoney, wornMask = 3;
+    int hiddenAccessories;
+    int visualMask(){return AppearanceVisibility.visualMask(wornMask,hiddenAccessories);}
     final ShopInventory inventory = new ShopInventory(this);
     final ShopScreen shop = new ShopScreen(this);
     final BagScreen bag = new BagScreen(this);
@@ -456,6 +458,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
 
     Image equipmentPreview(int sex, int costume, boolean custom, int[] parts, int mask, int w, int h)
             throws IOException {
+        if(parts==look&&mode!=6)mask=AppearanceVisibility.visualMask(mask,hiddenAccessories);
         int[] source = new int[80 * 100 * s * s];
         if (custom) {
             blendOutfit(source, sex, parts, mask, new int[source.length]);
@@ -772,7 +775,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     Image createPowPortrait(int actor) throws IOException {
             int[] pixels = new int[80 * 100 * s * s], blend = new int[pixels.length];
             if (onlineBattle()) {
-                int sex = net.sex[actor], mask = net.wornMasks[actor];
+                int sex = net.sex[actor], mask = net.visualMask(actor);
                 if (!net.custom[actor])
                     blendCutin(pixels, load("cutin" + sex + "_0_" + net.skin[actor]), blend);
                 else {
@@ -782,7 +785,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 if (!customLook)
                     blendCutin(pixels, load("cutin" + gender + "_0_" + skin), blend);
                 else {
-                    blendOutfit(pixels, gender, look, wornMask, blend);
+                    blendOutfit(pixels, gender, look, visualMask(), blend);
                 }
             } else if (actor < 6 && localBotIds[actor] >= 0) {
                 int id = localBotIds[actor];
@@ -1336,6 +1339,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     }
 
     void loadBag() {
+        hiddenAccessories=0;
         try {
             RecordStore rs = RecordStore.openRecordStore("gunny-bag", true);
             if (rs.getNumRecords() > 0) {
@@ -1349,6 +1353,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 if (in.available() >= 4)
                     owned = in.readInt() | 1;
                 look[5] = in.available() > 0 ? in.readUnsignedByte() : 0;
+                hiddenAccessories=in.available()>0?in.readUnsignedByte()&3:0;
                 in.close();
             }
             rs.closeRecordStore();
@@ -1374,6 +1379,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 out.writeByte(look[i]);
             out.writeInt(owned);
             out.writeByte(look[5]);
+            out.writeByte(hiddenAccessories);
             out.close();
             RecordStore rs = RecordStore.openRecordStore("gunny-bag", true);
             byte[] data = bytes.toByteArray();
@@ -1402,8 +1408,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             System.gc();
             if (customLook) {
                 for (int i = 0; i < 6; i++) {
-                    String name = layerName(gender, i, look[i], wornMask, "look", look[1]),
-                            stand = layerName(gender, i, look[i], wornMask, "stand", look[1]);
+                    String name = layerName(gender, i, look[i], visualMask(), "look", look[1]),
+                            stand = layerName(gender, i, look[i], visualMask(), "stand", look[1]);
                     if (name != null)
                         lookLayers[i] = load(name);
                     if (stand != null)

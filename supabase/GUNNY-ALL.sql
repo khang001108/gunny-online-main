@@ -430,9 +430,18 @@ begin
  insert into public.gunny_exchanges(user_id,request_key,amount) values(p_user,p_key,p_amount);
 end;$$;
 
+alter table public.profiles add column if not exists hidden_accessories integer not null default 0;
+do $$ begin if not exists(select 1 from pg_constraint where conname='gunny_hidden_accessories_valid' and conrelid='public.profiles'::regclass) then alter table public.profiles add constraint gunny_hidden_accessories_valid check(hidden_accessories between 0 and 3);end if;end $$;
+
 create or replace function public.gunny_equip(p_user uuid,p_kind integer,p_item integer) returns void language plpgsql security definer set search_path='' as $$
 declare sex integer;owned_mask integer;ward integer[];parts integer[];mask integer;weapon integer;skin_id integer; custom_flag boolean;
 begin
+ if p_kind=9 then
+  if p_item is null or p_item not between 0 and 7 then raise exception 'Invalid appearance visibility';end if;
+  update public.profiles set hidden_accessories=p_item&3,custom_look=((worn_mask&2)=0 or (p_item&4)<>0) where id=p_user;
+  if not found then raise exception 'Profile not found';end if;
+  return;
+ end if;
  if p_kind=8 then
   if p_item is null or p_item not in (0,1) then raise exception 'Invalid costume visibility';end if;
   update public.profiles set custom_look=(p_item=0) where id=p_user and (worn_mask&2)<>0;

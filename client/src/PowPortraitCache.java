@@ -12,16 +12,16 @@ final class PowPortraitCache {
     private long appearance(int actor) {
         int sex, skin, mask; int[] parts = null;
         if (c.onlineBattle()) {
-            sex=c.net.sex[actor];skin=c.net.skin[actor];mask=c.net.wornMasks[actor];parts=c.net.look[actor];
+            sex=c.net.sex[actor];skin=c.net.skin[actor];mask=c.net.visualMask(actor);parts=c.net.look[actor];
         } else if (actor==0) {
-            sex=c.gender;skin=c.skin;mask=c.wornMask;parts=c.look;
+            sex=c.gender;skin=c.skin;mask=c.visualMask();parts=c.look;
         } else if (c.localBotIds[actor]>=0) {
             int bot=c.localBotIds[actor];sex=c.botSex(bot);skin=c.botSkin(bot);
             mask=BotRoster.mask(bot);parts=BotRoster.look(bot);
         } else {
             sex=c.actorSex[actor];skin=c.actorSkin[actor];mask=0;
         }
-        long key=sex;key=key*31+skin;key=key*31+mask;
+        long key=sex;key=key*31+(c.onlineBattle()?c.net.custom[actor]?1:0:actor==0&&c.customLook?1:0);key=key*31+skin;key=key*31+mask;
         if(parts!=null)for(int i=0;i<parts.length;i++)key=key*31+parts[i];
         return key;
     }

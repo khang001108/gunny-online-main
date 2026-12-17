@@ -274,7 +274,7 @@ final class OnlineWaitingRoom {
         c.net.chat.roomSpeech.head(actor,team?x+14:x+25,team?y+13:y-19);
         boolean player=actor==c.offlineLobby.localSeat();
         int b=c.offlineLobby.botAtSeat(actor),w=team?29:52,h=team?43:64;
-        String key=player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b;
+        String key=player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.hiddenAccessories+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b;
         try{
             if(portraits[actor]==null||!key.equals(portraitKeys[actor])){
                 portraits[actor]=player?c.equipmentPreview(c.gender,c.skin,c.customLook,c.look,c.wornMask,w,h):c.botStandingPreview(b,w,h);
@@ -393,7 +393,7 @@ final class OnlineWaitingRoom {
     private void teamPortrait360(int actor,int x,int y){
         boolean local=localRoom(), player=local&&actor==c.offlineLobby.localSeat();
         int b=local?c.offlineLobby.botAtSeat(actor):-1;
-        String key=local?(player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b):net.standingKeys[actor];
+        String key=local?(player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.hiddenAccessories+":"+c.customLook+":"+c.look[0]+":"+c.look[1]+":"+c.look[2]+":"+c.look[3]+":"+c.look[4]:"bot:"+b):net.standingKeys[actor];
         if(key==null)return;
         key+="/team360-v38";
         try{

@@ -559,7 +559,7 @@ final class OnlineRooms implements CommandListener {
             order[n++] = 0;
             for (int i = 0; i < TOOL_IDS.length; i++)
                 order[n++] = TOOL_IDS[i];
-            int x = focusX(net.selection), y = focusY(net.selection), best = -1, score = 99999;
+            int x = focusX(net.selection), y = focusY(net.selection), best = -1, score = Integer.MAX_VALUE;
             for (int i = 0; i < n; i++) {
                 if (order[i] == net.selection)
                     continue;
@@ -568,7 +568,9 @@ final class OnlineRooms implements CommandListener {
                         cross = dir == 1 || dir == 2 ? Math.abs(dy) : Math.abs(dx);
                 if (along <= 0)
                     continue;
-                int cost = along + cross * 3;
+                // Vertical movement must visit the next visible row before
+                // considering horizontal alignment (otherwise the dock wins).
+                int cost = dir == 4 || dir == 8 ? along * 1000 + cross : along + cross * 3;
                 if (cost < score) {
                     score = cost;
                     best = order[i];

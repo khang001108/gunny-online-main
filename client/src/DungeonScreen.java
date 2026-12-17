@@ -391,7 +391,7 @@ final class DungeonScreen {
   boolean player=!online&&actor==0,host=online?actor==n.hostActor:c.offlineDungeon.localGuest?seat==0:player;
   String name=online?n.names[actor]:player?c.playerName:PhoneCanvas.BOT_NAMES[bot];
   int xp=online?n.actorExperience[actor]:player?c.experience:Progression.matchedBotExperience(bot,c.experience);
-  String key=online?n.standingKeys[actor]:player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.customLook:"bot:"+bot;
+  String key=online?n.standingKeys[actor]:player?c.gender+":"+c.skin+":"+c.wornMask+":"+c.hiddenAccessories+":"+c.customLook:"bot:"+bot;
   if(player)for(int i=0;i<c.look.length;i++)key+=":"+c.look[i];
   small360(name,x+WIDE_W/2,y+3,WIDE_W-8);
   c.clip(x+2,y+13,WIDE_W-4,41);
@@ -556,7 +556,7 @@ final class DungeonScreen {
    n.chat.roomSpeech.head(actor,x+42,y+26);
    c.drawLevel(n.actorExperience[actor],levelX,levelY);
   } else {
-   String key = c.gender + ":" + c.skin + ":" + c.wornMask + ":" + c.customLook;
+   String key = c.gender + ":" + c.skin + ":" + c.wornMask + ":" + c.hiddenAccessories + ":" + c.customLook;
    for (int i = 0; i < c.look.length; i++) key += ":" + c.look[i];
    if (!key.equals(portraitKey)) {
     portraitKey = key;
