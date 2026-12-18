@@ -16,7 +16,7 @@ from tools.prepare_audio import load_pack
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument('--profile', choices=('all','640x360'), default='all', help='640x360 is a local-only isolated build')
+parser.add_argument('--profile', choices=('all','e72','e6','640x360'), default='all', help='640x360 is a local-only isolated build')
 parser.add_argument('--tools', type=Path, help='Directory containing ecj.jar, proguard.jar, cldcapi11.jar, midpapi20.jar')
 parser.add_argument('--hall-audio', type=Path, help='Retired: use tools/prepare_audio.py --hall instead')
 parser.add_argument('--menu-audio', type=Path, help='Retired: use tools/prepare_audio.py --menu instead')
@@ -37,16 +37,16 @@ if args.package_only:
     package(root.parent/'public/downloads')
     raise SystemExit(0)
 if args.tools is None:parser.error('--tools is required for compilation')
-selected = PROFILES if args.profile == 'all' else {'640x360': PROFILES['640x360']}
-downloads = root.parent/'public/downloads' if args.profile == 'all' else root/'build/640x360-java'
+selected = PROFILES if args.profile == 'all' else {args.profile: PROFILES[args.profile]}
+downloads = root.parent/'public/downloads' if args.profile == 'all' else root/'build'/(args.profile+'-java')
 if args.profile != 'all':
     import shutil
     downloads.mkdir(parents=True,exist_ok=True)
-    seed = root.parent/'public/downloads/640x360.zip'
-    shutil.copyfile(seed,downloads/'640x360.zip')
+    seed = root.parent/'public/downloads'/(args.profile+'.zip')
+    shutil.copyfile(seed,downloads/(args.profile+'.zip'))
     # Start from the verified canonical asset seed, never stale local JARs.
-    for p in downloads.glob('Gunny-640x360-Online-*.jar'): p.unlink()
-    for p in downloads.glob('Gunny-640x360-Online-*.jad'): p.unlink()
+    for p in downloads.glob('*.jar'): p.unlink()
+    for p in downloads.glob('*.jad'): p.unlink()
 restore_missing(downloads, selected)
 tools = args.tools.resolve()
 # Fail before compilation if the release files were not overlaid together.

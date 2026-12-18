@@ -355,7 +355,7 @@ final class BagScreen {
     void drawPetFrame(){
         boolean wide=wideBag(),old=wide&&c.wideLayout.direct;
         load();loadPcSkin(wide);if(wide)c.wideLayout.direct=true;
-        try{c.all();c.drawMenuBackground();c.img(petFrame(wide),3,wide?2:8);if(!wide)drawExtendedGridPanel();drawClose();}
+        try{c.all();c.drawMenuBackground();c.img(petFrame(wide),3,wide?2:8);drawPetGoodsPanel(wide);drawClose();}
         finally{if(wide)c.wideLayout.direct=old;}
     }
 
@@ -479,7 +479,20 @@ final class BagScreen {
     }
     // Original frame art stores the right inset independently of the 25 cells.
     // Extend only that rectangle, preserving the header, left panel and outer frame.
-    void drawExtendedGridPanel(){
+    // Pet-only horizontal offset; the ordinary inventory retains its layout.
+    void drawPetGoodsPanel(boolean wide){
+        Image raw=petFrame(wide);
+        int dx=PetScreen.GOODS_SHIFT;
+        if(!pcActive()||raw==null){if(!wide)drawExtendedGridPanel();return;}
+        int y=wide?21:30, base=wide?2:8, h=wide?137:169;
+        // Restore the exposed strip using the adjacent wooden frame texture.
+        c.part(raw,290,y,dx,wide?h:160,148,base+y,false);
+        if(!wide)c.part(raw,290,190,dx,9,148,base+190,false);
+        if(wide)c.part(raw,145,y,144,h,148+dx,base+y,false);
+        else drawExtendedGridPanel(dx);
+    }
+    void drawExtendedGridPanel(){drawExtendedGridPanel(0);}
+    void drawExtendedGridPanel(int dx){
         if(c.mode!=8||wideBag())return;
         Image raw=pcArt(0,frame);
         if(raw==null||raw.getWidth()<314*c.s||raw.getHeight()<224*c.s)return;
@@ -496,7 +509,7 @@ final class BagScreen {
             extendedGridPanel=NativeUi.fit(inset,r[2]*c.s,r[4]*c.s,4*c.s);
             extendedPanelSource=raw;
         }
-        c.img(extendedGridPanel,3+r[0],8+r[1]);
+        c.img(extendedGridPanel,3+r[0]+dx,8+r[1]);
     }
 
     // Use the original eleven-pixel glyphs whenever possible, not the reduced 8px font.
