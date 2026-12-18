@@ -20,7 +20,7 @@ final class OnlineRooms implements CommandListener {
     int pageSize(){return c.wideLayout==null?PAGE_SIZE:4;}
     static int browserCardX(int slot){return 12+slot%2*150;}
     static int browserCardY(int slot){return 33+slot/2*42;}
-    static final int[] WIDE_TOOL_X={23,61,99,137,175,287};
+    static final int[] WIDE_TOOL_X=PetToolbar.BROWSER_X;
     static final int[] WIDE_MENU_X={7,80,126,187,247}, WIDE_MENU_W={40,40,57,56,61};
     final Image[] wideMenuArt=new Image[5];
     Image wideToolbar; final Image[] wideToolIcons=new Image[10];
@@ -31,7 +31,7 @@ final class OnlineRooms implements CommandListener {
     final Command enter = new Command("Vào phòng", Command.OK, 1), back = new Command("Trở về", Command.BACK, 2);
     // Existing selection 0=create, 1=join, 2..33=room; browser controls start at
     // 34.
-    static final int[] TOOL_IDS = { 41, 42, 48, 45, 46, 47 }, TOOL_X = { 32, 83, 134, 185, 236, 287 };
+    static final int[] TOOL_IDS=PetToolbar.IDS,TOOL_X=PetToolbar.BROWSER_X;
     static final int FILTER = 34, PREV = 35, NEXT = 36, TEAM = 37, SOLO = 38, REFRESH = 39, CHANNEL = 40;
 
     // The browser consumes local room metadata without touching server state.
@@ -177,9 +177,9 @@ final class OnlineRooms implements CommandListener {
                 c.quests.drawTool(TOOL_X[i], 237, selected == TOOL_IDS[i]);
                 continue;
             }
-            int art = i > 2 ? i - 1 : i;
-            Image icon = toolIcons[art * 2 + (selected == TOOL_IDS[i] ? 1 : 0)];
-            c.img(icon, TOOL_X[i] - icon.getWidth() / c.s / 2, 237 - icon.getHeight() / c.s);
+            int id=TOOL_IDS[i],state=selected==id?1:0;
+            Image icon=id==PetToolbar.TOOL?c.home.petIcon(state,false):toolIcons[PetToolbar.art(id)*2+state];
+            if(icon!=null)c.img(icon,TOOL_X[i]-icon.getWidth()/(2*c.s),237-icon.getHeight()/c.s-(id==PetToolbar.TOOL&&state==1?2:0));
         }
     }
 
@@ -195,8 +195,7 @@ final class OnlineRooms implements CommandListener {
         if(toolbarTouch)selected=toolbarHover;
         for (int i = 0; i < TOOL_IDS.length; i++)
             if (selected == TOOL_IDS[i])
-                c.drawTooltip(new String[] { "Shop (Z)", "Túi (X)", "Nhiệm vụ (C)", "Bạn bè (V)", "Thiết lập (B)",
-                        "Về sảnh (N)" }[i], TOOL_X[i], 168);
+                c.drawTooltip(PetToolbar.title(TOOL_IDS[i],false),Battle.clamp(TOOL_X[i],40,280),168);
     }
 
     void draw() {
@@ -295,14 +294,17 @@ final class OnlineRooms implements CommandListener {
         c.img(wideToolbar,0,148);
         for(int i=0;i<TOOL_IDS.length;i++){
             if(TOOL_IDS[i]==QuestScreen.TOOL)c.quests.drawTool(WIDE_TOOL_X[i],179,selected==TOOL_IDS[i]);
-            else{
-                int j=(i>2?i-1:i)*2+(selected==TOOL_IDS[i]?1:0);
+            else if(TOOL_IDS[i]==PetToolbar.TOOL){
+                Image icon=c.home.petIcon(selected==TOOL_IDS[i]?1:0,true);
+                if(icon!=null)c.img(icon,WIDE_TOOL_X[i]-icon.getWidth()/(2*c.s),178-icon.getHeight()/c.s-(selected==TOOL_IDS[i]?2:0));
+            }else{
+                int j=PetToolbar.art(TOOL_IDS[i])*2+(selected==TOOL_IDS[i]?1:0);
                 Image src=toolIcons[j];
                 if(wideToolIcons[j]==null&&src!=null){int w=src.getWidth(),h=src.getHeight(),limit=28*c.s;wideToolIcons[j]=NativeUi.fit(src,Math.max(1,w*limit/Math.max(w,h)),Math.max(1,h*limit/Math.max(w,h)),0);}
                 Image im=wideToolIcons[j];if(im!=null)c.img(im,WIDE_TOOL_X[i]-im.getWidth()/(2*c.s),178-im.getHeight()/c.s);
             }
         }
-        for(int i=0;i<TOOL_IDS.length;i++)browserControl360(TOOL_X[i]-18,195,36,45,WIDE_TOOL_X[i]-18,148,36,32);
+        for(int i=0;i<TOOL_IDS.length;i++){int x=PetToolbar.cellLeft(i,false),w=PetToolbar.cellWidth(i,false);browserControl360(x,195,w,45,x,148,w,32);}
     }
     void browserPage360(int page,int count,int size,int y){
         net.waiting.teamText("Trang",64,y,30);
@@ -339,7 +341,7 @@ final class OnlineRooms implements CommandListener {
                 browserControl360(ox[i],oy[i],ow[i],h,x,i<2?125:y,w,i<2?20:h);
             }
             browserToolbar360(net.selection);
-            for(int i=0;i<TOOL_IDS.length;i++)if((toolbarTouch?toolbarHover:net.selection)==TOOL_IDS[i])c.drawTooltip(new String[]{"Shop (Z)","Túi (X)","Nhiệm vụ (C)","Bạn bè (V)","Thiết lập (B)","Về sảnh (N)"}[i],Battle.clamp(WIDE_TOOL_X[i],45,275),134);
+            for(int i=0;i<TOOL_IDS.length;i++)if((toolbarTouch?toolbarHover:net.selection)==TOOL_IDS[i])c.drawTooltip(PetToolbar.title(TOOL_IDS[i],false),Battle.clamp(WIDE_TOOL_X[i],45,275),134);
         }finally{c.wideLayout.direct=old;}
     }
     void channels() {
@@ -422,6 +424,7 @@ final class OnlineRooms implements CommandListener {
     }
 
     void activateTool(int selected) {
+        if(selected==PetToolbar.TOOL){PetToolbar.open(c);return;}
         if (selected == QuestScreen.TOOL) {
             c.quests.openBoard();
             return;
@@ -546,7 +549,7 @@ final class OnlineRooms implements CommandListener {
         }
         if (dir != 0) {
             list();
-            int[] order = new int[20];
+            int[] order = new int[24];
             int n = 0;
             order[n++] = 1;
             order[n++] = REFRESH;
@@ -585,10 +588,7 @@ final class OnlineRooms implements CommandListener {
     int toolHit(int x, int y) {
         if (y < 195 || y >= 240)
             return -1;
-        for (int i = 0; i < TOOL_IDS.length; i++)
-            if (Math.abs(x - TOOL_X[i]) < 25)
-                return TOOL_IDS[i];
-        return -1;
+        return PetToolbar.hit(x,false);
     }
 
     private boolean expeditionList() {

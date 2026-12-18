@@ -101,6 +101,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     final ShopInventory inventory = new ShopInventory(this);
     final ShopScreen shop = new ShopScreen(this);
     final BagScreen bag = new BagScreen(this);
+    final PetBattleArt petBattle = new PetBattleArt(this);
+    final PetAccount pets = new PetAccount(this);
     final RoomLoadout loadout = new RoomLoadout(this);
     final Battle game = new Battle(this);
     final MapPicker maps = new MapPicker(this);
@@ -1054,6 +1056,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         loadPortraits();
         GiftBoxLocal.recover();
         ForgeLocal.recover();
+        PetLocal.recover();
         loadSettings();
         loadExperience();
         loadProfile();
@@ -1609,22 +1612,44 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 offlineVip.cards[0] = Math.min(999999, old+10);
                 if (!offlineVip.save()) { offlineVip.cards[0]=old; message("Chưa lưu được thẻ VIP"); return; }
                 bag.list(); message("Đã thêm thẻ VIP 1"); return;
+            case 4:
+                cheatOfflineLevel(); return;
             default: return;
         }
     }
 
-    int cheatOptions() { return onlineAccount()?8:4; }
-    int cheatTop() { return onlineAccount()?CHEAT_TOP:86; }
-    int cheatCloseY() { return onlineAccount()?213:173; }
+    // Offline character testing only; do not change a live battle or an online profile.
+    void cheatOfflineLevel() {
+        if (!cheatAllowed() || onlineAccount()) return;
+        if (returnMode != 0) { message("Về đại sảnh để tăng cấp"); return; }
+        if (quests.local.book.payoutId != 0) {
+            message("Chưa lưu xong phần thưởng trước"); return;
+        }
+        int next = OfflineLevelCheat.nextExperience(experience);
+        if (next == experience) { message("Đã đạt cấp 70"); return; }
+        try {
+            byte[] previous = QuestLocalPayout.read("gunny-exp757");
+            byte[] data = OfflineLevelCheat.updatedRecord(previous, next, wins);
+            QuestLocalPayout.write("gunny-exp757", data);
+        } catch (Exception e) {
+            message("Chưa lưu được cấp nhân vật"); return;
+        }
+        experience = next;
+        message("Đã tăng lên cấp " + Progression.level(experience));
+    }
+
+    int cheatOptions() { return onlineAccount()?8:5; }
+    int cheatTop() { return onlineAccount()?CHEAT_TOP:76; }
+    int cheatCloseY() { return onlineAccount()?213:184; }
 
     void drawCheats() {
         boolean online=onlineAccount();
-        panel(30, online?24:65, 260, online?208:124);
-        center(online ? "CHEAT ONLINE • ADMIN" : "CHEAT OFFLINE", 160, online?32:73);
+        panel(30, online?24:55, 260, online?208:146);
+        center(online ? "CHEAT ONLINE • ADMIN" : "CHEAT OFFLINE", 160, online?32:63);
         String[] names = online ? new String[]{ "FULL ĐÁ + BÙA + TIỀN + VIP", "FULL LV70 + CƯỜNG HÓA +15",
                 "BẤT TỬ: " + (economy.testGod ? "BẬT" : "TẮT"), "QUA ẢI PHÓ BẢN",
                 "FULL BPOW", "TEST NPC • BỎ QUA TIẾN TRÌNH", "MỞ KHÓA TOÀN BỘ VŨ KHÍ", "MỞ KHÓA TẤT CẢ ĐẠO CỤ" }
-                : new String[]{ "+100000 xu & +100000 tiền", "Bất tử: " + (offlineGod?"BẬT":"TẮT"), "Mở khóa tất cả vũ khí", "+10 thẻ VIP Lv1" };
+                : new String[]{ "+100000 xu & +100000 tiền", "Bất tử: " + (offlineGod?"BẬT":"TẮT"), "Mở khóa tất cả vũ khí", "+10 thẻ VIP Lv1", "+1 cấp nhân vật (Lv" + Progression.level(experience) + ")" };
         for (int i = 0; i < names.length; i++)
             button(names[i], 40, cheatTop() + i * CHEAT_STEP, 240, CHEAT_HEIGHT, cheatSelection == i);
         pcCenter("OK: áp dụng • Phím phải: đóng", 160, cheatCloseY()+3);
@@ -2141,6 +2166,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (game.dungeonStage == 6)
             tribalArt.preloadBattle();
         vip.prepareBattle();
+        petBattle.prepare();
         powPortraits.prepare();
         if (game.dungeonStage >= 3)
             mask |= (1 << 0) | (1 << 5) | (1 << 8);
@@ -2225,6 +2251,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     // Only call when leaving the encounter, never when opening a pause/menu
     // overlay.
     void releaseBattleArt() {
+        petBattle.release();
         powPortraits.release();
         releaseBattleBase();
         if (wideLayout != null) wideLayout.releaseArt();
@@ -2493,6 +2520,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 if (training && i > 0)
                     game.units[i].hp = 650;
             }
+        if(!onlineAccount()&&!training&&!offlineTest&&bag.pet.local.load())PetCombat.bind(game,0,bag.pet.local);
         if (quests.practice.active)
             quests.practice.prepare();
         else if (!onlineAccount() && entry.offline && !offlineTest) {
@@ -3710,6 +3738,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             drawAimFan();
             for (int i = 0; i < game.unitCount; i++)
                 drawUnit(i);
+            petBattle.draw();
             if (TribalRules.active(game))
                 tribalArt.worldEffects();
             drawAimRay();
@@ -5274,6 +5303,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         text(freeCamera ? "Về NV" : "Camera", 2, cameraHudY());
         drawUsedBuffs(controls);
         if(controls&&wideLayout!=null&&isLocalTurn()&&(game.charging||game.busy())){oy=nativeOy-60*s;int pointer=55+151*Battle.clamp(u.power,0,100)/100;center(""+u.power,Math.max(62,Math.min(198,pointer)),204);}
+        pets.drawHud();
         oy = nativeOy;
     }
 
@@ -5597,6 +5627,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     void battleFeedback(){
         if(mode!=1&&mode!=3)return;
         soundBattleEvents();
+        petBattle.tick();
         if(mode==1&&!game.over&&(!onlineBattle()||net.phase==1)&&game.turn!=feedbackTurn){
             feedbackTurn=game.turn;
             if(isLocalTurn())presentation.feedback(1);else presentation.cue(38);
@@ -5907,6 +5938,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         }
         if(offlineCheatKey(key))return;
         int rawKey = key;
+        if(mode==1&&(key=='k'||key=='K')&&!popup.opened&&!presentation.settings&&!net.chat.opened&&!quests.opened&&!quests.guide.opened&&!emotions.opened){clearAimInput();pets.battleMenu();repaint();return;}
         if (keyBindings.press(key))
             return;
         key = keyBindings.map(key);
@@ -6675,6 +6707,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         if (wideLayout != null && (px < 0 || py < 0 || px >= 640 || py >= 360))
             return;
         int rawX=(px-ox)/s,rawY=(py-oy)/s;
+        if(mode==1&&!popup.opened&&!presentation.settings&&!net.chat.opened&&rawX>=3&&rawX<43&&rawY>=(wideLayout==null?78:18)&&rawY<(wideLayout==null?116:56)){pets.battleMenu();repaint();return;}
         if(presentation.settings){presentation.controls.point(wideLayout!=null?rawX:(pointerX(px,py)-ox)/s,wideLayout!=null?rawY:(pointerY(px,py)-oy)/s);repaint();return;}
         if(wideLayout!=null&&popup.rangeOpen()){popup.pointer(rawX,rawY);repaint();return;}
         if(socialTouchPress(px,py)){repaint();return;}

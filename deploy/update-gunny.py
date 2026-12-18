@@ -110,7 +110,7 @@ def migration_status(env):
             with opener.open(req, timeout=15) as response:
                 return json.load(response)
         except (urllib.error.URLError, ValueError, OSError):
-            raise UpdateError("Chưa xác minh được SQL hiện tại gồm VIP 7.9.2. Tự chạy file migration trong Supabase SQL Editor rồi thử lại. Tool không chạy SQL.") from None
+            raise UpdateError("Chưa xác minh được SQL hiện tại gồm Pet. Tự chạy supabase/GUNNY-ALL.sql trong Supabase SQL Editor rồi thử lại. Tool không chạy SQL.") from None
 
     policy = request("/rest/v1/rpc/gunny_admin", {"p_op": "retention-policy", "p_data": {}})
     if not isinstance(policy, dict) or type(policy.get("enabled")) is not bool or type(policy.get("offline_days")) is not int or not 1 <= policy["offline_days"] <= 3650:
@@ -122,6 +122,8 @@ def migration_status(env):
     request("/rest/v1/gunny780_card_rewards?select=match_id,user_id,pick,card,stones&limit=0")
     request("/rest/v1/match_results?select=id,dungeon_difficulty&limit=0")
     request("/rest/v1/profiles?select=id,vip_exp,vip_cards,vip_wings,vip_wing&limit=0")
+    request("/rest/v1/profiles?select=id,pet_revision,pet_state&limit=0")
+    request("/rest/v1/gunny_pet_receipts?select=request_key,user_id,signature&limit=0")
     request("/rest/v1/gunny_vip_receipts?select=request_key,user_id,signature&limit=0")
     return policy
 
@@ -199,7 +201,7 @@ def verify_endpoints(http, tcp, modern=True):
     base = "http://" + host + ":" + str(http[1])
     with urllib.request.urlopen(base + "/health", timeout=3) as response:
         health = json.load(response)
-    if health.get("ok") is not True:
+    if health.get("ok") is not True or (modern and health.get("pets") != 1):
         raise OSError("HTTP health chưa sẵn sàng")
     with socket.create_connection(tcp, timeout=3) as sock:
         for _ in range(2):
@@ -207,7 +209,7 @@ def verify_endpoints(http, tcp, modern=True):
             health = json.loads(read_frame(sock))
             if health.get("tcp") != 1 or health.get("protocol") != 1:
                 raise OSError("Chưa nhận được giao thức game TCP")
-            if modern and any(health.get(feature) != 1 for feature in ("events", "charge", "actors", "live", "growth", "expansion", "forge", "dungeon")):
+            if modern and any(health.get(feature) != 1 for feature in ("events", "charge", "actors", "live", "growth", "expansion", "forge", "dungeon", "pets")):
                 raise OSError("Image chưa có đồng bộ cấp và trạng thái TCP trực tiếp của 7.8.0")
     if modern:
         for device in ("E72-2009", "E6"):

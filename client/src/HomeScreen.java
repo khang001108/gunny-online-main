@@ -7,7 +7,7 @@ import javax.microedition.lcdui.*;
 final class HomeScreen {
     void releaseArt() {
         if (wideArt != null) wideArt.release();
-        studioArt.release(); compactDock=null; compactDockWidth=0;
+        studioArt.release();for(int p=0;p<petIcons.length;p++)petIcons[p]=null; compactDock=null; compactDockWidth=0;
         for(int i=0;i<compactDockIcons.length;i++)compactDockIcons[i]=null;
         background = online = forge = dungeon = onlineGlow = forgeGlow = onlineZoom = forgeZoom = modeSwitch = offlineChatIcon = achievementIcon = homeAvatar = statusShade = statusFont = null;
         statusVipRing = statusWing = homeLevelIcon = wideAchievement = wideMode = null;
@@ -24,7 +24,7 @@ final class HomeScreen {
 
     Image achievementIcon, homeAvatar, statusShade, statusFont;
     Image compactDock; int compactDockWidth;
-    final Image[] compactDockIcons=new Image[18];
+    final Image[] compactDockIcons=new Image[26];
     Image statusVipRing, statusWing, homeLevelIcon, wideAchievement, wideMode;
     int homeLevelId = -1;
     int statusRingTier = -2, statusWingId = -2;
@@ -35,10 +35,10 @@ final class HomeScreen {
     Home360Art wideArt;
     final StudioLobbyArt studioArt;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
-    static final int FRIENDS = 8, QUEST = 9, ACHIEVEMENT = 10, SERVER = 11;
+    static final int FRIENDS = 8, QUEST = 9, ACHIEVEMENT = 10, SERVER = 11, PET=12;
     final Image[] labels = new Image[10], friends = new Image[2];
-    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108, 60, 65 },
-            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217, 25, 43 };
+    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108, 60, 65, 257 },
+            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217, 25, 43, 217 };
 
     HomeScreen(PhoneCanvas canvas) {
         c = canvas;
@@ -99,6 +99,7 @@ final class HomeScreen {
         if (newIsland) drawCompactDock();
         else if (c.wideLayout != null) for (int i = 0; i < 5; i++) if (i != 2)
             wideArt.tool(c.lobbyMenu[i * 2 + (i == c.lobbySelection ? 1 : 0)], x(i));
+        if(!newIsland)drawLegacyPet();
         int selected = c.lobbySelection;
         if (c.mode == 0 && !newIsland) {
             if (c.wideLayout == null) c.quests.drawTool(x(QUEST), 237, selected == QUEST);
@@ -133,10 +134,10 @@ final class HomeScreen {
         drawToolbarTooltip(selected);
     }
 
-    private static final int[] DOCK_ON={1,0,FRIENDS,3,4}, DOCK_OFF={1,0,3,4};
+    private static final int[] DOCK_ON={1,0,PET,FRIENDS,3,4}, DOCK_OFF={1,0,PET,3,4};
     private int[] dockIds(){return c.onlineAccount()?DOCK_ON:DOCK_OFF;}
     private int dockStep(){return c.wideLayout==null?38:32;}
-    private int dockLeft(){return c.wideLayout==null?(c.onlineAccount()?126:164):317-dockIds().length*dockStep();}
+    private int dockLeft(){return 317-dockIds().length*dockStep();}
     private int dockCenter(int id){int[] ids=dockIds();for(int i=0;i<ids.length;i++)if(ids[i]==id)return dockLeft()+dockStep()/2+i*dockStep();return -1;}
     private int dockBottom(){return c.wideLayout==null?237:177;}
     private int dockHit(int x,int y){if(y<dockBottom()-(c.wideLayout==null?36:31)||y>=dockBottom()+3)return -1;int[] ids=dockIds();for(int i=0;i<ids.length;i++){int center=dockCenter(ids[i]),half=dockStep()/2;if(c.wideLayout==null?Math.abs(x-center)<half:x>=center-half&&x<center+half)return ids[i];}return -1;}
@@ -151,10 +152,17 @@ final class HomeScreen {
         int height=c.wideLayout==null?32:27, top=c.wideLayout==null?30:25;
         if(compactDock==null||compactDockWidth!=width){Image source=c.combatRoomArt("room-toolbar");if(source!=null){compactDock=NativeUi.fit(source,width*c.s,height*c.s,5*c.s);compactDockWidth=width;}}
         boolean old=c.wideLayout!=null&&c.wideLayout.direct;if(c.wideLayout!=null)c.wideLayout.direct=true;
-        try{c.img(compactDock,left,bottom-top);int[] ids=dockIds();for(int i=0;i<ids.length;i++){int id=ids[i],state=id==c.lobbySelection?1:0;Image icon;if(id==FRIENDS){if(friends[state]==null)friends[state]=c.combatRoomArt("room-tool2-"+state);icon=friends[state];}else icon=c.lobbyMenu[id*2+state];icon=compactDockIcon(icon,id,state);if(icon!=null)c.img(icon,dockCenter(id)-icon.getWidth()/c.s/2,bottom-icon.getHeight()/c.s);}}
+        try{c.img(compactDock,left,bottom-top);int[] ids=dockIds();for(int i=0;i<ids.length;i++){int id=ids[i],state=id==c.lobbySelection?1:0;Image icon;if(id==PET){icon=petIcon(state,false);}else if(id==FRIENDS){if(friends[state]==null)friends[state]=c.combatRoomArt("room-tool2-"+state);icon=friends[state];}else icon=c.lobbyMenu[id*2+state];if(id!=PET)icon=compactDockIcon(icon,id,state);if(icon!=null)c.img(icon,dockCenter(id)-icon.getWidth()/c.s/2,bottom-icon.getHeight()/c.s-(id==PET&&state==1?2:0));}}
         finally{if(c.wideLayout!=null)c.wideLayout.direct=old;}
     }
 
+    private final Image[] petIcons=new Image[4];
+    Image petIcon(int state,boolean room){
+        int k=(room?2:0)+state;
+        if(petIcons[k]!=null)return petIcons[k];
+        return petIcons[k]=c.combatRoomArt("pet-toolbar"+(room?"-room":"")+"-"+state);
+    }
+    private void drawLegacyPet(){Image im=petIcon(c.lobbySelection==PET?1:0,false);if(im==null)return;if(c.wideLayout!=null)wideArt.tool(im,x(PET));else c.img(im,x(PET)-im.getWidth()/c.s/2,237-im.getHeight()/c.s);}
     private void islandImage(Image image, int x, int y) {
         if (c.wideLayout != null) wideArt.draw(image, x, y);
         else c.img(image, x, y);
@@ -184,6 +192,7 @@ final class HomeScreen {
             int b=studioArt.hit(xx,yy);if(b>=0)return (horizontal?X[b]:Y[b])*c.s;
             return horizontal?0:100*c.s;
         }
+        if(yy>=145&&Math.abs(xx-x(PET))<16)return (horizontal?x(PET):217)*c.s;
         if (yy >= 120 && yy < 180) {
             int[] order = c.onlineAccount() ? new int[] {0,1,QUEST,FRIENDS,3,4}
                     : new int[] {0,1,QUEST,3,4};
@@ -409,6 +418,7 @@ final class HomeScreen {
             case 4:
                 label = "Thoát (N)";
                 break;
+            case PET: label="Thú cưng";break;
             case QUEST:
                 if(studioArt.active())return;
                 label = "Nhiệm vụ (C)";
@@ -466,6 +476,7 @@ final class HomeScreen {
             if(y==217){int[] ids=dockIds();for(int i=0;i<ids.length;i++)if(x==dockCenter(ids[i]))return ids[i];}
             return -1;
         }
+        if(y>=204&&y<240&&Math.abs(x-x(PET))<16)return PET;
         if (y >= 204 && y < 240) {
             int[] order = c.onlineAccount() ? new int[] { 0, 1, QUEST, FRIENDS, 3, 4 }
                     : new int[] { 0, 1, QUEST, 3, 4 };
@@ -512,7 +523,7 @@ final class HomeScreen {
     }
     void move(int dir) {
         if(studioArt.active()){studioMove(dir);return;}
-        if (c.lobbySelection < 0 || c.lobbySelection >= ACHIEVEMENT || c.lobbySelection == FRIENDS && !c.onlineAccount()) {
+        if (c.lobbySelection < 0 || c.lobbySelection >= ACHIEVEMENT && c.lobbySelection!=PET || c.lobbySelection == FRIENDS && !c.onlineAccount()) {
             c.lobbySelection = 2;
             return;
         }
@@ -537,7 +548,7 @@ final class HomeScreen {
         }
         int best = c.lobbySelection, score = 99999;
         for (int i = 0; i < X.length; i++)
-            if (i < ACHIEVEMENT && i != c.lobbySelection && (i != FRIENDS || c.onlineAccount())) {
+            if ((i < ACHIEVEMENT||i==PET) && i != c.lobbySelection && (i != FRIENDS || c.onlineAccount())) {
                 int dx = x(i) - x(c.lobbySelection), dy = Y[i] - Y[c.lobbySelection],
                         along = dir == 1 ? -dx : dir == 2 ? dx : dir == 4 ? -dy : dy,
                         cross = dir == 1 || dir == 2 ? Math.abs(dy) : Math.abs(dx);
@@ -552,6 +563,8 @@ final class HomeScreen {
     void activate() {
         int choice = c.lobbySelection;
         // PhoneCanvas already plays Sound008 for the confirming key/touch.
+        if(choice==PET){PetToolbar.open(c);return;}
+        if(choice==0){c.openBag();c.bag.switchTab(0);return;}
         if (choice == ACHIEVEMENT) {
             c.battleAchievements.open();
             return;

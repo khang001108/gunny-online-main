@@ -1,0 +1,107 @@
+--- a/client/src/PhoneCanvas.java
++++ b/client/src/PhoneCanvas.java
+@@ -101,6 +101,7 @@
+     final ShopInventory inventory = new ShopInventory(this);
+     final ShopScreen shop = new ShopScreen(this);
+     final BagScreen bag = new BagScreen(this);
++    final PetBattleArt petBattle = new PetBattleArt(this);
+     final RoomLoadout loadout = new RoomLoadout(this);
+     final Battle game = new Battle(this);
+     final MapPicker maps = new MapPicker(this);
+@@ -2163,6 +2164,7 @@
+         if (game.dungeonStage == 6)
+             tribalArt.preloadBattle();
+         vip.prepareBattle();
++        petBattle.prepare();
+         powPortraits.prepare();
+         if (game.dungeonStage >= 3)
+             mask |= (1 << 0) | (1 << 5) | (1 << 8);
+@@ -2247,6 +2249,7 @@
+     // Only call when leaving the encounter, never when opening a pause/menu
+     // overlay.
+     void releaseBattleArt() {
++        petBattle.release();
+         powPortraits.release();
+         releaseBattleBase();
+         if (wideLayout != null) wideLayout.releaseArt();
+@@ -3732,6 +3735,7 @@
+             drawAimFan();
+             for (int i = 0; i < game.unitCount; i++)
+                 drawUnit(i);
++            petBattle.draw();
+             if (TribalRules.active(game))
+                 tribalArt.worldEffects();
+             drawAimRay();
+@@ -5619,6 +5623,7 @@
+     void battleFeedback(){
+         if(mode!=1&&mode!=3)return;
+         soundBattleEvents();
++        petBattle.tick();
+         if(mode==1&&!game.over&&(!onlineBattle()||net.phase==1)&&game.turn!=feedbackTurn){
+             feedbackTurn=game.turn;
+             if(isLocalTurn())presentation.feedback(1);else presentation.cue(38);
+--- a/client/src/PetScreen.java
++++ b/client/src/PetScreen.java
+@@ -1,33 +1,44 @@
+ import javax.microedition.lcdui.Image;
++import javax.microedition.lcdui.Graphics;
+ /** Pet tab. Uses original PC UI bitmaps and the existing ArmyFont / MMAPI mixer. */
+ final class PetScreen {
+  final BagScreen bag;final PhoneCanvas c;final PetLocal data=new PetLocal();
++ final PetAnimation anim=new PetAnimation();long motionAt=-1,idleAt;int motion,animChoice=-1;
+  final Image[] art=new Image[4];Image panel,star;boolean opened,skills;int choice,focus,skill,slot;String note="";
+  PetScreen(BagScreen b){bag=b;c=b.c;}
+- void open(){opened=true;skills=false;focus=0;skill=slot=0;note="";if(!c.onlineAccount()&&!data.load())note="Không đọc được dữ liệu Pet";}
+- void release(){opened=skills=false;panel=star=null;for(int i=0;i<4;i++)art[i]=null;}
++ void open(){anim.clear();motionAt=-1;idleAt=System.currentTimeMillis();animChoice=-1;opened=true;skills=false;focus=0;skill=slot=0;note="";if(!c.onlineAccount()&&!data.load())note="Không đọc được dữ liệu Pet";}
++ void release(){anim.clear();motionAt=-1;animChoice=-1;opened=skills=false;panel=star=null;for(int i=0;i<4;i++)art[i]=null;}
+  boolean allowed(){return !c.onlineAccount()&&data.ready&&Progression.level(c.experience)>=25;}
+  int height(){return bag.wideBag()?180:240;}
+  void draw(){boolean wide=bag.wideBag(),old=wide&&c.wideLayout.direct;if(wide)c.wideLayout.direct=true;try{int h=height();c.clip(0,0,320,h);c.drawMenuBackground();bag.load();bag.loadPcSkinForPet(wide);c.img(bag.petFrame(wide),3,wide?2:8);c.pcText("Túi - Thú cưng",15,wide?10:19);c.img(bag.close,289,wide?5:12);if(panel==null)panel=c.combatRoomArt("petpc-panel");if(star==null)star=c.combatRoomArt("petpc-star");int top=wide?30:42;
+   if(c.onlineAccount()){c.pcCenter("Pet Online chưa được tích hợp",160,top+38);c.pcCenter("Không thay đổi dữ liệu máy chủ",160,top+56);c.button("Trở về",104,h-30,112,20,true);return;}
+   if(!data.ready||Progression.level(c.experience)<25){c.pcCenter(data.ready?"Mở khóa Pet ở cấp 25":"Lỗi dữ liệu Pet",160,top+35);c.button("Trở về",104,h-30,112,20,true);return;}
+   if(skills){drawSkills(top,h);return;}
+-  c.img(panel,12,top+3);c.img(panel,155,top+3);if(art[choice]==null)art[choice]=c.combatRoomArt("petpc-choice-"+choice);c.img(art[choice],55,top+10);
++  c.img(panel,12,top+3);c.img(panel,155,top+3);drawPet(top);
+   c.pcCenter(c.pcShort(PetPcCatalog.FORMS[choice][PetPcCatalog.form(data.level(choice))],125),77,top+60);
+   for(int k=0;k<3;k++)c.img(star,57+14*k,top+74);
+   for(int i=0;i<4;i++){int y=top+5+i*20;if(i==choice)c.rect(157,y-1,125,19,0x8b5728);c.pcText(c.pcShort(PetPcCatalog.NAMES[i],91),159,y);c.pcText(data.active==i?"*":data.owns(i)?"Lv"+data.level(i):"+",256,y);}
+   int y=top+94;c.pcText(c.pcShort(data.owns(choice)?"Lv"+data.level(choice)+" GP: "+data.gp[choice]:"Chưa nhận nuôi",150),14,y);c.pcText(data.owns(choice)?"No: "+data.hunger[choice]+"/10000":"3 sao",169,y);
+   if(!wide)c.pcText("Bản Pet thử nghiệm Offline",14,y+17);
+-  int by=h-30;String[] labels={data.owns(choice)?data.active==choice?"Thu hồi":"Chọn Pet":"Nhận nuôi","Ăn thử","Kỹ năng","Âm thử"};for(int i=0;i<4;i++)c.button(labels[i],10+i*76,by,72,20,focus==i+1);
++  int by=h-30;String[] labels={data.owns(choice)?data.active==choice?"Thu hồi":"Chọn Pet":"Nhận nuôi","Ăn thử","Kỹ năng","Đánh thử"};for(int i=0;i<4;i++)c.button(labels[i],10+i*76,by,72,20,focus==i+1);
+   if(focus==0)c.drawItemSelection(155,top+3,130,84,false);if(!wide&&note.length()>0)c.pcText(c.pcShort(note,290),14,by-18);
+  }finally{if(wide)c.wideLayout.direct=old;c.all();if(wide)c.wideLayout.control(0,0,320,180,0,0,320,180);}}
++ void drawPet(int top){
++  long now=System.currentTimeMillis();if(animChoice!=choice){anim.clear();animChoice=choice;motionAt=-1;idleAt=now;}
++  int action=0;long age=Math.max(0,now-idleAt);boolean loop=true;
++  if(motionAt>=0&&now>=motionAt){long t=now-motionAt;int duration=motion==1?1200:PetAnimationData.DURATION[choice][2];if(t<duration){action=motion;age=t;loop=motion==1;}else{motionAt=-1;anim.releaseAttack();}}
++  Graphics g=c.g;int x=g.getClipX(),y=g.getClipY(),w=g.getClipWidth(),h=g.getClipHeight();
++  g.clipRect(c.ox+14*c.s,c.oy+(top+4)*c.s,126*c.s,55*c.s);
++  try{if(!anim.draw(c,choice,action,age,loop,77,top+53,false)){if(art[choice]==null)art[choice]=c.combatRoomArt("petpc-choice-"+choice);c.img(art[choice],55,top+10);}}
++  finally{g.setClip(x,y,w,h);}
++ }
+  void drawSkills(int top,int h){int[] a=PetPcCatalog.learned(choice,data.level(choice));skill=Math.max(0,Math.min(skill,a.length-1));int idx=PetPcCatalog.index(a[skill]);int start=Math.min(Math.max(0,a.length-4),Math.max(0,skill-1));for(int i=0;i<4&&start+i<a.length;i++){int id=PetPcCatalog.index(a[start+i]),y=top+3+i*15;if(start+i==skill)c.rect(13,y-1,292,15,0x8b5728);c.pcText(c.pcShort(PetPcCatalog.SKILL_NAME[id],240),16,y);c.pcText("MP "+PetPcCatalog.MP[id],259,y);}
+   int y=top+65;String d=PetPcCatalog.DESCRIPTION[idx];for(int r=0;r<(h==180?2:4)&&d.length()>0;r++){int n=d.length();while(n>1&&c.pcWidth(d.substring(0,n))>285)n--;if(n<d.length()){int k=d.lastIndexOf(' ',n);if(k>0)n=k;}c.pcText(d.substring(0,n),16,y+r*12);d=d.substring(n).trim();}
+   c.pcText("Ô "+(slot+1)+"/"+PetPcCatalog.slots(data.level(choice))+" : "+(data.equipped[choice][slot]==a[skill]?"Đã chọn":"Chưa chọn"),15,h-43);c.button("Đổi ô",10,h-29,95,19,false);c.button("Gắn / bỏ",112,h-29,95,19,true);c.button("Trở về",214,h-29,95,19,false);
+  }
+  void back(){if(skills){skills=false;focus=0;}else{release();bag.switchTab(0);}}
+- void act(int n){if(!allowed()){back();return;}boolean ok=false;if(n==1){ok=data.owns(choice)?data.toggle(choice):data.adopt(choice,Progression.level(c.experience));note=ok?"Đã lưu Pet":"Không lưu được";}else if(n==2){ok=data.feedTest(choice,Progression.level(c.experience));note=ok?"+100 GP (thử nghiệm)":"Chưa nhận nuôi / đạt giới hạn";}else if(n==3){if(data.owns(choice)){skills=true;skill=slot=0;return;}note="Nhận nuôi trước";}else if(n==4){c.presentation.cue(PetPcCatalog.ATTACK_AUDIO[choice]);return;}else return;if(note.length()>0)c.message(note);}
++ void act(int n){if(!allowed()){back();return;}boolean ok=false;if(n==1){ok=data.owns(choice)?data.toggle(choice):data.adopt(choice,Progression.level(c.experience));note=ok?"Đã lưu Pet":"Không lưu được";}else if(n==2){ok=data.feedTest(choice,Progression.level(c.experience));note=ok?"+100 GP (thử nghiệm)":"Chưa nhận nuôi / đạt giới hạn";}else if(n==3){if(data.owns(choice)){skills=true;skill=slot=0;return;}note="Nhận nuôi trước";}else if(n==4){animChoice=choice;motion=2;motionAt=System.currentTimeMillis();c.presentation.cue(PetPcCatalog.ATTACK_AUDIO[choice]);return;}else return;if(note.length()>0)c.message(note);}
+  void skillAct(){int[] a=PetPcCatalog.learned(choice,data.level(choice));if(!data.equipSkill(choice,a[skill],slot))c.message("Không lưu được kỹ năng");}
+- void key(int key,int dir,boolean ok){if(key==-7||key=='b'||key=='B'||key=='#'){back();return;}if(!allowed()){if(ok)back();return;}if(skills){int n=PetPcCatalog.learned(choice,data.level(choice)).length;if(dir==4)skill=Math.max(0,skill-1);if(dir==8)skill=Math.min(n-1,skill+1);if(dir==1)slot=(slot+PetPcCatalog.slots(data.level(choice))-1)%PetPcCatalog.slots(data.level(choice));if(dir==2)slot=(slot+1)%PetPcCatalog.slots(data.level(choice));if(ok)skillAct();return;}if(focus==0){if(dir==4)choice=(choice+3)%4;if(dir==8)choice=(choice+1)%4;if(dir==2||dir==1)focus=1;if(ok)focus=1;}else{if(dir==1)focus=focus==1?0:focus-1;if(dir==2)focus=focus==4?0:focus+1;if(dir==4||dir==8)focus=0;if(ok)act(focus);}}
+- void pointer(int x,int y){int h=height(),top=bag.wideBag()?30:42;if(x>=289&&y<32){back();return;}if(!allowed()){if(y>=h-32)back();return;}if(skills){if(y>=h-30){if(x<108)slot=(slot+1)%PetPcCatalog.slots(data.level(choice));else if(x<211)skillAct();else back();}else if(y>=top+3&&y<top+63){int n=PetPcCatalog.learned(choice,data.level(choice)).length,start=Math.min(Math.max(0,n-4),Math.max(0,skill-1));skill=Math.min(n-1,start+(y-top-3)/15);}return;}if(x>=155&&x<287&&y>=top+4&&y<top+84){choice=Math.min(3,(y-top-4)/20);focus=0;}else if(y>=h-30&&y<h-9&&x>=10&&x<314){focus=Math.min(4,1+(x-10)/76);act(focus);}}
++ void key(int key,int dir,boolean ok){if(key==-7||key=='b'||key=='B'||key=='#'){back();return;}if(!allowed()){if(ok)back();return;}if(skills){int n=PetPcCatalog.learned(choice,data.level(choice)).length;if(dir==4)skill=Math.max(0,skill-1);if(dir==8)skill=Math.min(n-1,skill+1);if(dir==1)slot=(slot+PetPcCatalog.slots(data.level(choice))-1)%PetPcCatalog.slots(data.level(choice));if(dir==2)slot=(slot+1)%PetPcCatalog.slots(data.level(choice));if(ok)skillAct();return;}if(focus==0){if(key=='0'&&!ok){animChoice=choice;motion=1;motionAt=System.currentTimeMillis();return;}if(dir==4)choice=(choice+3)%4;if(dir==8)choice=(choice+1)%4;if(dir==2||dir==1)focus=1;if(ok)focus=1;}else{if(dir==1)focus=focus==1?0:focus-1;if(dir==2)focus=focus==4?0:focus+1;if(dir==4||dir==8)focus=0;if(ok)act(focus);}}
++ void pointer(int x,int y){int h=height(),top=bag.wideBag()?30:42;if(x>=289&&y<32){back();return;}if(!allowed()){if(y>=h-32)back();return;}if(skills){if(y>=h-30){if(x<108)slot=(slot+1)%PetPcCatalog.slots(data.level(choice));else if(x<211)skillAct();else back();}else if(y>=top+3&&y<top+63){int n=PetPcCatalog.learned(choice,data.level(choice)).length,start=Math.min(Math.max(0,n-4),Math.max(0,skill-1));skill=Math.min(n-1,start+(y-top-3)/15);}return;}if(x>=14&&x<140&&y>=top+4&&y<top+59){animChoice=choice;motion=1;motionAt=System.currentTimeMillis();return;}if(x>=155&&x<287&&y>=top+4&&y<top+84){choice=Math.min(3,(y-top-4)/20);focus=0;}else if(y>=h-30&&y<h-9&&x>=10&&x<314){focus=Math.min(4,1+(x-10)/76);act(focus);}}
+ }
+--- a/client/src/MapSound.java
++++ b/client/src/MapSound.java
+@@ -78,7 +78,7 @@
+  private final long[] lastCue=new long[WeaponSound.EVENT_LIMIT];
+  private static int priority(int e){return BattleAudioPolicy.priority(e);}
+  private static int cooldown(int e){return WeaponSound.impact(e)?65:WeaponSound.launch(e)?0:e==39?0:BattleAudioPolicy.presentation(e)?80:e==6?80:e==44?350:e==8?80:e==78?500:40;}
+- private static int duration(int e){switch(e){case 170:return 2113;case 171:return 1938;case 172:return 1938;case 173:return 2123;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
++ private static int duration(int e){switch(e){case 170:return 2083;case 171:return 1908;case 172:return 1908;case 173:return 2093;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
+  private Player fx;private InputStream fxSource;private long fxUntil;private int fxEvent;private boolean musicPaused;private long fxStarted;private int fxCodec;
+  boolean mixing(){try{return "true".equalsIgnoreCase(System.getProperty("supports.mixing"));}catch(Throwable ex){return false;}}
+  // Flash-style independent voices, bounded for small Java ME heaps. A single

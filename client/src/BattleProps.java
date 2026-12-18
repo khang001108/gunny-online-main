@@ -21,7 +21,7 @@ final class BattleProps {
  static boolean exclusiveItem(int id){return id==1||angel(id)||id==NUCLEAR;}
  static boolean propBlocked(Battle b,int id){return exclusiveUsed(b)||id==4&&turnBuff(b);}
  static boolean exclusiveUsed(Battle b){
-  if(b.fly||b.freezeShot||b.angelShot>0||b.nuclearShot)return true;
+  if(PetCombat.exclusive(b)||b.fly||b.freezeShot||b.angelShot>0||b.nuclearShot)return true;
   // Turn history is part of every snapshot; itemUsed persists for the match.
   for(int i=0;i<b.usedPropCount;i++)if(b.usedPropHistory[i]==4||exclusiveItem(b.usedPropHistory[i]-11))return true;
   return false;

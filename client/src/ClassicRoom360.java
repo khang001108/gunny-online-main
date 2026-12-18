@@ -60,12 +60,21 @@ final class ClassicRoom360 {
         if(dockOriginal==null){Image src=k.art("toolbar");if(src!=null)dockOriginal=NativeUi.fit(src,214*c.s,45*c.s,4*c.s);}
         c.img(dockOriginal,0,DOCK_Y);
         int focus=k.toolbarTouch?k.toolbarHover:f;
-        for(int i=0;i<6;i++){
+        for(int i=0;i<RoomLoadout.TOOL_IDS.length;i++){
             int id=RoomLoadout.TOOL_IDS[i],x=RoomLoadout.TOOL_X[i],state=focus==id?1:0;
-            if(i==2)c.quests.drawTool(x,178,state==1);
-            else{int j=(i>2?i-1:i)*2+state;if(dock[j]==null){Image src=k.art("tool"+(j/2)+"-"+(j%2));if(src!=null)dock[j]=NativeUi.fit(src,(state==0?28:32)*c.s,(state==0?31:34)*c.s,0);}Image im=dock[j];if(im!=null)c.img(im,x-im.getWidth()/(2*c.s),178-im.getHeight()/c.s);}
-            c.wideLayout.control(x-16,195,32,45,x-16,DOCK_Y,32,45);
+            if(id==QuestScreen.TOOL)c.quests.drawTool(x,178,state==1);
+            else if(id==PetToolbar.TOOL){
+                Image im=c.home.petIcon(state,true);
+                if(im!=null)c.img(im,x-im.getWidth()/(2*c.s),178-im.getHeight()/c.s-(state==1?2:0));
+            }else{
+                int j=PetToolbar.art(id)*2+state;
+                if(dock[j]==null){Image src=k.art("tool"+(j/2)+"-"+(j%2));if(src!=null)dock[j]=NativeUi.fit(src,(state==0?24:27)*c.s,(state==0?28:32)*c.s,0);}
+                Image im=dock[j];if(im!=null)c.img(im,x-im.getWidth()/(2*c.s),178-im.getHeight()/c.s);
+            }
+            int left=PetToolbar.cellLeft(i,true),width=PetToolbar.cellWidth(i,true);
+            c.wideLayout.control(left,195,width,45,left,DOCK_Y,width,45);
         }
+        if(focus==PetToolbar.TOOL)c.drawTooltip("Thú cưng",RoomLoadout.TOOL_X[2],DOCK_Y-14);
         c.img(actionFit(0,k.squareInvite),220,134);
         int state=c.presentation.searching()?1:(online&&!c.net.host||k.localPvpRoom()&&!c.offlineLobby.own||!online&&dungeon&&c.offlineDungeon.localGuest)?2:3;
         Image action=state==1?k.squareCancel:state==2?k.squareReady:k.squareStart;

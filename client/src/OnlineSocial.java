@@ -61,6 +61,8 @@ final class OnlineSocial implements CommandListener {
         infoExp = in.readInt();
         infoWins = in.readInt();
         infoRank = in.readInt();
+        for(int i=0;i<3;i++)infoForge[i]=0;
+        infoVip=0;infoWing=-1;
         if (net.expansionCap)
             for (int i = 0; i < 3; i++)
                 infoForge[i] = in.readUnsignedShort();
@@ -142,9 +144,8 @@ final class OnlineSocial implements CommandListener {
     }
 
     boolean infoToggleHit(int x,int y){
-        int at=infoAchievementView?110:147;
-        int top=profileWide()&&!infoAchievementView?5:12;
-        return x>=at&&x<at+41&&y>=top&&y<top+20;
+        if(!infoAchievementView)return BagScreen.contains(new FriendProfileLayout(profileWide()).toggle(),x,y);
+        return x>=110&&x<151&&y>=12&&y<32;
     }
 
    void drawInfoToggle(){
@@ -157,13 +158,6 @@ final class OnlineSocial implements CommandListener {
         int at=infoAchievementView?110:147;
         c.img(infoToggleIcon,at,13);
         if(c.presentation.showKeyHints)c.pcText("(A)",at+17,17);
-    }
-
-    void drawInfoChrome(String title) {
-        c.img(infoFrame, 87, 8);
-        c.pcText(title, 98, 17);
-        c.img(c.bag.close, 209, 12);
-        drawInfoToggle();
     }
 
     void drawFriendAchievements() {
@@ -191,18 +185,7 @@ final class OnlineSocial implements CommandListener {
     boolean profileWide(){return c.wideLayout!=null;}
 
     // Same surrounding equipment arrangement as BagScreen; active appearance only.
-    int[] infoBox(int n) {
-        boolean wide=profileWide();
-        int top=wide?38:63, step=wide?25:27, h=wide?24:27, w=wide?24:25;
-        int bottom=top+3*step;
-        if(n==FACE_SLOT)return new int[]{197,top+(wide?2:3)*step,w,h};
-        if(n==7)return new int[]{127,bottom,w,h};
-        if(n>=0&&n<7){
-            int row=n<4?n:n==6?(wide?3:2):n-4;
-            return new int[]{n<4?100:197,top+row*step,w,h};
-        }
-        return new int[]{0,0,0,0};
-    }
+    int[] infoBox(int n){return new FriendProfileLayout(profileWide()).slot(n);}
 
     void infoMove(int dir) {
         if(!infoHas(infoFocus)){infoFocus=firstInfoSlot();itemInfo=false;return;}
@@ -236,105 +219,98 @@ final class OnlineSocial implements CommandListener {
             itemInfo = !itemInfo;
     }
 
-    Image infoStats, infoWideFrame, infoWideSkin, infoWideLeather, infoWideSlot, infoLegacyLeather;
-    Image infoLevelSource, infoLevel;
-
+    Image infoWideFrame,infoWideSlot,infoLevelSource,infoLevel,profileClose;
+    final Image[] profileIcons=new Image[9],profileIconSources=new Image[9];
+    boolean profileArtWide;int profileArtScale;
+    void clearProfileArt(){
+        infoWideFrame=infoWideSlot=infoLevel=infoLevelSource=profileClose=null;
+        for(int i=0;i<profileIcons.length;i++)profileIcons[i]=profileIconSources[i]=null;
+    }
     void loadProfileArt(){
         c.bag.load();
-        if(infoFrame==null)infoFrame=c.combatRoomArt("friend763-frame");
-        if(profileWide()){
-            if(infoWideFrame==null)infoWideFrame=NativeUi.fit(infoFrame,147*c.s,176*c.s,5*c.s);
-            if(infoWideSlot==null)infoWideSlot=NativeUi.fit(c.bag.slot,24*c.s,24*c.s,2*c.s);
-            if(infoWideSkin==null){
-                int bottom=Math.min(214,c.bag.frame.getHeight()/c.s-3),split=Math.min(185,bottom-12);
-                infoWideSkin=c.bag.bagSlice(8,31,133,split-31,133,114);
-                infoWideLeather=c.bag.bagSlice(8,split,133,bottom-split,133,37);
-            }
-            c.bag.loadStats360();
-        }else{
-            c.bag.loadLegacyStats();
-            // Own this cached strip instead of depending on the bag's private layout state.
-            if(infoLegacyLeather==null&&c.bag.frame!=null){
-                int bottom=Math.min(214,c.bag.frame.getHeight()/c.s-3);
-                int split=Math.min(185,bottom-12);
-                infoLegacyLeather=c.bag.bagSlice(8,split,133,bottom-split,133,47);
-            }
+        boolean wide=profileWide();int scale=c.s;
+        if(profileArtWide!=wide||profileArtScale!=scale){clearProfileArt();profileArtWide=wide;profileArtScale=scale;}
+        FriendProfileLayout layout=new FriendProfileLayout(wide);
+        if(infoWideFrame==null){
+            int[] f=layout.frame();Image base=c.combatRoomArt("settings743-popup");
+            if(base==null)base=c.combatRoomArt("friend763-frame");
+            if(base!=null)infoWideFrame=NativeUi.popupFrame(base,f[2],f[3],scale);
         }
+        if(infoWideSlot==null&&c.bag.slot!=null){int[] r=layout.slot(0);infoWideSlot=NativeUi.fit(c.bag.slot,r[2]*scale,r[3]*scale,2*scale);}
+        if(profileClose==null&&c.bag.close!=null){int[] r=layout.close();profileClose=NativeUi.fit(c.bag.close,r[2]*scale,r[3]*scale,2*scale);}
     }
-
-    void profileText(String text,int x,int y,int width){c.bag.small360(text,x,y,width);}
-
-    void profileStatText(String value,int x,int y,int w){if(!profileWide()&&c.pcWidth(value)<=w)c.pcCenter(value,x,y);else profileText(value,x,y,w-2);}
-
-    void profileStats(){
-        boolean wide=profileWide();
-        Image field=wide?c.bag.wideStatField:c.bag.legacyStatField;
-        Image paper=wide?c.bag.wideStatPaper:c.bag.legacyStatPaper;
-        Image hpArt=wide?c.bag.wideHpMeter:c.bag.legacyHpMeter;
-        Image mpArt=wide?c.bag.wideMpMeter:c.bag.legacyMpMeter;
-        int y=wide?140:182, step=wide?11:12, offset=84, w=wide?44:42;
-        int[] gear=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);
-        int hp=Progression.maxHp(infoExp,Progression.growth(infoExp,1)+gear[1],VipRules.hp(infoWing));
-        int energy=Progression.energy(infoExp);
-        if(wide){c.bag.drawSharedStats360(offset,infoExp,infoVip,gear,hp,energy);return;}
-        String[] labels={"AT","DEF","LUK"};
-        c.img(paper,offset+(wide?11:15),wide?139:180);
-        for(int i=0;i<3;i++){
-            int row=y+i*step;
-            if(wide)profileText(labels[i],offset+22,row+1,20);else c.pcText(labels[i],offset+14,row+1);
-            int x=offset+(wide?33:35);
-            c.img(field,x,row);
-            profileStatText(String.valueOf(Progression.growth(infoExp,i)+gear[i]),x+w/2,row+1,w-2);
-        }
-        c.vip.badge(infoVip,offset+77,y-1);
-        int x=offset+98;
-        c.img(field,x,y);
-        profileStatText(VipRules.need(infoVip)==0?"MAX":VipRules.within(infoVip)+"/"+VipRules.need(infoVip),x+w/2,y+1,w-2);
-        if(wide)profileText("HP",offset+88,y+step+1,20);else c.pcText("HP",offset+79,y+step+1);
-        c.img(hpArt==null?field:hpArt,x,y+step);
-        profileStatText(String.valueOf(hp),x+w/2,y+step+1,w-2);
-        if(wide)profileText("MP",offset+88,y+2*step+1,20);else c.pcText("MP",offset+79,y+2*step+1);
-        c.img(mpArt==null?field:mpArt,x,y+2*step);
-        profileStatText(String.valueOf(energy),x+w/2,y+2*step+1,w-2);
+    void profileStatText(String value,int x,int y,int width){
+        if(c.pcWidth(value)<=width-5)c.pcCenter(value,x,y);
+        else c.bag.small360(value,x,y+1,width);
+    }
+    void statCell(FriendProfileLayout l,int col,int row,String label,String value,int color){
+        int x=37+col*83,y=l.statsY()+row*l.statsStep(),h=l.statsStep()-2;
+        if(c.pcWidth(label)<=27)c.pcText(label,x+2,y+1);else c.bag.small360(label,x+15,y+2,28);
+        int fx=x+30,fw=51;
+        c.rect(fx,y,fw,h,0x6a5238);
+        c.rect(fx+1,y+1,fw-2,h-2,color);
+        profileStatText(value,fx+fw/2,y+1,fw);
+    }
+    void profileStats(FriendProfileLayout l){
+        int[] g=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);
+        int attack=Progression.growth(infoExp,0)+g[0],def=Progression.growth(infoExp,1)+g[1],luck=Progression.growth(infoExp,2)+g[2];
+        int hp=Progression.maxHp(infoExp,def,VipRules.hp(infoWing)),mp=Progression.energy(infoExp);
+        int brown=0x936b37;
+        statCell(l,0,0,"AT",""+attack,brown);statCell(l,1,0,"DEF",""+def,brown);statCell(l,2,0,"LUK",""+luck,brown);
+        statCell(l,0,1,"HP",""+hp,0x9e3e2a);statCell(l,1,1,"MP",""+mp,0x388343);statCell(l,2,1,"VIP",""+VipRules.level(infoVip),0x9b762f);
+        int cap=Progression.limit(infoExp);
+        String xp=cap<=0?"MAX":(int)(100L*Progression.within(infoExp)/cap)+"%";
+        statCell(l,0,2,"EXP",xp,0x86602b);statCell(l,1,2,"Thắng",""+infoWins,brown);
+        statCell(l,2,2,"VIP XP",VipRules.need(infoVip)==0?"MAX":VipRules.within(infoVip)+"/"+VipRules.need(infoVip),0x86602b);
     }
 
     void profileSlot(int n){
         int[] b=infoBox(n);int x=b[0],y=b[1];
-        c.img(profileWide()?infoWideSlot:c.bag.slot,x,y);
+        if(infoWideSlot!=null)c.img(infoWideSlot,x,y);
+        else{c.rect(x,y,b[2],b[3],0x9b896b);c.rect(x+1,y+1,b[2]-2,b[3]-2,0xe3d9bb);}
+        if(n>=FriendProfileLayout.FIRST_RESERVED){
+            c.bag.drawSlotLabel(FriendProfileLayout.reservedName(n),b);return;
+        }
         int k=n==FACE_SLOT?7:n==7?-1:BagScreen.WORN[n];
         Image icon=k<0?(infoWing>=0?c.vip.wingIcon(infoWing):null):infoIcons[k];
-        c.clip(x+1,y+1,b[2]-2,b[3]-2);
-        if(icon!=null)c.img(icon,x+1,y+1);
-        else profileText(k<0?"Cánh":k==0?"Vũ khí":k==1?"Bộ":k==2?"Áo":k==3?"Nón":k==4?"Tóc":k==5?"Mắt":k==6?"Kính":"Mặt",x+b[2]/2,y+(b[3]-8)/2,b[2]-2);
-        c.all();
+        if(icon!=null){
+            int size=(Math.min(b[2],b[3])-3)*c.s,idx=k<0?8:k;
+            if(icon.getWidth()>size||icon.getHeight()>size){
+                int w=icon.getWidth(),h=icon.getHeight(),max=Math.max(w,h);
+                if(profileIconSources[idx]!=icon||profileIcons[idx]==null){profileIconSources[idx]=icon;profileIcons[idx]=NativeUi.fit(icon,Math.max(1,w*size/max),Math.max(1,h*size/max),0);}
+                icon=profileIcons[idx];
+            }
+            c.clip(x+1,y+1,b[2]-2,b[3]-2);
+            c.img(icon,x+(b[2]-icon.getWidth()/c.s)/2,y+(b[3]-icon.getHeight()/c.s)/2);c.all();
+        }else c.bag.drawSlotLabel(k<0?"Cánh":k==0?"Vũ khí":k==1?"Set":k==2?"Áo":k==3?"Nón":k==4?"Tóc":k==5?"Mắt":k==6?"Kính":"Mặt",b);
     }
 
     void drawProfileBody(){
-        boolean wide=profileWide();
-        if(wide){
-            c.img(infoWideFrame,87,2);
-            c.pcText("Thông tin",98,10);
-            c.img(c.bag.close,209,5);
-            if(infoToggleIcon==null){Image art=c.combatRoomArt("achievement-cap");if(art!=null)infoToggleIcon=NativeUi.fit(art,16*c.s,16*c.s,0);}
-            c.img(infoToggleIcon,147,6);if(c.presentation.showKeyHints)c.pcText("(A)",164,10);
-        }else drawInfoChrome("Thông tin");
-        if(profileLoading||profileError.length()>0){c.pcCenter(profileLoading?"Đang tải...":profileError,161,wide?84:110);return;}
-        if(wide){c.img(infoWideSkin,95,24);c.img(infoWideLeather,95,138);}
-        else c.img(infoLegacyLeather,95,177);
-        // Keep the animated ring away from the name and equipment hitboxes.
-        c.clip(124,wide?38:57,74,wide?91:86);
-        c.vip.back(infoVip,infoWing,160,wide?114:143,0,false);
-        c.img(infoHero,wide?128:130,wide?38:68);
+        boolean wide=profileWide();FriendProfileLayout l=new FriendProfileLayout(wide);
+        int[] f=l.frame(),cl=l.close(),toggle=l.toggle(),hero=l.portrait();
+        if(infoWideFrame!=null)c.img(infoWideFrame,f[0],f[1]);else c.rect(f[0],f[1],f[2],f[3],0x795233);
+        c.pcText("Thông tin",f[0]+12,wide?10:18);
+        c.img(profileClose,cl[0],cl[1]);
+        if(infoToggleIcon==null){Image art=c.combatRoomArt("achievement-cap");if(art!=null)infoToggleIcon=NativeUi.fit(art,16*c.s,16*c.s,0);}
+        c.img(infoToggleIcon,toggle[0]+1,toggle[1]+1);if(c.presentation.showKeyHints)c.pcText("(A)",toggle[0]+18,toggle[1]+4);
+        if(profileLoading||profileError.length()>0){c.pcCenter(c.pcShort(profileLoading?"Đang tải...":profileError,240),160,wide?84:110);return;}
+        // A distinct compact paper panel, wider than the old narrow friend card.
+        int pt=wide?26:35,pb=l.statsY()-2;
+        c.rect(35,pt,250,pb-pt,0x806747);
+        c.rect(36,pt+1,248,pb-pt-2,0xddd5bf);
+        c.pcCenter(c.pcShort(infoName,165),160,l.nameY());
+        int feet=wide?120:150;
+        c.clip(hero[0],hero[1],hero[2],hero[3]);
+        c.vip.back(infoVip,infoWing,160,feet,0,false);
+        if(infoHero!=null)c.img(infoHero,160-infoHero.getWidth()/(2*c.s),feet-infoHero.getHeight()/c.s);
         c.all();
-        c.pcCenter(c.pcShort(infoName,69),160,wide?26:42);
         Image level=c.levelIcon(infoExp);
         if(level!=infoLevelSource){infoLevelSource=level;infoLevel=level==null?null:NativeUi.fit(level,18*c.s,18*c.s,0);}
-        c.img(infoLevel,176,wide?41:57);
-        for(int n=0;n<8;n++)profileSlot(n);
-        profileSlot(FACE_SLOT);
-        profileStats();
-        int[] b=infoBox(infoFocus);
-        if(infoHas(infoFocus))c.drawItemSelection(b[0],b[1],b[2],b[3],itemInfo);
+        c.img(infoLevel,194,wide?40:54);
+        for(int n=0;n<8;n++)profileSlot(n);profileSlot(FACE_SLOT);
+        for(int n=FriendProfileLayout.FIRST_RESERVED;n<=FriendProfileLayout.LAST_RESERVED;n++)profileSlot(n);
+        profileStats(l);
+        if(infoHas(infoFocus)){int[] b=infoBox(infoFocus);c.drawItemSelection(b[0],b[1],b[2],b[3],itemInfo);}
     }
 
     void drawInfo() {
@@ -396,7 +372,7 @@ final class OnlineSocial implements CommandListener {
         viewing = profileLoading = itemInfo = false;
         profileError = "";
         c.battleAchievements.releaseIcons();
-        infoWideFrame=infoWideSkin=infoWideLeather=infoWideSlot=infoLegacyLeather=infoLevel=infoLevelSource=null;
+        clearProfileArt();
         infoAchievementView = false;
         infoScroll = 0;
         infoDragY = -1;
@@ -960,7 +936,7 @@ final class OnlineSocial implements CommandListener {
             return;
         }
         if (viewing) {
-            if (infoAchievementView ? BattleAchievements.closeHit(x, y) : x >= 209 && x < 231 && y >= (profileWide()?5:12) && y < (profileWide()?26:33)) {
+            if (infoAchievementView ? BattleAchievements.closeHit(x, y) : BagScreen.contains(new FriendProfileLayout(profileWide()).close(),x,y)) {
                 closeInfo();
                 return;
             }

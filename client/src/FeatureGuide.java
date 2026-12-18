@@ -12,7 +12,7 @@ final class FeatureGuide {
  int currentFeature(){
   if(q.opened)return q.attendanceMode?ATTENDANCE:-1;
   if(c.mode==18)return c.forge.tab==1?FUSION:c.forge.tab==2?TRANSFER:FORGE;
-  if(c.mode==8)return BAG;
+  if(c.mode==8)return c.bag.pet.opened?-1:BAG;
   if(c.mode==6)return c.shop.tab==3?PROPS:SHOP;
   if(c.mode==19&&!c.offlineDungeon.picker&&!c.offlineDungeon.searching){if(c.dungeon.rewardsOpen)return REWARDS;return PROPS;}
   if(c.mode==10||c.mode==0&&c.offlineLobby.waiting&&!c.offlineLobby.searching)return PROPS;
@@ -38,7 +38,7 @@ final class FeatureGuide {
   switch(f){
    case SHOP:c.openShop();break;
    case PROPS_SHOP:c.openShop();c.shop.selectTab(3);c.shop.focus=0;text=TutorialTour.shop()+"|"+propsLesson();who=1;break;
-   case BAG:case VIP:c.bagTab=0;c.openBag();if(f==VIP)text=TutorialTour.bag()+"|"+GuideData.STORY[19]+"|"+shopLesson();else text=TutorialTour.bag();break;
+   case BAG:case VIP:c.bagTab=0;c.openBag();if(f==VIP)c.bag.switchTab(2);if(f==VIP)text=TutorialTour.bag()+"|"+GuideData.STORY[19]+"|"+shopLesson();else text=TutorialTour.bag();break;
    case WINGS:c.openShop();c.shop.selectTab(1);c.shop.chooseCategory(8);c.shop.focus=0;text=shopLesson();break;
    case FORGE:case TRANSFER:case FUSION:c.forge.open();if(f!=FORGE)c.forge.changeTab(f==TRANSFER?2:1);who=1;break;
    case HALL:if(c.onlineAccount())c.net.open();else c.offlineLobby.open(0);text=c.onlineAccount()?TutorialTour.TEXT[1]:TutorialTour.TEXT[3];break;
@@ -50,7 +50,7 @@ final class FeatureGuide {
   replaySuppress=currentFeature();q.guide.id=-1;q.guide.npc=who;q.guide.replay=true;q.guide.manualReplay=true;q.guide.show(text);
  }
  String lesson(int f){
-  if(f==BAG)return "Đây là túi đồ của bạn. Mình cùng xem qua nhé!|~"+c.keyBindings.name('p')+": Trang bị. "+c.keyBindings.name('l')+": Thời trang.|Bạn chọn món đồ, nhấn OK để nhấc. Di chuyển rồi OK để đặt hoặc mặc nhé.|Phím mềm trái: xem thông tin. Thẻ EXP VIP giúp tăng cấp VIP.";
+  if(f==BAG)return "Đây là túi đồ của bạn. Mình cùng xem qua nhé!|~"+c.keyBindings.name('p')+": Trang bị. "+c.keyBindings.name('l')+": Thời trang. #: Đổi tab, gồm Đạo cụ.|Bạn chọn món đồ, nhấn OK để nhấc. Di chuyển rồi OK để đặt hoặc mặc nhé.|Phím mềm trái: xem thông tin. Thẻ EXP VIP giúp tăng cấp VIP.";
   if(f==SHOP)return shopLesson();if(f==FORGE)return forgeLesson();if(f==FUSION)return fusionLesson();if(f==TRANSFER)return transferLesson();if(f==PROPS)return propsLesson();
   if(f==ATTENDANCE)return "Bạn hãy ghé điểm danh mỗi ngày nhé!|Chọn ngày đang mở rồi nhấn Nhận thưởng. Mỗi ngày nhận một hòm xu và một hòm đá.|Đủ 7 ngày nhận thêm Hộp tài lộc và thẻ VIP 100 EXP. Hôm sau bắt đầu vòng mới.|Offline và Online có tiến độ riêng.";
   if(f==REWARDS)return "Đây là phần thưởng của ải và mức độ đang chọn.|Chọn ô quà để xem thông tin bằng phím mềm trái. Vượt ải rồi lật thẻ nhận thưởng.|Túi quà phó bản có cấp theo độ khó. Các hộp đạo cụ, đá, tài lộc và thời trang còn có thể nhận từ nhiệm vụ hoặc PvP.";

@@ -1,0 +1,30 @@
+[
+  {
+    "pet": "pet001",
+    "issues": {
+      "filters/blend ignored": 116
+    },
+    "preview_scale": 1.25,
+    "battle_scale": 0.68
+  },
+  {
+    "pet": "pet007",
+    "issues": {
+      "filters/blend ignored": 100
+    },
+    "preview_scale": 1.25,
+    "battle_scale": 0.68
+  },
+  {
+    "pet": "pet013",
+    "issues": {},
+    "preview_scale": 1.25,
+    "battle_scale": 0.68
+  },
+  {
+    "pet": "pet019",
+    "issues": {},
+    "preview_scale": 1.25,
+    "battle_scale": 0.68
+  }
+]

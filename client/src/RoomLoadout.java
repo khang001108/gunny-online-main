@@ -430,7 +430,7 @@ final class RoomLoadout {
     int toolbarHover = -1;
     Image toolBar;
     final Image[] tools = new Image[10];
-    static final int[] TOOL_IDS = { 41, 42, 48, 45, 46, 47 }, TOOL_X = { 23, 55, 87, 119, 151, 183 };
+    static final int[] TOOL_IDS=PetToolbar.IDS, TOOL_X=PetToolbar.ROOM_X;
 
     boolean localPvpRoom(){return c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.available();}
     void drawToolbar(boolean online) {
@@ -438,7 +438,7 @@ final class RoomLoadout {
             toolBar = art("toolbar");
             for (int i = 0; i < 10; i++) {
                 Image source=art("tool" + (i / 2) + "-" + (i % 2));
-                tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?28:32)*c.s,(i%2==0?31:34)*c.s,0);
+                tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?24:27)*c.s,(i%2==0?28:32)*c.s,0);
             }
         }
         int focus = toolbarTouch ? toolbarHover : c.roomSelection;
@@ -446,10 +446,11 @@ final class RoomLoadout {
         for (int i = 0; i < TOOL_IDS.length; i++) {
             int tx = toolX(i, online);
             if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (C)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (C)")+12)/2),168);continue;}
-            int art=i>2?i-1:i;Image image = tools[art * 2 + (focus == TOOL_IDS[i] ? 1 : 0)];
-            c.img(image, tx - image.getWidth() / c.s / 2, 238 - image.getHeight() / c.s);
+            int id=TOOL_IDS[i],state=focus==id?1:0;
+            Image image=id==PetToolbar.TOOL?c.home.petIcon(state,true):tools[PetToolbar.art(id)*2+state];
+            if(image!=null)c.img(image,tx-image.getWidth()/(2*c.s),238-image.getHeight()/c.s-(id==PetToolbar.TOOL&&state==1?2:0));
             if (focus == TOOL_IDS[i]) {
-                String title = new String[] { "Shop (Z)", "Túi (X)", "Nhiệm vụ (C)", "Bạn bè (V)", "Thiết lập (B)", "Rời phòng (N)" }[i];
+                String title = PetToolbar.title(TOOL_IDS[i],true);
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
             }
         }
@@ -460,12 +461,8 @@ final class RoomLoadout {
     }
 
     int toolbarHit(int x, int y) {
-        if (y < 195 || y >= 240 || x < 7 || x >= 205)
-            return -1;
-        for (int i = 0; i < TOOL_IDS.length; i++)
-            if (Math.abs(x - toolX(i, c.onlineAccount())) <= 16)
-                return TOOL_IDS[i];
-        return -1;
+        if(y<195||y>=240)return -1;
+        return PetToolbar.hit(x,true);
     }
 
     boolean pressToolbar(int x, int y) {
@@ -561,7 +558,7 @@ final class RoomLoadout {
         c.img(squareStart,272,197);
         if(f==5)c.drawSelectionGlow(271,196,46,44);
         if(f==29)c.drawSelectionGlow(219,146,96,46);
-        if(toolBar==null){toolBar=art("toolbar");for(int i=0;i<10;i++){Image source=art("tool"+(i/2)+"-"+(i%2));tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?28:32)*c.s,(i%2==0?31:34)*c.s,0);}}
+        if(toolBar==null){toolBar=art("toolbar");for(int i=0;i<10;i++){Image source=art("tool"+(i/2)+"-"+(i%2));tools[i]=source==null?null:NativeUi.fit(source,(i%2==0?24:27)*c.s,(i%2==0?28:32)*c.s,0);}}
         // Reuse the existing exit asset without exposing real-room tool actions.
         c.img(toolBar,0,195);
         int state=f==47?1:0;
@@ -608,6 +605,7 @@ final class RoomLoadout {
         if (f >= 60 && f < 66)
             return false;
         if (f >= 41) {
+            if(f==PetToolbar.TOOL){PetToolbar.open(c);return true;}
             if(f==QuestScreen.TOOL){c.quests.openBoard();return true;}
             if (f == 46) {
                 c.presentation.settings = true;
@@ -719,12 +717,12 @@ final class RoomLoadout {
 
     void move(int dir, boolean online, boolean dungeon) {
         int[] order = dungeon
-                ? new int[] { 60, 62, 64, DungeonRewardPreview.FOCUS, 2, 5, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46,
+                ? new int[] { 60, 62, 64, DungeonRewardPreview.FOCUS, 2, 5, EQUIPPED, AVAILABLE, 29, 41, 42, PetToolbar.TOOL, 48, 45, 46,
                         47 }
                 : (online && c.net.count == 6 || !online&&c.offlineLobby.opened&&c.offlineLobby.waiting&&c.offlineLobby.kind==1)
-                        ? new int[] { 60, 61, 62, 63, 64, 65, 8, 9, 2, 5, 7, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46,
+                        ? new int[] { 60, 61, 62, 63, 64, 65, 8, 9, 2, 5, 7, EQUIPPED, AVAILABLE, 29, 41, 42, PetToolbar.TOOL, 48, 45, 46,
                                 47 }
-                        : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, 48, 45, 46, 47 };
+                        : new int[] { 0, 1, 2, 5, 7, 11, 10, EQUIPPED, AVAILABLE, 29, 41, 42, PetToolbar.TOOL, 48, 45, 46, 47 };
         int from = c.roomSelection, best = from, score = 999999;
         // The reward tray spans all three seats; down from any of them selects it.
         if(dungeon&&c.wideLayout!=null&&dir==8&&(from==60||from==62||from==64)){

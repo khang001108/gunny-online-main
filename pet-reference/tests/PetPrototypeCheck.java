@@ -1,0 +1,11 @@
+import javax.microedition.rms.RecordStore;
+public class PetPrototypeCheck {
+ static int n;static void ok(boolean b,String s){n++;if(!b)throw new AssertionError(s);}
+ public static void main(String[] args)throws Exception{
+  for(int i=0;i<50;i++){ok(PetPcCatalog.level(PetPcCatalog.XP[i])==i+1,"level");if(i>0)ok(PetPcCatalog.level(PetPcCatalog.XP[i]-1)==i,"threshold");}
+  for(int i=0;i<4;i++)for(int lv=1;lv<=50;lv++){int[] a=PetPcCatalog.learned(i,lv);ok(a.length>0,"has starter skill");for(int j=0;j<a.length;j++){ok(PetPcCatalog.index(a[j])>=0,"skill data");for(int k=0;k<j;k++)ok(a[j]!=a[k],"no duplicates");}}
+  PetLocal p=new PetLocal();ok(p.load(),"load");ok(!p.adopt(0,24),"level gate");ok(p.adopt(0,25),"adopt");ok(!p.adopt(0,25),"duplicate");ok(p.adopt(1,25),"second");ok(p.toggle(0),"active0");ok(p.toggle(1)&&p.active==1,"unique active");ok(p.feedTest(0,25)&&p.gp[0]==100&&p.level(0)==2,"feed");int old=p.gp[0];RecordStore.fail=true;ok(!p.feedTest(0,25)&&p.gp[0]==old,"rollback");RecordStore.fail=false;ok(!p.equipSkill(0,99999,0),"invalid skill");ok(!p.equipSkill(0,1,1),"locked slot");ok(p.equipSkill(0,1,0)&&p.equipped[0][0]==0,"toggle skill");ok(p.equipSkill(0,1,0),"restore skill");for(int i=0;i<50;i++)p.feedTest(0,25);ok(p.level(0)>=5&&p.equipped[0][0]==2,"upgrade replacement");PetLocal q=new PetLocal();ok(q.load()&&q.gp[0]==p.gp[0]&&q.active==1,"persist");q.gp[0]=PetPcCatalog.XP[24]-50;ok(q.feedTest(0,25)&&q.level(0)==25,"cap");ok(!q.feedTest(0,25),"owner cap");
+  BagScreen b=new BagScreen();PetScreen ui=new PetScreen(b);b.c.online=true;ui.open();ui.draw();ok(!ui.allowed(),"online gated");ui.act(1);ok(!ui.opened,"online back");b.c.online=false;ui.open();ui.draw();ui.key(0,8,false);ok(ui.choice==1,"list nav");ui.key(0,2,false);ok(ui.focus==1,"action nav");ui.key(0,0,true);ok(ui.data.active==-1,"toggle selected");ui.pointer(260,220);ok(b.c.presentation.sound==171,"real cue id");b.wide=true;ui.draw();ui.pointer(175,155);ok(ui.skills,"wide touch skill");ui.draw();ui.key(-7,0,false);ok(!ui.skills&&ui.opened,"skill back");ui.key(-7,0,false);ok(!ui.opened,"bag back");
+  System.out.println("PASS PetPrototypeCheck "+n+" checks (desktop model, RMS simulation, UI method stubs)");
+ }
+}

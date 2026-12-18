@@ -10,6 +10,7 @@ import javax.crypto.spec.PBEKeySpec;
 /** Only this server knows the service role key. The MIDlet never receives it. */
 class CloudStore {
     static final class Profile {
+        String petState="";long petRevision;boolean petSupported;
         int hiddenAccessories;
         int[] genderOutfits=GenderOutfits.empty(); boolean genderOutfitsSupported;
         final int[] angelCounts=new int[AngelRules.COUNT];String id,name;int stones;boolean dungeonClear;final int[] forgeLevels=new int[ForgeRules.SLOTS];int experience;int shoppingMoney,wornMask=3;int publicId,gender,skin,coins=0,wins,owned=1,equipped;int[] bagLayout=new int[WeaponCatalog.BAG_SLOTS];boolean characterChosen,custom;int[] look=new int[6];int[] femaleClothes=new int[GarmentCatalog.WORDS],femaleHats=new int[HatCatalog.WORDS],femaleGlasses=new int[GlassCatalog.WORDS],maleClothes=new int[MaleGarmentCatalog.WORDS],maleHats=new int[MaleHatCatalog.WORDS],maleGlasses=new int[MaleGlassCatalog.WORDS],maleHair=new int[MaleHairCatalog.WORDS],maleEyes=new int[MaleEyesCatalog.WORDS],maleFace=new int[1],maleSuits=new int[1],femaleHair=new int[1],femaleEyes=new int[1],femaleFace=new int[1];int[] wardrobe={1,1,1,1,1,1,1,1,1,1,1,1};
@@ -58,7 +59,22 @@ class CloudStore {
         p.maxDamage=Json.num(r,"max_damage",0);Object usages=r.get("weapon_uses");if(usages instanceof List&&((List<?>)usages).size()==10)for(int i=0;i<10;i++)p.weaponUses[i]=((Number)((List<?>)usages).get(i)).intValue();p.vipExp=Json.num(r,"vip_exp",0);p.wingOwned=Json.num(r,"vip_wings",0);p.equippedWing=Json.num(r,"vip_wing",p.wingEquipped?5:-1);
         Object cards=r.get("vip_cards");if(cards instanceof List&&((List<?>)cards).size()==13)for(int i=0;i<13;i++)p.vipCards[i]=((Number)((List<?>)cards).get(i)).intValue();
         Object angels=r.get("angel_counts");if(angels instanceof List&&((List<?>)angels).size()>=4&&((List<?>)angels).size()<=AngelRules.COUNT)for(int i=0;i<((List<?>)angels).size();i++)p.angelCounts[i]=((Number)((List<?>)angels).get(i)).intValue();
+        p.petSupported=r.containsKey("pet_revision");p.petState=Json.str(r,"pet_state");if(r.get("pet_revision") instanceof Number)p.petRevision=((Number)r.get("pet_revision")).longValue();
         return p;
+    }
+    Profile petChange(String id,String op,int pet,int item,int count,String key)throws Exception{
+        String signature=op+":"+pet+":"+item+":"+count;
+        for(int retry=0;retry<4;retry++){
+            Profile p=profile(id);if(!p.petSupported)throw new PetServer.Rejected("Máy chủ cần cập nhật dữ liệu Pet.");
+            Map<String,Object> probe=new LinkedHashMap<>();probe.put("p_user",id);probe.put("p_revision",p.petRevision);probe.put("p_before",p.shoppingMoney);probe.put("p_after",p.shoppingMoney);probe.put("p_experience",p.experience);probe.put("p_state","");probe.put("p_key",key);probe.put("p_signature",signature);
+            Map<String,Object> receipt=Json.obj(request("/rest/v1/rpc/gunny_pet_commit","POST",Json.write(probe),true));if(Boolean.TRUE.equals(receipt.get("replayed")))return profile(id);
+            PetState state=PetServer.state(p);int money;try{money=state.change(op,pet,item,count,Progression.level(p.experience),p.shoppingMoney);}catch(IllegalArgumentException rejected){throw new PetServer.Rejected(rejected.getMessage());}
+            Map<String,Object> body=new LinkedHashMap<>();body.put("p_user",id);body.put("p_revision",p.petRevision);body.put("p_before",p.shoppingMoney);body.put("p_after",money);body.put("p_experience",p.experience);body.put("p_state",HexFormat.of().formatHex(state.encode()));body.put("p_key",key);body.put("p_signature",signature);
+            Map<String,Object> result=Json.obj(request("/rest/v1/rpc/gunny_pet_commit","POST",Json.write(body),true));
+            if(Boolean.TRUE.equals(result.get("committed"))||Boolean.TRUE.equals(result.get("replayed")))return profile(id);
+            if(!Boolean.TRUE.equals(result.get("conflict")))throw new java.io.IOException("Invalid Pet transaction response");
+        }
+        throw new IllegalArgumentException("Túi Pet vừa thay đổi. Hãy thử lại.");
     }
     /** Global leaderboard: stored profiles, not just logged-in sessions.
      * Read only the required public character fields with server credentials.
@@ -262,10 +278,17 @@ class CloudStore {
         synchronized Map<String,Object> tribal(String action,Map<String,Object> payload){return tribalStore.apply(action,payload);}
         record Account(byte[] salt,byte[] hash,Profile profile){}
         final Map<String,Account> accounts=new ConcurrentHashMap<>();final Map<String,int[]> rewards=new ConcurrentHashMap<>();final Map<String,Set<String>> participants=new ConcurrentHashMap<>();final Set<String> settled=ConcurrentHashMap.newKeySet();final SecureRandom random=new SecureRandom();
+        final Map<String,String> petReceipts=new HashMap<>();
+        synchronized Profile petChange(String id,String op,int pet,int item,int count,String key)throws Exception{
+            String receipt=id+":"+key,signature=op+":"+pet+":"+item+":"+count;
+            if(petReceipts.containsKey(receipt)){if(!petReceipts.get(receipt).equals(signature))throw new IllegalArgumentException("Pet receipt mismatch");return profile(id);}
+            Profile p=profile(id);PetState state=PetServer.state(p);int money;try{money=state.change(op,pet,item,count,Progression.level(p.experience),p.shoppingMoney);}catch(IllegalArgumentException rejected){throw new PetServer.Rejected(rejected.getMessage());}
+            p.petState=HexFormat.of().formatHex(state.encode());p.petRevision++;p.petSupported=true;p.shoppingMoney=money;petReceipts.put(receipt,signature);return p;
+        }
         final boolean fresh;Memory(){this(false);}Memory(boolean clean){super(true);fresh=clean;}
         byte[] hash(String p,byte[] salt)throws Exception{PBEKeySpec spec=new PBEKeySpec(p.toCharArray(),salt,120000,256);try{return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();}finally{spec.clearPassword();}}
         synchronized void ensureNameAvailable(String name,String except){for(var account:accounts.values())if(!account.profile.id.equals(except)&&nameKey(account.profile.name).equals(nameKey(name)))throw new IllegalArgumentException("Tên nhân vật đã được sử dụng. Hãy chọn tên khác.");}
-        synchronized void register(String email,String password,String name)throws Exception{ensureNameAvailable(name,"");if(accounts.containsKey(email))throw new IllegalArgumentException("Email đã được dùng.");byte[] salt=new byte[16];random.nextBytes(salt);Profile p=new Profile(UUID.randomUUID().toString(),name);if(fresh){p.owned=p.wornMask=0;p.custom=true;Arrays.fill(p.wardrobe,0);}p.publicId=accounts.size()+1001;accounts.put(email,new Account(salt,hash(password,salt),p));}
+        synchronized void register(String email,String password,String name)throws Exception{ensureNameAvailable(name,"");if(accounts.containsKey(email))throw new IllegalArgumentException("Email đã được dùng.");byte[] salt=new byte[16];random.nextBytes(salt);Profile p=new Profile(UUID.randomUUID().toString(),name);p.petSupported=true;if(fresh){p.owned=p.wornMask=0;p.custom=true;Arrays.fill(p.wardrobe,0);}p.publicId=accounts.size()+1001;accounts.put(email,new Account(salt,hash(password,salt),p));}
         Login login(String email,String password)throws Exception{Account a=accounts.get(email);if(a==null||!MessageDigest.isEqual(a.hash,hash(password,a.salt)))throw new IllegalArgumentException("Sai email hoặc mật khẩu.");return new Login(a.profile.id);}
         Profile profile(String id){for(Account a:accounts.values())if(a.profile.id.equals(id))return a.profile;throw new IllegalArgumentException("Không có tài khoản.");}
         final Map<String,String> economyReceipts=new HashMap<>();final Map<String,int[]> rewards780=new HashMap<>();final Random rewardRandom=new Random();

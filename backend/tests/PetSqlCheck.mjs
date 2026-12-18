@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';import {readFileSync} from 'node:fs';
+import {masterSql,supabaseFixture} from './sql-harness.mjs';
+const {PGlite}=createRequire(import.meta.url)(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite(),id='12345678-1234-4234-8234-123456789012';let checks=0;
+const ck=(b,m)=>{assert.ok(b,m);checks++;};
+try{
+ await supabaseFixture(db);await db.exec(masterSql());
+ await db.query('insert into auth.users(id,email)values($1,$2)',[id,'pets@sql.test']);
+ await db.query("update public.profiles set display_name='Pet SQL',shopping_money=10000,experience=12345 where id=$1",[id]);
+ const state=readFileSync(new URL('../build/pet-state.bin',import.meta.url)).toString('hex');
+ const apply=async(rev,before,after,key,sig,blob=state)=>(await db.query('select public.gunny_pet_commit($1,$2,$3,$4,$5,$6,$7,$8) value',[id,rev,before,after,12345,blob,key,sig])).rows[0].value;
+ ck((await apply(0,10000,10000,'one','adopt:0:0:1','')).probe,'read-only receipt probe');
+ ck((await apply(0,10000,10000,'one','adopt:0:0:1')).committed,'first atomic state commit');
+ ck((await apply(0,10000,0,'one','adopt:0:0:1')).replayed,'retry cannot change wallet or duplicate items');
+ ck((await apply(0,10000,9500,'two','buy:0:0:10')).conflict,'stale revision cannot spend wallet');
+ ck((await apply(1,10000,9500,'two','buy:0:0:10')).committed,'state and money commit together');
+ await assert.rejects(()=>apply(1,10000,0,'two','buy:0:1:10'));checks++;
+ await assert.rejects(()=>apply(2,9500,10000,'credit','bad'));checks++;
+ await assert.rejects(()=>apply(2,9500,0,'broken','bad','00000002'));checks++;
+ ck((await apply(null,9500,0,'null-rev','bad')).conflict,'null revision cannot bypass CAS');
+ ck((await apply(2,null,0,'null-wallet','bad')).conflict,'null wallet cannot bypass CAS');
+ ck((await apply(2,9500,9500,'three','battle:0:0:1','')).probe,'probe leaves the request unused');
+ let p=(await db.query('select shopping_money,pet_revision,pet_state from public.profiles where id=$1',[id])).rows[0];ck(p.shopping_money===9500&&p.pet_revision===2&&p.pet_state===state,'failed commands preserve complete account state');
+ await db.exec(masterSql());assert.deepEqual((await db.query('select shopping_money,pet_revision,pet_state from public.profiles where id=$1',[id])).rows[0],p);checks++;
+ ck((await apply(1,10000,9500,'two','buy:0:0:10')).replayed,'receipts survive SQL rerun');
+ await db.exec('set role authenticated');await assert.rejects(()=>apply(2,9500,0,'injected','bad'));checks++;
+ await db.exec('reset role');
+ console.log('PASS PetSqlCheck: '+checks+' checks; atomic CAS, receipts, replay, schema rerun and service-only permissions');
+}finally{await db.close();}

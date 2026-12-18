@@ -1,0 +1,200 @@
+﻿id,name,kind,stars,swf,swf_supplied,runtime_starter
+100101,Gà Con,1,1,pet001,True,False
+100102,Gà Tí,1,1,pet002,False,False
+100103,Gà Chiến,1,1,pet003,False,False
+100201,Gà Con,1,2,pet001,True,False
+100202,Gà Tí,1,2,pet002,False,False
+100203,Gà Chiến,1,2,pet003,False,False
+100301,Gà Con,1,3,pet001,True,True
+100302,Gà Tí,1,3,pet002,False,False
+100303,Gà Chiến,1,3,pet003,False,False
+100304,Gà Con,1,3,pet001,True,False
+100401,Gà Con,1,4,pet001,True,False
+100402,Gà Tí,1,4,pet002,False,False
+100403,Gà Chiến,1,4,pet003,False,False
+100501,Gà Con,1,5,pet001,True,False
+100502,Gà Tí,1,5,pet002,False,False
+100503,Gà Chiến,1,5,pet003,False,False
+100601,Gà Con Hung Dữ,20,4,pet004,False,False
+100602,Gà Phẫn Nộ,20,4,pet005,False,False
+100603,Gà Du Kích,20,4,pet006,False,False
+100701,Gà Con Hung Dữ,20,5,pet004,False,False
+100702,Gà Phẫn Nộ,20,5,pet005,False,False
+100703,Gà Du Kích,20,5,pet006,False,False
+110101,Kiến Xanh Nhỏ,2,1,pet007,True,False
+110102,Kiến Lam,2,1,pet008,False,False
+110103,Kỵ Sĩ Kiến Lam,2,1,pet009,False,False
+110201,Kiến Xanh Nhỏ,2,2,pet007,True,False
+110202,Kiến Lam,2,2,pet008,False,False
+110203,Kỵ Sĩ Kiến Lam,2,2,pet009,False,False
+110301,Kiến Xanh Nhỏ,2,3,pet007,True,True
+110302,Kiến Lam,2,3,pet008,False,False
+110303,Kỵ Sĩ Kiến Lam,2,3,pet009,False,False
+110304,Kiến Xanh Nhỏ,2,3,pet007,True,False
+110401,Kiến Xanh Nhỏ,2,4,pet007,True,False
+110402,Kiến Lam,2,4,pet008,False,False
+110403,Kỵ Sĩ Kiến Lam,2,4,pet009,False,False
+110501,Kiến Xanh Nhỏ,2,5,pet007,True,False
+110502,Kiến Lam,2,5,pet008,False,False
+110503,Kỵ Sĩ Kiến Lam,2,5,pet009,False,False
+110601,Kiến Lửa Nhỏ,19,4,pet010,False,False
+110602,Kiến Đỏ,19,4,pet011,False,False
+110603,Kỵ Sĩ Kiến Đỏ,19,4,pet012,False,False
+110701,Kiến Lửa Nhỏ,19,5,pet010,False,False
+110702,Kiến Đỏ,19,5,pet011,False,False
+110703,Kỵ Sĩ Kiến Đỏ,19,5,pet012,False,False
+120101,Đấu Sĩ,3,1,pet013,True,False
+120102,Gà Thủy Thủ,3,1,pet014,False,False
+120103,Gà Thuyền Phó,3,1,pet015,False,False
+120201,Đấu Sĩ,3,2,pet013,True,False
+120202,Gà Thủy Thủ,3,2,pet014,False,False
+120203,Gà Thuyền Phó,3,2,pet015,False,False
+120301,Đấu Sĩ,3,3,pet013,True,True
+120302,Gà Thủy Thủ,3,3,pet014,False,False
+120303,Gà Thuyền Phó,3,3,pet015,False,False
+120304,Đấu Sĩ,3,3,pet013,True,False
+120401,Đấu Sĩ,3,4,pet013,True,False
+120402,Gà Thủy Thủ,3,4,pet014,False,False
+120403,Gà Thuyền Phó,3,4,pet015,False,False
+120501,Đấu Sĩ,3,5,pet013,True,False
+120502,Gà Thủy Thủ,3,5,pet014,False,False
+120503,Gà Thuyền Phó,3,5,pet015,False,False
+120601,Đấu Sĩ Hiếm,22,4,pet016,False,False
+120602,Gà Phú Ông,22,4,pet017,False,False
+120603,Gà Thần Đèn,22,4,pet018,False,False
+120701,Đấu Sĩ Hiếm,22,5,pet016,False,False
+120702,Gà Phú Ông,22,5,pet017,False,False
+120703,Gà Thần Đèn,22,5,pet018,False,False
+130101,Mầm Xanh,4,1,pet019,True,False
+130102,Cỏ Ma,4,1,pet020,False,False
+130103,Hoa Ma,4,1,pet021,False,False
+130201,Mầm Xanh,4,2,pet019,True,False
+130202,Cỏ Ma,4,2,pet020,False,False
+130203,Hoa Ma,4,2,pet021,False,False
+130301,Mầm Xanh,4,3,pet019,True,True
+130302,Cỏ Ma,4,3,pet020,False,False
+130303,Hoa Ma,4,3,pet021,False,False
+130304,Mầm Xanh,4,3,pet019,True,False
+130401,Mầm Xanh,4,4,pet019,True,False
+130402,Cỏ Ma,4,4,pet020,False,False
+130403,Hoa Ma,4,4,pet021,False,False
+130501,Mầm Xanh,4,5,pet019,True,False
+130502,Cỏ Ma,4,5,pet020,False,False
+130503,Hoa Ma,4,5,pet021,False,False
+130601,Mầm Xanh Lấp Lánh,23,4,pet022,False,False
+130602,Cỏ Ma Ánh Trăng,23,4,pet023,False,False
+130603,Hoa Ma Cực Quang,23,4,pet024,False,False
+130701,Mầm Xanh Lấp Lánh,23,5,pet022,False,False
+130702,Cỏ Ma Ánh Trăng,23,5,pet023,False,False
+130703,Hoa Ma Cực Quang,23,5,pet024,False,False
+140301,Rồng con,5,3,pet025,False,False
+140302,rồng nhí,5,3,pet026,False,False
+140303,rồng thần,5,3,pet027,False,False
+140401,Ấu Long Cổ,5,4,pet025,False,False
+140402,Rồng lửa cổ đại,5,4,pet026,False,False
+140403,Rồng ma cổ đại,5,4,pet027,False,False
+140501,Ấu Long Cổ,5,5,pet025,False,False
+140502,Rồng lửa cổ đại,5,5,pet026,False,False
+140503,Rồng ma cổ đại,5,5,pet027,False,False
+150101,Phụng Hoàng Băng,6,4,pet028,False,False
+150102,Phụng Hoàng Băng nhỏ,6,4,pet029,False,False
+150103,Phụng Hoàng Băng trưởng thành,6,4,pet030,False,False
+150301,Phụng Hoàng Băng,6,3,pet028,False,False
+150302,Phụng Hoàng Băng nhỏ,6,3,pet029,False,False
+150303,Phụng Hoàng Băng trưởng thành,6,3,pet030,False,False
+150401,Phụng Hoàng Băng,6,5,pet028,False,False
+150402,Phụng Hoàng Băng nhỏ,6,5,pet029,False,False
+150403,Phụng Hoàng Băng trưởng thành,6,5,pet030,False,False
+160101,Kim Xà,7,5,pet031,True,False
+160102,Kim Xà trương thành,7,5,pet032,False,False
+160103,Kim Xà Vương,7,5,pet033,False,False
+160401,Kim Xà,7,4,pet031,True,False
+160402,Kim Xà trương thành,7,4,pet032,False,False
+160403,Kim Xà Vương,7,4,pet033,False,False
+170101,Manh Tiểu Miêu,8,4,pet034,False,False
+170102,Manh Tiểu Miêu,8,4,pet034,False,False
+170103,Manh Tiểu Miêu,8,4,pet034,False,False
+170201,Manh Tiểu Miêu,8,5,pet034,False,False
+170202,Manh Tiểu Miêu,8,5,pet034,False,False
+170203,Manh Tiểu Miêu,8,5,pet034,False,False
+170301,Manh Tiểu Miêu,8,3,pet034,False,False
+170302,Manh Tiểu Miêu,8,3,pet034,False,False
+170303,Manh Tiểu Miêu,8,3,pet034,False,False
+190101,Tuần Lộc,9,5,pet035,False,False
+190102,Tuần Lộc,9,5,pet036,False,False
+190103,Tuần Lộc,9,5,pet037,False,False
+190201,Tuần Lộc,9,3,pet035,False,False
+190202,Tuần Lộc,9,3,pet036,False,False
+190203,Tuần Lộc,9,3,pet037,False,False
+190301,Tuần Lộc,9,4,pet035,False,False
+190302,Tuần Lộc,9,4,pet036,False,False
+190303,Tuần Lộc,9,4,pet037,False,False
+200101,Xanh biếc 4,10,4,pet038,False,False
+200102,Xanh biếc 4,10,4,pet039,False,False
+200103,Xanh biếc 4,10,4,pet040,False,False
+200201,Xanh biếc 5,10,5,pet038,False,False
+200202,Xanh biếc 5,10,5,pet039,False,False
+200203,Xanh biếc 5,10,5,pet040,False,False
+210101,Tôn Ngộ Không,11,4,pet041,False,False
+210102,Tôn Ngộ Không,11,4,pet042,False,False
+210103,Tôn Ngộ Không,11,4,pet043,False,False
+210201,Tôn Ngộ Không,11,5,pet041,False,False
+210202,Tôn Ngộ Không,11,5,pet042,False,False
+210203,Tôn Ngộ Không,11,5,pet043,False,False
+220101,Kungfu Đại Sư,12,5,pet047,False,False
+220102,Kungfu Đại Sư,12,5,pet048,False,False
+220103,Kungfu Đại Sư,12,5,pet049,False,False
+230101,Kungfu Đại Hiệp,13,4,pet044,False,False
+230102,Kungfu Đại Hiệp,13,4,pet045,False,False
+230103,Kungfu Đại Hiệp,13,4,pet046,False,False
+230201,Kungfu Đại Hiệp,13,5,pet044,False,False
+230202,Kungfu Đại Hiệp,13,5,pet045,False,False
+230203,Kungfu Đại Hiệp,13,5,pet046,False,False
+240101,Pet Hắc Ám,14,4,pet050,False,False
+240102,Pet Hắc Ám,14,4,pet051,False,False
+240103,Pet Hắc Ám,14,4,pet052,False,False
+240201,Pet Hắc Ám,14,5,pet050,False,False
+240202,Pet Hắc Ám,14,5,pet051,False,False
+240203,Pet Hắc Ám,14,5,pet052,False,False
+250101,Hỏa Khuyển,15,5,pet056,False,False
+250102,Hỏa Khuyển,15,5,pet057,False,False
+250103,Hỏa Khuyển,15,5,pet058,False,False
+260101,Hỏa Khuyển,16,4,pet053,False,False
+260102,Hỏa Khuyển,16,4,pet054,False,False
+260103,Hỏa Khuyển,16,4,pet055,False,False
+260201,Hỏa Khuyển,16,5,pet053,False,False
+260202,Hỏa Khuyển,16,5,pet054,False,False
+260203,Hỏa Khuyển,16,5,pet055,False,False
+270101,Tiểu Hồ Ly,17,4,pet059,False,False
+270102,Tiểu Hồ Ly,17,4,pet059,False,False
+270103,Tiểu Hồ Ly,17,4,pet059,False,False
+270201,Tiểu Hồ Ly,17,5,pet059,False,False
+270202,Tiểu Hồ Ly,17,5,pet059,False,False
+270203,Tiểu Hồ Ly,17,5,pet059,False,False
+280101,Huyền Vũ,18,5,pet060,False,False
+280102,Huyền Vũ,18,5,pet060,False,False
+280103,Huyền Vũ,18,5,pet060,False,False
+290101,Heo Hồng,21,4,pet061,False,False
+290102,Heo Hồng,21,4,pet061,False,False
+290103,Heo Hồng,21,4,pet061,False,False
+290201,Heo Hồng,21,5,pet061,False,False
+290202,Heo Hồng,21,5,pet061,False,False
+290203,Heo Hồng,21,5,pet061,False,False
+300101,Phượng Hoàng Lửa,24,5,pet062,False,False
+300102,Phượng Hoàng Lửa,24,5,pet062,False,False
+300103,Phượng Hoàng Lửa,24,5,pet062,False,False
+310101,Chuột Thợ Mỏ,25,4,pet063,False,False
+310102,Chuột Thợ Mỏ,25,4,pet063,False,False
+310103,Chuột Thợ Mỏ,25,4,pet063,False,False
+310201,Chuột Thợ Mỏ,25,5,pet063,False,False
+310202,Chuột Thợ Mỏ,25,5,pet063,False,False
+310203,Chuột Thợ Mỏ,25,5,pet063,False,False
+320101,Thỏ Ngọc,26,4,pet064,False,False
+320102,Thỏ Ngọc,26,4,pet064,False,False
+320103,Thỏ Ngọc,26,4,pet064,False,False
+320201,Thỏ Ngọc,26,5,pet064,False,False
+320202,Thỏ Ngọc,26,5,pet064,False,False
+320203,Thỏ Ngọc,26,5,pet064,False,False
+330101,Rồng Băng Giá,27,5,pet065,False,False
+330102,Rồng Băng Giá,27,5,pet065,False,False
+330103,Rồng Băng Giá,27,5,pet065,False,False

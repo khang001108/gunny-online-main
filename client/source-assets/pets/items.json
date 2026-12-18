@@ -1,0 +1,380 @@
+{
+  "source": "Gunny PC TemplateAlllist.xml; original icons",
+  "price_policy": "Mobile shop prices in shopping money, not recovered PC prices",
+  "items": [
+    {
+      "id": 334101,
+      "name": "Thức Ăn (Sơ)",
+      "slot": -1,
+      "level": 0,
+      "exp": 5000,
+      "hunger": 500,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 50,
+      "source": "Resource/v1.1/image/unfrightprop/Roughrations/icon.png",
+      "sha256": "60efd7747133959ebd390b28c1611c425e326e9c08b74535a0854a849b9ff235"
+    },
+    {
+      "id": 334102,
+      "name": "Thức Ăn (Trung)",
+      "slot": -1,
+      "level": 0,
+      "exp": 10000,
+      "hunger": 1000,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 100,
+      "source": "Resource/v1.1/image/unfrightprop/Ordinaryrations/icon.png",
+      "sha256": "3e9fe044d7dcc93ede920bed358d4ae2b3c1503f696dfee71765221c3e2c0bdf"
+    },
+    {
+      "id": 334103,
+      "name": "Thức Ăn (Cao)",
+      "slot": -1,
+      "level": 0,
+      "exp": 20000,
+      "hunger": 1500,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 180,
+      "source": "Resource/v1.1/image/unfrightprop/Enrichmentrations/icon.png",
+      "sha256": "782c1150e4ed7bfb0b60d3329f2454ea880d179f52a48de5e71a0dc091115816"
+    },
+    {
+      "id": 11162,
+      "name": "Linh Lộ Đơn",
+      "slot": -1,
+      "level": 0,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 150,
+      "source": "Resource/v1.1/image/unfrightprop/dewred/icon.png",
+      "sha256": "52ba99789d583cc79fb67fd81126f927d2f9cfeb468427ca96a85a847fada7e8"
+    },
+    {
+      "id": 30001,
+      "name": "Búa linh thú-thường",
+      "slot": 0,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        135,
+        35,
+        45,
+        35
+      ],
+      "price": 200,
+      "source": "Resource/v1.1/image/petequip/arm/arm1/icon.png",
+      "sha256": "e1d619e51493838ba8b9eeebbfb9efc86aa2a9af23b3d9260225e03f153ffbe1"
+    },
+    {
+      "id": 30002,
+      "name": "Búa phù điêu-thường",
+      "slot": 0,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        170,
+        45,
+        65,
+        45
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/arm/arm2/icon.png",
+      "sha256": "c671ef9e18ae912fb9abfcfdba01c0c13998a41c95a4c2882bd013eb7209a5d2"
+    },
+    {
+      "id": 30003,
+      "name": "Búa đầu bò-thường",
+      "slot": 0,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        205,
+        55,
+        85,
+        55
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/arm/arm3/icon.png",
+      "sha256": "9c697b28f746707fcd932d1bf04b98ec9ab569d0e0270c4b4bdb532d8f22d0f4"
+    },
+    {
+      "id": 30004,
+      "name": "Búa S-Linh thú",
+      "slot": 0,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        165,
+        40,
+        60,
+        40
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/arm/arm4/icon.png",
+      "sha256": "d64792f4d4fd612adc5162982809536289100fc246d0148cd3d1d41796f0d9d8"
+    },
+    {
+      "id": 30005,
+      "name": "Búa S-Phù điêu",
+      "slot": 0,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        200,
+        50,
+        80,
+        50
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/arm/arm5/icon.png",
+      "sha256": "ff284eabcbac23d243906f114ccfea6601998d1c4f0aa49f3e74bfc9ebc3fe14"
+    },
+    {
+      "id": 30006,
+      "name": "Búa S-Đầu bò",
+      "slot": 0,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        235,
+        60,
+        100,
+        60
+      ],
+      "price": 500,
+      "source": "Resource/v1.1/image/petequip/arm/arm6/icon.png",
+      "sha256": "b537d7c9e0a0ea906ef6d22ecf691daf2ff1cc7d6ec11bef2a9aed3c8e105ce2"
+    },
+    {
+      "id": 31001,
+      "name": "Nón linh thú-thường",
+      "slot": 1,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        35,
+        135,
+        35,
+        35
+      ],
+      "price": 200,
+      "source": "Resource/v1.1/image/petequip/hat/hat1/icon.png",
+      "sha256": "cc399b17b236ad7bdd1b7cedeb2e82cf896410e82f7edf47f9a7911436cbfc36"
+    },
+    {
+      "id": 31002,
+      "name": "Nón phù điêu-thường",
+      "slot": 1,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        45,
+        170,
+        45,
+        45
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/hat/hat2/icon.png",
+      "sha256": "63fe30a4b103eb160125ca62bf8bcb66435e423615824c15da1848babe38d11e"
+    },
+    {
+      "id": 31003,
+      "name": "Nón đầu bò-thường",
+      "slot": 1,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        55,
+        205,
+        55,
+        55
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/hat/hat3/icon.png",
+      "sha256": "63b8457f3a7b3bf7fd7ea740e968ecc8a3db37c6c11f9396e2c251e0a03852bc"
+    },
+    {
+      "id": 31004,
+      "name": "Nón S-Linh thú",
+      "slot": 1,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        40,
+        165,
+        40,
+        40
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/hat/hat4/icon.png",
+      "sha256": "6fa8644cab3b816b805c1c9769b1fcebbf65018f4a2e3bc3a69dab8d7b4935ce"
+    },
+    {
+      "id": 31005,
+      "name": "Nón S-Phù điêu",
+      "slot": 1,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        50,
+        200,
+        50,
+        50
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/hat/hat5/icon.png",
+      "sha256": "5795e405be7c63df274edf7191e800c15d6c4815a61912eaa5d7ae8f1863a9b4"
+    },
+    {
+      "id": 31006,
+      "name": "Nón S-Đầu bò",
+      "slot": 1,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        60,
+        235,
+        60,
+        60
+      ],
+      "price": 500,
+      "source": "Resource/v1.1/image/petequip/hat/hat6/icon.png",
+      "sha256": "e23384a1992f8bbcf6dc813a77f7d8c43617aa1165bf3cd486a30d0cfddf01ed"
+    },
+    {
+      "id": 32001,
+      "name": "Giáp linh thú-thường",
+      "slot": 2,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        35,
+        35,
+        35,
+        135
+      ],
+      "price": 200,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth1/icon.png",
+      "sha256": "ad314970431367d79b5377749093048d255f2256e6266e9af0adb101ca23c387"
+    },
+    {
+      "id": 32002,
+      "name": "Giáp phù điêu-thường",
+      "slot": 2,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        45,
+        45,
+        45,
+        170
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth2/icon.png",
+      "sha256": "172f58634f3ae88fb7aff160a2ebc7a00f9674f94c58f5422c0a4004c19aba39"
+    },
+    {
+      "id": 32003,
+      "name": "Giáp đầu bò-thường",
+      "slot": 2,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        55,
+        55,
+        55,
+        205
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth3/icon.png",
+      "sha256": "d2b5d47321d901b75043ca4085b379dd47458c3fb0bab22496e638e8ce21d33e"
+    },
+    {
+      "id": 32004,
+      "name": "Giáp S-Linh thú",
+      "slot": 2,
+      "level": 15,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        40,
+        40,
+        40,
+        165
+      ],
+      "price": 300,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth4/icon.png",
+      "sha256": "a936af6c03ab5bc033319a6a819fdf706f1b361c68ac0effb115704f0b43c9ea"
+    },
+    {
+      "id": 32005,
+      "name": "Giáp S-Phù điêu",
+      "slot": 2,
+      "level": 25,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        50,
+        50,
+        50,
+        200
+      ],
+      "price": 400,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth5/icon.png",
+      "sha256": "99ab772950d30f36f710f6dc58b089ab24ca2aac0433c8bc31aef35d19c3f6a5"
+    },
+    {
+      "id": 32006,
+      "name": "Giáp S-Đầu bò",
+      "slot": 2,
+      "level": 35,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        60,
+        60,
+        60,
+        235
+      ],
+      "price": 500,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth6/icon.png",
+      "sha256": "91e4e9765a1a8c78d0010823d23e2927336a871dcc6e8d1c97e2db3ab5563425"
+    }
+  ]
+}

@@ -16,7 +16,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     boolean questsCap;
     boolean sulan7912Cap;
     boolean tribal797Cap;
-    boolean clock793,visibilityCap;
+    boolean clock793,visibilityCap,petsCap;
+    final int[] actorPet={-1,-1,-1,-1,-1,-1};
     int sentLoading = -1;
     long rewardDeadline, loadPercentPoll;
     final int[] loadingPercent = new int[6];
@@ -373,6 +374,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 } else
                     b.fire();
                 processingSince = System.currentTimeMillis();
+            } else if (kind == 9) {
+                if(!petsCap||!PetCombat.use(b,arg)){c.message("Pet: chưa đủ MP hoặc đang hồi kỹ năng.");return;}
             } else if (kind == 8) {
                 if (!itemsCap || !b.item(arg)) {
                     c.message("Chưa dùng được: kiểm tra thể lực / lượt dùng.");
@@ -1056,6 +1059,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         } else if (op.equals("roomsettings")) {
             out.writeByte(mapDraft);
             out.writeByte(timeDraft);
+        } else if (op.equals("petstock") || op.equals("petdo")) {
+            c.pets.write(op,out);
         } else if (op.equals("angelbuy") || op.equals("angelstock")) {
             c.angels.write(op, out);
         } else if (op.equals("vipuse") || op.equals("vipbuy") || op.equals("vipequip")) {
@@ -1224,8 +1229,10 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     }
 
     static class ServerReply extends IOException {
+        final boolean petRejected;
         ServerReply(String message) {
-            super(message);
+            super(message.startsWith("PET_REJECT:")?message.substring(11):message);
+            petRejected=message.startsWith("PET_REJECT:");
         }
     }
 
@@ -1366,7 +1373,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         tcp.ensure(endpoint);
         connection = tcp.connection;
         networkStage = "Gửi yêu cầu TCP";
-        byte[] reply = tcp.request(endpoint, 1, tcpFlags(), logged ? token : "", kit, request);
+        byte[] reply = tcp.request(endpoint, petsCap?3:1, tcpFlags(), logged ? token : "", kit, request);
         networkStage = "Nhận phản hồi TCP";
         return decodeReply(reply, generation);
     }
@@ -1420,6 +1427,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         sulan7912Cap = content.indexOf("\"sulan7912\":1") >= 0;
         tribal797Cap = content.indexOf("\"tribal797\":1") >= 0;
         clock793 = content.indexOf("\"clock793\":1") >= 0;
+        petsCap=content.indexOf("\"pets\":1")>=0;
         visibilityCap=content.indexOf("\"appearanceVisibility\":1")>=0;
         vipCap = content.indexOf("\"vip\":1") >= 0;
         deckCap = content.indexOf("\"deck\":1") >= 0;
@@ -1704,6 +1712,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 loadingPercent[i] = in.readUnsignedByte();
             results.syncStage();
         }
+        if(petsCap)for(int a=0;a<count;a++){actorPet[a]=in.readByte();if(actorPet[a]<-1||actorPet[a]>3)throw new IOException("Pet preview");}
         if (soloWaiting())
             soloQueue.observe(roomId, System.currentTimeMillis(), soloSeconds, soloExpired);
         else
@@ -2019,6 +2028,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         if (!asyncTurns)
             motion.before();
         Battle b = c.game;
+        if(!petsCap)for(int actor=0;actor<b.units.length;actor++)b.units[actor].pet=null;
         int oldTurn = b.turn;
         b.turn = in.readInt();
         int activeActor = in.readUnsignedByte();
@@ -2123,6 +2133,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 snapshotBalls[i] = ball = new Battle.Ball();
             ball.freeze = ball.guided = ball.homing = false;
             ball.damage = ball.radius = 0;
+            ball.petSkill = 0;
             ball.x = in.readInt();
             ball.y = in.readInt();
             ball.vx = in.readInt();
@@ -2279,6 +2290,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         }
         c.combatTitles.read(in);
         BattleProps.read(in, b);
+        if(petsCap)PetWire.read(in,b);
         c.angels.snapshot();
         if (b.dungeonStage > 0) {
             for (int i = 0; i < b.unitCount; i++) {
@@ -2835,7 +2847,9 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         in.close();
                         continue;
                     }
-                    if (op.equals("angelbuy") || op.equals("angelstock")) {
+                    if (op.equals("petstock") || op.equals("petdo")) {
+                        c.pets.read(op,in);
+                    } else if (op.equals("angelbuy") || op.equals("angelstock")) {
                         c.angels.read(op, in);
                     } else if (op.equals("giftboxstock")) {
                         c.gifts.readBoxStock(in);
@@ -3349,6 +3363,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                 if(op.equals("fusepc")||op.equals("transferpc"))c.forge.workshop.failed(e instanceof ServerReply);
                 if(op.equals("forgegoods")&&e instanceof ServerReply){forgeGoodsKey="";c.stoneShop.requestKey="";c.economy.supplies.loaded=false;}
                 if(op.equals("forgestock"))c.economy.supplies.loaded=true;
+                c.pets.rejected(op,e instanceof ServerReply&&((ServerReply)e).petRejected);
                 if (op.equals("battleachievements"))
                     c.battleAchievements.failed(e.getMessage());
                 social.failed(op, e.getMessage());

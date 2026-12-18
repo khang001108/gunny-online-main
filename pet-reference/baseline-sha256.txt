@@ -1,0 +1,5 @@
+Based on original repo snapshot plus earlier patches in this conversation.
+f198d8bbaf65eb2cb71631879b549b0bf9e764661a51638020ecc1f50dee707e  client/src/BagScreen.java
+ef81c70f032b79ff0b0cebc7efd7bccee51cd9a13fbf3884d913759131c6546d  client/src/OfflineReset.java
+ec74cc57b8c7e61952932040b27da4acae65387146b4189d62ffdd5d68b5836a  client/src/MapSound.java
+7c36e1570aa18c536fc8805cd4e22da6d630941a8b276e8146f7b7df59af6e4d  client/src/BattleAudioPolicy.java

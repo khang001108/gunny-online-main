@@ -1,0 +1,15 @@
+client/symbian/offline/java/javax/microedition/lcdui/Image.java:39: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize(){Host.command(19,handle,0,0,0,0,0,0,0,null);}
+                   ^
+client/src/GuideDialog.java:11: warning: [removal] Boolean(boolean) in Boolean has been deprecated and marked for removal
+ void show(String text){Vector groups=new Vector(),marks=new Vector();int start=0;while(start<=text.length()){int end=text.indexOf('|',start);if(end<0)end=text.length();String sentence=text.substring(start,end);boolean strong=sentence.startsWith("~");if(strong)sentence=sentence.substring(1);String[] lines=strong?wrapStrong(sentence,180):q.wrap(sentence,180);int n=Math.max(1,(lines.length+3)/4);for(int p=0;p<n;p++){int count=Math.min(4,lines.length-p*4);String[] row=new String[count];System.arraycopy(lines,p*4,row,0,count);groups.addElement(row);marks.addElement(new Boolean(strong));}if(end==text.length())break;start=end+1;}pages=new String[groups.size()][];groups.copyInto(pages);emphasis=new boolean[pages.length];for(int i=0;i<pages.length;i++)emphasis[i]=((Boolean)marks.elementAt(i)).booleanValue();page=0;opened=true;started=System.currentTimeMillis();q.preload();}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+client/symbian/offline/java/nativegunny/Host.java:72: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        protected void finalize(){close();}
+                       ^
+client/symbian/offline/java/nativegunny/Socket.java:27: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize(){close();}
+                   ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+4 warnings

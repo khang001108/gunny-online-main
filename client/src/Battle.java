@@ -499,6 +499,7 @@ final class Battle {
     }
 
     static final class Unit {
+        PetCombat.Data pet;
         final int[] angelCounts = new int[AngelRules.COUNT];
         int angelHolding, angelShield, angelHoly, angelSlay;
         boolean angelSlayActive;
@@ -524,6 +525,7 @@ final class Battle {
 
     static final class Ball {
         int x, y, vx, vy, owner, age, damage, radius, weapon;
+        int petSkill;
         int sulanVictim = -1;
         int angel;
         boolean guided, freeze, fly, homing, powered, pierce, nuclear;
@@ -557,6 +559,7 @@ final class Battle {
 
     void start(boolean two) {
         laboratory = false;
+        for(int p=0;p<units.length;p++)units[p].pet=null;
         BattleProps.reset(this);
         AngelRules.reset(this);
         resetSpawns();
@@ -817,6 +820,7 @@ final class Battle {
         Unit u = units[active];
         u.face = dir;
         refreshAim(u);
+        if(PetCombat.movingBlocked(u))return;
         int nx = u.x + dir;
         if (u.energy < 2 || nx < 12 || nx >= W - 12 || blockedStep(u.x, nx, active, 20))
             return;
@@ -826,6 +830,7 @@ final class Battle {
         if (rise >= 6)
             return;
         u.x = nx;
+        PetCombat.moved(u);
         u.y -= rise;
         u.energy -= 2;
         u.walk++;
@@ -1027,6 +1032,7 @@ final class Battle {
         if (shotObserver != null)
             shotObserver.beforeShot();
         charging = false;
+        PetCombat.fired(this);
         units[active].pendingPower = units[active].power;
         sequentialAttack = extra > 0;
         bursts = 1 + extra;
@@ -1044,6 +1050,7 @@ final class Battle {
     }
 
     void tickVisuals() {
+        PetCombat.tick(this);
         for (int i = 0; i < unitCount; i++) {
             if (units[i].attackTicks > 0)
                 units[i].attackTicks--;
@@ -1413,6 +1420,8 @@ final class Battle {
         b.damage = CombatBalance.projectileDamage(base, boost, triple, extra, pow, dungeonStage == 0 && u.statsEnabled);
         if (b.guided)
             b.damage = b.damage / 2;
+        b.damage=PetCombat.outgoing(this,active,b.damage);
+        PetCombat.projectile(this,b);
         return b;
     }
 
@@ -1479,6 +1488,7 @@ final class Battle {
                         if (!aegisVisual) aegisVisual = AegisRules.outsideBlast(ice, b, u);
                         continue;
                     }
+                    if(PetCombat.statusImmune(u))continue;
                     u.freezeTurns = 2;
                     u.frozen = 1;
                 }
@@ -1486,6 +1496,7 @@ final class Battle {
             hitSerial++;
             return;
         }
+        if(b.petSkill==91||b.petSkill==92)b.damage=PetCombat.seedAmount(b);
         trackProjectile(b);
         // HF29: a Sulan party salvo assigns one or more missiles to every living
         // player.
@@ -1514,6 +1525,7 @@ final class Battle {
             int dx = x - u.x, dy = y - targetY(u), dist = dx * dx + dy * dy, r = b.radius + (u.npc == 3 ? 45 : 23);
             if (i != shieldActor && u.hp > 0 && (assigned >= 0 ? i == assigned : dist < r * r)
                     && !(TribalRules.active(this) && units[b.owner].npc > 0 && u.team == units[b.owner].team)) {
+                if(PetCombat.allyHit(this,b,i))continue;
                 if (b.damage > 0 && AegisRules.block(u, b, x)) {
                     if (!aegisVisual) aegisVisual = AegisRules.outsideBlast(fx, b, u);
                     continue;
@@ -1521,6 +1533,8 @@ final class Battle {
                 int damage = assigned >= 0 ? b.damage : b.damage * (100 - (int) Math.sqrt(dist) * 65 / r) / 100;
                 boolean special = CombatBalance.special(this, b.owner, i, damage, b.x, b.y, b.age, b.launchSerial);
                 damage = CombatBalance.damage(this, b.owner, i, damage, b.x, b.y, b.age, b.launchSerial, b.pierce);
+                if(b.petSkill>0){special=true;int rawPet=b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;damage=CombatBalance.critical(CombatBalance.mitigate(rawPet,CombatBalance.targetDefense(this,i),units[b.owner].luck),units[b.owner].luck);}
+                damage=PetCombat.incoming(this,b.owner,i,damage);
                 if (SulanRules.active(this))
                     damage = SulanRules.damage(this, b, i, damage);
                 if (u.god)
@@ -1544,6 +1558,7 @@ final class Battle {
                 int received = Math.min(u.hp, damage);
                 u.hp = Math.max(0, u.hp - damage);
                 markFallen(u);
+                PetCombat.received(this,b.owner,i,received);
                 if (SulanRules.active(this))
                     SulanRules.hit(this, i, received);
                 if (u.hp > 0 && u.npc >= 4) {
@@ -1571,7 +1586,7 @@ final class Battle {
             SulanRules.ignite(this, x);
         if (b.weapon == AntCaveRules.QUEEN_ARROW && fx.damage > 0)
             botPhase = AntCaveRules.QUEEN_SUCCESS;
-        if (!lessonRules && !TribalRules.active(this) && !TribalRules.payload(b.weapon) && !unsafeBotLanding(b, x, y))
+        if (b.petSkill==0 && !lessonRules && !TribalRules.active(this) && !TribalRules.payload(b.weapon) && !unsafeBotLanding(b, x, y))
             ground.crater(x, y, Math.max(1, b.radius * 9 / 10));
         hitSerial++;
         if (combatObserver != null)
@@ -1669,6 +1684,8 @@ final class Battle {
             return;
         if (combatObserver != null)
             combatObserver.endTurn();
+        PetCombat.end(this);
+        check();if(over||ending())return;
         finishPower();
         if (deferNext) {
             pendingNext = true;
@@ -1704,6 +1721,7 @@ final class Battle {
         for (int i = 0; i < pvpTurnDamage.length; i++)
             pvpTurnDamage[i] = 0;
         Unit u = units[active];
+        PetCombat.turn(this,actor);
         u.energy = u.maxEnergy;
         if (u.flyCooldown > 0)
             u.flyCooldown--;

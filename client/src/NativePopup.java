@@ -108,6 +108,8 @@ final class NativePopup {
   }
  }
  void choose(){
+  if(action==96){int slot=selected;opened=false;c.pets.battleSkill(slot);return;}
+  if(action==95){boolean apply=selected==1;opened=false;if(apply)c.bag.pet.confirm();return;}
   if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1,rememberFusion=fusionHint()&&skipHint,rememberTransfer=transferHint()&&skipHint;opened=false;if(apply){if(rememberFusion)c.forge.workshop.rememberFeeToday();if(rememberTransfer)c.forge.workshop.rememberTransferToday();c.forge.workshop.submit();}return;}
   if(action==Attendance.CALLBACK){int choice=selected;opened=false;if(choice==0)c.quests.attendance.claim();return;}
   if(action==QuestInventory.USE||action==QuestInventory.QUANTITY||action==QuestInventory.RETRY||action==QuestInventory.OVERFLOW||action==QuestInventory.QUEST_OVERFLOW){int callback=action,index=selected;opened=false;c.quests.gifts.choose(callback,index);return;}

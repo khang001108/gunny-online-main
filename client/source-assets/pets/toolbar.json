@@ -1,0 +1,19 @@
+[
+  {
+    "symbol": "asset.petBtn1",
+    "swf": "bagandinfo.swf",
+    "sha256": "dfb2d811c27e657ac2db437087206df7818e847ef1ad294df01fee1e05504df9"
+  },
+  {
+    "symbol": "asset.petBtn2",
+    "swf": "bagandinfo.swf",
+    "sha256": "264fa4ab9eb7198354e0c9e7510b54df1123a4b89674bad63f84fb6085ef5043"
+  },
+  {
+    "source": "GunnyNokia/source-assets/upgrade631/toolbar-63.png",
+    "swf": "01abe2636b0f2ab4da71.swf",
+    "bitmap": 63,
+    "sha256": "51d2e165fe9b70055b8675e17c554b599d82dfc2807bb9b026f6bb2318f32b90",
+    "highlight": "existing room toolbar outlined_exit recipe; original paw kept intact"
+  }
+]

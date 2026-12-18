@@ -3625,6 +3625,38 @@ grant execute on function public.gunny_gift_box_resolve(uuid,text,boolean) to se
 -- Store independent male/female outfit selections; retain existing snapshots on replay.
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS gender_outfits integer[] NOT NULL DEFAULT array_fill(-1, ARRAY[16]);
 
+-- Pet bag: opaque validated binary state produced only by the trusted game service.
+-- The existing profile, balances, credentials and quest receipts are never reset.
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS pet_state text NOT NULL DEFAULT '';
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS pet_revision bigint NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS public.gunny_pet_receipts(
+ user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+ request_key text NOT NULL, signature text NOT NULL, PRIMARY KEY(user_id,request_key));
+ALTER TABLE public.gunny_pet_receipts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.gunny_pet_receipts FROM public,anon,authenticated;
+GRANT ALL ON public.gunny_pet_receipts TO service_role;
+CREATE OR REPLACE FUNCTION public.gunny_pet_commit(p_user uuid,p_revision bigint,p_before integer,p_after integer,p_experience integer,p_state text,p_key text,p_signature text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE p public.profiles%rowtype; prior text;
+BEGIN
+ IF p_key IS NULL OR length(p_key) NOT BETWEEN 1 AND 110 OR p_signature IS NULL OR length(p_signature) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Invalid pet request';END IF;
+ SELECT * INTO STRICT p FROM public.profiles WHERE id=p_user FOR UPDATE;
+ SELECT signature INTO prior FROM public.gunny_pet_receipts WHERE user_id=p_user AND request_key=p_key;
+ IF FOUND THEN
+  IF prior<>p_signature THEN RAISE EXCEPTION 'Pet receipt mismatch';END IF;
+  RETURN jsonb_build_object('replayed',true);
+ END IF;
+ -- Probe receipts before re-validating a command whose items may already be spent.
+ IF p_state='' THEN RETURN jsonb_build_object('probe',true);END IF;
+ IF p_state IS NULL OR length(p_state)<>480 OR p_state !~ '^00000002[0-9a-f]+$' OR p_after IS NULL OR p_after<0 OR p_after>p_before THEN RAISE EXCEPTION 'Invalid pet state';END IF;
+ IF p.pet_revision IS DISTINCT FROM p_revision OR p.shopping_money IS DISTINCT FROM p_before OR p.experience IS DISTINCT FROM p_experience THEN RETURN jsonb_build_object('conflict',true);END IF;
+ UPDATE public.profiles SET pet_state=p_state,pet_revision=pet_revision+1,shopping_money=p_after WHERE id=p_user;
+ INSERT INTO public.gunny_pet_receipts(user_id,request_key,signature) VALUES(p_user,p_key,p_signature);
+ RETURN jsonb_build_object('committed',true);
+END $$;
+REVOKE ALL ON FUNCTION public.gunny_pet_commit(uuid,bigint,integer,integer,integer,text,text,text) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.gunny_pet_commit(uuid,bigint,integer,integer,integer,text,text,text) TO service_role;
+
 -- Revalidate the current bodies only after all additive schema changes exist.
 -- Any syntax/schema error aborts this whole transaction, including earlier changes.
 SET LOCAL check_function_bodies = on;

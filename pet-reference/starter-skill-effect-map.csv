@@ -1,0 +1,74 @@
+﻿kind,min_level,skill_id,name,action,effect_swf,ball_id,element_ids,mp,cooldown,description
+1,1,1,Trứng Gà Lv1,,,-1,"1325,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 15% sát thương."
+1,5,2,Trứng Gà Lv2,,,-1,"1326,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 25% sát thương."
+1,15,3,Trứng Gà Lv3,,,-1,"1327,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 36% sát thương."
+3,1,7,Bong Bóng Gà Lv1,,,-1,"1122,",0,0,"Đến lượt bắn,thú cưng có 100% cơ hội tấn công đối phương,gây 10% sát thương."
+3,5,8,Bong Bóng Gà Lv2,,,-1,"1123,",0,0,"Đến lượt bắn,thú cưng có 100% cơ hội tấn công đối phương,gây 20% sát thương."
+3,15,9,Bong Bóng Gà Lv3,,,-1,"1124,",0,0,"Đến lượt bắn,thú cưng có 100% cơ hội tấn công đối phương,gây 30% sát thương."
+4,1,13,Đậu Nổ Lv1,,,-1,"1325,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 15% sát thương."
+4,5,14,Đậu Nổ Lv2,,,-1,"1326,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 25% sát thương."
+4,15,15,Đậu Nổ Lv3,,,-1,"1327,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 36% sát thương."
+2,1,19,Hòn Kiến Lv1,,,-1,"1325,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 15% sát thương."
+2,5,20,Hòn Kiến Lv2,,,-1,"1326,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 25% sát thương."
+2,15,21,Hòn Kiến Lv3,,,-1,"1327,",0,0,"Thú cưng sau khi kết thúc mỗi turn có 100% xác suất tấn công địch, gây 36% sát thương."
+1,8,25,Đạn Theo Dõi Lv1,beatA,effect032,10005,"1328,1038,1138,",20,2,"Bắn 1 Đạn Theo Dõi, gây 100% sát thương cơ bản, 100% bạo kích, hiệu quả theo dõi chỉ có hiệu lực với người chơi."
+1,17,26,Đạn Theo Dõi Lv2,beatA,effect032,10005,"1329,1038,1138,",20,2,"Bắn 1 Đạn Theo Dõi, gây 130% sát thương cơ bản, 100% bạo kích, hiệu quả theo dõi chỉ có hiệu lực với người chơi."
+1,25,27,Đạn Theo Dõi Lv3,beatA,effect032,10005,"1330,1038,1138,",20,2,"Bắn 1 Đạn Theo Dõi, gây 155% sát thương cơ bản, 100% bạo kích, hiệu quả theo dõi chỉ có hiệu lực với người chơi."
+3,8,28,Gà Chúc Phúc Lv1,beatA,effect032,10007,"1133,1040,1138,",20,2,"Ném ra 1 gà, gây 120% sát thương cơ bản,100% crit.Tăng 100 điểm may mắn bản thân, duy trì 2 TURN."
+3,17,29,Gà Chúc Phúc Lv2,beatA,effect032,10007,"1039,1041,1138,",20,2,"Ném ra 1 gà, gây 150% sát thương cơ bản,100% crit.Tăng 300 điểm may mắn bản thân, duy trì 2 TURN."
+3,25,30,Gà Chúc Phúc Lv3,beatA,effect032,10007,"1134,1042,1138,",20,2,"Ném ra 1 gà, gây 180% sát thương cơ bản,100% crit.Tăng 500 điểm may mắn bản thân, duy trì 2 TURN."
+4,8,31,Hạt Nở Chậm Lv1,beatA,effect032,10008,"1133,1358,1138,",20,2,"Ném 1 hạt giống, gây 120% sát thương cơ bản, 100% bạo kích, bản thân mỗi turn hồi phục 2% HP, duy trì 2 turn."
+4,17,32,Hạt Nở Chậm Lv2,beatA,effect032,10008,"1039,1359,1138,",20,2,"Ném 1 hạt giống, gây 150% sát thương cơ bản, 100% bạo kích, bản thân mỗi turn hồi phục 4% HP, duy trì 2 turn."
+4,25,33,Hạt Nở Chậm Lv3,beatA,effect032,10008,"1134,1360,1138,",20,2,"Ném 1 hạt giống, gây 180% sát thương cơ bản, 100% bạo kích, bản thân mỗi turn hồi phục 6% HP, duy trì 2 turn."
+2,8,34,Hòn Kiến Lửa Lv1,beatA,effect032,10006,"1133,1439,1138,",20,2,"Ném 1 Kiến Lửa, gây 120% sát thương cơ bản, 100% bạo kích, bản thân tăng 100 hộ giáp, duy trì 2 turn."
+2,17,35,Hòn Kiến Lửa Lv2,beatA,effect032,10006,"1039,1440,1138,",20,2,"Ném 1 Kiến Lửa, gây 150% sát thương cơ bản, 100% bạo kích, bản thân tăng 300 hộ giáp, duy trì 2 turn."
+2,25,36,Hòn Kiến Lửa Lv3,beatA,effect032,10006,"1134,1441,1138,",20,2,"Ném 1 Kiến Lửa, gây 180% sát thương cơ bản, 100% bạo kích, bản thân tăng 500 hộ giáp, duy trì 2 turn."
+1,20,37,Bất Động Lv1,beatA,,-1,"1017,1331,1021,1334,",30,2,"Nhận hiệu quả miễn kháng, phòng thủ +15%, tấn công -20%, nhưng không thể di chuyển, duy trì 2 turn."
+1,27,38,Bất Động Lv2,beatA,,-1,"1017,1332,1021,1334,",30,2,"Nhận hiệu quả miễn kháng, phòng thủ +20%, tấn công -20%, nhưng không thể di chuyển, duy trì 2 turn."
+1,33,39,Bất Động Lv3,beatA,,-1,"1017,1333,1021,1335,",30,2,"Nhận hiệu quả miễn kháng, phòng thủ +30%, tấn công -15%, nhưng không thể di chuyển, duy trì 2 turn."
+3,20,40,Khiên Gà Lv1,beatA,effect032,-1,"1022,",30,2,"Bắn bất kỳ loại đạn nào trong TURN cũng sẽ tăng 100 hộ giáp cho đồng đội bị đánh trúng, duy trì 2 TURN."
+3,27,41,Khiên Gà Lv2,beatA,effect032,-1,"1023,",30,2,"Bắn bất kỳ loại đạn nào trong TURN cũng sẽ tăng 300 hộ giáp cho đồng đội bị đánh trúng, duy trì 2 TURN."
+3,20,42,Kiếm Gà Lv1,beatA,effect032,-1,"1024,",30,2,"Bắn bất kỳ loại đạn nào trong TURN cũng sẽ tăng 100 sát thương cho đồng đội bị đánh trúng, duy trì 2 TURN."
+3,33,43,Kiếm Gà Lv2,beatA,effect032,-1,"1025,",30,2,"Bắn bất kỳ loại đạn nào trong TURN cũng sẽ tăng 300 sát thương cho đồng đội bị đánh trúng, duy trì 2 TURN."
+4,20,44,Hoa Nở Lv1,beatA,,-1,"1361,",30,3,"Bản thân và đơn vị xung quanh mỗi turn hồi phục 2% +800 HP, duy trì 3 turn"
+4,27,45,Hoa Nở Lv2,beatA,,-1,"1362,",30,3,"Bản thân và đơn vị xung quanh mỗi turn hồi phục 3% +1000 HP, duy trì 3 turn"
+4,33,46,Hoa Nở Lv3,beatA,,-1,"1363,",30,4,"Bản thân và đơn vị xung quanh mỗi turn hồi phục 3% +1500 HP, duy trì 4 turn"
+2,20,50,Càng Đánh Càng Mạnh Lv1,beatA,,-1,"1442,1032,",30,2,"Nhận được 500 điểm giảm thương, mỗi lần bị tấn công giảm thêm 5% sát thương, duy trì 1 turn."
+2,27,51,Càng Đánh Càng Mạnh Lv2,beatA,,-1,"1443,1033,",30,2,"Nhận được 500 +10% điểm giảm thương, mỗi lần bị tấn công giảm thêm 5% sát thương, duy trì 1 turn."
+2,33,52,Càng Đánh Càng Mạnh Lv3,beatA,,-1,"1444,1034,",30,2,"Nhận được 500 +20% điểm giảm thương, mỗi lần bị tấn công giảm thêm 10% sát thương, duy trì 1 turn."
+1,23,56,Bắn Chỉ Định Lv1,beatA,,-1,"1336,1338,",30,0,"Nhận thêm 250 điểm hộ giáp, khi giải trừ sẽ mất hiệu quả cộng thêm, tối đa cộng dồn 3 lần."
+1,35,57,Bắn Chỉ Định Lv2,beatA,,-1,"1337,1338,",30,0,"Nhận thêm 365 điểm hộ giáp, khi giải trừ sẽ mất hiệu quả cộng thêm, tối đa cộng dồn 3 lần."
+3,23,59,Mưa Thần Lv1,beatA,,-1,"1056,",40,3,Hồi phục 1500 HP cho tất cả đồng đội trên toàn bản đồ.
+3,35,60,Mưa Thần Lv2,beatA,,-1,"1057,",40,3,Hồi phục 3000 HP cho tất cả đồng đội trên toàn bản đồ.
+4,23,61,Hoa Nở Trăm Lần Lv1,beatA,,-1,"1364,1366,",40,3,"Đồng đội xung quanh hồi phục ngay 8% HP, mỗi turn hồi phục 3% HP, duy trì 3 turn."
+4,35,62,Hoa Nở Trăm Lần Lv2,beatA,,-1,"1365,1367,",40,4,"Đồng đội xung quanh hồi phục ngay 10% HP, mỗi turn hồi phục 4% HP, duy trì 4 turn."
+2,23,65,Gai Kiến Lv1,beatA,effect001,-1,"1067,1136,",40,3,"Bản thân thêm vỏ phản xạ, mỗi lần bị tấn công phản đòn bằng 30% tổng sát thương, duy trì 2 turn. Chỉ hiệu quả khi chiến đấu."
+2,35,66,Gai Kiến Lv2,beatA,effect001,-1,"1068,1136,",40,3,"Bản thân thêm vỏ phản xạ, mỗi lần bị tấn công phản đòn bằng 50% tổng sát thương, duy trì 2 turn. Chỉ hiệu quả khi chiến đấu."
+1,29,69,Gà Phẫn Nộ Lv1,,,-1,"1355,",0,0,"Mỗi lần bị tấn công trúng chính xác, nhận 40 sát thương thêm, tối đa cộng dồn 4 lần, sau khi turn bản thân kết thúc, giảm 2 lần hiệu quả thêm."
+1,39,70,Gà Phẫn Nộ Lv2,,,-1,"1357,",0,0,"Mỗi lần bị tấn công trúng chính xác, nhận 55 sát thương thêm, tối đa cộng dồn 6 lần, sau khi turn bản thân kết thúc, giảm 2 lần hiệu quả thêm."
+3,29,72,Thiên Sứ Yêu Thương Lv1,,,-1,"1074,",0,0,Tăng 300 điểm hiệu quả cho các vũ khí phụ loại thiên sứ ban phúc
+3,39,73,Thiên Sứ Yêu Thương Lv2,,,-1,"1075,",0,0,Tăng 600 điểm hiệu quả cho các vũ khí phụ loại thiên sứ ban phúc
+4,29,74,Tự Vệ Lv1,,,-1,"1368,",0,0,"Thêm Khiên Phòng Hộ cho tất cả đồng đội, mỗi lần bị bắn trúng hồi phục 0.3% HP."
+4,39,75,Tự Vệ Lv2,,,-1,"1369,",0,0,"Thêm Khiên Phòng Hộ cho tất cả đồng đội, mỗi lần bị bắn trúng hồi phục 0.4% HP, nếu HP thấp hơn 20%, hiệu quả hồi phục x2."
+2,29,76,Kén Trùng Lv1,,,-1,"1449,1451,",0,0,Tăng 6% hộ giáp và phòng thủ.
+2,39,77,Kén Trùng Lv2,,,-1,"1450,1452,",0,0,Tăng 10% hộ giáp và phòng thủ.
+1,37,78,Súng AK Lv1,,,-1,"1340,",0,0,Mỗi lần bắn gây sát thương bằng 2% HP hiện tại của bản thân
+1,45,79,Súng AK Lv2,,,-1,"1341,",0,0,Mỗi lần bắn gây sát thương bằng 3% HP hiện tại của bản thân
+3,37,80,Luật Cướp Biển Lv1,,,-1,"1078,",0,0,Sử dụng vũ khí phụ loại khiên sẽ lập tức hồi phục 500 HP
+3,45,81,Luật Cướp Biển Lv2,,,-1,"1079,",0,0,Sử dụng vũ khí phụ loại khiên sẽ lập tức hồi phục 1000 HP
+4,37,82,Cộng Sinh Lv1,,,-1,"1372,",0,0,"Khi bắn vũ khí phụ loại thiên sứ ban phúc, kèm hiệu quả hồi phục bản thân 3% HP."
+4,45,83,Cộng Sinh Lv2,,,-1,"1373,",0,0,"Khi bắn vũ khí phụ loại thiên sứ ban phúc, kèm hiệu quả hồi phục bản thân 6% HP."
+2,37,84,Kén Gai Lv1,,,-1,"1459,1137,",0,0,Mỗi lần bị tấn công có 20% xác suất phản đòn bằng 3% HP hiện tại.
+2,45,85,Kén Gai Lv2,,,-1,"1460,1137,",0,0,Mỗi lần bị tấn công có 20% xác suất phản đòn bằng 5% HP hiện tại.
+1,43,86,Pháo Đài V3 Lv1,beatA,effect018,-1,"1082,1342,1344,1346,1348,",40,3,"Tăng 30% sát thương, tăng 10% may mắn, giảm 30% hộ giáp, nhận hiệu quả miễn kháng. Hiệu quả mất khi di chuyển."
+1,48,87,Pháo Đài V3 Lv2,beatA,effect018,-1,"1082,1343,1345,1347,1348,",40,3,"Sát thương +45%, may mắn +15%, hộ giáp -25%, nhận hiệu quả miễn kháng. Hiệu quả mất khi di chuyển."
+3,43,89,Cạn Ly Lv1,beatA,,-1,"1092,1094,1096,1098,1100,",50,0,"Tăng 100 công kích, phòng ngự, nhanh nhẹn, may mắn, 1000 HP tối đa cho tất cả chiến hữu. Duy trì 3 TURN."
+3,48,90,Cạn Ly Lv2,beatA,,-1,"1093,1095,1097,1099,1101,",50,0,"Tăng 300 công kích, phòng ngự, nhanh nhẹn, may mắn, 2000 HP tối đa cho tất cả chiến hữu. Duy trì 3 TURN."
+4,43,91,Hạt Bay Lv1,beatA,,10009,"1374,",40,3,"Bắn 1 Hạt Bay, khi hạt giống nổ hồi phục HP đồng đội xung quanh, giảm HP địch, hạt giống mỗi giây tăng 3% HP."
+4,48,92,Hạt Bay Lv2,beatA,,10009,"1375,",40,3,"Bắn 1 Hạt Bay, khi hạt giống nổ hồi phục HP đồng đội xung quanh, giảm HP địch, hạt giống mỗi giây tăng 6% HP."
+2,43,93,Tiếp Cận Lv1,beatA,,-1,"1455,1117,",40,3,"Hoàn toàn không chịu sát thương, hồi phục 5% HP, duy trì 1 turn. Chỉ hiệu quả khi chiến đấu."
+2,48,94,Tiếp Cận Lv2,beatA,,-1,"1456,1117,",40,3,"Hoàn toàn không chịu sát thương, hồi phục 15% HP, duy trì 1 turn. Chỉ hiệu quả khi chiến đấu."
+1,50,95,Gà Nổi Loạn,,,-1,"1351,1352,",0,0,"Mỗi turn -3.3% HP, nhận 4 điểm ma pháp"
+3,50,96,Ưu Thế Trời Phú,,,-1,"1107,1109,",0,0,"TURN đầu tiên sẽ nhận được 50 ma pháp, nhưng sẽ hết hiệu lực ở TURN thứ 2."
+4,50,97,Ma Lực Sinh Sôi,,,-1,"1376,",0,0,"Khi đồng đội bắt đầu turn nếu được kỹ năng Mầm Xanh duy trì hiệu quả hồi phục, bản thân sẽ tăng 1 điểm ma pháp."
+2,50,99,Kiên Trì Bất Khuất,,,-1,"1457,",0,0,Mỗi lần bị tấn công tăng 1 điểm ma pháp
