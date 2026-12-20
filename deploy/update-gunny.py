@@ -201,7 +201,7 @@ def verify_endpoints(http, tcp, modern=True):
     base = "http://" + host + ":" + str(http[1])
     with urllib.request.urlopen(base + "/health", timeout=3) as response:
         health = json.load(response)
-    if health.get("ok") is not True or (modern and health.get("pets") != 1):
+    if health.get("ok") is not True or (modern and (health.get("pets") != 1 or health.get("petFx") != 1)):
         raise OSError("HTTP health chưa sẵn sàng")
     with socket.create_connection(tcp, timeout=3) as sock:
         for _ in range(2):
@@ -209,7 +209,7 @@ def verify_endpoints(http, tcp, modern=True):
             health = json.loads(read_frame(sock))
             if health.get("tcp") != 1 or health.get("protocol") != 1:
                 raise OSError("Chưa nhận được giao thức game TCP")
-            if modern and any(health.get(feature) != 1 for feature in ("events", "charge", "actors", "live", "growth", "expansion", "forge", "dungeon", "pets")):
+            if modern and any(health.get(feature) != 1 for feature in ("events", "charge", "actors", "live", "growth", "expansion", "forge", "dungeon", "pets", "petFx")):
                 raise OSError("Image chưa có đồng bộ cấp và trạng thái TCP trực tiếp của 7.8.0")
     if modern:
         for device in ("E72-2009", "E6"):

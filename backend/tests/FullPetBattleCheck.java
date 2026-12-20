@@ -1,0 +1,28 @@
+import java.util.*;
+/** Exercises delayed damage, source timers and actual combat hooks. */
+public final class FullPetBattleCheck {
+ static int checks;static void ok(boolean b,String m){checks++;if(!b)throw new AssertionError(m);}
+ static Battle make(int species,int skill)throws Exception{Battle b=new Battle(new FullPetStateCheck.Flat());b.start(true);b.active=0;b.countdown=9999;PetState p=new PetState();p.change("adopt",species,0,1,70,999999);p.gp[species]=PetPcCatalog.XP[59];Arrays.fill(p.equipped[species],0);p.equipped[species][0]=skill;PetCombat.bind(b,0,p);b.units[0].pet.mp=100;b.units[0].hp=b.units[0].maxHp=30000;b.units[1].hp=b.units[1].maxHp=30000;return b;}
+ public static void main(String[] args)throws Exception{
+ Battle b=make(4,114);int hp=b.units[1].hp,turn=b.turn;ok(PetCombat.use(b,0),"source AoE activates");ok(b.units[1].hp==hp,"damage waits for animation");int ticks=b.units[0].pet.fxTicks;for(int i=0;i<ticks-1;i++){PetCombat.tick(b);ok(b.units[1].hp==hp&&b.turn==turn,"no early AoE or turn change");}PetCombat.tick(b);ok(b.units[1].hp<hp,"AoE applied at final animation tick");hp=b.units[1].hp;PetCombat.tick(b);ok(b.units[1].hp==hp,"AoE cannot apply twice");
+ b=make(4,457);b.units[0].pet.full.stance=457;ok(PetSpecialSkills.defense(b.units[0],1000)==600,"40 percent guard penetration");
+ b=make(4,150);PetCombat.buff(b.units[0],6150,3);ok(CombatBalance.petCrit(b,0,1,0)==2000,"source crit bonus enters actual hit roll");
+ b=make(25,1269);ok(PetCombat.use(b,0),"team shield");int before=PetCombat.incoming(b,1,0,1000);ok(before==0&&b.units[0].pet.full.shield<4500,"team shield absorbs real damage");
+ b=make(26,1294);b.units[0].pet.full.fury=0;ok(!PetCombat.use(b,0)&&b.units[0].pet.mp==100,"missing fury rejects without MP debit");b.units[0].pet.full.fury=1;ok(PetCombat.use(b,0)&&b.units[0].pet.full.fury==0,"Ice Dragon consumes fury");
+ b=make(23,1160);b.units[0].pet.full.extraTurnPending=120;ok(PetFullCombat.nextActor(b,1)==0,"extra turn selects shooter");PetFullCombat.energy(b.units[0]);ok(b.units[0].energy==120&&b.units[0].pet.full.nextEnergy==0,"extra-turn energy consumed exactly once");ok(PetFullCombat.nextActor(b,1)==1,"extra turn not repeated");
+ b=make(4,112);ok(PetFullCombat.amount(PetFullCombat.spec(1165),500)==100,"Dragon source damage is flat 100, not 100 percent");ok(PetFullCombat.amount(PetFullCombat.spec(1214),500)==100,"guard source is flat 100");
+ b=make(13,521);ok(PetCombat.incoming(b,1,0,20000)==9000,"Dark pet caps damage at 30 percent max HP");
+ b=make(4,116);int mp=b.units[0].pet.mp=0;PetFullPassiveRules.received(b,1,0,7000);ok(b.units[0].pet.mp==2,"Dragon MP from actual received damage");
+ b=make(10,447);b.units[0].pet.mp=0;PetFullPassiveRules.pass(b.units[0]);ok(PetCombat.incoming(b,1,0,1000)==800,"Kungfu pass activates defensive stance");
+ b=make(4,114);b.units[1].god=true;int immuneHp=b.units[1].hp;ok(PetCombat.use(b,0),"AoE can animate against immune target");while(b.units[0].pet.fxTicks>0)PetCombat.tick(b);ok(b.units[1].hp==immuneHp&&b.kills[0]==0,"pet AoE cannot bypass protected boss state");PetSpecialSkills.damage(b,0,1,999999);ok(b.units[1].hp==immuneHp,"true damage also respects invulnerability");PetRuntimeState burning=PetCombat.data(b.units[1]).full;burning.burnLeft=3;burning.burnBase=5000;burning.burnOwner=0;PetSpecialSkills.turn(b,1);ok(b.units[1].hp==immuneHp,"Phoenix burn cannot bypass invulnerability");
+ for(int[] row:PetSourceEffectData.SPEC)if(PetFullCombat.category(PetFullCombat.kind(row))==5&&row[2]>0&&row[3]>0){PetFullCombat.apply(b,0,1,row);PetFullCombat.turn(b,1);ok(b.units[1].hp==immuneHp,"source ongoing damage cannot bypass boss invulnerability");break;}
+ ok(PetFullCombat.amount(PetFullCombat.spec(1259),30000)==800,"source HoT is flat 800 HP");ok(PetFullCombat.amount(PetFullCombat.spec(1260),30000)==1000,"source HoT is flat 1000 HP");
+ b=make(8,181);b.units[0].hp=10000;PetFullCombat.apply(b,0,0,PetFullCombat.spec(1259));PetCombat.turn(b,0);ok(b.units[0].hp==10800,"first HoT turn heals 800");PetCombat.turn(b,0);ok(b.units[0].hp==11600,"second HoT turn heals 800");PetCombat.turn(b,0);ok(b.units[0].hp==11600,"HoT expires after two turns");
+ b=make(8,212);b.units[0].hp=10000;ok(PetCombat.use(b,0),"lifesteal activates");ok(PetFullCombat.noPow(b.units[0]),"lifesteal blocks POW");PetFullCombat.hurt(b,0,1,1000);ok(b.units[0].hp==10300,"lifesteal restores 30 percent actual damage");PetFullCombat.hurt(b,0,0,1000);ok(b.units[0].hp==10300,"self damage cannot grant lifesteal");
+ b=make(8,212);b.pow=true;ok(!PetCombat.use(b,0)&&b.units[0].pet.mp==100,"POW blocks lifesteal without charging MP");
+ b=make(4,108);b.units[0].hp=10000;PetFullCombat.apply(b,0,0,PetFullCombat.spec(1172));int expected=b.units[0].hp;for(int i=0;i<20;i++){b.seed=i;boolean proc=b.rand(100)<50;b.seed=i;PetFullCombat.hurt(b,1,0,100);if(proc)expected+=600;ok(b.units[0].hp==expected,"on-hurt healing follows source chance and 2 percent max HP");}
+ b=make(13,579);ok(PetCombat.use(b,0),"contract activates");b.units[0].pet.mp=0;for(int i=1;i<=3;i++){PetSpecialSkills.turn(b,0);ok(b.units[0].pet.mp==20*i,"contract grants 20 MP per turn");}PetSpecialSkills.turn(b,0);ok(b.units[0].pet.mp==60,"contract MP expires");
+ for(int skill=1263;skill<=1265;skill++){ok(PetFullCombat.projectileDamage(skill,1000)==1200+(skill-1263)*300,"Rabbit uses original catalog projectile multiplier");b=make(25,skill);Battle.Ball ball=new Battle.Ball();ball.owner=0;ball.petSkill=skill;b.units[1].rage=100;int rabbitHp=b.units[1].hp;PetFullCombat.impact(b,ball,1);ok(b.units[1].rage==0&&b.units[1].hp==rabbitHp,"Rabbit impact clears rage without newer-source AoE");}
+ System.out.println("PASS FullPetBattleCheck: "+checks+" checks");
+ }
+}

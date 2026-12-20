@@ -152,6 +152,26 @@ final class ItemTooltip {
         }
     }
     void draw(int kind,int item,int[] anchor){draw(kind,item,anchor,c.inventory.owns(kind,item)?"Đã sở hữu":"Chưa sở hữu");}
+    void jewelry(int catalog,int rank,int[] anchor,String footer){
+        if(catalog<0||catalog>=JewelryCatalog.COUNT)return;
+        prepare();int[] b=bounds(anchor,2);b[2]=Math.max(180,b[2]);b[3]=158;
+        int screen=c.wideLayout!=null&&(c.mode==8||c.mode==18)?180:240;
+        b[0]=Battle.clamp(anchor[0]+anchor[2]+4+b[2]<=316?anchor[0]+anchor[2]+4:anchor[0]-4-b[2],4,316-b[2]);
+        b[1]=Battle.clamp(anchor[1],4,screen-4-b[3]);lastBox=b;paintPanel(b);
+        int x=b[0]+8,y=b[1]+8,category=JewelryCatalog.CAT[catalog];
+        colored(c.pcShort(JewelryCatalog.NAMES[catalog]+" +"+rank,width-16),x,y,orange);
+        c.pcText("Loại hình: "+(category==9?"Nhẫn":category==8?"Vòng tay":"Dây chuyền"),x,y+17);
+        c.line(x,y+30,b[0]+width-8,y+30,0x73716c);
+        String[] labels={"Công","Thủ","Nhanh","May","HP"};
+        for(int i=0;i<5;i++){
+            int base=JewelryCatalog.stat(catalog,0,i),bonus=JewelryCatalog.stat(catalog,rank,i)-base;
+            String prefix=labels[i]+": ",value=""+base+(i==4?"%":"");int row=y+37+i*14;
+            c.pcText(prefix,x,row);numberText(value,x+c.pcWidth(prefix),row,i==0?RED:i==3?PINK:i==4?GREEN:BLUE);
+            if(bonus!=0)numberText(" +"+bonus+(i==4?"%":""),x+c.pcWidth(prefix+value)+3,row,GREEN);
+        }
+        c.pcText("Yêu cầu Lv"+JewelryCatalog.LEVEL[catalog],x,y+111);
+        c.pcText(c.pcShort(footer,width-16),x,y+129);
+    }
     void stat(String label,int value,int bonus,int x,int y){
         int color=label.equals("Công")?RED:label.equals("Thủ")?BLUE:PINK;
         String prefix=label+": ",base=""+value;

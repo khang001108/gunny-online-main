@@ -28,9 +28,9 @@ final class ItemRules {
   int armor=(mask&4)!=0&&u.clothBase>=0?u.clothBase:-1,hat=(mask&8)!=0&&u.hatDefense>=0?u.hatDefense:-1,glass=(mask&64)!=0&&u.glassLuck>=0?u.glassLuck:-1;
   int suit=(mask&2)!=0&&u.suitBase>=0?u.suitBase-5:0;
   int gearAttack=baseStat(mask,u.weapon,0)+u.forgeAttack+suit+(armor<0?0:armor-5),gearDefense=baseStat(mask,u.weapon,1)+u.forgeDefense+suit+(armor<0?0:armor-10)+(hat<0?0:hat-10),gearLuck=baseStat(mask,u.weapon,2)+u.forgeLuck+suit+(armor<0?0:armor-5)+(glass<0?0:glass-10);
-  u.attackBonus=Progression.growth(u.experience,0)+gearAttack-Battle.baseDamage(u.weapon);
-  u.defense=Progression.growth(u.experience,1)+gearDefense;u.luck=Progression.growth(u.experience,2)+gearLuck;
-  u.maxHp=Progression.maxHp(u.experience,u.defense,u.wingHp);u.maxEnergy=Progression.energy(u.experience);
+  u.attackBonus=u.jewelAttack+Progression.growth(u.experience,0)+gearAttack-Battle.baseDamage(u.weapon);
+  u.defense=u.jewelDefense+Progression.growth(u.experience,1)+gearDefense;u.luck=u.jewelLuck+Progression.growth(u.experience,2)+gearLuck;
+  u.maxHp=Progression.maxHp(u.experience,u.defense,u.wingHp);if(u.jewelHp>0)u.maxHp=(int)Math.min(30000,(long)u.maxHp*(100+u.jewelHp)/100);u.maxEnergy=Progression.energy(u.experience)+u.jewelAgility/30;
  }
  static void apply(Battle.Unit u,int mask){stats(u,mask);u.hp=u.maxHp;u.energy=u.maxEnergy;}
  static void weapon(Battle.Unit u,int id){u.forgeAttack+=u.weaponForge[id]-u.forgeWeaponBonus;u.forgeWeaponBonus=u.weaponForge[id];u.weapon=id;if(u.statsEnabled){stats(u,u.wornMask);u.hp=Math.min(u.hp,u.maxHp);u.energy=Math.min(u.energy,u.maxEnergy);}}

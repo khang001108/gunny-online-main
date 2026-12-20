@@ -3,10 +3,12 @@ import java.io.*;
 /** Classic four-line PC pets. All timers count the affected actor's own turns. */
 final class PetCombat {
  static final class Buff {
-  int id,left,attack,defense,luck,hp,heal,percent,reflect,reduce,stacks,immune,root,friendArmor,friendPower;
+  int id,left,attack,defense,luck,hp,heal,percent,reflect,reduce,stacks,immune,root,friendArmor,friendPower;int owner=-1;
  }
  static final class Data {
+  final PetRuntimeState full=new PetRuntimeState();
   int species=-1,level,mp=10,turns,usedTurn=-1,fireTurn=-1,endTurn=-1,projectile,anger,armorStacks,armorBonus,initialMp,fx,fxTicks;
+  int queuedDamage,queuedTarget;boolean castWait;
   final int[] skills=new int[4],cooldown=new int[4];final Buff[] buffs=new Buff[8];
  }
  static Data data(Battle.Unit u){if(u.pet==null)u.pet=new Data();return u.pet;}
@@ -15,12 +17,12 @@ final class PetCombat {
   Data p=data(u);p.species=state.active;p.level=state.level(state.active);System.arraycopy(state.equipped[state.active],0,p.skills,0,4);
   u.maxHp=Math.min(30000,u.maxHp+state.stat(state.active,0));u.hp=u.maxHp;u.attackBonus+=state.stat(state.active,1);u.defense+=state.stat(state.active,2);u.luck+=state.stat(state.active,4);u.statsEnabled=true;
   if(has(p,77)||has(p,76))u.defense+=u.defense*(has(p,77)?10:6)/100;
-  if(has(p,96)){p.mp=60;p.initialMp=50;}if(actor==b.active)turn(b,actor);
+  if(has(p,96)){p.mp=60;p.initialMp=50;}PetFullCombat.bind(b,actor);if(actor==b.active)turn(b,actor);
  }
  static boolean has(Data p,int id){if(p!=null)for(int i=0;i<4;i++)if(p.skills[i]==id)return true;return false;}
  static boolean exclusive(Battle b){return b.units[b.active].pet!=null&&b.units[b.active].pet.projectile!=0;}
  static boolean movingBlocked(Battle.Unit u){Data p=u.pet;if(p==null)return false;for(int i=0;i<8;i++)if(p.buffs[i]!=null&&p.buffs[i].root!=0)return true;return false;}
- static void moved(Battle.Unit u){Data p=u.pet;if(p==null)return;for(int i=0;i<8;i++)if(p.buffs[i]!=null&&(p.buffs[i].id==86||p.buffs[i].id==87))remove(u,i);}
+ static void moved(Battle.Unit u){PetSpecialSkills.moved(u);Data p=u.pet;if(p==null)return;for(int i=0;i<8;i++)if(p.buffs[i]!=null&&(p.buffs[i].id==86||p.buffs[i].id==87))remove(u,i);}
  static void remove(Battle.Unit u,int slot){Buff f=u.pet.buffs[slot];if(f==null)return;u.attackBonus-=f.attack;u.defense-=f.defense;u.luck-=f.luck;u.maxHp-=f.hp;u.hp=Math.min(u.hp,u.maxHp);u.pet.buffs[slot]=null;}
  static Buff buff(Battle.Unit u,int id,int duration){
   Data p=data(u);int slot=-1;for(int i=0;i<8;i++){if(p.buffs[i]!=null&&p.buffs[i].id==id){remove(u,i);slot=i;break;}if(p.buffs[i]==null&&slot<0)slot=i;}
@@ -35,13 +37,15 @@ final class PetCombat {
   if(p.turns>1&&p.initialMp>0){p.mp=Math.max(0,p.mp-p.initialMp);p.initialMp=0;}
   p.mp=Math.min(100,p.mp+(p.turns==1?0:10));
   if(has(p,95)){u.hp=Math.max(1,u.hp-u.maxHp*33/1000);p.mp=Math.min(100,p.mp+4);}
+  PetFullCombat.turn(b,actor);
   for(int i=0;i<8;i++){Buff f=p.buffs[i];if(f==null)continue;if(--f.left<=0){remove(u,i);continue;}if(f.heal>0||f.percent>0)AngelRules.heal(u,f.heal+u.maxHp*f.percent/100);}
   if(has(p,97))for(int a=0;a<b.unitCount;a++)if(a!=actor&&b.ally(actor,a)&&b.units[a].pet!=null){Data ally=b.units[a].pet;for(int i=0;i<8;i++)if(ally.buffs[i]!=null&&ally.buffs[i].percent>0){p.mp=Math.min(100,p.mp+1);break;}}
  }
  static boolean use(Battle b,int slot){
   if(!b.input()||slot<0||slot>=4)return false;Battle.Unit u=b.units[b.active];Data p=u.pet;if(p==null||p.species<0)return false;
-  int id=p.skills[slot],idx=PetPcCatalog.index(id);if(idx<0||PetPcCatalog.MP[idx]==0||p.mp<PetPcCatalog.MP[idx]||p.cooldown[slot]>0||p.usedTurn==b.turn)return false;
-  if(BattleProps.exclusiveUsed(b)||b.charging)return false;
+  int id=p.skills[slot],idx=PetPcCatalog.index(id);if(idx<0||!PetPcCatalog.active(id)||p.mp<PetPcCatalog.MP[idx]||p.cooldown[slot]>0||p.usedTurn==b.turn)return false;
+  if(BattleProps.exclusiveUsed(b)||b.charging||PetSpecialSkills.skillsBlocked(u))return false;
+  if(id>=100)return PetFullCombat.use(b,slot,id,idx);
   boolean shot=id>=25&&id<=36||id==91||id==92;
   if(shot&&BattleProps.turnBuff(b))return false;
   Buff f;int rank;
@@ -65,31 +69,34 @@ final class PetCombat {
    }
   }else if(id==89||id==90){for(int a=0;a<b.unitCount;a++)if(b.ally(b.active,a)&&b.units[a].hp>0){Battle.Unit v=b.units[a];f=buff(v,189,3);rank=id==89?100:300;apply(v,f,rank,rank,rank,id==89?1000:2000);}}
   else return false;
-  p.mp-=PetPcCatalog.MP[idx];p.cooldown[slot]=PetPcCatalog.COOLDOWN[idx]+1;p.usedTurn=b.turn;fx(u,id);return true;
+  p.mp-=PetPcCatalog.MP[idx];p.cooldown[slot]=PetPcCatalog.COOLDOWN[idx]+1;p.usedTurn=b.turn;fx(u,id);p.fxTicks=Math.max(attackTicks(p.species,p.level),(id==86||id==87)?70:0);return true;
  }
  static void fired(Battle b){Data p=b.units[b.active].pet;if(p!=null&&!b.fly&&!b.freezeShot&&b.angelShot==0){p.fireTurn=b.turn;}}
  static void projectile(Battle b,Battle.Ball ball){
   Data p=b.units[ball.owner].pet;if(p==null||p.projectile==0)return;int id=p.projectile;ball.petSkill=id;int raw=Battle.baseDamage(b.units[ball.owner].weapon)+b.units[ball.owner].attackBonus;
+  if(id>=100){ball.damage=PetFullCombat.projectileDamage(id,raw);ball.radius=28;ball.powered=false;return;}
   int percent=id==25?100:id==26?130:id==27?155:id>=28&&id<=36?120+(id-28)%3*30:100;
   ball.damage=raw*percent/100;ball.guided=id>=25&&id<=27&&b.dungeonStage==0;ball.radius=28;ball.powered=false;
  }
  static boolean allyHit(Battle b,Battle.Ball ball,int target){
   Battle.Unit u=b.units[target],owner=b.units[ball.owner];Data p=owner.pet;
   if(ball.petSkill==91||ball.petSkill==92){if(b.ally(ball.owner,target)){AngelRules.heal(u,ball.damage);return true;}return false;}
-  if(!b.ally(ball.owner,target)||p==null)return false;
+  if(!b.ally(ball.owner,target)){PetFullCombat.impact(b,ball,target);return false;}if(p==null)return false;
   for(int i=0;i<8;i++){Buff f=p.buffs[i];if(f==null)continue;if(f.friendArmor>0||f.friendPower>0){Buff gift=buff(u,240,3);apply(u,gift,f.friendPower,f.friendArmor,0,0);fx(u,f.friendArmor>0?40:42);return true;}}
   return false;
  }
  static int seedAmount(Battle.Ball ball){int seconds=ball.age/(Battle.FLIGHT_SUBSTEPS*30);return (int)Math.min(30000,(long)ball.damage*(100+seconds*(ball.petSkill==91?3:6))/100);}
- static int incoming(Battle b,int source,int target,int damage){
+ static int incoming(Battle b,int source,int target,int damage){return incoming(b,source,target,damage,false);}
+ static int incoming(Battle b,int source,int target,int damage,boolean critical){
+  damage=PetSpecialSkills.incoming(b,source,target,damage,critical);
   Data p=b.units[target].pet;if(p==null)return damage;
-  for(int i=0;i<8;i++){Buff f=p.buffs[i];if(f==null)continue;if(f.immune==2)return 0;if(f.reduce>0)damage=Math.max(0,(damage-f.reduce)*(100-Math.min(90,f.stacks))/100);}
+  for(int i=0;i<8;i++){Buff f=p.buffs[i];if(f==null)continue;if(f.immune==2)return 0;if(f.reduce>0||f.stacks>0)damage=Math.max(0,(damage-f.reduce)*(100-Math.min(90,f.stacks))/100);}
   return damage;
  }
  static int outgoing(Battle b,int source,int damage){Data p=b.units[source].pet;if(p==null)return damage;return damage+p.anger*(has(p,70)?55:40)+(has(p,79)?b.units[source].hp*3/100:has(p,78)?b.units[source].hp*2/100:0);}
  static boolean statusImmune(Battle.Unit u){if(u.pet!=null)for(int i=0;i<8;i++)if(u.pet.buffs[i]!=null&&u.pet.buffs[i].immune>0)return true;return false;}
- static void received(Battle b,int source,int target,int amount){
-  Battle.Unit victim=b.units[target];Data p=victim.pet;if(p==null||amount<=0||b.ally(source,target))return;
+ static void received(Battle b,int source,int target,int amount){PetFullCombat.hurt(b,source,target,amount);
+  PetSpecialSkills.received(b,source,target,amount);Battle.Unit victim=b.units[target];Data p=victim.pet;if(p==null||amount<=0||b.ally(source,target))return;
   if(has(p,69)||has(p,70))p.anger=Math.min(has(p,70)?6:4,p.anger+1);
   if(has(p,99))p.mp=Math.min(100,p.mp+1);
   int reflected=0;for(int i=0;i<8;i++){Buff f=p.buffs[i];if(f==null)continue;if(f.reduce>0)f.stacks=Math.min(90,f.stacks+(f.id==150?5:0));reflected=Math.max(reflected,amount*f.reflect/100);}
@@ -99,19 +106,44 @@ final class PetCombat {
  }
  static void deal(Battle b,int source,int target,int raw){deal(b,source,target,raw,false);}
  static void deal(Battle b,int source,int target,int raw,boolean projectile){
-  Battle.Unit v=b.units[target];if(v.hp<=0||v.dead||v.god||raw<=0)return;
+  if(PetFullCombat.queue(b,source,target,raw,false))return;Battle.Unit v=b.units[target];if(v.hp<=0||v.dead||v.god||raw<=0)return;
   if(projectile&&v.aegisHits>0){Battle.Ball ray=new Battle.Ball();ray.vx=b.units[source].x<v.x?1:-1;AegisRules.block(v,ray,v.x);return;}
-  int hit=incoming(b,source,target,CombatBalance.mitigate(raw,v.defense+v.armorBuff,b.units[source].luck));BattleProps.guard(v,hit);hit=AngelRules.absorb(v,hit);int received=Math.min(hit,v.hp);v.hp-=received;b.markFallen(v);b.showDamage(v,received,false);b.damage[source]+=received;v.rage=Math.min(100,v.rage+(received*100+v.maxHp-1)/v.maxHp);if(v.hp==0)b.kills[source]++;
+  int hit=incoming(b,source,target,CombatBalance.mitigate(raw,v.defense+v.armorBuff,b.units[source].luck));BattleProps.guard(v,hit);hit=AngelRules.absorb(v,hit);int received=Math.min(hit,v.hp);v.hp-=received;PetFullCombat.hurt(b,source,target,received);b.markFallen(v);b.showDamage(v,received,false);b.damage[source]+=received;v.rage=Math.min(100,v.rage+(received*100+v.maxHp-1)/v.maxHp);if(v.hp==0)b.kills[source]++;
  }
  static void end(Battle b){
   Battle.Unit u=b.units[b.active];Data p=u.pet;if(p==null||p.endTurn==b.turn)return;p.endTurn=b.turn;p.anger=Math.max(0,p.anger-2);
   if(p.fireTurn==b.turn&&u.hp>0){int percent=0;for(int i=0;i<4;i++){int id=p.skills[i];if(id==1||id==13||id==19)percent=Math.max(percent,15);if(id==2||id==14||id==20)percent=Math.max(percent,25);if(id==3||id==15||id==21)percent=Math.max(percent,36);if(id>=7&&id<=9)percent=Math.max(percent,(id-6)*10);}
-   if(percent>0){deal(b,b.active,b.enemyOf(b.active),(Battle.baseDamage(u.weapon)+u.attackBonus)*percent/100,true);fx(u,p.skills[0]);}
+   percent=Math.max(percent,PetFullCombat.basicPercent(p));
+   if(percent>0){int id=0;for(int i=0;i<4;i++)if(basic(p.skills[i])){id=p.skills[i];break;}p.queuedDamage=(Battle.baseDamage(u.weapon)+u.attackBonus)*percent/100;p.queuedTarget=b.enemyOf(b.active);fx(u,id);p.fxTicks=attackTicks(p.species,p.level);}
   }
   p.projectile=0;
+ }
+ static boolean basic(int id){return PetFullCombat.basicPercent(id)>0||id>=1&&id<=3||id>=7&&id<=9||id>=13&&id<=15||id>=19&&id<=21;}
+ // Same original attack timelines as PetAnimationData, rounded up at 30 Hz.
+ static int attackDuration(int species,int level){int[] ms={1960,1320,1400,1840};if(species<0||species>=PetPcCatalog.COUNT)return 2000;return species<4&&level<40?ms[species]:PetFullTimings.DURATION[PetFullTimings.MOVIES[species][PetPcCatalog.form(level)]][2];}
+ static int attackTicks(int species){return attackTicks(species,1);}
+ static int attackTicks(int species,int level){return (attackDuration(species,level)*30+999)/1000+5;}
+
+ static boolean phase(Battle b){Data p=b.units[b.active].pet;return p!=null&&p.endTurn==b.turn&&p.fireTurn==b.turn&&basic(p.fx);}
+ static boolean waiting(Battle b){Data p=b.units[b.active].pet;return p!=null&&(p.castWait||phase(b)&&p.fxTicks>0);}
+ static boolean deferAction(Battle b){
+  Data p=b.units[b.active].pet;if(p==null||p.endTurn==b.turn)return false;
+  if(p.castWait)return true;
+  if(p.usedTurn==b.turn&&p.fxTicks>0){p.castWait=true;b.charging=false;return true;}
+  return false;
+ }
+ static boolean advance(Battle b){
+  Data p=b.units[b.active].pet;
+  if(p!=null&&p.castWait){if(p.fxTicks>0)return true;p.castWait=false;b.next();return true;}
+  if(!phase(b))return false;
+  if(p.fxTicks>0)return true;
+  int amount=p.queuedDamage;p.queuedDamage=0;
+  if(amount>0)deal(b,b.active,p.queuedTarget,amount,true);
+  // Clear phase before next() so retries cannot apply damage or extend animation.
+  p.fx=0;b.next();return true;
  }
  static void shield(Battle.Unit u){Data p=u.pet;if(has(p,80)||has(p,81))AngelRules.heal(u,has(p,81)?1000:500);}
  static void angel(Battle.Unit u){Data p=u.pet;if(has(p,82)||has(p,83))AngelRules.heal(u,u.maxHp*(has(p,83)?6:3)/100);}
  static int angelBonus(Battle.Unit u){return has(u.pet,73)?600:has(u.pet,72)?300:0;}
- static void tick(Battle b){for(int a=0;a<b.unitCount;a++)if(b.units[a].pet!=null&&b.units[a].pet.fxTicks>0)b.units[a].pet.fxTicks--;}
+ static void tick(Battle b){for(int a=0;a<b.unitCount;a++)if(b.units[a].pet!=null&&b.units[a].pet.fxTicks>0){b.units[a].pet.fxTicks--;if(b.units[a].pet.fxTicks==0)PetFullCombat.finishCast(b,a);}}
 }

@@ -17,7 +17,7 @@ final class AngelRules {
   if(u.hp>0&&u.angelHoly>0){u.angelHoly--;heal(u,Math.min(3000,Math.max(1,u.maxHp/5)));u.lastBuff=HOLY_TICK_FX;}
   if(u.hp>0&&u.angelSlay>0)u.angelSlayActive=true;
  }
- static void heal(Battle.Unit u,int amount){if(u.hp<=0||u.dead)return;u.propHeal=Math.min(amount,Math.max(0,u.maxHp-u.hp));u.hp+=u.propHeal;u.lastBuff=21;u.flashTicks=36;}
+ static void heal(Battle.Unit u,int amount){amount=PetSpecialSkills.heal(u,amount);if(u.hp<=0||u.dead)return;u.propHeal=Math.min(amount,Math.max(0,u.maxHp-u.hp));u.hp+=u.propHeal;u.lastBuff=21;u.flashTicks=36;}
  static int absorb(Battle.Unit u,int damage){int amount=Math.min(u.angelShield,Math.max(0,damage));u.angelShield-=amount;return damage-amount;}
  static void impact(Battle b,Battle.Ball ball){
   int x=ball.x/256,y=ball.y/256,best=-1,distance=38*38;

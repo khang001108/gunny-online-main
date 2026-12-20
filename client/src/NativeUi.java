@@ -7,6 +7,17 @@ final class NativeUi {
  final PhoneCanvas c;Image source;final Image[] buttons=new Image[8];final int[] widths=new int[8],heights=new int[8];int next;
  NativeUi(PhoneCanvas canvas){c=canvas;}
  static Image fit(Image image,int w,int h,int edge){int sw=image.getWidth(),sh=image.getHeight(),b=Math.min(edge,Math.min(Math.min(sw,sh),Math.min(w,h))/2-1);int[] src=new int[sw*sh],dst=new int[w*h];image.getRGB(src,0,sw,0,0,sw,sh);for(int y=0;y<h;y++){int sy=y<b?y:y>=h-b?sh-h+y:b+(y-b)*(sh-2*b)/(h-2*b);for(int x=0;x<w;x++){int sx=x<b?x:x>=w-b?sw-w+x:b+(x-b)*(sw-2*b)/(w-2*b);dst[y*w+x]=src[sy*sw+sx];}}return Image.createRGBImage(dst,w,h,true);}
+ static Image circle(Image source,int side){
+  Image image=source.getWidth()==side&&source.getHeight()==side?source:fit(source,side,side,0);
+  int[] pixels=new int[side*side];image.getRGB(pixels,0,side,0,0,side,side);
+  int outer=side*side,inner=Math.max(0,(side-2)*(side-2));
+  for(int y=0;y<side;y++)for(int x=0;x<side;x++){
+   int dx=x*2+1-side,dy=y*2+1-side,d=dx*dx+dy*dy,at=y*side+x;
+   if(d>=outer)pixels[at]=0;
+   else if(d>inner)pixels[at]=(pixels[at]&0xffffff)|(((pixels[at]>>>24)*(outer-d)/(outer-inner))<<24);
+  }
+  return Image.createRGBImage(pixels,side,side,true);
+ }
  /** Preserve the original button shape, highlights and alpha. Warm any
   * coloured pixels so a blue/green/red seed skin cannot produce a blue button. */
  static Image goldButton(Image art,int w,int h,int edge){

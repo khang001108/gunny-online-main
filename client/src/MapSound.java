@@ -78,7 +78,7 @@ class MapSound implements Runnable {
  private final long[] lastCue=new long[WeaponSound.EVENT_LIMIT];
  private static int priority(int e){return BattleAudioPolicy.priority(e);}
  private static int cooldown(int e){return WeaponSound.impact(e)?65:WeaponSound.launch(e)?0:e==39?0:BattleAudioPolicy.presentation(e)?80:e==6?80:e==44?350:e==8?80:e==78?500:40;}
- private static int duration(int e){switch(e){case 170:return 2083;case 171:return 1908;case 172:return 1908;case 173:return 2093;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
+ private static int duration(int e){if(e>=600)return PetFullSounds.duration(e);switch(e){case 170:return 2083;case 171:return 1908;case 172:return 1908;case 173:return 2093;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
  private Player fx;private InputStream fxSource;private long fxUntil;private int fxEvent;private boolean musicPaused;private long fxStarted;private int fxCodec;
  boolean mixing(){try{return "true".equalsIgnoreCase(System.getProperty("supports.mixing"));}catch(Throwable ex){return false;}}
  // Flash-style independent voices, bounded for small Java ME heaps. A single
@@ -119,8 +119,8 @@ class MapSound implements Runnable {
   if(e<6){tone(e);return;}
   int slot=chooseVoice(e);if(slot<0)return;
   closeVoice(slot);
-  int resource=WeaponSound.weapon(e)?WeaponSound.resource(e):e;
-  String name=(WeaponSound.weapon(e)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
+  int cue=PetFullSounds.source(e);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
+  String name=(WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
   boolean failed=false;
   for(int n=0;n<2;n++){int codec=(fxCodec+n)%2;try{
    if(obsolete(e,at,epoch))return;
@@ -169,8 +169,8 @@ class MapSound implements Runnable {
   boolean wasPaused=musicPaused;closeFx(false);musicPaused=wasPaused;
   if(e<6){if(player!=null&&!parallel()&&!musicPaused)try{player.stop();musicPaused=true;player.deallocate();}catch(Throwable ignored){}tone(e);if(musicPaused){fxUntil=System.currentTimeMillis()+200;fxEvent=e;}return;} // keep existing generic explosion/message fallback
   if(player!=null&&!parallel()&&!musicPaused)try{player.stop();musicPaused=true;player.deallocate();}catch(Throwable ex){log("pause music: "+ex);closeFx(true);return;}
-  int resource=WeaponSound.weapon(e)?WeaponSound.resource(e):e;
-  String name=(WeaponSound.weapon(e)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
+  int cue=PetFullSounds.source(e);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
+  String name=(WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
   for(int n=0;n<2;n++){int i=(fxCodec+n)%2;try{
    if(obsolete(e,at,epoch))break;
    fxSource=openEffect(name+(i==0?".dat":"-mp.dat"));

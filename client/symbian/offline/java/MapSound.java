@@ -6,17 +6,21 @@ final class MapSound {
     void request(String track){if(!closed&&!track.equals(wanted)){wanted=track;Host.command(60,0,0,0,0,0,0,0,0,track);}}
     boolean ready(String track){return track.equals(wanted)&&Host.command(63,0,0,0,0,0,0,0,0,track)>0;}
     void shutdown(){closed=true;Host.command(60,0,0,0,0,0,0,0,0,"");}
-    // V40 uses sample IDs; the native host still plays the original short tones.
-    // Keep the former turn cue and generic events without treating every new
-    // sample ID as a tone. Native sample playback requires a separate backend.
+    private final long[] lastCue=new long[WeaponSound.EVENT_LIMIT];
     void effect(int event){
-        if(event==16)event=1;
-        if(!closed&&event>=1&&event<=4)Host.command(61,event,0,0,0,0,0,0,0,null);
+        if(closed||event<=0||event>=lastCue.length)return;
+        long now=System.currentTimeMillis();
+        if(now-lastCue[event]<65)return;
+        lastCue[event]=now;
+        if(event<6){Host.command(61,event,0,0,0,0,0,0,0,null);return;}
+        int cue=PetFullSounds.source(event);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
+        String name=(WeaponSound.weapon(cue)?"wfx-":"sfx-")+(resource<10?"00":resource<100?"0":"")+resource+".dat";
+        Host.command(67,event,0,0,0,0,0,0,0,name);
     }
     // Native does not start a looping charge sample, so nothing to cancel.
-    boolean originalEffects(){return false;}
+    boolean originalEffects(){return true;}
     void endCharge(){}
     // Shared GamePresentation calls this on scene transitions. Native has no Java SFX queue.
     void sceneChanged(){clearEffect();}
-    void clearEffect(){}String diagnostics(){return Host.text(60,0,null);}
+    void clearEffect(){Host.command(66,0,0,0,0,0,0,0,0,null);}String diagnostics(){return Host.text(60,0,null);}
 }

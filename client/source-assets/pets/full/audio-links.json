@@ -1,0 +1,201 @@
+{
+  "movies": {
+    "pet001": 600,
+    "pet002": 601,
+    "pet003": 602,
+    "pet004": 603,
+    "pet005": 604,
+    "pet006": 605,
+    "pet007": 606,
+    "pet008": 607,
+    "pet009": 608,
+    "pet010": 609,
+    "pet011": 610,
+    "pet012": 611,
+    "pet013": 612,
+    "pet014": 613,
+    "pet015": 614,
+    "pet016": 615,
+    "pet017": 616,
+    "pet018": 617,
+    "pet019": 618,
+    "pet020": 619,
+    "pet021": 620,
+    "pet022": 621,
+    "pet023": 622,
+    "pet024": 623,
+    "pet025": 0,
+    "pet026": 0,
+    "pet027": 0,
+    "pet028": 0,
+    "pet029": 0,
+    "pet030": 0,
+    "pet031": 0,
+    "pet032": 0,
+    "pet033": 0,
+    "pet034": 0,
+    "pet035": 0,
+    "pet036": 0,
+    "pet037": 0,
+    "pet038": 0,
+    "pet039": 0,
+    "pet040": 0,
+    "pet041": 0,
+    "pet042": 0,
+    "pet043": 0,
+    "pet044": 0,
+    "pet045": 0,
+    "pet046": 0,
+    "pet047": 0,
+    "pet048": 0,
+    "pet049": 0,
+    "pet050": 0,
+    "pet051": 0,
+    "pet052": 0,
+    "pet053": 0,
+    "pet054": 0,
+    "pet055": 0,
+    "pet056": 0,
+    "pet057": 0,
+    "pet058": 0,
+    "pet059": 0,
+    "pet060": 0,
+    "pet061": 0,
+    "pet062": 0,
+    "pet063": 0,
+    "pet064": 0,
+    "pet065": 0
+  },
+  "files": [
+    {
+      "source": "client\\build\\full-pet-export\\pet001\\audio\\119.wav",
+      "output": "sfx-600.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet002\\audio\\125.wav",
+      "output": "sfx-601.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet003\\audio\\143.wav",
+      "output": "sfx-602.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet004\\audio\\118.wav",
+      "output": "sfx-603.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet005\\audio\\152.wav",
+      "output": "sfx-604.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet006\\audio\\146.wav",
+      "output": "sfx-605.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet007\\audio\\134.wav",
+      "output": "sfx-606.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet008\\audio\\147.wav",
+      "output": "sfx-607.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet009\\audio\\132.wav",
+      "output": "sfx-608.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet010\\audio\\134.wav",
+      "output": "sfx-609.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet011\\audio\\123.wav",
+      "output": "sfx-610.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet012\\audio\\147.wav",
+      "output": "sfx-611.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet013\\audio\\117.wav",
+      "output": "sfx-612.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet014\\audio\\151.wav",
+      "output": "sfx-613.dat",
+      "milliseconds": 1880
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet015\\audio\\154.wav",
+      "output": "sfx-614.dat",
+      "milliseconds": 1906
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet016\\audio\\126.wav",
+      "output": "sfx-615.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet017\\audio\\125.wav",
+      "output": "sfx-616.dat",
+      "milliseconds": 1880
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet018\\audio\\131.wav",
+      "output": "sfx-617.dat",
+      "milliseconds": 1906
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet019\\audio\\81.wav",
+      "output": "sfx-618.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet020\\audio\\139.wav",
+      "output": "sfx-619.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet021\\audio\\90.wav",
+      "output": "sfx-620.dat",
+      "milliseconds": 653
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet022\\audio\\77.wav",
+      "output": "sfx-621.dat",
+      "milliseconds": 1175
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet023\\audio\\78.wav",
+      "output": "sfx-622.dat",
+      "milliseconds": 1175
+    },
+    {
+      "source": "client\\build\\full-pet-export\\pet024\\audio\\68.wav",
+      "output": "sfx-623.dat",
+      "milliseconds": 1175
+    },
+    {
+      "source": "client\\build\\pet-source-audio\\24_Sound154.wav",
+      "output": "wfx-154.dat",
+      "milliseconds": 261
+    },
+    {
+      "source": "client\\build\\pet-source-audio\\49_Sound152.wav",
+      "output": "wfx-152.dat",
+      "milliseconds": 365
+    }
+  ]
+}

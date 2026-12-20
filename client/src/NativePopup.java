@@ -108,6 +108,7 @@ final class NativePopup {
   }
  }
  void choose(){
+  if(action>=97&&action<=102){int callback=action,index=selected;opened=false;c.jewels.choose(callback,index);return;}
   if(action==96){int slot=selected;opened=false;c.pets.battleSkill(slot);return;}
   if(action==95){int index=selected;opened=false;if("feed".equals(c.bag.pet.confirmOp))c.bag.pet.feedChoose(index);else if(index==1)c.bag.pet.confirm();return;}
   if(action==ForgeWorkshop.CONFIRM){boolean apply=selected==1,rememberFusion=fusionHint()&&skipHint,rememberTransfer=transferHint()&&skipHint;opened=false;if(apply){if(rememberFusion)c.forge.workshop.rememberFeeToday();if(rememberTransfer)c.forge.workshop.rememberTransferToday();c.forge.workshop.submit();}return;}

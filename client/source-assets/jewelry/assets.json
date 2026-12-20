@@ -1,0 +1,2021 @@
+{
+  "origin": "https://gunny.vcdn.vn/",
+  "files": [
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz1",
+      "path": "image/equip/armlet/10fiveyearsz1/icon.png",
+      "sha256": "dadeba4efeaca571a970730fdbeb2e5e700540a068c4d2aaeecca78fbbd42e74",
+      "bytes": 4221,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz2",
+      "path": "image/equip/armlet/10fiveyearsz2/icon.png",
+      "sha256": "8c38413c8119f582a9846bbc903faa172d4c1d4bf669c740402ae92313bbc988",
+      "bytes": 4163,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz3",
+      "path": "image/equip/armlet/10fiveyearsz3/icon.png",
+      "sha256": "e95397ca1588d708c3ace7fc64b3f217f101c8a36e49fabb8abd3cd9e1b5f7e0",
+      "bytes": 4301,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz4",
+      "path": "image/equip/armlet/10fiveyearsz4/icon.png",
+      "sha256": "267cf19d00c47620b943e003e425453795c7d92c2ccac2a8220a0026692938b1",
+      "bytes": 4351,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz5",
+      "path": "image/equip/armlet/10fiveyearsz5/icon.png",
+      "sha256": "3cef7e58318aacd07d464889879ec72bf6e55168cde1dbe343fec3f8eb8ee0cf",
+      "bytes": 4461,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "10fiveyearsz6",
+      "path": "image/equip/armlet/10fiveyearsz6/icon.png",
+      "sha256": "82a196183ff88a022cfcc901adb47b93dad22060ecea860094da1da16da68560",
+      "bytes": 4550,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz1",
+      "path": "image/equip/armlet/11fiveyearsz1/icon.png",
+      "sha256": "3297f8f54e8094159598047045e6a7aac246773e4d7295918020e369e6a123c1",
+      "bytes": 4073,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz2",
+      "path": "image/equip/armlet/11fiveyearsz2/icon.png",
+      "sha256": "4231821ac3b392de77168292af166f74175d7cc923dbeaafe1e6d23f350e5b87",
+      "bytes": 4190,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz3",
+      "path": "image/equip/armlet/11fiveyearsz3/icon.png",
+      "sha256": "85968c6ce36e60b1088c4309052d38bb25af4fc60d47403fc0d870bc67973cda",
+      "bytes": 4324,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz4",
+      "path": "image/equip/armlet/11fiveyearsz4/icon.png",
+      "sha256": "c9ce25de105b3f40543f73e626b5f9813f2bb09b434f936d6b8bbfe536b9b82b",
+      "bytes": 4368,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz5",
+      "path": "image/equip/armlet/11fiveyearsz5/icon.png",
+      "sha256": "9b16f6d84d735baa2ac307cda927b4aae71ff0acf9045c67fe76cf0cd25b5bef",
+      "bytes": 4542,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "11fiveyearsz6",
+      "path": "image/equip/armlet/11fiveyearsz6/icon.png",
+      "sha256": "c36ca41c263937e565855a3b534ccd21c27b713fbb660fa72bc242dc84e7b231",
+      "bytes": 4646,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz1",
+      "path": "image/equip/armlet/13fiveyearsz1/icon.png",
+      "sha256": "a238d0da0aebc9725019f970c5001d7a4adb77604f716bed0036ec350251eade",
+      "bytes": 3877,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz2",
+      "path": "image/equip/armlet/13fiveyearsz2/icon.png",
+      "sha256": "b08d3603780496ab9791b82d1e1803fda89342973ae30ee8c581efe49c7a55c3",
+      "bytes": 3843,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz3",
+      "path": "image/equip/armlet/13fiveyearsz3/icon.png",
+      "sha256": "f0314297939194179ea30fce1eabe13dd4ac8d46d3304812dc26dfb603cecadf",
+      "bytes": 4178,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz4",
+      "path": "image/equip/armlet/13fiveyearsz4/icon.png",
+      "sha256": "a7d33b56be525a6b604466b803982c7c564b38b5a94f435b05067d5421309f8f",
+      "bytes": 4174,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz5",
+      "path": "image/equip/armlet/13fiveyearsz5/icon.png",
+      "sha256": "1400cc4707fde0777bc11112d0638b9de902b36c189004ba34262234832f50d9",
+      "bytes": 4201,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "13fiveyearsz6",
+      "path": "image/equip/armlet/13fiveyearsz6/icon.png",
+      "sha256": "6714874dc0e023b0f12655d3af5aa0a35168677e883c56d18571cc35661072fd",
+      "bytes": 4622,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz0",
+      "path": "image/equip/armlet/9fiveyearsz0/icon.png",
+      "sha256": "63d41244062461174dab681ffbbecd3e7a31336b35210c0412110fc13e8e0ed9",
+      "bytes": 7404,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz1",
+      "path": "image/equip/armlet/9fiveyearsz1/icon.png",
+      "sha256": "c6ca21dcfaa32e93b71e6399e35e920a0dff9417861d99fb623991b7dce591b4",
+      "bytes": 8797,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz2",
+      "path": "image/equip/armlet/9fiveyearsz2/icon.png",
+      "sha256": "e6ad110ff6881fb2ada9b17a276e0cdb820ccd66785e2d67141c85155dcdb87e",
+      "bytes": 9475,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz3",
+      "path": "image/equip/armlet/9fiveyearsz3/icon.png",
+      "sha256": "9491af05936518bd3441300e62d940c2712741512a7622ad3c847dc840730294",
+      "bytes": 10091,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz4",
+      "path": "image/equip/armlet/9fiveyearsz4/icon.png",
+      "sha256": "16afd37c96e25a7bd5e2a31d2181eb350b579e5068e468162bdc2d6c2db9ed2f",
+      "bytes": 11543,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz5",
+      "path": "image/equip/armlet/9fiveyearsz5/icon.png",
+      "sha256": "3da132120c2834d7026f058a7b6eca6cc3819ff004d5ae5d0b3a0e1332fd6682",
+      "bytes": 11965,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz6",
+      "path": "image/equip/armlet/9fiveyearsz6/icon.png",
+      "sha256": "9ca77f49865135c5e1b633417a6c0fa52208496ac290aad69ebd2f8188edfef1",
+      "bytes": 15458,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz7",
+      "path": "image/equip/armlet/9fiveyearsz7/icon.png",
+      "sha256": "af031184c75827e0b5412748fad970b5b991a3dd1f914921bf8cf9c188bf0a10",
+      "bytes": 16547,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "9fiveyearsz8",
+      "path": "image/equip/armlet/9fiveyearsz8/icon.png",
+      "sha256": "5fe601a92e65de74d92d67083fa04fb8df2abd73384273e0123fb0d9ce15d1f6",
+      "bytes": 16816,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet1",
+      "path": "image/equip/armlet/shivabracelet1/icon.png",
+      "sha256": "7a54df98d8e38e7ec8ca7472ec90dad1acb753e2f1b2b34c7baf8e8c2fe338df",
+      "bytes": 10527,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet2",
+      "path": "image/equip/armlet/shivabracelet2/icon.png",
+      "sha256": "38fc67c868910fa3535ced0a78e85688983a34e779839b29c30fb77be11f7f69",
+      "bytes": 11924,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet3",
+      "path": "image/equip/armlet/shivabracelet3/icon.png",
+      "sha256": "8824bbeae81406ea69b6665ce2d75e0b0fbbc66c306724f8c4bacc4ad169c1cb",
+      "bytes": 12308,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet4",
+      "path": "image/equip/armlet/shivabracelet4/icon.png",
+      "sha256": "927d61dac0fefcdc32e815c3a6f5590bb752419c6d738c3bca1cb33dbb6f5317",
+      "bytes": 12368,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet5",
+      "path": "image/equip/armlet/shivabracelet5/icon.png",
+      "sha256": "c73f85de079d1b8b58e8b53e42d35ca4635022adae6ea5f22aa7e584d29c3400",
+      "bytes": 13117,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet6",
+      "path": "image/equip/armlet/shivabracelet6/icon.png",
+      "sha256": "7e2aae7e23e8f8bad2b0b68c974af2497437d4277fec70d287db9b0e4119e908",
+      "bytes": 14544,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet7",
+      "path": "image/equip/armlet/shivabracelet7/icon.png",
+      "sha256": "45fd44e0828a6c904a9df14f44c67274b1cc4519a9c5b8696f7091fc0cf97634",
+      "bytes": 14307,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet8",
+      "path": "image/equip/armlet/shivabracelet8/icon.png",
+      "sha256": "3dee601877ff7dbf01f33479dc23715cf0b88865482baad4bfc00f0d6274b9d8",
+      "bytes": 15953,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "ShivaBracelet9",
+      "path": "image/equip/armlet/shivabracelet9/icon.png",
+      "sha256": "506b131c3674b167716667c8283bd4d84ea2ae1a6714ac4d4f21f1bb2e8d6d1a",
+      "bytes": 16039,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet10",
+      "path": "image/equip/armlet/armlet10/icon.png",
+      "sha256": "7abd0d1843426f907bee00be8281925c3f3c8c09ba35b5103e17a95b5bb5558d",
+      "bytes": 3483,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet11",
+      "path": "image/equip/armlet/armlet11/icon.png",
+      "sha256": "d5f331b38b5b7a95752bd837187921edcf938b1bbf1541a13242826e21d2eadc",
+      "bytes": 3804,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet12",
+      "path": "image/equip/armlet/armlet12/icon.png",
+      "sha256": "ee89b6effb39ed550a9d4b21d56314fada7a510e136bc031121f09df4987967c",
+      "bytes": 3995,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet13",
+      "path": "image/equip/armlet/armlet13/icon.png",
+      "sha256": "2ec2855627511ed7b733869125d6f6394d44b321a4e55c453687b4778862b886",
+      "bytes": 4280,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet14",
+      "path": "image/equip/armlet/armlet14/icon.png",
+      "sha256": "986e8af47354bd5e1ea612fc406e112d6ae323fdfe677ffdad3369cc18386e33",
+      "bytes": 4803,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet15",
+      "path": "image/equip/armlet/armlet15/icon.png",
+      "sha256": "d2ec4c62e3a5691b4a5c56adf5e95f8f545d60e4dc72ce655b77781f9de0df64",
+      "bytes": 5208,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet16",
+      "path": "image/equip/armlet/armlet16/icon.png",
+      "sha256": "93da0326302849c3c67a9dc283ed35e4e7485b1ab350bb5c99ad5e0c2d2188c0",
+      "bytes": 5593,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet20",
+      "path": "image/equip/armlet/armlet20/icon.png",
+      "sha256": "d150b096474077b0d1c72ce9aecb5c2c994d82d8bd7d790e4021bff27bfdc8bd",
+      "bytes": 3140,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet21",
+      "path": "image/equip/armlet/armlet21/icon.png",
+      "sha256": "3f192ba69076bd7695cac782df2fe94146e5b1fea5a76442fdaea319fe5957f4",
+      "bytes": 3366,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet22",
+      "path": "image/equip/armlet/armlet22/icon.png",
+      "sha256": "b5734cd8735cfb1e8658ed5460409acdc446668eda27a30806b4c89e6213ef64",
+      "bytes": 3726,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet23",
+      "path": "image/equip/armlet/armlet23/icon.png",
+      "sha256": "540c3883583176db09c84247240e34bfdf65e34a6a5e5c68149b35f56e6f3e29",
+      "bytes": 4178,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet24",
+      "path": "image/equip/armlet/armlet24/icon.png",
+      "sha256": "1da1089ce3bf17f912fb39817e39e4eee2793009f70c77db824f8e3a9fb65dff",
+      "bytes": 4487,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet25",
+      "path": "image/equip/armlet/armlet25/icon.png",
+      "sha256": "7d15232cd824d5c64ff2e08f4a737c2652f16414d277b7e9cd15e0412a096074",
+      "bytes": 5139,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet26",
+      "path": "image/equip/armlet/armlet26/icon.png",
+      "sha256": "30a70a1d737e5d1f2591a0f62ab0a88624b0f7ade1ae0db162b5eec5ee27efea",
+      "bytes": 5790,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet30",
+      "path": "image/equip/armlet/armlet30/icon.png",
+      "sha256": "a25506bb795e3b8a80ba26353f5152c8f2a872141c5e67c67e58ddf26b528fcc",
+      "bytes": 3064,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet31",
+      "path": "image/equip/armlet/armlet31/icon.png",
+      "sha256": "758d788b08fda8cc42927023b6a9a9ace5f8d464036cc2c00900ede32b72512e",
+      "bytes": 3377,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet32",
+      "path": "image/equip/armlet/armlet32/icon.png",
+      "sha256": "66e5d73df3627a1433ca17945d2327e2d16a26509a933a1fa9b0c636b13d548f",
+      "bytes": 3667,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet33",
+      "path": "image/equip/armlet/armlet33/icon.png",
+      "sha256": "915a71046eef3d2d9471c9d417a41c7039784903e8f08204ab6935a05a635c7c",
+      "bytes": 3923,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet34",
+      "path": "image/equip/armlet/armlet34/icon.png",
+      "sha256": "b6ef202e1bad571a075bc0469145b5407c689c8e39d7d0e51f9ef78d7090fbc1",
+      "bytes": 4227,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet35",
+      "path": "image/equip/armlet/armlet35/icon.png",
+      "sha256": "e8a5fa95282c7af5e3de184dd4be42e40af7dcf1210951bd79196f95c85b2f0e",
+      "bytes": 4142,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet36",
+      "path": "image/equip/armlet/armlet36/icon.png",
+      "sha256": "67f249157ac8433609cad3dba640a0709097a7c8b5677a805f139f9945277b0d",
+      "bytes": 5658,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet4",
+      "path": "image/equip/armlet/armlet4/icon.png",
+      "sha256": "f96f41f2c8bebe04c249bea43cb939fe68282bfd4023f573582b90996f67a4fb",
+      "bytes": 3105,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet40",
+      "path": "image/equip/armlet/armlet40/icon.png",
+      "sha256": "851a995401bf7f2e640c9c76c848cb09551a16f4bff4e0ebf175a6134c804f47",
+      "bytes": 3248,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet41",
+      "path": "image/equip/armlet/armlet41/icon.png",
+      "sha256": "e3e55b2fc6cd53eac02de7cf0ef5b7a39b370d66bc4e345640138cf21782ad8b",
+      "bytes": 3416,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet42",
+      "path": "image/equip/armlet/armlet42/icon.png",
+      "sha256": "5e929b4d9b97b6aa90137220ce971cfe729aecf41b9a07f7e24d685088d5f216",
+      "bytes": 3656,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet43",
+      "path": "image/equip/armlet/armlet43/icon.png",
+      "sha256": "613e65d46deaba27a2aa20df3d5b7975b8108b7e919502580079559927680f7f",
+      "bytes": 4120,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet44",
+      "path": "image/equip/armlet/armlet44/icon.png",
+      "sha256": "d02386acde75558c0f94fb023cba1ee9d3535f458c5b3919c14d63a5b0fe7146",
+      "bytes": 4728,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet45",
+      "path": "image/equip/armlet/armlet45/icon.png",
+      "sha256": "adba5fc687aa982b4347f86157e3d76af07d433f2b261044005bbd22dad8edc9",
+      "bytes": 4944,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet46",
+      "path": "image/equip/armlet/armlet46/icon.png",
+      "sha256": "ee4069664992f57855ed568017080864b7014a30dcb6074d1e24444ab3813cb8",
+      "bytes": 5698,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet50",
+      "path": "image/equip/armlet/armlet50/icon.png",
+      "sha256": "9df56c929974d8a9eac80f0726344f128981b6fd71ed9d612f3da4a29b4620df",
+      "bytes": 3066,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet51",
+      "path": "image/equip/armlet/armlet51/icon.png",
+      "sha256": "2a3b8a3dbe5ffff8b70bcf5c5c96c7fc802aa75ca0d060b87b71752da2913a6a",
+      "bytes": 3541,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet52",
+      "path": "image/equip/armlet/armlet52/icon.png",
+      "sha256": "9996a592be335b5c4be74c0655f587416fef1e028f50f0bd9d4a799480a8ce84",
+      "bytes": 3772,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet53",
+      "path": "image/equip/armlet/armlet53/icon.png",
+      "sha256": "7142885ebffb045951c62c612c1843282d0aaf62a80791b6dbcce30209e1f322",
+      "bytes": 4664,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet54",
+      "path": "image/equip/armlet/armlet54/icon.png",
+      "sha256": "f077317184091032332993d3876536dbeb6edabae798a8c16df56a140dfaa115",
+      "bytes": 4613,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet55",
+      "path": "image/equip/armlet/armlet55/icon.png",
+      "sha256": "2c299c7357097722b4b2c8ed868c02010bc2f64cde3daa36fdc84862c3a505cf",
+      "bytes": 4665,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet56",
+      "path": "image/equip/armlet/armlet56/icon.png",
+      "sha256": "9093e5c9a7daaa4820b8ff52b73f5f192ec117e0df274534392cb3a2410e3bfe",
+      "bytes": 5707,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet57",
+      "path": "image/equip/armlet/armlet57/icon.png",
+      "sha256": "af7312ccdc0f93b9077aefe2b03b6799c3294a32135926181bc7271bb1afec78",
+      "bytes": 5863,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet58",
+      "path": "image/equip/armlet/armlet58/icon.png",
+      "sha256": "0c74d4d8d1c7864d42c6dcdb30817da2bdca212110514f4166440fc7cd471247",
+      "bytes": 5660,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet6",
+      "path": "image/equip/armlet/armlet6/icon.png",
+      "sha256": "ae63961fc01ea751c222c57b65cc6bd0b69b80a2cd45700a8d8c23f54863013e",
+      "bytes": 3808,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet7",
+      "path": "image/equip/armlet/armlet7/icon.png",
+      "sha256": "482659ef139890d0bca9f51b5d9956446ce8a46778df58aa17f7282e0b3e4779",
+      "bytes": 3801,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet8",
+      "path": "image/equip/armlet/armlet8/icon.png",
+      "sha256": "2c87d7d9696cf2ada0f58f29e4b74d690be5c78b0c10b80a246b537d161656cd",
+      "bytes": 3794,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "armlet9",
+      "path": "image/equip/armlet/armlet9/icon.png",
+      "sha256": "b368b1dc65388bdf45cb1b3bf1cf79df876797df1954c0c97ba5414d98064a38",
+      "bytes": 3075,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet1",
+      "path": "image/equip/armlet/diamondbracelet1/icon.png",
+      "sha256": "db7ab3df28d30b7ce8c0e8b3e4decb8b886b92858e9100fd06acb98ec5a14eff",
+      "bytes": 8816,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet2",
+      "path": "image/equip/armlet/diamondbracelet2/icon.png",
+      "sha256": "2eda35b41b5a2603031a62843997d95bfa7929886413388759314d63a7f8899f",
+      "bytes": 9520,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet3",
+      "path": "image/equip/armlet/diamondbracelet3/icon.png",
+      "sha256": "06138af0059e7cb893a4cb26f0c3e1c0f42827c892d7c4929f13c40c9b67df56",
+      "bytes": 10719,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet4",
+      "path": "image/equip/armlet/diamondbracelet4/icon.png",
+      "sha256": "935233baa942a6ef2665ca5aea974599e6ca7c8ac5e290ad177b9eb6570fe9f2",
+      "bytes": 12461,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet5",
+      "path": "image/equip/armlet/diamondbracelet5/icon.png",
+      "sha256": "9a3ea6fc754e6716ecab11335cbe27ae59359055f830a99dc58fbdec4222f20f",
+      "bytes": 14168,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "diamondbracelet6",
+      "path": "image/equip/armlet/diamondbracelet6/icon.png",
+      "sha256": "59cf9d93af72f57d052d7830f28ab5acc9e299cca10567424e4737818b129993",
+      "bytes": 15458,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz0",
+      "path": "image/equip/armlet/fiveyearsz0/icon.png",
+      "sha256": "494013cb311bc45e914db7b3806eb6aeb6349d4ec4661225ca1bfa3f92df91ac",
+      "bytes": 2636,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz1",
+      "path": "image/equip/armlet/fiveyearsz1/icon.png",
+      "sha256": "c181556ed2d87af8c3bf2fff4414cac656e6ed82e754d9d5da16960ca69e37e8",
+      "bytes": 2809,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz2",
+      "path": "image/equip/armlet/fiveyearsz2/icon.png",
+      "sha256": "e5c1d65b608cc5d727b3c8f9f2f90c43ecc5ca81e1b4593b3c28de99c9c534b5",
+      "bytes": 3172,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz3",
+      "path": "image/equip/armlet/fiveyearsz3/icon.png",
+      "sha256": "7ff88d75a32575af2938b4a397a434e29a358d8545fe23432fd80411df52ce11",
+      "bytes": 3436,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz4",
+      "path": "image/equip/armlet/fiveyearsz4/icon.png",
+      "sha256": "2328352e07775c30fd9f798b0a942316449fcd436b087ec4f2f5c2a3cff66213",
+      "bytes": 4046,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz5",
+      "path": "image/equip/armlet/fiveyearsz5/icon.png",
+      "sha256": "43984ce03b1610fca0ca197aa4320c8909dd74cc4388625af33c732b6c8fcf34",
+      "bytes": 4628,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz6",
+      "path": "image/equip/armlet/fiveyearsz6/icon.png",
+      "sha256": "68f884e006484095ef75b5487ba6300e51bf2abfef136631f9a095272a762431",
+      "bytes": 5797,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz7",
+      "path": "image/equip/armlet/fiveyearsz7/icon.png",
+      "sha256": "f76383c2ba78262cba0b3e99bb4ef2ea55169621681965ef353fbbff2df51112",
+      "bytes": 6054,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "fiveyearsz8",
+      "path": "image/equip/armlet/fiveyearsz8/icon.png",
+      "sha256": "437ae927fcc6323059257e162619516fb7c9091682ce9608572a7d5b3ff6a179",
+      "bytes": 5878,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet0",
+      "path": "image/equip/armlet/sglet0/icon.png",
+      "sha256": "7e78e45667f36c6f2485184a044e959f9886c388c6dc0c76d57dc2501936a90f",
+      "bytes": 4919,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet1",
+      "path": "image/equip/armlet/sglet1/icon.png",
+      "sha256": "d27a2e409a3ff67200e42e03c22c2a268af898be6e52f05446191e70166e7615",
+      "bytes": 4886,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet2",
+      "path": "image/equip/armlet/sglet2/icon.png",
+      "sha256": "4ed4b354d1e937cfce5ccf553083a994f1563cd139c60ce95e71ec34d6d4203a",
+      "bytes": 4905,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet3",
+      "path": "image/equip/armlet/sglet3/icon.png",
+      "sha256": "612aa2a597de960bfd765040aacb344237b2d8614687bd10acd18c37fd446687",
+      "bytes": 5369,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet4",
+      "path": "image/equip/armlet/sglet4/icon.png",
+      "sha256": "fb78282ae56e068971f19eeaf551abb3a5903bd0ab12fac46639300bc0416670",
+      "bytes": 5266,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet5",
+      "path": "image/equip/armlet/sglet5/icon.png",
+      "sha256": "a0190d2311b9dfdb97efd974dace931eed53c58c022e8f538f1fc011619424d3",
+      "bytes": 5255,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet6",
+      "path": "image/equip/armlet/sglet6/icon.png",
+      "sha256": "0b12f57aeeea44be6359f4f4d29dfb375ea95f3cb606869cb5789110fefc00e1",
+      "bytes": 5626,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet7",
+      "path": "image/equip/armlet/sglet7/icon.png",
+      "sha256": "948dbdc7e013c3ec8b46afda803c2168b6d308635ad274951a77ae1af399cbcc",
+      "bytes": 5688,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "sglet8",
+      "path": "image/equip/armlet/sglet8/icon.png",
+      "sha256": "c31f435ba93f2f7c7e45b3daab50880b9b062d784b9c3fa005ed6f1819f19b71",
+      "bytes": 5735,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz1",
+      "path": "image/equip/armlet/twelveyearsz1/icon.png",
+      "sha256": "817c12317d22eecbb6be826f343cefce4c1bfeebcf3d7bf51b57a9be77491ce7",
+      "bytes": 4021,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz2",
+      "path": "image/equip/armlet/twelveyearsz2/icon.png",
+      "sha256": "d4a72147561263cc885d80bf175a25df8769f8f33dad8f3ad1737291387c8590",
+      "bytes": 4077,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz3",
+      "path": "image/equip/armlet/twelveyearsz3/icon.png",
+      "sha256": "3b064f59d66bcabc9bc9be92a6e8a2ccaf5329a61ad2af2239b6246591057ba6",
+      "bytes": 3895,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz4",
+      "path": "image/equip/armlet/twelveyearsz4/icon.png",
+      "sha256": "3f585ad4c021b811415e19d04b13425f71b4f1effb44359e9ce0236e347948a7",
+      "bytes": 4123,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz5",
+      "path": "image/equip/armlet/twelveyearsz5/icon.png",
+      "sha256": "1d39d92954db9937a417b1a3749b22bf5818e7fd604b73004f3433affc92ac1f",
+      "bytes": 4117,
+      "ok": true
+    },
+    {
+      "folder": "armlet",
+      "pic": "twelveyearsz6",
+      "path": "image/equip/armlet/twelveyearsz6/icon.png",
+      "sha256": "019ae9d4533571f827f8eb45cf945eb983c4ec34e3cf1283acb7ea64f4196a0a",
+      "bytes": 4317,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace1",
+      "path": "image/equip/necklace/necklace1/icon.png",
+      "sha256": "756d11c18ab086862a72bff31f06f21fe0acbaca1e0c13c2c293a2e0ca034a91",
+      "bytes": 3983,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace10",
+      "path": "image/equip/necklace/necklace10/icon.png",
+      "sha256": "3128a3fb402009f739ec677f414917789f172ae4a4bb869b0d5d96ac01cec392",
+      "bytes": 4907,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace11",
+      "path": "image/equip/necklace/necklace11/icon.png",
+      "sha256": "b5c034851cad223da4650fdf0eac3ca6f3d68f9c2e6246df056e4a4100a1e192",
+      "bytes": 8433,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace12",
+      "path": "image/equip/necklace/necklace12/icon.png",
+      "sha256": "31b5454d52005775595844f3e30dcfae1fd5a74bc19d60c951f0c537059f0292",
+      "bytes": 11502,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace13",
+      "path": "image/equip/necklace/necklace13/icon.png",
+      "sha256": "649486cab92c8ff5d2e8c056b1299f63a8c698240d44708476e2042f36e959f3",
+      "bytes": 13072,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace2",
+      "path": "image/equip/necklace/necklace2/icon.png",
+      "sha256": "4a8878526761880eabedee55babd7caa4443304083e3cdb7ba6c33b767ea15e1",
+      "bytes": 3818,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace3",
+      "path": "image/equip/necklace/necklace3/icon.png",
+      "sha256": "1efe8eb5c6aac96fa960391bbe778637c833ff0bc1fb16f6635c497b58eb4b98",
+      "bytes": 3857,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace4",
+      "path": "image/equip/necklace/necklace4/icon.png",
+      "sha256": "8a04d01e5bcbe886a6ed46c2510f4ae68f944c582f5f562fa5cce14c5df7477d",
+      "bytes": 3330,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace5",
+      "path": "image/equip/necklace/necklace5/icon.png",
+      "sha256": "1ffc5ff5a63a596af415187260bf6fb4e307928525790fca0dfcf6d58bcc1bfd",
+      "bytes": 3599,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace6",
+      "path": "image/equip/necklace/necklace6/icon.png",
+      "sha256": "972972b3b7d77876505b1a0fd83d3bc9d7b7fd33748b7089df116b2e9637bcc1",
+      "bytes": 4409,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace7",
+      "path": "image/equip/necklace/necklace7/icon.png",
+      "sha256": "4b0052702250761c45c5769a0ab8b4c534af1a21ec17eb1fb6459126b048cb4b",
+      "bytes": 14992,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace8",
+      "path": "image/equip/necklace/necklace8/icon.png",
+      "sha256": "83d4bdafc076b44339020a7831e86d0171c8748e90d889a4398c0c9d90e94437",
+      "bytes": 4718,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "necklace9",
+      "path": "image/equip/necklace/necklace9/icon.png",
+      "sha256": "7f418cd41a6510e55c7235c7de45493e8cedbea10de08003e5fb5cdefc66128d",
+      "bytes": 5456,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "twelveyear",
+      "path": "image/equip/necklace/twelveyear/icon.png",
+      "sha256": "38da0735cba425eb34ed3e67e79c0e8c6a9ecae29fa949cf62f8210f48ba38a4",
+      "bytes": 4396,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "xingxiu1",
+      "path": "image/equip/necklace/xingxiu1/icon.png",
+      "sha256": "f454efb0d72a1f29e56f19a53106e60b12283e0aae57b7505ff8e5f3331109ff",
+      "bytes": 3824,
+      "ok": true
+    },
+    {
+      "folder": "necklace",
+      "pic": "ynxl68",
+      "path": "image/equip/necklace/ynxl68/icon.png",
+      "sha256": "4bea966f2d0bf92464304e9792bd7ac321cc4554c4de3ebd93562e5f2102dcb3",
+      "bytes": 4827,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz1",
+      "path": "image/equip/ring/10fiveyearjz1/icon.png",
+      "sha256": "319df5e29b70fad7d0185812c759b8f81ea9e895c7d63aadac487622402e2a39",
+      "bytes": 4067,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz2",
+      "path": "image/equip/ring/10fiveyearjz2/icon.png",
+      "sha256": "6609cb3a4c19f77e86985ab7a68db121e7888f269d47d41529a13f25093ca344",
+      "bytes": 4344,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz3",
+      "path": "image/equip/ring/10fiveyearjz3/icon.png",
+      "sha256": "ce545a82af3daf3fadde55f11c893635e5e16af3f5a9592f3c4792999f6dc741",
+      "bytes": 4715,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz4",
+      "path": "image/equip/ring/10fiveyearjz4/icon.png",
+      "sha256": "d8fe787953b52af64db8905d8b5d12ba90f644a8b1f41d257efb46d151734e2c",
+      "bytes": 4882,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz5",
+      "path": "image/equip/ring/10fiveyearjz5/icon.png",
+      "sha256": "c87dc081d08355f2ea6577c747633d8edca10710f7125ffcf191d86b1c60e0af",
+      "bytes": 5140,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "10fiveyearjz6",
+      "path": "image/equip/ring/10fiveyearjz6/icon.png",
+      "sha256": "087a41c2dafe6afb23c3543fe36d89dbf3a340e54d7fd28df0555955f9f277a2",
+      "bytes": 5288,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz1",
+      "path": "image/equip/ring/11fiveyearjz1/icon.png",
+      "sha256": "2d4a7d4aeab1786981679b4286984cf29d36b956fc6606065da608cd59a7bc5e",
+      "bytes": 4036,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz2",
+      "path": "image/equip/ring/11fiveyearjz2/icon.png",
+      "sha256": "5cd609b38a45f9f6024e52327720e564a6f2ca41face502524c23b4d34da628c",
+      "bytes": 4145,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz3",
+      "path": "image/equip/ring/11fiveyearjz3/icon.png",
+      "sha256": "aa39903a0e9e4159c6a511dc9e7c982a336f6726ec138d0c81cdc45fb6e3b79a",
+      "bytes": 4372,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz4",
+      "path": "image/equip/ring/11fiveyearjz4/icon.png",
+      "sha256": "1b125d5ca24a40807f2af35132941257b5f7ac94fecb84f38f16056b2dca5ef2",
+      "bytes": 4447,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz5",
+      "path": "image/equip/ring/11fiveyearjz5/icon.png",
+      "sha256": "d8eb55ff491146a6ee477da7a3eadd026aa3eb78fe25c9c826b0467c3f330882",
+      "bytes": 4621,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "11fiveyearjz6",
+      "path": "image/equip/ring/11fiveyearjz6/icon.png",
+      "sha256": "64e60ecfcf2515efaa25cc3ad3fb0256ca987783fcac3b20bd2476e503de6514",
+      "bytes": 4683,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz1",
+      "path": "image/equip/ring/13fiveyearjz1/icon.png",
+      "sha256": "34052ad03dd90a3c844306b5178d94ab36b6e19aee061c593c7d326345ccd666",
+      "bytes": 4708,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz2",
+      "path": "image/equip/ring/13fiveyearjz2/icon.png",
+      "sha256": "7c383d95d1894b5ba042233ff63b8540cead22c34c2460ea9ceea718f42131ad",
+      "bytes": 4659,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz3",
+      "path": "image/equip/ring/13fiveyearjz3/icon.png",
+      "sha256": "578e3d934ad39c01dc9a0ae03c234bf31eee9c94373d89ba4bb2b7902c84a9bc",
+      "bytes": 4697,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz4",
+      "path": "image/equip/ring/13fiveyearjz4/icon.png",
+      "sha256": "92a89a33537320fc280d4b8cbef00fea6e89b74c1b213ebda2d63e373bd5d780",
+      "bytes": 4713,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz5",
+      "path": "image/equip/ring/13fiveyearjz5/icon.png",
+      "sha256": "bca57e4dc7aca2980b4b8c9a734c56748d9d1a636a922359c67c6748806696aa",
+      "bytes": 4617,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "13fiveyearjz6",
+      "path": "image/equip/ring/13fiveyearjz6/icon.png",
+      "sha256": "95fe8f6fc5938ed4fe49fbc40e2d7925938498960db957b4ed9ec5e74dc18e5f",
+      "bytes": 4869,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz0",
+      "path": "image/equip/ring/9fiveyearjz0/icon.png",
+      "sha256": "2e89cb500d97917618608356d77bc0d1dbaaf69735220e5784e1695f78d73d15",
+      "bytes": 7443,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz1",
+      "path": "image/equip/ring/9fiveyearjz1/icon.png",
+      "sha256": "ab59d78ecc52081ab2224e6dcd222c241702908a64ba7eda17c3ea4df146c5c4",
+      "bytes": 7925,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz2",
+      "path": "image/equip/ring/9fiveyearjz2/icon.png",
+      "sha256": "a76e4267649ae1f981bc644616eb5406ca48c7af4f88629192b2789acf621e8f",
+      "bytes": 9046,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz3",
+      "path": "image/equip/ring/9fiveyearjz3/icon.png",
+      "sha256": "07f84c74d666ee677ddfe01c9ab8295ca3947c3c46219364fe80a0ef8c8adda5",
+      "bytes": 3966,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz4",
+      "path": "image/equip/ring/9fiveyearjz4/icon.png",
+      "sha256": "51d99b174563cd70ae2f3cb34275eff9c60ca53f41e615531ff77966b4679f91",
+      "bytes": 4135,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz5",
+      "path": "image/equip/ring/9fiveyearjz5/icon.png",
+      "sha256": "54792a7a289c2fb11de26c8ec35d0f38a5f9e7b34608a6c905c64b817db15e16",
+      "bytes": 4235,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz6",
+      "path": "image/equip/ring/9fiveyearjz6/icon.png",
+      "sha256": "964d719936f5314c3dc6bd23c48b2ad8f15cc3a6aac1e8d58e4ff68a90c2458f",
+      "bytes": 5424,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz7",
+      "path": "image/equip/ring/9fiveyearjz7/icon.png",
+      "sha256": "4c1bbc95823362bb1d8fbc32c5f1a9c63be4887ae125a8db2a9eb615c354f541",
+      "bytes": 5723,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "9fiveyearjz8",
+      "path": "image/equip/ring/9fiveyearjz8/icon.png",
+      "sha256": "0690a038189ff72d8bb753b331889250ed87aaccd74063b76f5c39f015e1e191",
+      "bytes": 5979,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing1",
+      "path": "image/equip/ring/hyperionring1/icon.png",
+      "sha256": "b101ff8ccc96be19ad3515be72b51b3e597d031bb5bf963397c8db1e7c6c4575",
+      "bytes": 7073,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing2",
+      "path": "image/equip/ring/hyperionring2/icon.png",
+      "sha256": "9e92b7958ac3abd5ef117f1e0ca4b8498113aaa4ae7b2ae4d60e3c00f9cc2c90",
+      "bytes": 9081,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing3",
+      "path": "image/equip/ring/hyperionring3/icon.png",
+      "sha256": "9472b3991579ed8d220fc37a6e415bea626e7476cd29a95b3746c101d33c42cf",
+      "bytes": 14389,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing4",
+      "path": "image/equip/ring/hyperionring4/icon.png",
+      "sha256": "75072249513fe32778fa72cb1ab1df19315ebb61951715c64388d68eec7e1a45",
+      "bytes": 15312,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing5",
+      "path": "image/equip/ring/hyperionring5/icon.png",
+      "sha256": "9f1d3eacdd05eb65e8f2638af3b1476b15308f54f5eac6c4eb4152920fdc80b2",
+      "bytes": 14739,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing6",
+      "path": "image/equip/ring/hyperionring6/icon.png",
+      "sha256": "0fa28bd447acbffa673fdf11c9875e761785749be4fa8976d357f07800e803cb",
+      "bytes": 14778,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing7",
+      "path": "image/equip/ring/hyperionring7/icon.png",
+      "sha256": "0040dafc3550cce7d88047a576981de969af34e0aae0d49fab7bf88e56fec286",
+      "bytes": 15692,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing8",
+      "path": "image/equip/ring/hyperionring8/icon.png",
+      "sha256": "eb5297431e02b58b1b05324cf7d5bc21df7489356801b2318d77e010264dc374",
+      "bytes": 15989,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "HyperionRing9",
+      "path": "image/equip/ring/hyperionring9/icon.png",
+      "sha256": "24a55e609942638253b479b5524cb681f18ee0b698fb4c821d8725b1038f4a6d",
+      "bytes": 15223,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring1",
+      "path": "image/equip/ring/crystalring1/icon.png",
+      "sha256": "fd2c34a9a79809a38432d671dee2eceb9eb7dbd605c33f5e296f3c53b8b04b66",
+      "bytes": 8950,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring2",
+      "path": "image/equip/ring/crystalring2/icon.png",
+      "sha256": "f246e36a2f7131449eac20b49945fc84896eca3556e501ffddaedf2c51b3b98c",
+      "bytes": 9532,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring3",
+      "path": "image/equip/ring/crystalring3/icon.png",
+      "sha256": "10a560fee3f70a9e265acc95ea382e51013a2cee5905a953739618fcd5b1dfa5",
+      "bytes": 11404,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring4",
+      "path": "image/equip/ring/crystalring4/icon.png",
+      "sha256": "23a3f96465c1819de6812aea3013ce3d741379c4ea2fd78daad59c10e9feaab2",
+      "bytes": 12902,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring5",
+      "path": "image/equip/ring/crystalring5/icon.png",
+      "sha256": "77648fb8d4626fadd0375a246a0586d84c621d2b32ae90bcd4a51e3d16e0abf4",
+      "bytes": 14647,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "crystalring6",
+      "path": "image/equip/ring/crystalring6/icon.png",
+      "sha256": "a3bbae456c564684cbea06396e27f96d8ab70dd1927f8e34f9b1628ca773aa8b",
+      "bytes": 17487,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "eternal",
+      "path": "image/equip/ring/eternal/icon.png",
+      "sha256": "e8783512120225584de5b4be53f4d9ad9ae8d74372e8df7e5de0a37d4e1de017",
+      "bytes": 4087,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz0",
+      "path": "image/equip/ring/fiveyearjz0/icon.png",
+      "sha256": "52f4bb6fd4198fa7f5be24d13f298f4ea27d9593830cf1e521e573e993f11281",
+      "bytes": 2879,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz1",
+      "path": "image/equip/ring/fiveyearjz1/icon.png",
+      "sha256": "8010e7e14f9e3b39914fc1398ebfd5c06606c00c9d2fb31fa55363fe84bef65c",
+      "bytes": 3265,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz2",
+      "path": "image/equip/ring/fiveyearjz2/icon.png",
+      "sha256": "2c8c18601b4ceb853eb6e9db59b30ad83a88bffc068c7c98fc759155fb2dbe90",
+      "bytes": 3464,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz3",
+      "path": "image/equip/ring/fiveyearjz3/icon.png",
+      "sha256": "36ccdb8bee4f65e90b70576583b7bc99f4ea5f0b9d84945e3ca43230c1c8c60c",
+      "bytes": 3887,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz4",
+      "path": "image/equip/ring/fiveyearjz4/icon.png",
+      "sha256": "7b4dfe7981494909f2d9078b38725f3b01dcc7796cb43147f1360b1e4e6a1252",
+      "bytes": 4257,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz5",
+      "path": "image/equip/ring/fiveyearjz5/icon.png",
+      "sha256": "44fe6e2c7b6fd83a179c0e50293315d109f0cbfb68e4b7eedcc95fb09dfab81c",
+      "bytes": 4561,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz6",
+      "path": "image/equip/ring/fiveyearjz6/icon.png",
+      "sha256": "239e9a45ead8f41622b6b5cc4d2b665bd699abfc34783236c877abc6df2a33d1",
+      "bytes": 5757,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz7",
+      "path": "image/equip/ring/fiveyearjz7/icon.png",
+      "sha256": "0b883fe40e722f9e22594033ef4b78bef1d351070843a56f93a80834d38d6033",
+      "bytes": 5858,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "fiveyearjz8",
+      "path": "image/equip/ring/fiveyearjz8/icon.png",
+      "sha256": "20ebd4f7d6b9353f2c37ad8b60d504a42ffb0d7ff0a687550fd5e85732965dca",
+      "bytes": 5811,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "jinlanpei",
+      "path": "image/equip/ring/jinlanpei/icon.png",
+      "sha256": "ef83c5a02e95482bbd714f1160c90db493e1c2cdefd973fffbb8d21cfb04aeb9",
+      "bytes": 5070,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring0",
+      "path": "image/equip/ring/lyring0/icon.png",
+      "sha256": "990e8e7de744682b75c15d702b245325780639be0d815444a745ce13a952e7a1",
+      "bytes": 4974,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring1",
+      "path": "image/equip/ring/lyring1/icon.png",
+      "sha256": "36b51985c9c311975dac1691a2e06fc99bd1bf1e3a6b106be0aa2c3ca4a87547",
+      "bytes": 5342,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring2",
+      "path": "image/equip/ring/lyring2/icon.png",
+      "sha256": "81c9dc6e82c8bd1b67a3561c53c50fd2a347061cd7f32e3255fdbdcc847fd0e6",
+      "bytes": 5592,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring3",
+      "path": "image/equip/ring/lyring3/icon.png",
+      "sha256": "d76a79e74f4dbfccdfd33f073ccdb4a6f5afb22f12f511db9f542277b2da1153",
+      "bytes": 5514,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring4",
+      "path": "image/equip/ring/lyring4/icon.png",
+      "sha256": "9436698f3b1baf019331bdabbcbd0972ac684ea876b821f89d6b3bb399a7f1c0",
+      "bytes": 5698,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring5",
+      "path": "image/equip/ring/lyring5/icon.png",
+      "sha256": "85ff5788b1a4ae644d2354addb68e6448899caa0ccb51dad8e61a26b6f84f0f2",
+      "bytes": 5401,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring6",
+      "path": "image/equip/ring/lyring6/icon.png",
+      "sha256": "1dfb70031fba14c97a98651154b1a1b6d5b66a7ead12caff3ad55daed9b7d1af",
+      "bytes": 5755,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring7",
+      "path": "image/equip/ring/lyring7/icon.png",
+      "sha256": "011827d18cb24339b36dd889669bb3e36a61934d9a936f0464029b3fc922a267",
+      "bytes": 5666,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "lyring8",
+      "path": "image/equip/ring/lyring8/icon.png",
+      "sha256": "c6605d01274203d3e4a3d7e7a003fcc3386506225e858df6b945c90b5e962809",
+      "bytes": 5817,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring10",
+      "path": "image/equip/ring/ring10/icon.png",
+      "sha256": "7b984e635d022e7de7228547773d002dc255dc1efd5dc632bab8a17e369cf9af",
+      "bytes": 3075,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring11",
+      "path": "image/equip/ring/ring11/icon.png",
+      "sha256": "decaf9efdf675b27cce0f9106c7aec92f07f1fd3c64f1974c8e24e1d8c12aab7",
+      "bytes": 3388,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring12",
+      "path": "image/equip/ring/ring12/icon.png",
+      "sha256": "221ec9cb544681687c1049f17fd5cdddf639659acf22fbbdd06f9c52f694c7f7",
+      "bytes": 3670,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring13",
+      "path": "image/equip/ring/ring13/icon.png",
+      "sha256": "633adc7e59fa6a9171188baa3599a838f0ab090df8c5a0adc1219304f9661536",
+      "bytes": 4178,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring14",
+      "path": "image/equip/ring/ring14/icon.png",
+      "sha256": "ec8a04a231900cd6314aa53714fc75944aca6eb940768d05d401c6365f6fecca",
+      "bytes": 4210,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring15",
+      "path": "image/equip/ring/ring15/icon.png",
+      "sha256": "21c85aff3098f14942953bd79eed99d1f5cab99a1f10fe0b106351e35ba051e5",
+      "bytes": 4648,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring16",
+      "path": "image/equip/ring/ring16/icon.png",
+      "sha256": "e0ca8dedf372e2eb7eb4adf2b6643fbebb718c02cc1c29d625736317f49fb3d0",
+      "bytes": 5313,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring2",
+      "path": "image/equip/ring/ring2/icon.png",
+      "sha256": "a99ae16a176d89a5b99906ae524c449ddc53afc840ace0069198ec5d79f23d03",
+      "bytes": 3867,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring20",
+      "path": "image/equip/ring/ring20/icon.png",
+      "sha256": "8762621cef15424614f0da29a96f330ebdfc07e783f550d696c1535763751849",
+      "bytes": 2983,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring21",
+      "path": "image/equip/ring/ring21/icon.png",
+      "sha256": "39431b22821f0c61adbe98f53d14f8bbe94e8d9c415173e2a0b18ecca3ab8c81",
+      "bytes": 3162,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring22",
+      "path": "image/equip/ring/ring22/icon.png",
+      "sha256": "a9d1800ef397211b513bbbfa662e3c97e0742b18eb87737389bbccfc14629b4d",
+      "bytes": 3587,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring23",
+      "path": "image/equip/ring/ring23/icon.png",
+      "sha256": "9bb98fbac8bc3417b5499a3187700afbc230f8ac94928cf252c09355d79d4a39",
+      "bytes": 3736,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring24",
+      "path": "image/equip/ring/ring24/icon.png",
+      "sha256": "76ea7eef994b338ac834b353964e9a414a7b9677b32e8f5383eb72551828eb4b",
+      "bytes": 4496,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring25",
+      "path": "image/equip/ring/ring25/icon.png",
+      "sha256": "d9747b39c04fd16e7dcfdde5ecc0e503ae9564b4dcec0db61c2a5b96c0cbfa11",
+      "bytes": 4755,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring26",
+      "path": "image/equip/ring/ring26/icon.png",
+      "sha256": "743ae60a15a9f345052e6cd09d45a6484b651ba0d1757870cbac2f0dfedff142",
+      "bytes": 5505,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring3",
+      "path": "image/equip/ring/ring3/icon.png",
+      "sha256": "3d8fefb44269844a70914b4d4954d1668f6bd208c95511089237d66a947e09f7",
+      "bytes": 3901,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring30",
+      "path": "image/equip/ring/ring30/icon.png",
+      "sha256": "814fe59366d03ac1e5c489a622bc36e46e748886190f8e7dd3c62f025f4fb73f",
+      "bytes": 3415,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring31",
+      "path": "image/equip/ring/ring31/icon.png",
+      "sha256": "e75ca88ef8ac6b712abc8942d8b5ef1507db6507f4f1cac164d4ada80a6f54af",
+      "bytes": 3659,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring32",
+      "path": "image/equip/ring/ring32/icon.png",
+      "sha256": "e1998db7a99f1ec9fdf9a738e0580cc15e99b09c30b25f8754038e53bfa939a3",
+      "bytes": 4018,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring33",
+      "path": "image/equip/ring/ring33/icon.png",
+      "sha256": "eccd42f010015ea6039400fb56a6794e6e0c1ae8d16ceb8359b9e1aedbde7138",
+      "bytes": 4374,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring34",
+      "path": "image/equip/ring/ring34/icon.png",
+      "sha256": "3547f60fc61dc58c9a579fac43854e63f86b01131691e9cb284759437f41f143",
+      "bytes": 4524,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring35",
+      "path": "image/equip/ring/ring35/icon.png",
+      "sha256": "d932e85cfca55875c8654317e73fdfa2e18352e4687bdf0b6ba1bce947cad72d",
+      "bytes": 4826,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring36",
+      "path": "image/equip/ring/ring36/icon.png",
+      "sha256": "33ca6bc9caa1ca3e9b057b07d0501113f56472e97160f62f72431f1bf07cba75",
+      "bytes": 5587,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring4",
+      "path": "image/equip/ring/ring4/icon.png",
+      "sha256": "7c7417b42931c385f1b04d8b806bbf5a27142a6580eef8317f186d065ef515cf",
+      "bytes": 3816,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring40",
+      "path": "image/equip/ring/ring40/icon.png",
+      "sha256": "45260774c8699221c279e8deff1767ec74dbec3bb6318d28c20b9e6d5ca22a81",
+      "bytes": 3457,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring41",
+      "path": "image/equip/ring/ring41/icon.png",
+      "sha256": "82373f0d9584faaf2bf04666304b7fe2b31123d2a89fa25f21c888935661805e",
+      "bytes": 3588,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring42",
+      "path": "image/equip/ring/ring42/icon.png",
+      "sha256": "149a6d8b0b34cb7adce4190ae4d5e73c3ee0f2887c26ed4d0d4be4235dc333a3",
+      "bytes": 3945,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring43",
+      "path": "image/equip/ring/ring43/icon.png",
+      "sha256": "48cbb6e3d595b6291c3b55daf790f275475a9a1b7a8baf68cfc5c7136c4610ca",
+      "bytes": 4389,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring44",
+      "path": "image/equip/ring/ring44/icon.png",
+      "sha256": "bdc24c1d87120d2c6dbfc91909f95d0d3b296ce9966a2de9ddb4e844fb2064c8",
+      "bytes": 4991,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring45",
+      "path": "image/equip/ring/ring45/icon.png",
+      "sha256": "9c324697136014e7236c6db8267bd79a99a0222adc14b3e16f173e854ccfed06",
+      "bytes": 5334,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring46",
+      "path": "image/equip/ring/ring46/icon.png",
+      "sha256": "11e71206daf22b7c785e54684f27874d5a0186ebbaffe43c6ee8914677fd48b3",
+      "bytes": 5966,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring5",
+      "path": "image/equip/ring/ring5/icon.png",
+      "sha256": "11d88d9d36ffa3c4c3052cbbc5bd7510ed7746b33e8b78a98dce54a1cc0003b3",
+      "bytes": 3710,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring50",
+      "path": "image/equip/ring/ring50/icon.png",
+      "sha256": "88568caaaac28999650cf26f7336542eda5e7f0f993d582e28dfb9f84197db84",
+      "bytes": 3330,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring51",
+      "path": "image/equip/ring/ring51/icon.png",
+      "sha256": "0f747d18ff45a37d1461039a9f0bc5e8a1150b80cb68a514506ef35c1cfcb437",
+      "bytes": 3572,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring52",
+      "path": "image/equip/ring/ring52/icon.png",
+      "sha256": "bbc40d01a7f444ad550136a36599b96deb3a19e88055de32dbe3a37fdc08825a",
+      "bytes": 3759,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring53",
+      "path": "image/equip/ring/ring53/icon.png",
+      "sha256": "69d2600751e9248fe4bb7dc23c02603477d8096e198d9c140f3d71192992a240",
+      "bytes": 4099,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring54",
+      "path": "image/equip/ring/ring54/icon.png",
+      "sha256": "f85a60ab1abb89778216088391c7b1db386578834a7712c9bbe2eb7b04982f20",
+      "bytes": 4415,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring55",
+      "path": "image/equip/ring/ring55/icon.png",
+      "sha256": "f0787d1ca3a823524593ace234135d6ffda8e981bd9830fd47a4e02de642b737",
+      "bytes": 4763,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring6",
+      "path": "image/equip/ring/ring6/icon.png",
+      "sha256": "c6837c8189b6750b71cc81786b9c85d072ec973ba4a65a85151895a34de9a4fa",
+      "bytes": 3480,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring60",
+      "path": "image/equip/ring/ring60/icon.png",
+      "sha256": "ac8222625dc6c2f805a22169c1192ed6c383848dfdf88cde78e78fe203fcc4fb",
+      "bytes": 2956,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring61",
+      "path": "image/equip/ring/ring61/icon.png",
+      "sha256": "7e643b5dc378ae1a9dcae733c5c6861fccc6da1d5e7f2fcf6ee9048da4e248ff",
+      "bytes": 3245,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring62",
+      "path": "image/equip/ring/ring62/icon.png",
+      "sha256": "7d0e38f538f59a192ffc8373557401dda9efbffd55bce06f60877538dae32bc5",
+      "bytes": 3460,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring63",
+      "path": "image/equip/ring/ring63/icon.png",
+      "sha256": "72a08377643c27e9cd826bd5e194bab192580ab10195392fc8d4cd001e7c8497",
+      "bytes": 3705,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring64",
+      "path": "image/equip/ring/ring64/icon.png",
+      "sha256": "afb71dc426cfb266e52b5ace7a8c89878a5be018e0a5dd18c8b6d82a705b8704",
+      "bytes": 3993,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring65",
+      "path": "image/equip/ring/ring65/icon.png",
+      "sha256": "1e0473cad45af176a6d261ceca3c33485aaa65adfa106555b1b2a147c485f2e8",
+      "bytes": 4290,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring66",
+      "path": "image/equip/ring/ring66/icon.png",
+      "sha256": "99a144be5fe2288fd6cd96bf782e9deed58e1f40d04a767d2cb8a79271317c55",
+      "bytes": 5470,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring67",
+      "path": "image/equip/ring/ring67/icon.png",
+      "sha256": "7f3d4590632d9c72777da322bbd5dcec74229e704cd8e332c924dae303265480",
+      "bytes": 5856,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring68",
+      "path": "image/equip/ring/ring68/icon.png",
+      "sha256": "537bfbefea861e7ffc02488c72b8de4114dabd820081ee68c1ad00d62757fde4",
+      "bytes": 5718,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring7",
+      "path": "image/equip/ring/ring7/icon.png",
+      "sha256": "96136e0fff9b5bdc7cbccadee8a4370dbff40ab54c540a7a721f652b5b1f9864",
+      "bytes": 3376,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring70",
+      "path": "image/equip/ring/ring70/icon.png",
+      "sha256": "75c6a375e8db3951aaf674e7463e796205481f81f0335764509280f1428361b9",
+      "bytes": 2734,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring71",
+      "path": "image/equip/ring/ring71/icon.png",
+      "sha256": "228fd7040a406df6b0f2294ea8eaceb72c9168b5d471201f3e33d1e0d12b4d3c",
+      "bytes": 3164,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring72",
+      "path": "image/equip/ring/ring72/icon.png",
+      "sha256": "ec5528ea4b247d3f9f7eb90ecc84cb55328a0c6327b2b7a2df633752314df3ac",
+      "bytes": 3515,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring73",
+      "path": "image/equip/ring/ring73/icon.png",
+      "sha256": "a19f7b87fdeac6f5376a1c6e565d679d6e82461ffbee915d862be1e580aa22bd",
+      "bytes": 3915,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring74",
+      "path": "image/equip/ring/ring74/icon.png",
+      "sha256": "111216b403abf1ffc95196c09f215bad0917595e727ce974e3a7e9bdc29ca7ed",
+      "bytes": 4054,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring75",
+      "path": "image/equip/ring/ring75/icon.png",
+      "sha256": "fed31ba03b1d837e8932f1e0667a7724e64767cfd7cf47ad6f158aea97d58b9e",
+      "bytes": 4237,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring76",
+      "path": "image/equip/ring/ring76/icon.png",
+      "sha256": "44a1f6b57ed16d1022b7024f1a706b1b93bcd5b4d067a8d68d3b475841b2557c",
+      "bytes": 5244,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring77",
+      "path": "image/equip/ring/ring77/icon.png",
+      "sha256": "6f6417f7a01a78a8e6545090f4b8cec923ebe28af982e961e2b014b0981c18dc",
+      "bytes": 5931,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring78",
+      "path": "image/equip/ring/ring78/icon.png",
+      "sha256": "d2baf0347a5d533c0b4747f93a398cd7d2a17839eb3bc601a9ac52129d25fe8c",
+      "bytes": 5642,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring8",
+      "path": "image/equip/ring/ring8/icon.png",
+      "sha256": "11d88d9d36ffa3c4c3052cbbc5bd7510ed7746b33e8b78a98dce54a1cc0003b3",
+      "bytes": 3710,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "ring9",
+      "path": "image/equip/ring/ring9/icon.png",
+      "sha256": "b1be3a806113313091be43aed143dcba2c54d1be38439c7405f110b9afc13972",
+      "bytes": 3644,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz1",
+      "path": "image/equip/ring/twelveyearjz1/icon.png",
+      "sha256": "e8b70a34bcf37a57f56af38bebebc9d7abbf309dfb8977bef9e23e5808bc748e",
+      "bytes": 4192,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz2",
+      "path": "image/equip/ring/twelveyearjz2/icon.png",
+      "sha256": "3221069ad9d059fce13b8fb740a1c3a64b4ec93eea480c85a1a6182c6a4e0cea",
+      "bytes": 4259,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz3",
+      "path": "image/equip/ring/twelveyearjz3/icon.png",
+      "sha256": "a04b6712e489f94efec2ec3c6c037481286e4554b27bdac033877a03d57ea478",
+      "bytes": 4295,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz4",
+      "path": "image/equip/ring/twelveyearjz4/icon.png",
+      "sha256": "2b4f3f6e6fcf68b1b6f9e03209163d8d5ada6aa88bcc54800a21448415c3a1dc",
+      "bytes": 4329,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz5",
+      "path": "image/equip/ring/twelveyearjz5/icon.png",
+      "sha256": "0f720c87f315a3db461d0e0b26dcd6f8bc59729f9b3558d0a6a5eeb06fc12bb2",
+      "bytes": 4532,
+      "ok": true
+    },
+    {
+      "folder": "ring",
+      "pic": "twelveyearjz6",
+      "path": "image/equip/ring/twelveyearjz6/icon.png",
+      "sha256": "f9f1337f2de607597e34d68b2b6fb3e27fa92fa3ca3d14e22b11e57c00abc47d",
+      "bytes": 4678,
+      "ok": true
+    }
+  ]
+}

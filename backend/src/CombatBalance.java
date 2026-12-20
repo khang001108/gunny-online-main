@@ -16,13 +16,14 @@ final class CombatBalance {
  static int roll(Battle b,int owner,int target,int x,int y,int age,int serial){int h=b.turn*0x9e3779b9+(serial<0?b.shotSerial:serial)*0x85ebca6b+owner*0x27d4eb2d+target*0x165667b1+x*131+y*8191+age*257+b.wind;h^=h>>>16;h*=0x7feb352d;h^=h>>>15;h*=0x846ca68b;h^=h>>>16;return (h&0x7fffffff)%10000;}
  static int attackLuck(Battle b,int owner,int target){Battle.Unit a=b.units[owner];return a.statsEnabled&&!b.ally(owner,target)?a.luck:0;}
  static int targetDefense(Battle b,int target){Battle.Unit v=b.units[target];return (v.statsEnabled?v.defense:0)+v.armorBuff;}
+ static int petCrit(Battle b,int owner,int target,int luck){return Battle.clamp(critChance(luck)+100*(PetSpecialSkills.critBonus(b.units[owner])-PetSpecialSkills.critResist(b.units[target])),0,10000);}
  static int damage(Battle b,int owner,int target,int raw,int x,int y,int age){return damage(b,owner,target,raw,x,y,age,-1);}
  static int damage(Battle b,int owner,int target,int raw,int x,int y,int age,int serial){return damage(b,owner,target,raw,x,y,age,serial,false);}
- static int damage(Battle b,int owner,int target,int raw,int x,int y,int age,int serial,boolean pierce){int luck=attackLuck(b,owner,target);int value=mitigate(raw,pierce?0:targetDefense(b,target),luck,b.dungeonStage==0);return roll(b,owner,target,x,y,age,serial)<critChance(luck)?critical(value,luck):value;}
+ static int damage(Battle b,int owner,int target,int raw,int x,int y,int age,int serial,boolean pierce){int luck=attackLuck(b,owner,target);raw=PetSpecialSkills.outgoing(b,owner,target,raw);int value=mitigate(raw,pierce?0:PetSpecialSkills.defense(b.units[owner],targetDefense(b,target)),luck,b.dungeonStage==0);return roll(b,owner,target,x,y,age,serial)<petCrit(b,owner,target,luck)?critical(value,luck):value;}
 
  // Only actual critical hits are red; passive penetration must not flash as a critical.
  static boolean special(Battle b,int owner,int target,int raw,int x,int y,int age){return special(b,owner,target,raw,x,y,age,-1);}
- static boolean special(Battle b,int owner,int target,int raw,int x,int y,int age,int serial){return raw>0&&roll(b,owner,target,x,y,age,serial)<critChance(attackLuck(b,owner,target));}
+ static boolean special(Battle b,int owner,int target,int raw,int x,int y,int age,int serial){return raw>0&&roll(b,owner,target,x,y,age,serial)<petCrit(b,owner,target,attackLuck(b,owner,target));}
  // No per-turn PvP damage cap. Keep this method for source compatibility.
  static int limitTurnDamage(Battle b,int owner,int target,int value){return value;}
  static int firstWeight(Battle.Unit u){return u.hp>0?1:0;}

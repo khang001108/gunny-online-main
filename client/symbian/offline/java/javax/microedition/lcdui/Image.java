@@ -7,7 +7,8 @@ public final class Image {
     public final int handle;
     private final int width,height; private final boolean mutable;
     private Image(int h,boolean m){if(h<0)throw new IllegalArgumentException("Invalid image");handle=h;mutable=m;
-        width=Host.command(12,h,0,0,0,0,0,0,0,null);height=Host.command(13,h,0,0,0,0,0,0,0,null);}
+        width=Host.command(12,h,0,0,0,0,0,0,0,null);height=Host.command(13,h,0,0,0,0,0,0,0,null);
+        nativegunny.NativeMemory.check();}
     public static Image createImage(String name)throws IOException{
         int h=Host.command(10,0,0,0,0,0,0,0,0,name);if(h<0)throw new IOException("Missing image: "+name);return new Image(h,false);}
     public static Image createImage(int w,int h){if(w<1||h<1)throw new IllegalArgumentException();return new Image(Host.command(11,w,h,0,0,0,0,0,0,null),true);}

@@ -1,0 +1,291 @@
+{
+  "original_movies_preserved": 24,
+  "assigned_families": [
+    {
+      "species": 4,
+      "name": "Rồng con",
+      "event": 624,
+      "movies": [
+        24,
+        25,
+        26
+      ],
+      "source": "wfx-102.dat",
+      "source_symbol": "Sound102",
+      "milliseconds": 2003,
+      "sha256": "812cb55c4f371df29cc953d96f898e2f67199215f1ea3d71ea7533adf0264535",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 5,
+      "name": "Phụng Hoàng Băng",
+      "event": 625,
+      "movies": [
+        27,
+        28,
+        29
+      ],
+      "source": "wfx-101.dat",
+      "source_symbol": "Sound101",
+      "milliseconds": 1167,
+      "sha256": "d4b085f1fb1350344b05299fb52e67c4e5934ac2fcdf2d4ebeb173816757e30d",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 6,
+      "name": "Kim Xà",
+      "event": 626,
+      "movies": [
+        30,
+        31,
+        32
+      ],
+      "source": "wfx-095.dat",
+      "source_symbol": "Sound095",
+      "milliseconds": 1313,
+      "sha256": "faec8402bcbaae876564275d9626579816703328fe814cfc84dad3c709ebd46f",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 7,
+      "name": "Manh Tiểu Miêu",
+      "event": 627,
+      "movies": [
+        33,
+        33,
+        33
+      ],
+      "source": "wfx-100.dat",
+      "source_symbol": "Sound100",
+      "milliseconds": 1490,
+      "sha256": "e6eb2febb3c49ed3dd806438f61a29231a1ac8c6e16a3da6661f1d679e8c49c6",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 8,
+      "name": "Tuần Lộc",
+      "event": 628,
+      "movies": [
+        34,
+        35,
+        36
+      ],
+      "source": "wfx-098.dat",
+      "source_symbol": "Sound098",
+      "milliseconds": 2943,
+      "sha256": "4427d747ecc0d645322cfea32c4199e33e9f7a32cca029a4803275e7dd09b3ed",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 9,
+      "name": "Xanh biếc 4",
+      "event": 629,
+      "movies": [
+        37,
+        38,
+        39
+      ],
+      "source": "wfx-104.dat",
+      "source_symbol": "Sound104",
+      "milliseconds": 582,
+      "sha256": "e617dcd76a2ed1a2020d8faf3a8e70323635bfe24b9ce48c59f3d42077dd0123",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 10,
+      "name": "Tôn Ngộ Không",
+      "event": 630,
+      "movies": [
+        40,
+        41,
+        42
+      ],
+      "source": "wfx-106.dat",
+      "source_symbol": "Sound106",
+      "milliseconds": 679,
+      "sha256": "1002b044188bc27b9f461c9bb9c20e6a76718bb24923a3cff7ea2be724d76bdd",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 11,
+      "name": "Kungfu Đại Sư",
+      "event": 631,
+      "movies": [
+        46,
+        47,
+        48
+      ],
+      "source": "wfx-105.dat",
+      "source_symbol": "Sound105",
+      "milliseconds": 1114,
+      "sha256": "d0bf9fbe53686095094d6ba1a9a6e99e2019f9bf0398af75d90dea1e90fc6e55",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 12,
+      "name": "Kungfu Đại Hiệp",
+      "event": 632,
+      "movies": [
+        43,
+        44,
+        45
+      ],
+      "source": "wfx-109.dat",
+      "source_symbol": "Sound109",
+      "milliseconds": 1074,
+      "sha256": "ba52e3d0347fbf880c64ccea03f3c125781520446284789cf405be9e02702880",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 13,
+      "name": "Pet Hắc Ám",
+      "event": 633,
+      "movies": [
+        49,
+        50,
+        51
+      ],
+      "source": "wfx-099.dat",
+      "source_symbol": "Sound099",
+      "milliseconds": 1124,
+      "sha256": "7b17daba80bd73c81952bb8bb4ff3217b0f2e945a39e2016380d28414f04d71b",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 14,
+      "name": "Hỏa Khuyển",
+      "event": 634,
+      "movies": [
+        55,
+        56,
+        57
+      ],
+      "source": "wfx-122.dat",
+      "source_symbol": "Sound122",
+      "milliseconds": 1002,
+      "sha256": "037d392ef7b5eda409e2d97d639f595d4985ecd6f5d797c877db1d5c9075798d",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 15,
+      "name": "Hỏa Khuyển",
+      "event": 635,
+      "movies": [
+        52,
+        53,
+        54
+      ],
+      "source": "wfx-107.dat",
+      "source_symbol": "Sound107",
+      "milliseconds": 968,
+      "sha256": "bb834945a97a3ec317bc28a98debd04bda9c4aef1787246774ca2067484ecffb",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 16,
+      "name": "Tiểu Hồ Ly",
+      "event": 636,
+      "movies": [
+        58,
+        58,
+        58
+      ],
+      "source": "wfx-094.dat",
+      "source_symbol": "Sound094",
+      "milliseconds": 1695,
+      "sha256": "1c5b8dcd1df4d8f9a2405b7d9df72c2c98af2c0d4768084fd6589f666a90d603",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 17,
+      "name": "Huyền Vũ",
+      "event": 637,
+      "movies": [
+        59,
+        59,
+        59
+      ],
+      "source": "wfx-091.dat",
+      "source_symbol": "Sound091",
+      "milliseconds": 1061,
+      "sha256": "4a71bdfb2fdc1dde041b33ab1e95d38080dfbb1cfcffe1267246d40f857bbc24",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 20,
+      "name": "Heo Hồng",
+      "event": 638,
+      "movies": [
+        60,
+        60,
+        60
+      ],
+      "source": "wfx-089.dat",
+      "source_symbol": "Sound089",
+      "milliseconds": 843,
+      "sha256": "8469d5ab14cbde95cd569efc7ebdab66ba4fc7ed5b81f9282ab5f8f4f07731fb",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 23,
+      "name": "Phượng Hoàng Lửa",
+      "event": 639,
+      "movies": [
+        61,
+        61,
+        61
+      ],
+      "source": "wfx-088.dat",
+      "source_symbol": "Sound088",
+      "milliseconds": 2540,
+      "sha256": "eaed89aed92c117ea3dc3602321fb53ff3346fb92a8ec4e1e5219ade46954902",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 24,
+      "name": "Chuột Thợ Mỏ",
+      "event": 640,
+      "movies": [
+        62,
+        62,
+        62
+      ],
+      "source": "wfx-087.dat",
+      "source_symbol": "Sound087",
+      "milliseconds": 1966,
+      "sha256": "eade746e8b0847ed9a1f7bef4206ebbcc49b0d77faa8b25dc07cf4b5ed0d7ec1",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 25,
+      "name": "Thỏ Ngọc",
+      "event": 641,
+      "movies": [
+        63,
+        63,
+        63
+      ],
+      "source": "wfx-093.dat",
+      "source_symbol": "Sound093",
+      "milliseconds": 2080,
+      "sha256": "d238d5bcfa0fbcab5cb1acce21ddd8a422b036f8c3e3553631385169ae885b91",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    },
+    {
+      "species": 26,
+      "name": "Rồng Băng Giá",
+      "event": 642,
+      "movies": [
+        64,
+        64,
+        64
+      ],
+      "source": "wfx-152.dat",
+      "source_symbol": "Sound152",
+      "milliseconds": 366,
+      "sha256": "b954d3c592b24a8c292246783f831fe07512fd141f2b4e9530c53d5fbfba8de8",
+      "assignment": "mobile source-SFX selection; not an embedded PC pet voice"
+    }
+  ],
+  "duplicate_audio_bytes_added": 0
+}

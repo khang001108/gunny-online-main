@@ -447,7 +447,8 @@ final class OnlineWaitingRoom {
                         if(!(localRoom()?actor==c.offlineLobby.localSeat()&&(c.wornMask&1)==0:(net.wornMasks[actor]&1)==0)){
                             int weapon=seatWeapon(actor);if(PhoneCanvas.enabledWeapon(weapon)&&c.weapons[weapon]!=null){
                                 if(teamWeaponIcons[weapon]==null)teamWeaponIcons[weapon]=teamFit(c.weapons[weapon],18,18,0);
-                                c.img(teamWeaponIcons[weapon],x+30,y+29);
+                                c.img(teamWeaponIcons[weapon],x+25,y+29);
+                                c.petBattle.badge(actor,x+48,y+29,true);
                             }
                         }
                         if(!localRoom()&&net.rewardWaitingMask!=0&&!net.bots[actor])teamText(rewardLabel(actor),x+25,y+48,44);
@@ -481,6 +482,7 @@ final class OnlineWaitingRoom {
                 drawClassicPortrait(actor, x);
                 if (localRoom()?actor!=c.offlineLobby.localSeat()||(c.wornMask&1)!=0:(net.wornMasks[actor] & 1) != 0)
                     c.img(c.weapons[seatWeapon(actor)], x + 8, 143);
+                c.petBattle.badge(actor,x+73,143,true);
                 if (localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host && actor == self()) && (net.readyMask & (1 << actor)) != 0)
                     c.img(c.roomReady, x + 12, 127);
                 if (!localRoom() && net.rewardWaitingMask != 0 && !net.bots[actor])
@@ -520,6 +522,7 @@ final class OnlineWaitingRoom {
                     c.pcText(c.pcShort(seatName(actor),73),x+5,33+dy);
                     c.net.chat.roomSpeech.head(actor,x+49,56+dy);
                     if(localRoom()?actor!=c.offlineLobby.localSeat()||(c.wornMask&1)!=0:(net.wornMasks[actor]&1)!=0)c.img(c.weapons[seatWeapon(actor)],x+8,90+dy);
+                    c.petBattle.badge(actor,x+73,90+dy,true);
                     if(localRoom()?(!seatHost(actor)&&actor!=c.offlineLobby.localSeat())||actor==c.offlineLobby.localSeat()&&c.offlineLobby.guestReady:!(net.host&&actor==self())&&(net.readyMask&(1<<actor))!=0)c.img(c.roomReady,x+12,75+dy);
                     if(!localRoom()&&net.rewardWaitingMask!=0&&!net.bots[actor])c.pcCenter(rewardLabel(actor),x+50,106+dy);
                     else if(seatHost(actor))hostBadge(actor,x+4,106+dy);

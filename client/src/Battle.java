@@ -499,6 +499,7 @@ final class Battle {
     }
 
     static final class Unit {
+        int jewelAttack,jewelDefense,jewelAgility,jewelLuck,jewelHp;
         PetCombat.Data pet;
         final int[] angelCounts = new int[AngelRules.COUNT];
         int angelHolding, angelShield, angelHoly, angelSlay;
@@ -536,7 +537,7 @@ final class Battle {
     static final class Blast {
         int angel;
         boolean freeze, powered, nuclear;
-        int x, y, radius, time, damage, owner, weapon;
+        int x, y, radius, time, damage, owner, weapon,petSkill;
     }
 
     Battle(Ground ground) {
@@ -559,7 +560,7 @@ final class Battle {
 
     void start(boolean two) {
         laboratory = false;
-        for(int p=0;p<units.length;p++)units[p].pet=null;
+        for(int p=0;p<units.length;p++){units[p].pet=null;units[p].jewelAttack=units[p].jewelDefense=units[p].jewelAgility=units[p].jewelLuck=units[p].jewelHp=0;}
         BattleProps.reset(this);
         AngelRules.reset(this);
         resetSpawns();
@@ -679,7 +680,7 @@ final class Battle {
 
     boolean input() {
         return units[active].hp > 0 && !units[active].dead && !(TribalRules.active(this) && tribalFx > 0) && units[active].frozen != 2 && !over && !pendingNext
-                && !busy()
+                && !busy() && !PetCombat.waiting(this) && !PetSpecialSkills.blocked(units[active])
                 && !AntCaveRules.dying(this) && !AntCaveRules.introducing(this) && !AntCaveRules.summoning(this)
                 && (humanTurn() || botActing);
     }
@@ -822,10 +823,10 @@ final class Battle {
         refreshAim(u);
         if(PetCombat.movingBlocked(u))return;
         int nx = u.x + dir;
-        if (u.energy < 2 || nx < 12 || nx >= W - 12 || blockedStep(u.x, nx, active, 20))
+        if (u.energy < 2 || nx < 12 || nx >= W - 12 || (u.pet==null||u.pet.full.phaseLeft<=0)&&blockedStep(u.x, nx, active, 20))
             return;
         int rise = 0;
-        while (rise < 6 && (ground.solid(nx - 2, u.y - rise - 1) || ground.solid(nx + 2, u.y - rise - 1)))
+        while ((u.pet==null||u.pet.full.phaseLeft<=0)&&rise < 6 && (ground.solid(nx - 2, u.y - rise - 1) || ground.solid(nx + 2, u.y - rise - 1)))
             rise++;
         if (rise >= 6)
             return;
@@ -848,6 +849,7 @@ final class Battle {
             return false;
         Unit u = units[active];
         int cost = propCost(id);
+        if (id==4&&PetSpecialSkills.noFly(u))return false;
         if (u.energy < cost || freezeShot && (id == 0 || id == 1 || id == 2 || id == 4 || id == 5))
             return false;
         if (id == 0) {
@@ -879,7 +881,7 @@ final class Battle {
             triple = pow = false;
             fly = true;
         } else if (id == 5) {
-            if (pow || nuclearShot || u.rage < 100)
+            if (pow || nuclearShot || u.rage < 100 || PetFullCombat.noPow(u))
                 return false;
             u.rage = 0;
             pow = true;
@@ -897,7 +899,7 @@ final class Battle {
             fly = false;
         } else
             return false;
-        u.energy -= cost;
+        u.energy -= cost;PetSpecialSkills.usedItem(u);
         u.flightAim = fly;
         refreshAim(u);
         if (id != 5 || pow) {
@@ -994,7 +996,7 @@ final class Battle {
             u.angelCounts[stockIndex]--;
         if (id != BattleProps.HOLY)
             u.propHeal = 0;
-        u.energy -= ITEM_COST[id];
+        u.energy -= ITEM_COST[id];PetSpecialSkills.usedItem(u);
         u.itemUsed |= 1 << slot;
         // Activation flash is distinct from the later impact effect (21..26).
         u.flashTicks = 36;
@@ -1036,6 +1038,7 @@ final class Battle {
         units[active].pendingPower = units[active].power;
         sequentialAttack = extra > 0;
         bursts = 1 + extra;
+        if(units[active].pet!=null&&units[active].pet.full.bonusShots>0){bursts=Math.max(bursts,units[active].pet.full.bonusShots);units[active].pet.full.bonusShots=0;}
         burstDelay = angelShot > 0 || freezeShot || isThrown(units[active].weapon) ? THROW_WINDUP : 0;
         if (pow)
             units[active].rage = 0;
@@ -1045,6 +1048,7 @@ final class Battle {
 
     void pass() {
         if (input()) {
+            PetFullPassiveRules.pass(units[active]);
             next();
         }
     }
@@ -1071,7 +1075,7 @@ final class Battle {
             }
         for (int i = blastCount - 1; i >= 0; i--) {
             blasts[i].time++;
-            if (blasts[i].time > 24) {
+            if (blasts[i].time > PetProjectileData.lifetime(blasts[i].petSkill)) {
                 blasts[i] = blasts[--blastCount];
                 blasts[blastCount] = null;
             }
@@ -1085,6 +1089,7 @@ final class Battle {
         tickVisuals();
         if (over || pendingNext)
             return;
+        if(PetCombat.advance(this))return;
         if (ending()) {
             if (--settle <= 0) {
                 settle = 0;
@@ -1165,7 +1170,9 @@ final class Battle {
                 b.age++;
                 if (b.homing && (units[enemyOf(b.owner)].hp <= 0 || ally(b.owner, enemyOf(b.owner))))
                     b.homing = false;
-                if (b.homing) {
+                if (b.petSkill==1297) {
+                    // Straight beam retains the launch direction and crosses terrain.
+                } else if (b.homing) {
                     Unit target = units[enemyOf(b.owner)];
                     int dx = target.x * 256 - b.x, dy = targetY(target) * 256 - b.y;
                     int len = Math.max(1, (int) Math.sqrt((double) dx * dx + (double) dy * dy));
@@ -1186,7 +1193,8 @@ final class Battle {
                     continue;
                 }
                 int x = b.x / 256, y = b.y / 256;
-                boolean hit = !b.homing && ground.solid(x, y);
+                boolean hit = b.petSkill!=1297&&!b.homing && ground.solid(x, y);
+                if(PetSpecialSkills.cloneHit(this,b,x,y))hit=true;
                 if (!b.fly)
                     for (int n = 0; n < unitCount; n++) {
                         Unit u = units[n];
@@ -1516,6 +1524,7 @@ final class Battle {
         fx.powered = b.powered;
         fx.nuclear = b.nuclear;
         fx.owner = b.owner;
+        fx.petSkill=b.petSkill;
         fx.weapon = b.weapon == AntCaveRules.QUEEN_ARROW ? 9 : b.weapon;
         if (blastCount < blasts.length)
             blasts[blastCount++] = fx;
@@ -1533,8 +1542,9 @@ final class Battle {
                 int damage = assigned >= 0 ? b.damage : b.damage * (100 - (int) Math.sqrt(dist) * 65 / r) / 100;
                 boolean special = CombatBalance.special(this, b.owner, i, damage, b.x, b.y, b.age, b.launchSerial);
                 damage = CombatBalance.damage(this, b.owner, i, damage, b.x, b.y, b.age, b.launchSerial, b.pierce);
-                if(b.petSkill>0){special=true;int rawPet=b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;damage=CombatBalance.critical(CombatBalance.mitigate(rawPet,CombatBalance.targetDefense(this,i),units[b.owner].luck),units[b.owner].luck);}
-                damage=PetCombat.incoming(this,b.owner,i,damage);
+                if(b.petSkill>0&&b.petSkill!=1297){special=true;int rawPet=b.damage*(100-(int)Math.sqrt(dist)*65/r)/100;damage=CombatBalance.critical(CombatBalance.mitigate(rawPet,CombatBalance.targetDefense(this,i),units[b.owner].luck),units[b.owner].luck);}
+                if(b.petSkill==1297){special=false;int distance=Math.abs(x-units[b.owner].x);damage=CombatBalance.mitigate(b.damage*Math.max(0,100-distance*5/100)/100,CombatBalance.targetDefense(this,i),units[b.owner].luck);}
+                damage=PetCombat.incoming(this,b.owner,i,damage,special);
                 if (SulanRules.active(this))
                     damage = SulanRules.damage(this, b, i, damage);
                 if (u.god)
@@ -1682,9 +1692,11 @@ final class Battle {
         if (over || ending() || busy() || pendingNext || TribalRules.active(this) && tribalFx > 0
                 || AntCaveRules.dying(this))
             return;
-        if (combatObserver != null)
+        if(PetCombat.deferAction(this))return;
+        if (combatObserver != null && (units[active].pet==null||units[active].pet.endTurn!=turn))
             combatObserver.endTurn();
         PetCombat.end(this);
+        if(PetCombat.waiting(this))return;
         check();if(over||ending())return;
         finishPower();
         if (deferNext) {
@@ -1708,7 +1720,7 @@ final class Battle {
             do {
                 next = (next + 1) % unitCount;
             } while (units[next].hp <= 0 || units[next].dead);
-        beginTurn(next);
+        beginTurn(PetFullCombat.nextActor(this,next));
     }
 
     void beginTurn(int actor) {
@@ -1722,7 +1734,7 @@ final class Battle {
             pvpTurnDamage[i] = 0;
         Unit u = units[active];
         PetCombat.turn(this,actor);
-        u.energy = u.maxEnergy;
+        u.energy = u.maxEnergy;PetFullCombat.energy(u);
         if (u.flyCooldown > 0)
             u.flyCooldown--;
         u.assist = false;
@@ -2087,7 +2099,7 @@ final class Battle {
     boolean dungeonBotStep(int dir) {
         Unit u = units[active];
         int nx = u.x + dir;
-        if (nx < 12 || nx >= W - 12 || blockedStep(u.x, nx, active, 20))
+        if (nx < 12 || nx >= W - 12 || (u.pet==null||u.pet.full.phaseLeft<=0)&&blockedStep(u.x, nx, active, 20))
             return false;
         int floor = ground.surface(nx, Math.max(0, u.y - 18));
         if (floor >= H || floor > u.y + 6)

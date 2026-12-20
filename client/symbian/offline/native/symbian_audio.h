@@ -4,4 +4,6 @@
 int gunnyMusicOpen(const unsigned short* path,int length,int volume,bool loop);
 void gunnyMusicVolume(int volume);void gunnyMusicClose();
 bool gunnyMusicReady();bool gunnyMusicPlaying();int gunnyMusicError();
+int gunnyEffectOpen(const unsigned short* path,int length,int volume);
+void gunnyEffectsClose();void gunnyEffectsVolume(int volume);int gunnyEffectsError();
 #endif

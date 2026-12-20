@@ -1,0 +1,22 @@
+<Result value="true" message="Success!">
+  <Item Count="1" Money="800" ItemCount="1" />
+  <Item Count="2" Money="1000" ItemCount="1" />
+  <Item Count="3" Money="1200" ItemCount="1" />
+  <Item Count="4" Money="1400" ItemCount="1" />
+  <Item Count="5" Money="1600" ItemCount="1" />
+  <Item Count="6" Money="1800" ItemCount="1" />
+  <Item Count="7" Money="2000" ItemCount="1" />
+  <Item Count="8" Money="2200" ItemCount="1" />
+  <Item Count="9" Money="2400" ItemCount="1" />
+  <Item Count="10" Money="4400" ItemCount="1" />
+  <Item Count="11" Money="4800" ItemCount="1" />
+  <Item Count="12" Money="5200" ItemCount="1" />
+  <Item Count="13" Money="5600" ItemCount="1" />
+  <Item Count="14" Money="6000" ItemCount="1" />
+  <Item Count="15" Money="6400" ItemCount="1" />
+  <Item Count="16" Money="6800" ItemCount="1" />
+  <Item Count="17" Money="7200" ItemCount="1" />
+  <Item Count="18" Money="7600" ItemCount="1" />
+  <Item Count="19" Money="8000" ItemCount="1" />
+  <Item Count="20" Money="8400" ItemCount="1" />
+</Result>

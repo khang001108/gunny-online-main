@@ -7,6 +7,7 @@ import re
 import subprocess
 import zipfile
 import shutil
+import struct
 from indexed_pak import ensure as build_pak, verify as verify_pak
 from arm_compat import check_fp2
 from build_cache import outputs_match, output_hashes, write_json
@@ -21,6 +22,27 @@ def digest(path):
     return h.hexdigest()
 
 def pkg_path(path):return str(path.resolve()).replace('/','\\')
+
+def packaging_tool(source, work):
+    """Give the 32-bit SDK packer a 4 GiB address space on 64-bit Windows.
+
+    Large original-asset installers otherwise exhaust the default 2 GiB limit.
+    Preserve the SDK executable; only the PE memory-addressing flag changes in
+    a reproducible workspace copy. Package contents and signing are unchanged.
+    """
+    source=Path(source);data=bytearray(source.read_bytes())
+    if data[:2]!=b'MZ':raise ValueError('Expected SDK PE tool')
+    pe=struct.unpack_from('<I',data,60)[0]
+    if data[pe:pe+4]!=b'PE\0\0':raise ValueError('Invalid SDK PE header')
+    if struct.unpack_from('<H',data,pe+4)[0]!=0x14c:return source
+    flags=struct.unpack_from('<H',data,pe+22)[0]
+    struct.pack_into('<H',data,pe+22,flags|0x20)
+    folder=Path(work)/'large-package-tools';folder.mkdir(exist_ok=True)
+    dest=folder/source.name
+    if not dest.is_file() or dest.read_bytes()!=data:dest.write_bytes(data)
+    # Original SDK tools load their accompanying libraries from the SDK folder.
+    return dest
+
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--workspace',type=Path,required=True);p.add_argument('--device',choices=['e6','e72'],default='e6');p.add_argument('--no-cache',action='store_true');a=p.parse_args()
@@ -169,6 +191,11 @@ Sources and full build: client/symbian/offline in the repository.
     if not all(x.is_file() for x in licenses.values()):raise ValueError('Missing license')
     base=(work/(target+'_template.pkg')).read_text().replace('$(PLATFORM)','armv5').replace('$(TARGET)','urel')
     if '$(' in base or '('+uid+')' not in base:raise ValueError('Unexpected package template')
+    # PNG/WAV/MP3 payload is already compressed. Avoid another huge temporary
+    # compressed/uncompressed copy in the legacy 32-bit SIS tool.
+    if pak.stat().st_size>64*1024*1024:
+        base=re.sub(r'(?m)^(#\{[^\n]+)$',r'\1,NOCOMPRESS',base)
+        metadata['sis_no_recompression']=True
     if ('\\resource\\apps\\'+target+'.mif').lower() not in base.lower():raise ValueError('Installer omits launcher icon')
     # Old Qt qmake writes drive-relative SDK paths; make the source files exact.
     if e72:base=re.sub(r'"(/[^"\n]+)"',lambda m:'"'+sdk.drive+m[1]+'"',base)
@@ -187,13 +214,15 @@ Sources and full build: client/symbian/offline in the repository.
     sources.extend(Path(x) for x in re.findall(r'^@"([^"]+)"',payload,re.M))
     inputs={'pkg_sha256':digest(pkg),'payload':output_hashes(sources),'cert':digest(cert),'key':digest(key),
         'makesis':digest(tools/'makesis.exe'),'signsis':digest(tools/'signsis.exe')}
+    packer=packaging_tool(tools/'makesis.exe',work);signer=packaging_tool(tools/'signsis.exe',work)
+    inputs['large_address_packer']=digest(packer);inputs['large_address_signer']=digest(signer)
     stamp=work/'sisx-cache.json'
     if not a.no_cache and outputs_match(stamp,inputs,[signed]):print('[CACHE] Signed SISX unchanged')
     else:
         stamp.unlink(missing_ok=True)
-        subprocess.run([str(tools/'makesis.exe'),str(pkg),str(unsigned)],check=True)
-        subprocess.run([str(tools/'signsis.exe'),'-s',str(unsigned),str(signed),str(cert),str(key)],check=True)
-    subprocess.run([str(tools/'signsis.exe'),'-o',str(signed)],check=True)
+        subprocess.run([str(packer),str(pkg),str(unsigned)],check=True)
+        subprocess.run([str(signer),'-s',str(unsigned),str(signed),str(cert),str(key)],check=True)
+    subprocess.run([str(signer),'-o',str(signed)],check=True)
     with signed.open('rb') as f:
         if f.read(4)!=bytes.fromhex('7a1a2010'):raise ValueError('Invalid SIS header')
     write_json(stamp,{'inputs':inputs,'outputs':output_hashes([signed])})

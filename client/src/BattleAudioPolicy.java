@@ -1,7 +1,7 @@
 /** Short-lived, event-driven SFX; never replay old combat sounds after a stall. */
 final class BattleAudioPolicy {
  static int priority(int e){
-  if(e>=170&&e<=173)return 7; // explicit Pet sound preview
+  if(e>=170&&e<=173||e>=600&&e<700)return 7; // explicit Pet sound preview
   if(e==40)return 12;
   if(WeaponSound.impact(e)||e==3||e==4)return 11;
   if(WeaponSound.launch(e))return 10;

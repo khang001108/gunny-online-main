@@ -12,7 +12,7 @@ final class ForgeScreen {
     final ForgeWorkshop workshop;
     int tab;boolean tabsFocused;int tabSelection;
     int page, selection, count, kind, item, expected, expectedProgress, focus, confirm, animFrom, animTo, riseRank;
-    final int[] kinds = new int[ForgeRules.SLOTS], items = new int[ForgeRules.SLOTS];
+    final int[] kinds = new int[ForgeRules.SLOTS+JewelryState.CAPACITY], items = new int[ForgeRules.SLOTS+JewelryState.CAPACITY];
     final Image[] strength = new Image[16];
     String requestKey = "";
     Image closeButton,luckyIcon,lucky15Icon,protectIcon,titleLabel;
@@ -47,6 +47,7 @@ final class ForgeScreen {
     }
 
     void refresh() {
+        c.jewels.refresh();
         gradeCount=0;for(int g=1;g<=5;g++)if(c.economy.material(g-1)>0)ownedGrades[gradeCount++]=g;stoneSelection=Math.min(stoneSelection,Math.max(0,gradeCount-1));
         previewStone();
         page=step==1?0:selection/PAGE_SIZE;
@@ -58,18 +59,20 @@ final class ForgeScreen {
                         kinds[count] = k;
                         items[count++] = i;
                     }
+        JewelryState jewelry=c.jewels.state();for(int j=0;j<JewelryState.CAPACITY;j++)if(jewelry.catalog(j)>=0){kinds[count]=9;items[count++]=j;}
         selection = Math.min(selection, Math.max(0, count - 1));
         if (count > 0) {
             kind = kinds[selection];
             item = items[selection];
-            int i = ForgeRules.index(c.gender, kind, item);
+            if(kind==9){expected=jewelry.rank[item];expectedProgress=0;}
+            else{int i = ForgeRules.index(c.gender, kind, item);
             expected = c.economy.ranks()[i];
-            expectedProgress = c.economy.progress()[i];
+            expectedProgress = c.economy.progress()[i];}
         }
     }
 
     boolean sending() {
-        return c.net.operation.equals("forgechance") || c.net.pending.equals("forgechance");
+        return c.net.operation.equals("forgechance") || c.net.pending.equals("forgechance") || kind==9&&(c.net.operation.equals("jeweldo")||c.net.pending.equals("jeweldo"));
     }
 
     void select(int index) {
@@ -263,6 +266,7 @@ final class ForgeScreen {
             pages(page,step==1?gradeCount:count);
             if(info&&step==2&&(focus==7||focus==8||focus==9||focus==10))c.stoneShop.drawInfo(focus==7?16:focus==10?5:focus==8?6:grade-1,new int[]{contentX(115),workY(72),51,46});
             else if(info&&step==1&&gradeCount>0)c.stoneShop.drawInfo(ownedGrades[stoneSelection]-1,new int[]{gridX(stoneSelection),gridRowY(stoneSelection),25,25});
+            else if(info&&count>0&&kind==9)c.tooltip.goods(c.bag.itemName(kind,item),"Trang sức",c.jewels.details(c.jewels.state().catalog(item),expected),new int[]{gridX(selection%PAGE_SIZE),gridRowY(selection%PAGE_SIZE),25,25});
             else if(info&&count>0)c.tooltip.draw(kind,item,new int[]{gridX(selection%PAGE_SIZE),gridRowY(selection%PAGE_SIZE),25,25});
             drawTouchGhost();
         }finally{endPage();}
@@ -307,6 +311,7 @@ final class ForgeScreen {
         if (sending() || c.net.pending.length() > 0)
             return;
         if(!checkMaterials())return;
+        if(kind==9){c.jewels.grade=grade;c.jewels.amount=quantity;c.jewels.lucky=luckyValue();c.jewels.protect=protect;c.jewels.submit("forge",item,1,-1);return;}
         if(c.onlineAccount()&&(lucky15&&c.net.forgeExchangeVersion<3||luckyValue()==40&&c.net.forgeExchangeVersion<4)){c.popup.notice("Cường hóa","Cần cập nhật máy chủ cho bùa đã chọn.");return;}
         if (c.onlineAccount()) {
             if (requestKey.length() == 0)

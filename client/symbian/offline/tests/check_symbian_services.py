@@ -20,6 +20,7 @@ def main():
     folder=drive/'data/GunnyPlatformProbe';folder.mkdir(parents=True,exist_ok=True)
     assets=root/('work/offline-e72/assets' if e72 else 'work/offline/assets')
     shutil.copyfile(assets/'music-051.mp3',folder/'music.mp3')
+    shutil.copyfile(assets/'sfx-016.dat',folder/'effects.wav')
     report=folder/'report.txt';report.unlink(missing_ok=True)
     stop=threading.Event();errors=[]
     server=socket.socket();server.bind(('127.0.0.1',0));server.listen(1);server.settimeout(.25)

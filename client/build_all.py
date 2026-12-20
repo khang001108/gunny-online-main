@@ -88,10 +88,14 @@ def collect(args, devices):
     hashes = {}
     for source in files:
         target = destination / source.name
-        temporary = target.with_suffix(target.suffix + '.tmp')
-        shutil.copyfile(source, temporary)
-        temporary.replace(target)
-        hashes[target.name] = digest(target)
+        source_hash = digest(source)
+        if not (target.is_file() and target.stat().st_size == source.stat().st_size and digest(target) == source_hash):
+            temporary = target.with_suffix(target.suffix + '.tmp')
+            shutil.copyfile(source, temporary)
+            if digest(temporary) != source_hash:
+                raise ValueError('Release copy changed during collection: ' + str(source))
+            temporary.replace(target)
+        hashes[target.name] = source_hash
     # Include previous outputs when building one target separately.
     for target in destination.iterdir():
         if args.device == '640x360':

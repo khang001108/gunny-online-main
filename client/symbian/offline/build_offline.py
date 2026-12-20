@@ -36,6 +36,20 @@ def stage(work,device='e6'):
         text=re.sub(r'(?:\b\w+\.)?getClass\(\)\.getResourceAsStream\(', 'nativegunny.Host.resource(',text)
         text=re.sub(r'\b\w+\.class\.getResourceAsStream\(', 'nativegunny.Host.resource(',text)
         text=re.sub(r'new (?:java\.io\.)?DataInputStream\(', 'new nativegunny.Host.Data(',text)
+        if path.name=='PetBattleArt.java':
+            # Native Image objects are handles; prepared pixels live on disk.
+            # Leave the ordinary Java JAR's smaller RAM preload budget intact.
+            text=text.replace('int budget=c.s==1?1600000:6400000;',
+                              'int budget=c.s==1?16*1024*1024:48*1024*1024;')
+        if path.name=='PetFullAnimation.java':
+            text=text.replace('loaded[a][p]=page(c,value,a,p);',
+                              'loaded[a][p]=page(c,value,a,p);NativeBattleAssets.petPage(loaded[a][p],frames,p,c.s);')
+        if path.name=='PetFullFx.java':
+            text=text.replace('Image image=c.combatRoomArt(key);',
+                              'Image image=c.combatRoomArt(key);NativeBattleAssets.grid(image,64,64,c.s);')
+        if path.name=='PetFullProjectileArt.java':
+            text=text.replace('Image im=c.combatRoomArt(key);',
+                              'Image im=c.combatRoomArt(key);NativeBattleAssets.grid(im,impact?64:24,impact?64:24,c.s);')
         if path.name=='PhoneCanvas.java':
             text=replace_body(text,'synchronized void start()', '\n        running = true;\n')
             # Native image handles are lazy; complete all action stages while Loading.

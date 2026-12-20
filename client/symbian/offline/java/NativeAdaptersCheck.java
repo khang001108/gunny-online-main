@@ -32,7 +32,20 @@ final class NativeAdaptersCheck {
         RecordStore store=RecordStore.openRecordStore("native-adapter-test",true);byte[] bytes=new byte[1024];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)(i*193+7);
         if(store.getNumRecords()==0)store.addRecord(bytes,0,bytes.length);else store.setRecord(1,bytes,0,bytes.length);store.closeRecordStore();
         store=RecordStore.openRecordStore("native-adapter-test",false);byte[] copy=store.getRecord(1);ok(copy.length==bytes.length);for(int i=0;i<bytes.length;i++)ok(copy[i]==bytes[i]);store.closeRecordStore();RecordStore.deleteRecordStore("native-adapter-test");
-        parkedRoots();System.gc();System.out.println("NATIVE_ADAPTER_CHECK "+checks+" passed");
+        parkedRoots();nativePixels();System.gc();System.out.println("NATIVE_ADAPTER_CHECK "+checks+" passed");
+    }
+    private static void nativePixels(){
+        int before=nativegunny.Host.command(94,0,0,0,0,0,0,0,0,null);
+        int[] pixels=new int[128*128];pixels[0]=0xff123456;
+        // 64 MiB of native pixels, but only tiny Java handles: this previously
+        // never triggered Java GC before the phone's native heap was exhausted.
+        for(int i=0;i<1024;i++){
+            Image image=Image.createRGBImage(pixels,128,128,true);
+            ok(image.getWidth()==128);
+            if((i&63)==63)ok(nativegunny.Host.command(94,0,0,0,0,0,0,0,0,null)-before<4*1024*1024);
+        }
+        nativegunny.Host.command(94,1,0,0,0,0,0,0,0,null);
+        System.out.println("NATIVE_PIXEL_LIFETIME_CHECK 64 MiB churn bounded below 4 MiB passed");
     }
     // A sleeping mutator must retain its local references while another
     // thread collects. Also exercise start, sleep and join scheduler gates.

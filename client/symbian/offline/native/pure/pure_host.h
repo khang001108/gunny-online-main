@@ -41,8 +41,9 @@ class Host {
     std::set<int> battleImages_;std::vector<int> pendingWarm_;std::map<uint64_t,int> rgbTiles_;int rgbBytes_;
     struct PrimitiveTile {int id;Rect bounds;};std::map<std::string,PrimitiveTile> primitives_;int primitiveBytes_;Bytes reference_;
     struct ReturnText {unsigned thread;Text text;ReturnText():thread(0){}};ReturnText returns_[32];
-    std::string wantedMusic_,playingMusic_;int musicLevel_,toneLevel_,requestedAt_;bool musicPending_,levelsPending_,dialogPending_;int tonePending_,vibrationDuration_,vibrationIntensity_;bool vibrationPending_;
+    std::vector<std::string> pendingEffects_;bool clearEffects_;std::string wantedMusic_,playingMusic_;int musicLevel_,toneLevel_,requestedAt_;bool musicPending_,levelsPending_,dialogPending_;int tonePending_,vibrationDuration_,vibrationIntensity_;bool vibrationPending_;
     std::string record(int store,int id)const;std::vector<std::string> records(int store)const;bool readRecord(int store,int id,Bytes& out);bool writeRecord(int store,int id,const void* p,int n);
+    int allocationBytes_,allocationHandles_;
     int add(Image& image);void trim(int keep);void primitive(int op,int* a,const Text& text);void changed(int id,Rect area);
 public:
     PureMutex mutex;State state;std::string profile,smoke,online,role;NativeClock clock;bool failed,painting,testing;uint64_t serial,decodes,uploads,draws,calls,pakReadFailures,rawReadFailures,gpuFailures,pakReadUs,pngDecodeUs,rawReadUs,textureUs;int stopped;

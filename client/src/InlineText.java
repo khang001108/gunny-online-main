@@ -22,6 +22,7 @@ final class InlineText {
     boolean nativeActive(){return nativeBox!=null;}
     private Image popupFrame, popupClose, popupInput, popupButton;
     private int skinScale;
+    private int quantityPrice=-1;
     // Boxed editor: 248 x 86; input and buttons retain their original anchors.
     private static final int PANEL_X=36,PANEL_Y=76,PANEL_W=248,PANEL_H=86;
     private static final int CLOSE_X=PANEL_X+PANEL_W-25,CLOSE_Y=PANEL_Y+5;
@@ -41,6 +42,11 @@ final class InlineText {
         start(title, initial, limit, digits, masked, 45, 108, 230, true, action);
     }
 
+    void openQuantity(String title,int price,Done action){
+        open(title,"1",4,true,false,action);
+        quantityPrice=price;nativeRequested=false;
+    }
+
     void field(String title, String initial, int limit, boolean digits, boolean masked,
                int left, int top, int w, Done action) {
         start(title, initial, limit, digits, masked, left, top, w, false, action);
@@ -48,6 +54,7 @@ final class InlineText {
 
     private void start(String title, String initial, int limit, boolean digits, boolean masked,
                        int left, int top, int w, boolean boxed, Done action) {
+        quantityPrice=-1;
         label = title;
         chatField = "Trò chuyện".equals(title)||"Chat phòng".equals(title);
         value = initial;
@@ -171,12 +178,15 @@ final class InlineText {
             loadSkin();
             c.img(popupFrame,PANEL_X,PANEL_Y);
             c.pcCenter(c.pcShort(label,196),160,PANEL_Y+9);
+            if(quantityPrice>=0){long total=0;try{total=(long)quantityPrice*Integer.parseInt(value);}catch(NumberFormatException ignored){}
+                c.pcCenter("Giá: "+quantityPrice+" | Tổng: "+total,160,PANEL_Y+21);
+            }
             c.img(popupClose,CLOSE_X,CLOSE_Y);
             c.img(popupInput,x,y);
             c.img(popupButton,x+8,y+22);
             c.img(popupButton,x+width-82,y+22);
             c.pcCenter("Hủy",x+45,y+28);
-            c.pcCenter("Xong",x+width-45,y+28);
+            c.pcCenter(quantityPrice>=0?"Mua":"Xong",x+width-45,y+28);
         }else c.rect(x,y,width,16,0x292119);
         String display = value;
         if (secret) {

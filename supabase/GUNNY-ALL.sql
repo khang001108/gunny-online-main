@@ -3648,7 +3648,7 @@ BEGIN
  END IF;
  -- Probe receipts before re-validating a command whose items may already be spent.
  IF p_state='' THEN RETURN jsonb_build_object('probe',true);END IF;
- IF p_state IS NULL OR length(p_state)<>480 OR p_state !~ '^00000002[0-9a-f]+$' OR p_after IS NULL OR p_after<0 OR p_after>p_before THEN RAISE EXCEPTION 'Invalid pet state';END IF;
+ IF p_state IS NULL OR NOT ((length(p_state)=480 AND p_state ~ '^00000002[0-9a-f]+$') OR (length(p_state) IN (1960,2464,2496) AND p_state ~ '^000000030000001b[0-9a-f]+$')) OR p_after IS NULL OR p_after<0 OR p_after>p_before THEN RAISE EXCEPTION 'Invalid pet state';END IF;
  IF p.pet_revision IS DISTINCT FROM p_revision OR p.shopping_money IS DISTINCT FROM p_before OR p.experience IS DISTINCT FROM p_experience THEN RETURN jsonb_build_object('conflict',true);END IF;
  UPDATE public.profiles SET pet_state=p_state,pet_revision=pet_revision+1,shopping_money=p_after WHERE id=p_user;
  INSERT INTO public.gunny_pet_receipts(user_id,request_key,signature) VALUES(p_user,p_key,p_signature);
@@ -3656,6 +3656,80 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.gunny_pet_commit(uuid,bigint,integer,integer,integer,text,text,text) FROM public,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.gunny_pet_commit(uuid,bigint,integer,integer,integer,text,text,text) TO service_role;
+
+-- JEWELRY CATALOG BEGIN
+CREATE OR REPLACE FUNCTION public.gunny_jewelry_item(p_id integer) RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=public,pg_temp AS $$ SELECT value FROM jsonb_array_elements('[{"id":8002,"cat":8,"price":200,"level":0},{"id":8003,"cat":8,"price":200,"level":0},{"id":8004,"cat":8,"price":200,"level":0},{"id":8005,"cat":8,"price":200,"level":0},{"id":8006,"cat":8,"price":200,"level":0},{"id":8007,"cat":8,"price":200,"level":0},{"id":8008,"cat":8,"price":200,"level":0},{"id":8009,"cat":8,"price":200,"level":0},{"id":8010,"cat":8,"price":100,"level":0},{"id":8011,"cat":8,"price":100,"level":0},{"id":8012,"cat":8,"price":100,"level":0},{"id":8013,"cat":8,"price":100,"level":0},{"id":8014,"cat":8,"price":350,"level":0},{"id":8015,"cat":8,"price":500,"level":0},{"id":8016,"cat":8,"price":500,"level":0},{"id":8017,"cat":8,"price":650,"level":0},{"id":8018,"cat":8,"price":700,"level":0},{"id":8019,"cat":8,"price":700,"level":0},{"id":8020,"cat":8,"price":700,"level":0},{"id":8037,"cat":8,"price":700,"level":0},{"id":8038,"cat":8,"price":700,"level":0},{"id":8099,"cat":8,"price":600,"level":0},{"id":8108,"cat":8,"price":100,"level":0},{"id":9002,"cat":9,"price":200,"level":0},{"id":9003,"cat":9,"price":200,"level":0},{"id":9004,"cat":9,"price":200,"level":0},{"id":9005,"cat":9,"price":200,"level":0},{"id":9006,"cat":9,"price":200,"level":0},{"id":9007,"cat":9,"price":200,"level":0},{"id":9008,"cat":9,"price":200,"level":0},{"id":9009,"cat":9,"price":200,"level":0},{"id":9010,"cat":9,"price":200,"level":0},{"id":9011,"cat":9,"price":200,"level":0},{"id":9012,"cat":9,"price":200,"level":0},{"id":9013,"cat":9,"price":200,"level":0},{"id":9014,"cat":9,"price":100,"level":0},{"id":9015,"cat":9,"price":100,"level":0},{"id":9016,"cat":9,"price":100,"level":0},{"id":9017,"cat":9,"price":100,"level":0},{"id":9018,"cat":9,"price":8000,"level":0},{"id":9019,"cat":9,"price":8000,"level":0},{"id":9020,"cat":9,"price":8000,"level":0},{"id":9021,"cat":9,"price":8000,"level":0},{"id":9022,"cat":9,"price":400,"level":0},{"id":9023,"cat":9,"price":500,"level":0},{"id":9024,"cat":9,"price":350,"level":0},{"id":9025,"cat":9,"price":400,"level":0},{"id":9026,"cat":9,"price":650,"level":0},{"id":9027,"cat":9,"price":600,"level":0},{"id":9028,"cat":9,"price":800,"level":0},{"id":9029,"cat":9,"price":850,"level":0},{"id":9030,"cat":9,"price":850,"level":0},{"id":9035,"cat":9,"price":850,"level":0},{"id":9037,"cat":9,"price":850,"level":0},{"id":9038,"cat":9,"price":850,"level":0},{"id":9099,"cat":9,"price":1000,"level":0},{"id":9108,"cat":9,"price":100,"level":0},{"id":9900,"cat":9,"price":350,"level":0},{"id":14001,"cat":14,"price":150,"level":0},{"id":14002,"cat":14,"price":250,"level":0},{"id":14003,"cat":14,"price":400,"level":0},{"id":14004,"cat":14,"price":500,"level":0},{"id":14005,"cat":14,"price":600,"level":0},{"id":14006,"cat":14,"price":250,"level":0},{"id":14007,"cat":14,"price":350,"level":0},{"id":14008,"cat":14,"price":500,"level":0},{"id":14009,"cat":14,"price":600,"level":0},{"id":14010,"cat":14,"price":700,"level":0},{"id":14011,"cat":14,"price":200,"level":0},{"id":14012,"cat":14,"price":300,"level":0},{"id":14013,"cat":14,"price":400,"level":0},{"id":14014,"cat":14,"price":550,"level":0},{"id":14015,"cat":14,"price":650,"level":0},{"id":14028,"cat":14,"price":1400,"level":0},{"id":14029,"cat":14,"price":1200,"level":0},{"id":14030,"cat":14,"price":1500,"level":0},{"id":14031,"cat":14,"price":1150,"level":0},{"id":14032,"cat":14,"price":1400,"level":0},{"id":14033,"cat":14,"price":1750,"level":0},{"id":14038,"cat":14,"price":1900,"level":0},{"id":14045,"cat":14,"price":1800,"level":0},{"id":14046,"cat":14,"price":2100,"level":0},{"id":14050,"cat":14,"price":2200,"level":0},{"id":14052,"cat":14,"price":2250,"level":0},{"id":14056,"cat":14,"price":2300,"level":0}]'::jsonb) WHERE (value->>'id')::int=p_id $$;
+-- JEWELRY CATALOG END
+
+-- JEWELRY STORAGE BEGIN
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS jewelry_items integer[] NOT NULL DEFAULT array_fill(0,ARRAY[192]);
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS jewelry_ranks smallint[] NOT NULL DEFAULT array_fill(0::smallint,ARRAY[192]);
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS jewelry_equipped integer[] NOT NULL DEFAULT ARRAY[-1,-1,-1,-1,-1];
+DO $$ BEGIN
+ IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='gunny_jewelry_shape' AND conrelid='public.profiles'::regclass) THEN
+ ALTER TABLE public.profiles ADD CONSTRAINT gunny_jewelry_shape CHECK(
+ array_ndims(jewelry_items)=1 AND array_length(jewelry_items,1)=192 AND array_lower(jewelry_items,1)=1 AND array_position(jewelry_items,NULL) IS NULL
+ AND array_ndims(jewelry_ranks)=1 AND array_length(jewelry_ranks,1)=192 AND array_lower(jewelry_ranks,1)=1 AND array_position(jewelry_ranks,NULL) IS NULL AND 0<=ALL(jewelry_ranks) AND 15>=ALL(jewelry_ranks)
+ AND array_ndims(jewelry_equipped)=1 AND array_length(jewelry_equipped,1)=5 AND array_lower(jewelry_equipped,1)=1 AND array_position(jewelry_equipped,NULL) IS NULL AND -1<=ALL(jewelry_equipped) AND 192>ALL(jewelry_equipped));
+ END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS public.gunny_jewelry_receipts(user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,request_key text NOT NULL,signature text NOT NULL,result jsonb NOT NULL,PRIMARY KEY(user_id,request_key));
+ALTER TABLE public.gunny_jewelry_receipts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.gunny_jewelry_receipts FROM public,anon,authenticated;
+GRANT ALL ON public.gunny_jewelry_receipts TO service_role;
+CREATE OR REPLACE FUNCTION public.gunny_jewelry_do(p_user uuid,p_op text,p_payload jsonb,p_key text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE p public.profiles%rowtype; prior public.gunny_jewelry_receipts%rowtype;
+ sig text; info jsonb; item integer; qty integer; slot integer; expected integer; grade integer; amount integer; luck integer; protect boolean;
+ i integer; n integer; idx integer; chance integer; success boolean; rates integer[]:=ARRAY[8000,6000,4000,2500,1500,900,500,250,120,60,30,15,8,4,2];result jsonb;
+BEGIN
+ IF p_key IS NULL OR length(p_key) NOT BETWEEN 1 AND 110 OR p_op IS NULL OR p_op NOT IN('buy','equip','forge') OR jsonb_typeof(p_payload) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid jewelry request';END IF;
+ sig:=p_op||':'||p_payload::text;SELECT * INTO STRICT p FROM public.profiles WHERE id=p_user FOR UPDATE;
+ SELECT * INTO prior FROM public.gunny_jewelry_receipts WHERE user_id=p_user AND request_key=p_key;
+ IF FOUND THEN IF prior.signature<>sig THEN RAISE EXCEPTION 'Jewelry receipt mismatch';END IF;RETURN prior.result||'{"replayed":true}'::jsonb;END IF;
+ item:=(p_payload->>'item')::int;qty:=(p_payload->>'quantity')::int;slot:=(p_payload->>'slot')::int;expected:=(p_payload->>'rank')::int;
+ grade:=(p_payload->>'grade')::int;amount:=(p_payload->>'stones')::int;luck:=(p_payload->>'lucky')::int;protect:=(p_payload->>'protect')::boolean;
+ IF item IS NULL OR qty IS NULL OR slot IS NULL OR expected IS NULL OR grade IS NULL OR amount IS NULL OR luck IS NULL OR protect IS NULL
+ OR p_payload<>jsonb_build_object('item',item,'quantity',qty,'slot',slot,'rank',expected,'grade',grade,'stones',amount,'lucky',luck,'protect',protect) THEN RAISE EXCEPTION 'Invalid jewelry payload';END IF;
+ IF p_op='buy' THEN
+  info:=public.gunny_jewelry_item(item);
+  IF info IS NULL OR qty NOT BETWEEN 1 AND 192 THEN RAISE EXCEPTION 'Unknown jewelry';END IF;
+  SELECT count(*) INTO n FROM unnest(p.jewelry_items) v WHERE v=0;
+  IF n<qty THEN RAISE EXCEPTION 'Jewelry bag full';END IF;
+  IF p.shopping_money<(info->>'price')::int*qty THEN RAISE EXCEPTION 'Insufficient shopping money';END IF;
+  p.shopping_money:=p.shopping_money-(info->>'price')::int*qty;n:=qty;
+  FOR i IN 1..192 LOOP IF p.jewelry_items[i]=0 AND n>0 THEN p.jewelry_items[i]:=item;p.jewelry_ranks[i]:=0;n:=n-1;END IF;END LOOP;
+  result:=jsonb_build_object('bought',qty);
+ ELSIF p_op='equip' THEN
+  IF slot NOT BETWEEN 0 AND 4 OR item NOT BETWEEN -1 AND 191 THEN RAISE EXCEPTION 'Invalid jewelry slot';END IF;
+  IF item>=0 THEN
+   info:=public.gunny_jewelry_item(p.jewelry_items[item+1]);
+   IF info IS NULL OR (info->>'cat')::int<>(CASE WHEN slot<2 THEN 9 WHEN slot<4 THEN 8 ELSE 14 END) THEN RAISE EXCEPTION 'Wrong jewelry category';END IF;
+   FOR i IN 1..5 LOOP IF p.jewelry_equipped[i]=item THEN p.jewelry_equipped[i]:=-1;END IF;END LOOP;
+  END IF;
+  p.jewelry_equipped[slot+1]:=item;result:='{"equipped":true}'::jsonb;
+ ELSE
+  IF item NOT BETWEEN 0 AND 191 OR public.gunny_jewelry_item(p.jewelry_items[item+1]) IS NULL OR expected NOT BETWEEN 0 AND 14 OR p.jewelry_ranks[item+1]<>expected
+   OR grade NOT BETWEEN 1 AND 5 OR amount NOT BETWEEN 1 AND 3 OR luck NOT IN(0,15,25,40) THEN RAISE EXCEPTION 'Invalid jewelry forge';END IF;
+  n:=CASE WHEN grade=1 THEN p.stones ELSE p.craft_stones[grade-1] END;
+  IF n<amount OR (luck IN(15,40) AND p.forge_supplies[6]<1) OR (luck IN(25,40) AND p.lucky_charms<1) OR (protect AND p.protection_charms<1) THEN RAISE EXCEPTION 'Missing stones or charms';END IF;
+  chance:=least(10000,rates[expected+1]*(1<<(grade-1))*amount*(100+luck)/100);success:=floor(random()*10000)::int<chance;
+  IF grade=1 THEN p.stones:=p.stones-amount;ELSE p.craft_stones[grade-1]:=p.craft_stones[grade-1]-amount;END IF;
+  IF luck IN(15,40) THEN p.forge_supplies[6]:=p.forge_supplies[6]-1;END IF;
+  IF luck IN(25,40) THEN p.lucky_charms:=p.lucky_charms-1;END IF;
+  IF protect THEN p.protection_charms:=p.protection_charms-1;END IF;
+  p.jewelry_ranks[item+1]:=CASE WHEN success THEN expected+1 WHEN expected>=5 AND NOT protect THEN expected-1 ELSE expected END;
+  result:=jsonb_build_object('success',success,'rank',p.jewelry_ranks[item+1]);
+ END IF;
+ UPDATE public.profiles SET jewelry_items=p.jewelry_items,jewelry_ranks=p.jewelry_ranks,jewelry_equipped=p.jewelry_equipped,
+ shopping_money=p.shopping_money,stones=p.stones,craft_stones=p.craft_stones,lucky_charms=p.lucky_charms,protection_charms=p.protection_charms,forge_supplies=p.forge_supplies WHERE id=p_user;
+ INSERT INTO public.gunny_jewelry_receipts(user_id,request_key,signature,result) VALUES(p_user,p_key,sig,result);
+ RETURN result;
+EXCEPTION WHEN raise_exception THEN RETURN jsonb_build_object('rejected',SQLERRM);
+END $$;
+REVOKE ALL ON FUNCTION public.gunny_jewelry_do(uuid,text,jsonb,text) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.gunny_jewelry_do(uuid,text,jsonb,text) TO service_role;
+-- JEWELRY STORAGE END
 
 -- Revalidate the current bodies only after all additive schema changes exist.
 -- Any syntax/schema error aborts this whole transaction, including earlier changes.

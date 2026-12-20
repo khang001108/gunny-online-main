@@ -18,6 +18,7 @@ public final class NativeGame {
         try{return dispatchImpl(kind,a,b,c);}catch(Throwable error){System.out.println("NATIVE_DISPATCH_FAILURE "+kind+" "+error);error.printStackTrace();Host.command(97,kind,0,0,0,0,0,0,0,error.toString());return -99;}
     }
     private static int dispatchImpl(int kind,int a,int b,int c){
+        if(kind==14){nativegunny.NativeMemory.check();return 0;}
         if(kind==9){main(null);return 0;}
         if(kind==8&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0){NativeAdaptersCheck.paintCheck(screen);return 0;}
         if((kind==10||kind==11)&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0){
@@ -75,10 +76,26 @@ public final class NativeGame {
             else if(action==15){c.quests.lab.active=c.quests.practice.active=false;c.openLobby();c.offlineDungeon.open();c.offlineDungeon.stage=value;c.offlineDungeon.begin();}
             else if(action==16){for(int n=0;n<2400&&c.game.busy();n++){c.game.tick();c.quests.lab.tick();}c.quests.lab.tick();if(!c.game.changeWeapon(value))throw new IllegalStateException("Cannot change audit weapon");c.combatWeapons.prepare(1<<value);}
             else if(action==17){for(int n=0;n<2400&&c.game.busy();n++){c.game.tick();c.quests.lab.tick();}c.quests.lab.tick();c.game.units[c.game.active].rage=100;if(!c.game.prop(5))throw new IllegalStateException("POW prop unavailable");c.startPowCutin();c.powShotPending=true;}
+            else if(action==20){
+                if(value==0){c.tutorialDone=true;c.experience=Progression.experienceForLevel(70);c.quests.local.book.storySeen=Long.MAX_VALUE;c.quests.guide.tour.skipOnExit();c.quests.guide.close();c.openLobby();c.openBag();c.bag.openPet();PetLocal state=c.bag.pet.local;state.load();for(int pet=0;pet<27;pet++){state.gp[pet]=0;state.hunger[pet]=10000;}c.bag.pet.data=state;}
+                PetScreen pet=c.bag.pet;if(!pet.allowed()||value>0&&pet.icons[(value-1)%27]==null)throw new IllegalStateException("Pet audit not visible/ready");int selected=value%27;pet.choice=selected;pet.data.gp[selected]=PetPcCatalog.XP[value/27==0?0:value/27==1?39:59];pet.focus=0;PcPetLayout layout=new PcPetLayout(c.bag.wideBag());pet.pointer(layout.x+50,layout.y(180));
+                if(value==80)Host.command(94,1,0,0,0,0,0,0,0,null);
+            }
+            else if(action==21){
+                c.openLobby();c.training=c.offlineTest=false;c.quests.lab.active=c.quests.practice.active=false;
+                PetLocal pet=c.bag.pet.local;if(!pet.load())throw new IllegalStateException("Pet audit load");pet.active=4;pet.gp[4]=PetPcCatalog.XP[59];pet.hunger[4]=10000;pet.equipped[4][1]=115;
+                int[] learned=PetPcCatalog.learned(4,60);for(int i=0;i<learned.length;i++)if(PetCombat.basic(learned[i]))pet.equipped[4][0]=learned[i];
+                pet.validate();if(!pet.save())throw new IllegalStateException("Pet audit save");c.beginMatch(MapCatalog.pvpId(0));
+            }
+            else if(action==22){
+                c.game.active=0;c.game.countdown=9999;PetCombat.Data pet=c.game.units[0].pet;
+                if(pet==null||pet.species!=4)throw new IllegalStateException("Battle did not bind audit pet");pet.mp=100;
+                if(!PetCombat.use(c.game,1))throw new IllegalStateException("Pet audit skill could not activate");
+            }
             else if(action==19){if(c.powCutinTicks<=0||c.powCutin==null)throw new IllegalStateException("POW cutin did not render");if(nativegunny.Platform.SCALE==2&&(!c.nativePowFast||!c.nativePowCaptured||c.powWorldPixels!=null||c.powZoomPixels!=null))throw new IllegalStateException("E6 POW allocated CPU full-frame zoom");System.out.println(nativegunny.Platform.SCALE==2?"NATIVE_LIVE_POW_CHECK passed: preloaded portrait, GPU snapshot and no Java full-frame zoom allocation":"NATIVE_LIVE_POW_CHECK passed: preloaded portrait and original CPU zoom");}
             else if(action==18)c.quests.lab.swap();
             if(action==1){c.quests.guide.tour.skipOnExit();c.quests.guide.close();}
-            System.gc();
+            if(action!=20)System.gc();
             return c.mode;
         }catch(Throwable error){System.out.println("NATIVE_SMOKE_FAILURE "+action+" "+error);return -99;}
     }

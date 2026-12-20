@@ -103,6 +103,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
     final BagScreen bag = new BagScreen(this);
     final PetBattleArt petBattle = new PetBattleArt(this);
     final PetAccount pets = new PetAccount(this);
+    final JewelryAccount jewels = new JewelryAccount(this);
     final RoomLoadout loadout = new RoomLoadout(this);
     final Battle game = new Battle(this);
     final MapPicker maps = new MapPicker(this);
@@ -547,7 +548,8 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 img(loadingHeroes[i], center - width / 2, feet - height);
             else if (actorStand[i] != null)
                 img(actorStand[i], center - actorStand[i].getWidth() / (2 * s), feet - actorStand[i].getHeight() / s);
-            img(weapons[game.units[i].weapon], center + width / 3 - 8, feet-18);
+            img(weapons[game.units[i].weapon], center - width / 2 - 8, feet-18);
+            petBattle.badge(i,center+width/2+2,feet-20,false);
             if (loadingReady(i)) {
                 if (versusOK != null)
                     img(versusOK, center - versusOK.getWidth() / (2 * s), feet+2);
@@ -1057,6 +1059,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
         GiftBoxLocal.recover();
         ForgeLocal.recover();
         PetLocal.recover();
+        JewelryLocal.recover();
         loadSettings();
         loadExperience();
         loadProfile();
@@ -2520,6 +2523,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 if (training && i > 0)
                     game.units[i].hp = 650;
             }
+        if(!onlineAccount()&&!training&&!offlineTest&&jewels.local.load())JewelryRules.bind(game.units[0],jewels.local.state);
         if(!onlineAccount()&&!training&&!offlineTest&&bag.pet.local.load())PetCombat.bind(game,0,bag.pet.local);
         if (quests.practice.active)
             quests.practice.prepare();
@@ -3784,6 +3788,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                 Battle.Ball b = game.balls[i];
                 int x = b.x / 256 - cameraX, y = b.y / 256 - cameraY;
                 int size = projectileArtSize(b.weapon);
+                if(petBattle.projectiles.projectile(this,b,x,y))continue;
                 if (propEffects.projectile(b, x, y))
                     continue;
                 if (TribalRules.payload(b.weapon)) {
@@ -3819,6 +3824,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                     if (!presentation.effects) continue;
                 } else if (!presentation.explosionVisible()) continue;
                 int x = b.x - cameraX, y = b.y - cameraY;
+                if(petBattle.projectiles.impact(this,b,x,y))continue;
                 if (propEffects.impact(b, x, y))
                     continue;
                 if (TribalRules.payload(b.weapon)) {
@@ -5605,7 +5611,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
                     npcSfxLastPayload=newest.weapon;
                     int npc=newest.owner>=0&&newest.owner<game.unitCount?game.units[newest.owner].npc:0;
                     presentation.cue(DungeonSound.launch(newest.weapon,npc));
-                }else{npcSfxLastPayload=-1;presentation.cue(WeaponSound.shot(newest.fly,newest.freeze,newest.angel,newest.nuclear,newest.weapon,newest.powered));}
+                }else{npcSfxLastPayload=-1;int petCue=PetFullProjectileData.index(newest.petSkill);presentation.cue(petCue>=0?PetFullProjectileData.SHOOT[petCue]:WeaponSound.shot(newest.fly,newest.freeze,newest.angel,newest.nuclear,newest.weapon,newest.powered));}
             }else{
                 if(game.dungeonStage>0&&u.npc==3){npcSfxLastPayload=AntCaveRules.QUEEN_ARROW;presentation.cue(DungeonSound.launch(npcSfxLastPayload,u.npc));}
                 else if(game.dungeonStage==0||u.npc==0){npcSfxLastPayload=-1;presentation.cue(WeaponSound.shot(game.fly,game.freezeShot,game.angelShot,game.nuclearShot,u.weapon,game.pow));}
@@ -5640,6 +5646,7 @@ final class PhoneCanvas extends Canvas implements Runnable, Battle.SpawnGround {
             // A single cue per observed impact update avoids three simultaneous
             // decoders on legacy Nokia when a triple volley hits at once.
             int cue=newest==null?(sfxShieldBlock?WeaponSound.AEGIS_BLOCK:3):WeaponSound.hit(newest.freeze,newest.angel,newest.nuclear,sfxShieldBlock,newest.weapon,powered);
+            if(newest!=null&&newest.petSkill>0){int petCue=PetFullProjectileData.index(newest.petSkill);if(petCue>=0)cue=PetFullProjectileData.SOUND[petCue];}
             if(game.dungeonStage>0&&!sfxShieldBlock){
                 if(newest!=null&&DungeonSound.reserved(newest.weapon))cue=newest.weapon==TribalRules.SPEAR_SHOT&&newest.radius<=1?DungeonSound.MELEE_HIT:DungeonSound.impact(newest.weapon);
                 // Queen arrows render as weapon 9 in Blast (including network snapshots).

@@ -4,13 +4,17 @@ import javax.microedition.lcdui.game.Sprite;
 
 /** Only one species, with at most one atlas page per action in RAM. */
 final class PetAnimation {
+    final PetFullAnimation full=new PetFullAnimation();int level=1;
+    boolean extended(int pet){return pet>=4||level>=40;}
+    int movie(int pet){return Integer.parseInt(PetFullCatalog.MOVIES[pet][PetPcCatalog.form(level)].substring(3))-1;}
+    void level(int value){level=value;}
     private final Image[] pages = new Image[3];
     private final int[] ids = {-1,-1,-1};
     private final boolean[] failed = new boolean[3];
     private int species = -1, density;
     private Image[][] warm;
     void clear() {
-        species=-1; density=0;
+        full.clear();species=-1; density=0;
         warm=null;
         for(int a=0;a<3;a++){pages[a]=null;ids[a]=-1;failed[a]=false;}
     }
@@ -28,10 +32,12 @@ final class PetAnimation {
         return pages[action];
     }
     void prepare(PhoneCanvas c,int pet){
+        if(extended(pet)){full.prepare(c,movie(pet));return;}
         if(pet<0||pet>=PetAnimationData.FRAMES.length)return;
         page(c,pet,0,PetAnimationData.FRAMES[pet][0][0][0]);
     }
     int preload(PhoneCanvas c,int pet,int budget){
+        if(extended(pet))return full.preload(c,movie(pet),budget);
         prepare(c,pet);if(warm!=null)return 0;
         Image[][] loaded=new Image[3][];int used=0;
         try{for(int a=0;a<3;a++){
@@ -41,6 +47,7 @@ final class PetAnimation {
         warm=loaded;return used;
     }
     boolean draw(PhoneCanvas c,int pet,int action,long age,boolean loop,int x,int y,boolean mirror){
+        if(extended(pet))return full.draw(c,movie(pet),action,age,loop,x,y,mirror);
         int f=PetAnimationData.frame(pet,action,age,loop);if(f<0)return false;
         int[] r=PetAnimationData.FRAMES[pet][action][f];
         Image im=page(c,pet,action,r[0]);if(im==null)return false;

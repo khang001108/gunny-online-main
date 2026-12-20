@@ -375,6 +375,1145 @@
       "price": 500,
       "source": "Resource/v1.1/image/petequip/cloth/cloth6/icon.png",
       "sha256": "91e4e9765a1a8c78d0010823d23e2927336a871dcc6e8d1c97e2db3ab5563425"
+    },
+    {
+      "id": 30101,
+      "name": "Vuốt Rồng",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm7/icon.png",
+      "sha256": "b4e7acad2a7bdb0e7c593c75bfa1002569886fe102e27e7753a9b50f79f7f529"
+    },
+    {
+      "id": 30102,
+      "name": "Sừng Noel",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm8/icon.png",
+      "sha256": "7b9ebdeacfcd79173adadf067ca8cf6209cf6b652dbd0818607599429723b05e"
+    },
+    {
+      "id": 30103,
+      "name": "Đao Hàn Phong",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm9/icon.png",
+      "sha256": "68ed5a0040b5604e4f2cc2676a046d09bdb2b5033ea9dcf5bef4bf4f436cd1cb"
+    },
+    {
+      "id": 30104,
+      "name": "Răng Cuồng Bạo",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm10/icon.png",
+      "sha256": "d5c5a1c96b0698cfb0d527ea568dc3210b3bebae4d33003f94f273e33df59ef5"
+    },
+    {
+      "id": 30105,
+      "name": "Gậy Như Ý",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm11/icon.png",
+      "sha256": "b567b87303d2c8fd3833d2d7a0051f964a3b76c1f3eced74b9dffff6a6050f81"
+    },
+    {
+      "id": 30106,
+      "name": "Bao Tay Yoyo",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm12/icon.png",
+      "sha256": "993a6e0402d54f01042e5dddb17ecab05339c0f576349b782ce6d42d7f5fe5f5"
+    },
+    {
+      "id": 30107,
+      "name": "Tử Điện",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm13/icon.png",
+      "sha256": "1455b07c52c824d248d881527e0163e143baf7bbefc71dde0c184c6ea1b2d1bf"
+    },
+    {
+      "id": 30108,
+      "name": "Lửa Hỏa Khuyển",
+      "slot": 0,
+      "level": 50,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 650,
+      "source": "Resource/v1.1/image/petequip/arm/arm14/icon.png",
+      "sha256": "53a7037ca1e7afb7f789f6efc35ed6b7206ba5f4397d2f0c986a4b9a6b7f8054"
+    },
+    {
+      "id": 30109,
+      "name": "Vũ Khí Rùa Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm15/icon.png",
+      "sha256": "53e5a0e48ee2ee6af4b99987a9bb9390a185ecdde782a4dc98e82505e20bda33"
+    },
+    {
+      "id": 30110,
+      "name": "Vũ Khí Kiến Lam Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm16/icon.png",
+      "sha256": "c1ccc197858cc00ea0b25d7b054321bdbf8d93372c2d9da755cee3d3f8b7bdac"
+    },
+    {
+      "id": 30111,
+      "name": "Vũ Khí Kiến Đỏ Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm17/icon.png",
+      "sha256": "e65d6929fa0eee57431b3156089777fe0ba6ac4a27466ed432a911b2e30deb03"
+    },
+    {
+      "id": 30112,
+      "name": "Vũ Khí Tiểu Yêu Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm18/icon.png",
+      "sha256": "4bbbbf86a8d8735db3971425b5defe383b3d9e3b787de34ddbf349e674c45b30"
+    },
+    {
+      "id": 30113,
+      "name": "Vũ Khí Gà Con Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm19/icon.png",
+      "sha256": "dece7b07ff2b3ca230157dbbefdad77ec4fa1752f7e59ee92f89ec5fc3945b2d"
+    },
+    {
+      "id": 30114,
+      "name": "Vũ Khí Gà Hung Dữ Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm20/icon.png",
+      "sha256": "76440259304f837d7737a0dcb1f92c7cf3e7a68351d1a45c586a9baeaa570f05"
+    },
+    {
+      "id": 30115,
+      "name": "Vũ Khí Thức Tỉnh Đấu Sĩ",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm21/icon.png",
+      "sha256": "db6eee65f56cde75ee6e5093ffa2baf721d412cddd84313e4fc37f9a9f91d7b6"
+    },
+    {
+      "id": 30116,
+      "name": "Vũ Khí Thức Tỉnh Đấu Sĩ Hiếm",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm22/icon.png",
+      "sha256": "8d19f0625705d988fbc710d3394f5e934a7e4ba0a4e150cc2480a0eff07b0702"
+    },
+    {
+      "id": 30117,
+      "name": "Vũ Khí Mầm Xanh Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/arm/arm23/icon.png",
+      "sha256": "babdd4e4ad2832dd1260dbef082d36736ee308aafe503b6f55529ceae5e3ce13"
+    },
+    {
+      "id": 30118,
+      "name": "Vũ Khí Mầm Xanh Lấp Lánh Thức Tỉnh",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/arm/arm24/icon.png",
+      "sha256": "b567b87303d2c8fd3833d2d7a0051f964a3b76c1f3eced74b9dffff6a6050f81"
+    },
+    {
+      "id": 30119,
+      "name": "Vũ Khí Thức Tỉnh Hắc Ám",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/arm/arm25/icon.png",
+      "sha256": "fec3ab1ffa9856cedec8976fec589c647ff64b4e6f411b84b1d30a7b8dfa6657"
+    },
+    {
+      "id": 30120,
+      "name": "Vuốt Phượng Hoàng",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/arm/arm26/icon.png",
+      "sha256": "207dad4220986291ab7eae46d194a686bfd7bf1970164c5056ead7c3f3df80db"
+    },
+    {
+      "id": 30121,
+      "name": "Vũ Khí Chuột Thợ Mỏ",
+      "slot": 0,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        270,
+        69,
+        115,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/arm/arm27/icon.png",
+      "sha256": "78f3054547d6ba31c672f3a3c9e8eb3bea48846ff79564917138293dcad58bc6"
+    },
+    {
+      "id": 31101,
+      "name": "Nón Hồn Rồng",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat7/icon.png",
+      "sha256": "8650bc333e85a7717dd4932d1fe2ac46b355f5739a79917c8de7303013d88d1f"
+    },
+    {
+      "id": 31102,
+      "name": "Nón Noel",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat8/icon.png",
+      "sha256": "ad87f22725f2adc4eabaaec5b89526e761d37e647dfef366bc70d7adba51dcc1"
+    },
+    {
+      "id": 31103,
+      "name": "Kính Băng Sương",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat9/icon.png",
+      "sha256": "4b169eebe217762e2656552834cd51b46faa7e15f84a11c384908c91f3e08197"
+    },
+    {
+      "id": 31104,
+      "name": "Khăn Moso",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat10/icon.png",
+      "sha256": "4d9be85955a764ea6614fba32aca1747f1a9895502e91efeb661963a8e974ef9"
+    },
+    {
+      "id": 31105,
+      "name": "Nón Lông Phượng",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat11/icon.png",
+      "sha256": "8520f333848ca9402d95d75a50502dd1092da319d3bf32bf9a4ccd4690c736dc"
+    },
+    {
+      "id": 31106,
+      "name": "Nón Hành Tinh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat12/icon.png",
+      "sha256": "be37c933edb84e2c3ea0281742a76f4a24cea0748f283d3d33f78324fdd02a72"
+    },
+    {
+      "id": 31107,
+      "name": "Mũ Tứ Tượng",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat13/icon.png",
+      "sha256": "efe7f301b12f105a378527bb2143010a8a81107936200766c18479edace97ebf"
+    },
+    {
+      "id": 31108,
+      "name": "Giáp Hỏa Khuyển",
+      "slot": 1,
+      "level": 50,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 650,
+      "source": "Resource/v1.1/image/petequip/hat/hat14/icon.png",
+      "sha256": "1503c548ff672a37bd870d69027c51919ddd5d2e3bde7f8194eef893c511ca2f"
+    },
+    {
+      "id": 31109,
+      "name": "Nón Rùa Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat15/icon.png",
+      "sha256": "4f2c4d598bbee2fed87168ae0378972d34eed893dcf4b69d9e77f3b42d4c83e6"
+    },
+    {
+      "id": 31110,
+      "name": "Nón Kiến Lam Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat16/icon.png",
+      "sha256": "9b19a8fcc3d66ffcdfada9d2903dbe58abf34ac9fe7d14b94dd824a86fb903fd"
+    },
+    {
+      "id": 31111,
+      "name": "Nón Kiến Đỏ Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat17/icon.png",
+      "sha256": "c446ef66b3a60e1a0e31ac078fd15602d4b5cc9516db043a6f95470415754aea"
+    },
+    {
+      "id": 31112,
+      "name": "Nón Tiểu Yêu Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat18/icon.png",
+      "sha256": "249354894b5caca1c50fd0937ffd3fe6b060d6de9eac4ac28906c26093c393f3"
+    },
+    {
+      "id": 31113,
+      "name": "Nón Gà Con Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat19/icon.png",
+      "sha256": "812d7a86cdfa4979dbc1bac7b733c2cb73ed01a7e9043e188f100ab641180e30"
+    },
+    {
+      "id": 31114,
+      "name": "Nón Gà Hung Dữ Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat20/icon.png",
+      "sha256": "1744fa6d76b84aae8225abf8c4fa2c033f4f51bedf90b6c176d45b083a47b819"
+    },
+    {
+      "id": 31115,
+      "name": "Nón Thức Tỉnh Đấu Sĩ ",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat21/icon.png",
+      "sha256": "6368c1c1c81ca1bb418f6215c5b3d068d19d3c93c0bc06900a777c021cf2f312"
+    },
+    {
+      "id": 31116,
+      "name": "Nón Thức Tỉnh Đấu Sĩ Hiếm",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/hat/hat22/icon.png",
+      "sha256": "5a2fc1d136d7ce3c9a56e4c3509d5ffd242f666515ad4a3e420735ee5e69a543"
+    },
+    {
+      "id": 31117,
+      "name": "Nón Mầm Xanh Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/hat/hat23/icon.png",
+      "sha256": "ddd70e2be3d5376c19644d2f5961b99a6aabbef87a5643416f89bb7f634a53da"
+    },
+    {
+      "id": 31118,
+      "name": "Nón Mầm Xanh Lấp Lánh Thức Tỉnh",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/hat/hat24/icon.png",
+      "sha256": "b9cd052f847128a45544ce89cada0cdfedc8b39b99fd9c7aca1367dd64896f40"
+    },
+    {
+      "id": 31119,
+      "name": "Nón Thức Tỉnh Hắc Ám",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/hat/hat25/icon.png",
+      "sha256": "71655815e58305cf06199e5b6abed8dcb6adaacb48a72bc97a9699996a6a59a3"
+    },
+    {
+      "id": 31120,
+      "name": "Nón Phượng Hoàng",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/hat/hat26/icon.png",
+      "sha256": "c090d615b71fc72a93199cb7f50f586863a23d24d46e84bb9fbe007e3543e084"
+    },
+    {
+      "id": 31121,
+      "name": "Nón Chuột Thợ Mỏ",
+      "slot": 1,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        270,
+        69,
+        69
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/hat/hat27/icon.png",
+      "sha256": "29a3a20f4f11b5da2b5c596e66c7631c57385d2c25c364f2cde0e82aa666f2fd"
+    },
+    {
+      "id": 32101,
+      "name": "Cánh Long Lân",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth7/icon.png",
+      "sha256": "9f08af77e695078d906df40586409c265245cc05410dd66b833fe34563250b6e"
+    },
+    {
+      "id": 32102,
+      "name": "Trang Phục Noel",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth8/icon.png",
+      "sha256": "92905bc125a9e36a9d89d08f7085cff5db9f8143bafafc3cd4879ce773222c0b"
+    },
+    {
+      "id": 32103,
+      "name": "Cánh Băng Tinh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth9/icon.png",
+      "sha256": "a9def9b1e0393ed61902cbb566d0afc00aef9e431b45ccffeac88e8a6b155394"
+    },
+    {
+      "id": 32104,
+      "name": "Hình Xăm Saman",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth10/icon.png",
+      "sha256": "d673e2efe136c6c08dcf112555e1d8bb0a81564c2bfa94d883c2353a3e939f9e"
+    },
+    {
+      "id": 32105,
+      "name": "Giáp Hoàng Kim",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth11/icon.png",
+      "sha256": "9a2c17990ad27d0ccc6992a04d787604741ef888338269de2ddedcf963f780cd"
+    },
+    {
+      "id": 32106,
+      "name": "Áo Cá Tính",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth12/icon.png",
+      "sha256": "e7e16cde9eae9b190cbeaf5cc2dd0605c2cfa04582bc493d7591435dd230a51b"
+    },
+    {
+      "id": 32107,
+      "name": "Giáp Ngộ Đạo",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth13/icon.png",
+      "sha256": "713a46a1666e5ea5a8eb770039b717c3814984edd6bf96fb03c0a2dcf7b8aeb2"
+    },
+    {
+      "id": 32108,
+      "name": "Giày Hỏa Khuyển",
+      "slot": 2,
+      "level": 50,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 650,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth14/icon.png",
+      "sha256": "4a4670298edafe29371f12c949425a1be7d1de01a8a1ae09981bece3bcaad053"
+    },
+    {
+      "id": 32109,
+      "name": "Giày Rùa Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth15/icon.png",
+      "sha256": "424a927641475927c6f54bb6c8525f270e4d47a278290678c982c856764f6302"
+    },
+    {
+      "id": 32110,
+      "name": "Áo Kiến Lam Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth16/icon.png",
+      "sha256": "19259c59a6b11b2866b09be970cef391851a7f12040801f792035ff5ae944522"
+    },
+    {
+      "id": 32111,
+      "name": "Áo Kiến Đỏ Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth17/icon.png",
+      "sha256": "3853ad66a79c6f488471ee2575e9f8aec694c87f3dad3aea1f9a7f911c219478"
+    },
+    {
+      "id": 32112,
+      "name": "Áo Tiểu Yêu Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth18/icon.png",
+      "sha256": "965c9ab954eac3a58b7288f039650b945570f98808b4034c35e3104abeb84187"
+    },
+    {
+      "id": 32113,
+      "name": "Áo Gà Con Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth19/icon.png",
+      "sha256": "68c3e60e05ca6a871fa6d9884ddf36be3f31b65e0e55ca342255cef82f228f1c"
+    },
+    {
+      "id": 32114,
+      "name": "Áo Gà Hung Dữ Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth20/icon.png",
+      "sha256": "3d56286fb62e2abbe8d8cc509f41eed95730ab0a88639aa7454abbfd403b68bd"
+    },
+    {
+      "id": 32115,
+      "name": "Áo Thức Tỉnh Đấu Sĩ",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth21/icon.png",
+      "sha256": "2005c071e549400221a3c1283574ef1625d45cbecb1bef01e2cb60d03d71b9f9"
+    },
+    {
+      "id": 32116,
+      "name": "Áo Thức Tỉnh Đấu Sĩ Hiếm",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "Resource/v1.1/image/petequip/cloth/cloth22/icon.png",
+      "sha256": "1ab0d3770afb7332d65f9b6ea8968e7acf33f25dccce95f47dfd0e407879dd94"
+    },
+    {
+      "id": 32117,
+      "name": "Áo Mầm Xanh Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/cloth/cloth23/icon.png",
+      "sha256": "de64ca9467c1a263a615349ee050c6177603a0867d6e7048407595b015ab5091"
+    },
+    {
+      "id": 32118,
+      "name": "Áo Mầm Xanh Lấp Lánh Thức Tỉnh",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/cloth/cloth24/icon.png",
+      "sha256": "ac38a0faa8415691126eb11b1dfa8ab899177f2a62415998e115eba9bdfb23a8"
+    },
+    {
+      "id": 32119,
+      "name": "Áo Thức Tỉnh Hắc Ám",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/cloth/cloth25/icon.png",
+      "sha256": "2060ca6f4a934aba16a3fa1d25a4e00d847b9d0729cda372f28c722f7d4226af"
+    },
+    {
+      "id": 32120,
+      "name": "Giáp Phượng Hoàng",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/cloth/cloth26/icon.png",
+      "sha256": "f8f444f93639124a01b4948c8abea8e52f0a27055d7731a278aac3830877f846"
+    },
+    {
+      "id": 32121,
+      "name": "Giày Chuột Thợ Mỏ",
+      "slot": 2,
+      "level": 60,
+      "exp": 0,
+      "hunger": 0,
+      "stats": [
+        69,
+        69,
+        69,
+        270
+      ],
+      "price": 750,
+      "source": "source-assets/pets/full/image/petequip/cloth/cloth27/icon.png",
+      "sha256": "ff8a4e42cd962f4c45ffd5a999dd26310c2255b03e034b83057961a1cb91cc57"
+    },
+    {
+      "id": 334104,
+      "name": "Thức ăn (sơ)",
+      "slot": -1,
+      "level": 0,
+      "exp": 400,
+      "hunger": 30,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 10,
+      "source": "Resource/v1.1/image/unfrightprop/Primaryseeds/icon.png",
+      "sha256": "e59863d313b53d2ba251263f158ebd61abed8737dd287964e0246e79f5b09b08"
+    },
+    {
+      "id": 334105,
+      "name": "Thức ăn (trung)",
+      "slot": -1,
+      "level": 0,
+      "exp": 600,
+      "hunger": 40,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 15,
+      "source": "Resource/v1.1/image/unfrightprop/Intermediateseeds/icon.png",
+      "sha256": "b7221720936c0088dce2b49f8152f01716004b1c925f40df70c3604d5d31aaf8"
+    },
+    {
+      "id": 334106,
+      "name": "Thức ăn (cao)",
+      "slot": -1,
+      "level": 0,
+      "exp": 600,
+      "hunger": 50,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 15,
+      "source": "Resource/v1.1/image/unfrightprop/Seniorseeds/icon.png",
+      "sha256": "a860a8c0d81015a8d58743797b06a8b254a77f58a30a84b7f26002697080e1eb"
+    },
+    {
+      "id": 334107,
+      "name": "Thần thức ăn",
+      "slot": -1,
+      "level": 0,
+      "exp": 700,
+      "hunger": 60,
+      "stats": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "price": 20,
+      "source": "Resource/v1.1/image/unfrightprop/Seedofgod/icon.png",
+      "sha256": "2d8db241c00b5942caa34c69ecbd7d5207f858b1296f59d45d3ab7430de6865e"
     }
   ]
 }

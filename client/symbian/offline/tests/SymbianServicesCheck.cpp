@@ -29,8 +29,11 @@ void audioChecksL(const TDesC& root){
     // 100 ms, 8-bit mono PCM silence. No downloaded/test media or UI framework.
     const unsigned char header[]={82,73,70,70,68,3,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0,100,97,116,97,32,3,0,0};
     char silence[800];for(int i=0;i<800;i++)silence[i]=char(128);require(f.write(reinterpret_cast<const char*>(header),44)==44&&f.write(silence,800)==800&&f.flush(),-122);f.close();
-    require(gunnyMusicOpen(ptr(path),path.Length(),0,false)==0,-123);AudioTest test;test.timer.start(20);CActiveScheduler::Start();require(gunnyMusicReady()&&gunnyMusicError()==0,-124);gunnyMusicVolume(20);gunnyMusicVolume(0);gunnyMusicClose();require(NativeFile::remove(ptr(path),path.Length()),-125);line("PASS native MMF open/decode/volume/close (PCM silence)");
-    path=root;path.Append(_L("music.mp3"));require(gunnyMusicOpen(ptr(path),path.Length(),0,false)==0,-126);AudioTest mp3;mp3.timer.start(20);CActiveScheduler::Start();require(gunnyMusicReady()&&gunnyMusicError()==0,-127);gunnyMusicClose();line("PASS native MMF original map MP3 open/ready/close (muted)");
+    for(TInt i=0;i<path.Length();++i)if(path[i]=='\\')path[i]='/';
+    require(gunnyMusicOpen(ptr(path),path.Length(),0,false)==0,-123);AudioTest test;test.timer.start(20);CActiveScheduler::Start();require(gunnyMusicReady()&&gunnyMusicError()==0,-124);gunnyMusicVolume(20);gunnyMusicVolume(0);gunnyMusicClose();line("PASS native MMF open/decode/volume/close (PCM silence)");
+    path=root;path.Append(_L("music.mp3"));require(gunnyMusicOpen(ptr(path),path.Length(),0,false)==0,-126);AudioTest mp3;mp3.timer.start(20);CActiveScheduler::Start();require(gunnyMusicReady()&&gunnyMusicError()==0,-127);TFileName sample(root);sample.Append(_L("effects.wav"));require(gunnyEffectOpen(ptr(sample),sample.Length(),0)==0,-128);
+    for(int i=0;i<12;i++){AudioTest tick;tick.timer.start(20);CActiveScheduler::Start();}
+    require(gunnyMusicError()==0&&gunnyEffectsError()==0,-129);gunnyEffectsVolume(0);gunnyEffectsClose();gunnyMusicClose();require(NativeFile::remove(ptr(sample),sample.Length()),-125);sample=root;sample.Append(_L("silence.wav"));require(NativeFile::remove(ptr(sample),sample.Length()),-125);line("PASS native MMF original MP3 plus independent PCM sample, normalized paths and volume (muted)");
 }
 struct Reader {int handle,count,error;unsigned char data[4096];bool cancel;Reader():handle(-1),count(0),error(0),cancel(false){}
     static TInt run(TAny* p){Reader& r=*static_cast<Reader*>(p);do{int a[]={r.handle,r.count,4096-r.count};int n=gunnyTcpCall(71,a,3,reinterpret_cast<signed char*>(r.data),4096);if(n<0){r.error=gunnyTcpError();return r.cancel&&n==-2?0:-131;}r.count+=n;}while(r.count<4096);return 0;}

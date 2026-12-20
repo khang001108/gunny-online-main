@@ -3,7 +3,7 @@
  * Separate event namespace prevents collisions with UI, plane and landing cues.
  */
 final class WeaponSound {
- static final int SHOOT_BASE=200, BOMB_BASE=400, EVENT_LIMIT=600;
+ static final int SHOOT_BASE=200, BOMB_BASE=400, EVENT_LIMIT=700;
  // Flash UseFlySkill selects Ball ID 3: ShootSound 023, BombSound 096.
  static final int PLANE_LAUNCH=SHOOT_BASE+23, PLANE_LAND=BOMB_BASE+96;
  // BallList: freeze ID 1, atomic ID 4, shared angel art ID 64.
@@ -50,7 +50,7 @@ final class WeaponSound {
  static int bomb(int weapon,boolean powered){int id=lookup(weapon,powered?3:1);return id==0?(powered?4:3):BOMB_BASE+id;}
  private static int lookup(int weapon,int slot){return weapon>=0&&weapon<CUES.length?CUES[weapon][slot]:0;}
  static boolean launch(int event){return event>SHOOT_BASE&&event<BOMB_BASE;}
- static boolean impact(int event){return event>BOMB_BASE&&event<EVENT_LIMIT;}
+ static boolean impact(int event){return event>BOMB_BASE&&event<600;}
  static boolean weapon(int event){return launch(event)||impact(event);}
  static int resource(int event){return impact(event)?event-BOMB_BASE:event-SHOOT_BASE;}
  static int duration(int event){switch(resource(event)){

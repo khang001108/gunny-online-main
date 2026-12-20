@@ -12,7 +12,7 @@ final class PetAccount {
  void battleMenu(){
   int actor=c.playerActor();if(actor<0||actor>=c.game.unitCount)return;PetCombat.Data p=c.game.units[actor].pet;
   if(p==null||p.species<0){c.message("Chưa triệu hồi Pet hoặc độ vui vẻ dưới 50%.");return;}
-  String[] choices=new String[4];for(int i=0;i<4;i++){int idx=PetPcCatalog.index(p.skills[i]);choices[i]=idx<0?"Ô trống":PetPcCatalog.SKILL_NAME[idx]+(PetPcCatalog.MP[idx]==0?" (bị động)":" MP"+PetPcCatalog.MP[idx]+" CD"+p.cooldown[i]);}
+  String[] choices=new String[4];for(int i=0;i<4;i++){int idx=PetPcCatalog.index(p.skills[i]);choices[i]=idx<0?"Ô trống":PetPcCatalog.SKILL_NAME[idx]+(!PetPcCatalog.active(p.skills[i])?" (bị động)":" MP"+PetPcCatalog.MP[idx]+" CD"+p.cooldown[i]);}
   c.popup.open("Pet • MP "+p.mp+"/100","Chọn kỹ năng chủ động; bị động tự có hiệu lực khi gắn. B để đóng.",choices,96);
  }
  void battleSkill(int slot){if(c.mode!=1||!c.isLocalTurn())return;if(c.onlineBattle())c.net.command(9,slot);else if(!PetCombat.use(c.game,slot))c.message("Chưa đủ MP, đang hồi kỹ năng hoặc bị khóa thao tác.");}

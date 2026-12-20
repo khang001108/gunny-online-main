@@ -19,6 +19,15 @@ final class NativeBattleAssets {
         Host.call(35,new int[]{image.handle},null,rects,null);
     }
     static void page(Image image){if(image!=null)Host.command(39,image.handle,0,0,0,0,0,0,0,null);}
+    static void petPage(Image image,int[][] frames,int page,int scale){
+        if(image==null)return;int count=0;
+        for(int i=0;i<frames.length;i++)if(frames[i][0]==page)count++;
+        if(count==0||count>512)return;
+        int[] rects=new int[count*4];int at=0;
+        for(int i=0;i<frames.length;i++)if(frames[i][0]==page)
+            for(int k=1;k<=4;k++)rects[at++]=frames[i][k]*scale;
+        Host.call(35,new int[]{image.handle},null,rects,null);
+    }
     static void prepareArms(PhoneCanvas c){
         javax.microedition.lcdui.Graphics old=c.g;int ox=c.ox,oy=c.oy;
         Image target=Image.createImage(64*c.s,80*c.s);

@@ -1,0 +1,4068 @@
+{
+  "source": "TemplateAlllist.xml, categories 8/9/14",
+  "price_policy": "Java shopping money; 8 per base attribute, 12 per base HP percentage, rounded to 50, minimum 100",
+  "items": [
+    {
+      "TemplateID": "8002",
+      "Name": "Chúc phúc",
+      "Pic": "armlet40",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8002",
+          "Pic": "armlet40",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8102",
+          "Pic": "armlet41",
+          "Attack": "7",
+          "Defence": "7",
+          "Agility": "7",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8202",
+          "Pic": "armlet42",
+          "Attack": "9",
+          "Defence": "9",
+          "Agility": "9",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8302",
+          "Pic": "armlet43",
+          "Attack": "13",
+          "Defence": "13",
+          "Agility": "13",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8402",
+          "Pic": "armlet44",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8502",
+          "Pic": "armlet45",
+          "Attack": "26",
+          "Defence": "26",
+          "Agility": "26",
+          "Luck": "53",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "8602",
+          "Pic": "armlet46",
+          "Attack": "36",
+          "Defence": "36",
+          "Agility": "36",
+          "Luck": "74",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8003",
+      "Name": "Tinh xảo",
+      "Pic": "armlet30",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8003",
+          "Pic": "armlet30",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "10",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8103",
+          "Pic": "armlet31",
+          "Attack": "7",
+          "Defence": "7",
+          "Agility": "14",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8203",
+          "Pic": "armlet32",
+          "Attack": "9",
+          "Defence": "9",
+          "Agility": "19",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8303",
+          "Pic": "armlet33",
+          "Attack": "13",
+          "Defence": "13",
+          "Agility": "27",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8403",
+          "Pic": "armlet34",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "38",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8503",
+          "Pic": "armlet35",
+          "Attack": "26",
+          "Defence": "26",
+          "Agility": "53",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "8603",
+          "Pic": "armlet36",
+          "Attack": "36",
+          "Defence": "36",
+          "Agility": "74",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8004",
+      "Name": "Ác ma",
+      "Pic": "armlet10",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8004",
+          "Pic": "armlet10",
+          "Attack": "10",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8104",
+          "Pic": "armlet11",
+          "Attack": "14",
+          "Defence": "7",
+          "Agility": "7",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8204",
+          "Pic": "armlet12",
+          "Attack": "19",
+          "Defence": "9",
+          "Agility": "9",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8304",
+          "Pic": "armlet13",
+          "Attack": "27",
+          "Defence": "13",
+          "Agility": "13",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8404",
+          "Pic": "armlet14",
+          "Attack": "38",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8504",
+          "Pic": "armlet15",
+          "Attack": "53",
+          "Defence": "26",
+          "Agility": "26",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "8604",
+          "Pic": "armlet16",
+          "Attack": "74",
+          "Defence": "36",
+          "Agility": "36",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8005",
+      "Name": "Lắc xương thú",
+      "Pic": "armlet4",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8005",
+          "Pic": "armlet4",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8006",
+      "Name": "Vĩnh cửu",
+      "Pic": "armlet20",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8006",
+          "Pic": "armlet20",
+          "Attack": "5",
+          "Defence": "10",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8106",
+          "Pic": "armlet21",
+          "Attack": "7",
+          "Defence": "14",
+          "Agility": "7",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8206",
+          "Pic": "armlet22",
+          "Attack": "9",
+          "Defence": "19",
+          "Agility": "9",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8306",
+          "Pic": "armlet23",
+          "Attack": "13",
+          "Defence": "27",
+          "Agility": "13",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8406",
+          "Pic": "armlet24",
+          "Attack": "19",
+          "Defence": "38",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8506",
+          "Pic": "armlet25",
+          "Attack": "26",
+          "Defence": "53",
+          "Agility": "26",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "8606",
+          "Pic": "armlet26",
+          "Attack": "36",
+          "Defence": "74",
+          "Agility": "36",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8007",
+      "Name": "Lắc vàng Huyền Vũ",
+      "Pic": "armlet6",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8007",
+          "Pic": "armlet6",
+          "Attack": "5",
+          "Defence": "10",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8008",
+      "Name": "Lắc Thanh Long",
+      "Pic": "armlet7",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8008",
+          "Pic": "armlet7",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "10",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8009",
+      "Name": "Lắc vàng Bạch Hổ",
+      "Pic": "armlet8",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8009",
+          "Pic": "armlet8",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "10",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "8010",
+      "Name": "Vòng tăng tấn công",
+      "Pic": "armlet9",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "2",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8010",
+          "Pic": "armlet9",
+          "Attack": "5",
+          "Defence": "2",
+          "Agility": "2",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "8011",
+      "Name": "Vòng tăng phòng thủ",
+      "Pic": "armlet10",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "2",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8011",
+          "Pic": "armlet10",
+          "Attack": "2",
+          "Defence": "5",
+          "Agility": "2",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "8012",
+      "Name": "Vòng nhanh nhẹn",
+      "Pic": "armlet11",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "2",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8012",
+          "Pic": "armlet11",
+          "Attack": "2",
+          "Defence": "2",
+          "Agility": "5",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "8013",
+      "Name": "Vòng tăng may mắn",
+      "Pic": "armlet12",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "2",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8013",
+          "Pic": "armlet12",
+          "Attack": "2",
+          "Defence": "2",
+          "Agility": "2",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "8014",
+      "Name": "Bao tay Venus ",
+      "Pic": "armlet50",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8014",
+          "Pic": "armlet50",
+          "Attack": "10",
+          "Defence": "10",
+          "Agility": "10",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8114",
+          "Pic": "armlet51",
+          "Attack": "14",
+          "Defence": "14",
+          "Agility": "14",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8214",
+          "Pic": "armlet52",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8314",
+          "Pic": "armlet53",
+          "Attack": "27",
+          "Defence": "27",
+          "Agility": "27",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8414",
+          "Pic": "armlet54",
+          "Attack": "38",
+          "Defence": "38",
+          "Agility": "38",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8514",
+          "Pic": "armlet55",
+          "Attack": "53",
+          "Defence": "53",
+          "Agility": "53",
+          "Luck": "53",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85140",
+          "Pic": "armlet56",
+          "Attack": "74",
+          "Defence": "74",
+          "Agility": "74",
+          "Luck": "74",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85141",
+          "Pic": "armlet57",
+          "Attack": "104",
+          "Defence": "104",
+          "Agility": "104",
+          "Luck": "104",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85142",
+          "Pic": "armlet58",
+          "Attack": "146",
+          "Defence": "146",
+          "Agility": "146",
+          "Luck": "146",
+          "Property1": "8"
+        }
+      },
+      "price": 350
+    },
+    {
+      "TemplateID": "8015",
+      "Name": "Phục Long",
+      "Pic": "ShivaBracelet1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8015",
+          "Pic": "ShivaBracelet1",
+          "Attack": "15",
+          "Defence": "15",
+          "Agility": "15",
+          "Luck": "15",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8115",
+          "Pic": "ShivaBracelet2",
+          "Attack": "20",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "20",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8215",
+          "Pic": "ShivaBracelet3",
+          "Attack": "28",
+          "Defence": "28",
+          "Agility": "28",
+          "Luck": "28",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8315",
+          "Pic": "ShivaBracelet4",
+          "Attack": "39",
+          "Defence": "39",
+          "Agility": "39",
+          "Luck": "39",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8415",
+          "Pic": "ShivaBracelet5",
+          "Attack": "53",
+          "Defence": "53",
+          "Agility": "53",
+          "Luck": "53",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8515",
+          "Pic": "ShivaBracelet6",
+          "Attack": "80",
+          "Defence": "80",
+          "Agility": "80",
+          "Luck": "80",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85150",
+          "Pic": "ShivaBracelet7",
+          "Attack": "112",
+          "Defence": "112",
+          "Agility": "112",
+          "Luck": "112",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85151",
+          "Pic": "ShivaBracelet8",
+          "Attack": "156",
+          "Defence": "156",
+          "Agility": "156",
+          "Luck": "156",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85152",
+          "Pic": "ShivaBracelet9",
+          "Attack": "218",
+          "Defence": "218",
+          "Agility": "218",
+          "Luck": "218",
+          "Property1": "8"
+        }
+      },
+      "price": 500
+    },
+    {
+      "TemplateID": "8016",
+      "Name": "Vòng Tay Bạc Sinh Nhật",
+      "Pic": "fiveyearsz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8016",
+          "Pic": "fiveyearsz0",
+          "Attack": "15",
+          "Defence": "15",
+          "Agility": "15",
+          "Luck": "15",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8116",
+          "Pic": "fiveyearsz1",
+          "Attack": "21",
+          "Defence": "21",
+          "Agility": "21",
+          "Luck": "21",
+          "Property1": "0"
+        },
+        "2": {
+          "TemplateID": "8216",
+          "Pic": "fiveyearsz2",
+          "Attack": "29",
+          "Defence": "29",
+          "Agility": "29",
+          "Luck": "29",
+          "Property1": "0"
+        },
+        "3": {
+          "TemplateID": "8316",
+          "Pic": "fiveyearsz3",
+          "Attack": "41",
+          "Defence": "41",
+          "Agility": "41",
+          "Luck": "41",
+          "Property1": "0"
+        },
+        "4": {
+          "TemplateID": "8416",
+          "Pic": "fiveyearsz4",
+          "Attack": "57",
+          "Defence": "57",
+          "Agility": "57",
+          "Luck": "57",
+          "Property1": "0"
+        },
+        "5": {
+          "TemplateID": "8516",
+          "Pic": "fiveyearsz5",
+          "Attack": "80",
+          "Defence": "80",
+          "Agility": "80",
+          "Luck": "80",
+          "Property1": "0"
+        }
+      },
+      "price": 500
+    },
+    {
+      "TemplateID": "8017",
+      "Name": "Bao tay Athena",
+      "Pic": "fiveyearsz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8017",
+          "Pic": "fiveyearsz0",
+          "Attack": "20",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8117",
+          "Pic": "fiveyearsz1",
+          "Attack": "26",
+          "Defence": "26",
+          "Agility": "26",
+          "Luck": "26",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8217",
+          "Pic": "fiveyearsz2",
+          "Attack": "36",
+          "Defence": "36",
+          "Agility": "36",
+          "Luck": "36",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8317",
+          "Pic": "fiveyearsz3",
+          "Attack": "50",
+          "Defence": "50",
+          "Agility": "50",
+          "Luck": "50",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8417",
+          "Pic": "fiveyearsz4",
+          "Attack": "66",
+          "Defence": "66",
+          "Agility": "66",
+          "Luck": "66",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8517",
+          "Pic": "fiveyearsz5",
+          "Attack": "96",
+          "Defence": "96",
+          "Agility": "96",
+          "Luck": "96",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "8617",
+          "Pic": "fiveyearsz6",
+          "Attack": "120",
+          "Defence": "120",
+          "Agility": "120",
+          "Luck": "120",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "8717",
+          "Pic": "fiveyearsz7",
+          "Attack": "150",
+          "Defence": "150",
+          "Agility": "150",
+          "Luck": "150",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "8817",
+          "Pic": "fiveyearsz8",
+          "Attack": "180",
+          "Defence": "180",
+          "Agility": "180",
+          "Luck": "180",
+          "Property1": "8"
+        }
+      },
+      "price": 650
+    },
+    {
+      "TemplateID": "8018",
+      "Name": "Vòng Tay 9 Tuổi",
+      "Pic": "9fiveyearsz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8018",
+          "Pic": "9fiveyearsz0",
+          "Attack": "22",
+          "Defence": "20",
+          "Agility": "22",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8118",
+          "Pic": "9fiveyearsz1",
+          "Attack": "31",
+          "Defence": "28",
+          "Agility": "31",
+          "Luck": "28",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8218",
+          "Pic": "9fiveyearsz2",
+          "Attack": "44",
+          "Defence": "40",
+          "Agility": "44",
+          "Luck": "40",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8318",
+          "Pic": "9fiveyearsz3",
+          "Attack": "62",
+          "Defence": "56",
+          "Agility": "62",
+          "Luck": "56",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8418",
+          "Pic": "9fiveyearsz4",
+          "Attack": "84",
+          "Defence": "76",
+          "Agility": "84",
+          "Luck": "76",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8518",
+          "Pic": "9fiveyearsz5",
+          "Attack": "110",
+          "Defence": "100",
+          "Agility": "110",
+          "Luck": "100",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85180",
+          "Pic": "9fiveyearsz6",
+          "Attack": "150",
+          "Defence": "137",
+          "Agility": "150",
+          "Luck": "137",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85181",
+          "Pic": "9fiveyearsz7",
+          "Attack": "206",
+          "Defence": "187",
+          "Agility": "206",
+          "Luck": "187",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85182",
+          "Pic": "9fiveyearsz8",
+          "Attack": "283",
+          "Defence": "258",
+          "Agility": "283",
+          "Luck": "258",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "85183",
+          "Pic": "9fiveyearsz8",
+          "Attack": "397",
+          "Defence": "361",
+          "Agility": "397",
+          "Luck": "361",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "85184",
+          "Pic": "9fiveyearsz8",
+          "Attack": "556",
+          "Defence": "506",
+          "Agility": "556",
+          "Luck": "506",
+          "Property1": "10"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "8019",
+      "Name": "Vòng Tay 10 Tuổi",
+      "Pic": "10fiveyearsz1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8019",
+          "Pic": "10fiveyearsz1",
+          "Attack": "22",
+          "Defence": "20",
+          "Agility": "22",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8119",
+          "Pic": "10fiveyearsz1",
+          "Attack": "31",
+          "Defence": "28",
+          "Agility": "31",
+          "Luck": "28",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8219",
+          "Pic": "10fiveyearsz2",
+          "Attack": "44",
+          "Defence": "40",
+          "Agility": "44",
+          "Luck": "40",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8319",
+          "Pic": "10fiveyearsz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8419",
+          "Pic": "10fiveyearsz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8519",
+          "Pic": "10fiveyearsz4",
+          "Attack": "155",
+          "Defence": "145",
+          "Agility": "155",
+          "Luck": "145",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85190",
+          "Pic": "10fiveyearsz5",
+          "Attack": "203",
+          "Defence": "189",
+          "Agility": "203",
+          "Luck": "189",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85191",
+          "Pic": "10fiveyearsz5",
+          "Attack": "268",
+          "Defence": "250",
+          "Agility": "268",
+          "Luck": "250",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85192",
+          "Pic": "10fiveyearsz6",
+          "Attack": "360",
+          "Defence": "334",
+          "Agility": "360",
+          "Luck": "334",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "85193",
+          "Pic": "10fiveyearsz6",
+          "Attack": "397",
+          "Defence": "361",
+          "Agility": "397",
+          "Luck": "361",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "85194",
+          "Pic": "10fiveyearsz6",
+          "Attack": "556",
+          "Defence": "506",
+          "Agility": "556",
+          "Luck": "506",
+          "Property1": "10"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "8020",
+      "Name": "Vòng Tay 12 Tuổi ",
+      "Pic": "twelveyearsz1",
+      "Description": "Vòng tay đặc biệt Mừng Gunny 12 Tuổi, Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn.",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8020",
+          "Pic": "twelveyearsz1",
+          "Attack": "24",
+          "Defence": "18",
+          "Agility": "24",
+          "Luck": "18",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8120",
+          "Pic": "twelveyearsz1",
+          "Attack": "33",
+          "Defence": "26",
+          "Agility": "33",
+          "Luck": "26",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8220",
+          "Pic": "twelveyearsz2",
+          "Attack": "45",
+          "Defence": "36",
+          "Agility": "45",
+          "Luck": "36",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8320",
+          "Pic": "twelveyearsz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8420",
+          "Pic": "twelveyearsz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8520",
+          "Pic": "twelveyearsz4",
+          "Attack": "163",
+          "Defence": "152",
+          "Agility": "163",
+          "Luck": "152",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85200",
+          "Pic": "twelveyearsz5",
+          "Attack": "213",
+          "Defence": "198",
+          "Agility": "213",
+          "Luck": "198",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85201",
+          "Pic": "twelveyearsz5",
+          "Attack": "281",
+          "Defence": "263",
+          "Agility": "281",
+          "Luck": "263",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85202",
+          "Pic": "twelveyearsz6",
+          "Attack": "378",
+          "Defence": "351",
+          "Agility": "378",
+          "Luck": "351",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "85203",
+          "Pic": "twelveyearsz6",
+          "Attack": "417",
+          "Defence": "379",
+          "Agility": "417",
+          "Luck": "379",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "85204",
+          "Pic": "twelveyearsz6",
+          "Attack": "584",
+          "Defence": "531",
+          "Agility": "584",
+          "Luck": "531",
+          "Property1": "10"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "8037",
+      "Name": "Vòng Tay 11 Tuổi",
+      "Pic": "11fiveyearsz1",
+      "Description": "Không thể bồi dưỡng",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8037",
+          "Pic": "11fiveyearsz1",
+          "Attack": "22",
+          "Defence": "20",
+          "Agility": "22",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8137",
+          "Pic": "11fiveyearsz1",
+          "Attack": "31",
+          "Defence": "28",
+          "Agility": "31",
+          "Luck": "28",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8237",
+          "Pic": "11fiveyearsz2",
+          "Attack": "44",
+          "Defence": "40",
+          "Agility": "44",
+          "Luck": "40",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8337",
+          "Pic": "11fiveyearsz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8437",
+          "Pic": "11fiveyearsz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8537",
+          "Pic": "11fiveyearsz4",
+          "Attack": "155",
+          "Defence": "145",
+          "Agility": "155",
+          "Luck": "145",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85370",
+          "Pic": "11fiveyearsz5",
+          "Attack": "203",
+          "Defence": "189",
+          "Agility": "203",
+          "Luck": "189",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85371",
+          "Pic": "11fiveyearsz5",
+          "Attack": "268",
+          "Defence": "250",
+          "Agility": "268",
+          "Luck": "250",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85372",
+          "Pic": "11fiveyearsz6",
+          "Attack": "360",
+          "Defence": "334",
+          "Agility": "360",
+          "Luck": "334",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "85373",
+          "Pic": "11fiveyearsz6",
+          "Attack": "397",
+          "Defence": "361",
+          "Agility": "397",
+          "Luck": "361",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "85374",
+          "Pic": "11fiveyearsz6",
+          "Attack": "556",
+          "Defence": "506",
+          "Agility": "556",
+          "Luck": "506",
+          "Property1": "10"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "8038",
+      "Name": "Vòng Tay 13 Tuổi ",
+      "Pic": "13fiveyearsz1",
+      "Description": "Vòng tay đặc biệt Mừng Gunny 13 Tuổi, Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn.",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8038",
+          "Pic": "13fiveyearsz1",
+          "Attack": "24",
+          "Defence": "18",
+          "Agility": "24",
+          "Luck": "18",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8138",
+          "Pic": "13fiveyearsz1",
+          "Attack": "39",
+          "Defence": "28",
+          "Agility": "39",
+          "Luck": "28",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8238",
+          "Pic": "13fiveyearsz2",
+          "Attack": "54",
+          "Defence": "38",
+          "Agility": "54",
+          "Luck": "38",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8338",
+          "Pic": "13fiveyearsz2",
+          "Attack": "73",
+          "Defence": "52",
+          "Agility": "73",
+          "Luck": "52",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8438",
+          "Pic": "13fiveyearsz3",
+          "Attack": "102",
+          "Defence": "73",
+          "Agility": "102",
+          "Luck": "73",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8538",
+          "Pic": "13fiveyearsz4",
+          "Attack": "156",
+          "Defence": "167",
+          "Agility": "167",
+          "Luck": "156",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85380",
+          "Pic": "13fiveyearsz5",
+          "Attack": "203",
+          "Defence": "218",
+          "Agility": "218",
+          "Luck": "203",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85381",
+          "Pic": "13fiveyearsz5",
+          "Attack": "270",
+          "Defence": "288",
+          "Agility": "288",
+          "Luck": "270",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85382",
+          "Pic": "13fiveyearsz6",
+          "Attack": "360",
+          "Defence": "387",
+          "Agility": "387",
+          "Luck": "360",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "85383",
+          "Pic": "13fiveyearsz6",
+          "Attack": "388",
+          "Defence": "427",
+          "Agility": "427",
+          "Luck": "388",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "85384",
+          "Pic": "13fiveyearsz6",
+          "Attack": "544",
+          "Defence": "599",
+          "Agility": "599",
+          "Luck": "544",
+          "Property1": "10"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "8099",
+      "Name": "Quy Thần ",
+      "Pic": "sglet0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8099",
+          "Pic": "sglet0",
+          "Attack": "18",
+          "Defence": "18",
+          "Agility": "18",
+          "Luck": "18",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8199",
+          "Pic": "sglet1",
+          "Attack": "24",
+          "Defence": "24",
+          "Agility": "24",
+          "Luck": "24",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8299",
+          "Pic": "sglet2",
+          "Attack": "33",
+          "Defence": "33",
+          "Agility": "33",
+          "Luck": "33",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8399",
+          "Pic": "sglet3",
+          "Attack": "45",
+          "Defence": "45",
+          "Agility": "45",
+          "Luck": "45",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8499",
+          "Pic": "sglet4",
+          "Attack": "60",
+          "Defence": "60",
+          "Agility": "60",
+          "Luck": "60",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8599",
+          "Pic": "sglet5",
+          "Attack": "86",
+          "Defence": "86",
+          "Agility": "86",
+          "Luck": "86",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "85990",
+          "Pic": "sglet6",
+          "Attack": "120",
+          "Defence": "120",
+          "Agility": "120",
+          "Luck": "120",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "85991",
+          "Pic": "sglet7",
+          "Attack": "165",
+          "Defence": "165",
+          "Agility": "165",
+          "Luck": "165",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "85992",
+          "Pic": "sglet8",
+          "Attack": "228",
+          "Defence": "228",
+          "Agility": "228",
+          "Luck": "228",
+          "Property1": "8"
+        }
+      },
+      "price": 600
+    },
+    {
+      "TemplateID": "8108",
+      "Name": "Vòng Tay EXP",
+      "Pic": "diamondbracelet1",
+      "Description": "Gộp tăng nhiều EXP, không thể bồi dưỡng.",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 8,
+      "levels": {
+        "0": {
+          "TemplateID": "8108",
+          "Pic": "diamondbracelet1",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "8208",
+          "Pic": "diamondbracelet2",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "8308",
+          "Pic": "diamondbracelet3",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "8408",
+          "Pic": "diamondbracelet4",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "8508",
+          "Pic": "diamondbracelet5",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "8608",
+          "Pic": "diamondbracelet6",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "5"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9002",
+      "Name": "Thiên Vũ",
+      "Pic": "ring30",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9002",
+          "Pic": "ring30",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "10",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9102",
+          "Pic": "ring31",
+          "Attack": "7",
+          "Defence": "7",
+          "Agility": "14",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9202",
+          "Pic": "ring32",
+          "Attack": "9",
+          "Defence": "9",
+          "Agility": "19",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9302",
+          "Pic": "ring33",
+          "Attack": "13",
+          "Defence": "13",
+          "Agility": "27",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9402",
+          "Pic": "ring34",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "38",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9502",
+          "Pic": "ring35",
+          "Attack": "26",
+          "Defence": "26",
+          "Agility": "53",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "9602",
+          "Pic": "ring36",
+          "Attack": "36",
+          "Defence": "36",
+          "Agility": "74",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9003",
+      "Name": "Cỏ bốn lá",
+      "Pic": "ring40",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9003",
+          "Pic": "ring40",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9103",
+          "Pic": "ring41",
+          "Attack": "7",
+          "Defence": "7",
+          "Agility": "7",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9203",
+          "Pic": "ring42",
+          "Attack": "9",
+          "Defence": "9",
+          "Agility": "9",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9303",
+          "Pic": "ring43",
+          "Attack": "13",
+          "Defence": "13",
+          "Agility": "13",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9403",
+          "Pic": "ring44",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9503",
+          "Pic": "ring45",
+          "Attack": "26",
+          "Defence": "26",
+          "Agility": "26",
+          "Luck": "53",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "9603",
+          "Pic": "ring46",
+          "Attack": "36",
+          "Defence": "36",
+          "Agility": "36",
+          "Luck": "74",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9004",
+      "Name": "Mã não",
+      "Pic": "ring3",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9004",
+          "Pic": "ring3",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9005",
+      "Name": "Lam hải",
+      "Pic": "ring20",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9005",
+          "Pic": "ring20",
+          "Attack": "5",
+          "Defence": "10",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9105",
+          "Pic": "ring21",
+          "Attack": "7",
+          "Defence": "14",
+          "Agility": "7",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9205",
+          "Pic": "ring22",
+          "Attack": "9",
+          "Defence": "19",
+          "Agility": "9",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9305",
+          "Pic": "ring23",
+          "Attack": "13",
+          "Defence": "27",
+          "Agility": "13",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9405",
+          "Pic": "ring24",
+          "Attack": "19",
+          "Defence": "38",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9505",
+          "Pic": "ring25",
+          "Attack": "26",
+          "Defence": "53",
+          "Agility": "26",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "9605",
+          "Pic": "ring26",
+          "Attack": "36",
+          "Defence": "74",
+          "Agility": "36",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9006",
+      "Name": "Nhẫn chữ P",
+      "Pic": "ring10",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9006",
+          "Pic": "ring10",
+          "Attack": "10",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9106",
+          "Pic": "ring11",
+          "Attack": "14",
+          "Defence": "7",
+          "Agility": "7",
+          "Luck": "7",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9206",
+          "Pic": "ring12",
+          "Attack": "19",
+          "Defence": "9",
+          "Agility": "9",
+          "Luck": "9",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9306",
+          "Pic": "ring13",
+          "Attack": "27",
+          "Defence": "13",
+          "Agility": "13",
+          "Luck": "13",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9406",
+          "Pic": "ring14",
+          "Attack": "38",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9506",
+          "Pic": "ring15",
+          "Attack": "53",
+          "Defence": "26",
+          "Agility": "26",
+          "Luck": "26",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "9606",
+          "Pic": "ring16",
+          "Attack": "74",
+          "Defence": "36",
+          "Agility": "36",
+          "Luck": "36",
+          "Property1": "6"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9007",
+      "Name": "Nhẫn thép",
+      "Pic": "ring6",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9007",
+          "Pic": "ring6",
+          "Attack": "5",
+          "Defence": "10",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9008",
+      "Name": "Nhẫn sắc bén",
+      "Pic": "ring7",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9008",
+          "Pic": "ring7",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "10",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9009",
+      "Name": "Nhẫn chúc phúc",
+      "Pic": "ring8",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9009",
+          "Pic": "ring8",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "10",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9010",
+      "Name": "Nhẫn Chu Tước",
+      "Pic": "ring9",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9010",
+          "Pic": "ring9",
+          "Attack": "10",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9011",
+      "Name": "Nhẫn Huyền Vũ",
+      "Pic": "ring10",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9011",
+          "Pic": "ring10",
+          "Attack": "5",
+          "Defence": "10",
+          "Agility": "5",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9012",
+      "Name": "Nhẫn Thanh Long",
+      "Pic": "ring11",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9012",
+          "Pic": "ring11",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "10",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9013",
+      "Name": "Nhẫn Bạch Hổ",
+      "Pic": "ring12",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "3",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9013",
+          "Pic": "ring12",
+          "Attack": "5",
+          "Defence": "5",
+          "Agility": "5",
+          "Luck": "10",
+          "Property1": "0"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "9014",
+      "Name": "Nhẫn tấn công",
+      "Pic": "ring13",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9014",
+          "Pic": "ring13",
+          "Attack": "5",
+          "Defence": "2",
+          "Agility": "2",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9015",
+      "Name": "Nhẫn phòng thủ",
+      "Pic": "ring14",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9015",
+          "Pic": "ring14",
+          "Attack": "2",
+          "Defence": "5",
+          "Agility": "2",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9016",
+      "Name": "Nhẫn nhanh nhẹn",
+      "Pic": "ring15",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9016",
+          "Pic": "ring15",
+          "Attack": "2",
+          "Defence": "2",
+          "Agility": "5",
+          "Luck": "2",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9017",
+      "Name": "Nhẫn may mắn",
+      "Pic": "ring16",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9017",
+          "Pic": "ring16",
+          "Attack": "2",
+          "Defence": "2",
+          "Agility": "2",
+          "Luck": "5",
+          "Property1": "0"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9018",
+      "Name": "Cuồng công kích",
+      "Pic": "ring2",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9018",
+          "Pic": "ring2",
+          "Attack": "1000",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "0"
+        }
+      },
+      "price": 8000
+    },
+    {
+      "TemplateID": "9019",
+      "Name": "Đỉnh phòng ngự",
+      "Pic": "ring3",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9019",
+          "Pic": "ring3",
+          "Attack": "0",
+          "Defence": "1000",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "0"
+        }
+      },
+      "price": 8000
+    },
+    {
+      "TemplateID": "9020",
+      "Name": "Siêu nhanh nhẹn",
+      "Pic": "ring4",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9020",
+          "Pic": "ring4",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "1000",
+          "Luck": "0",
+          "Property1": "0"
+        }
+      },
+      "price": 8000
+    },
+    {
+      "TemplateID": "9021",
+      "Name": "Cực may mắn ",
+      "Pic": "ring5",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9021",
+          "Pic": "ring5",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "1000",
+          "Property1": "0"
+        }
+      },
+      "price": 8000
+    },
+    {
+      "TemplateID": "9022",
+      "Name": "Vật định tình",
+      "Pic": "ring50",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9022",
+          "Pic": "ring50",
+          "Attack": "20",
+          "Defence": "10",
+          "Agility": "10",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9122",
+          "Pic": "ring51",
+          "Attack": "28",
+          "Defence": "14",
+          "Agility": "14",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9222",
+          "Pic": "ring52",
+          "Attack": "39",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9322",
+          "Pic": "ring53",
+          "Attack": "54",
+          "Defence": "27",
+          "Agility": "27",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9422",
+          "Pic": "ring54",
+          "Attack": "76",
+          "Defence": "38",
+          "Agility": "38",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9522",
+          "Pic": "ring55",
+          "Attack": "107",
+          "Defence": "53",
+          "Agility": "53",
+          "Luck": "53",
+          "Property1": "5"
+        }
+      },
+      "price": 400
+    },
+    {
+      "TemplateID": "9023",
+      "Name": "Vĩnh Hằng",
+      "Pic": "eternal",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9023",
+          "Pic": "eternal",
+          "Attack": "15",
+          "Defence": "15",
+          "Agility": "15",
+          "Luck": "15",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9123",
+          "Pic": "eternal",
+          "Attack": "21",
+          "Defence": "21",
+          "Agility": "21",
+          "Luck": "21",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9223",
+          "Pic": "eternal",
+          "Attack": "29",
+          "Defence": "29",
+          "Agility": "29",
+          "Luck": "29",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9323",
+          "Pic": "eternal",
+          "Attack": "41",
+          "Defence": "41",
+          "Agility": "41",
+          "Luck": "41",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9423",
+          "Pic": "eternal",
+          "Attack": "57",
+          "Defence": "57",
+          "Agility": "57",
+          "Luck": "57",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9523",
+          "Pic": "eternal",
+          "Attack": "80",
+          "Defence": "80",
+          "Agility": "80",
+          "Luck": "80",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95230",
+          "Pic": "eternal",
+          "Attack": "112",
+          "Defence": "112",
+          "Agility": "112",
+          "Luck": "112",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95231",
+          "Pic": "eternal",
+          "Attack": "157",
+          "Defence": "157",
+          "Agility": "157",
+          "Luck": "157",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95232",
+          "Pic": "eternal",
+          "Attack": "220",
+          "Defence": "220",
+          "Agility": "220",
+          "Luck": "220",
+          "Property1": "8"
+        }
+      },
+      "price": 500
+    },
+    {
+      "TemplateID": "9024",
+      "Name": "Lãng mạn ",
+      "Pic": "ring60",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9024",
+          "Pic": "ring60",
+          "Attack": "10",
+          "Defence": "10",
+          "Agility": "10",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9124",
+          "Pic": "ring61",
+          "Attack": "14",
+          "Defence": "14",
+          "Agility": "14",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9224",
+          "Pic": "ring62",
+          "Attack": "19",
+          "Defence": "19",
+          "Agility": "19",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9324",
+          "Pic": "ring63",
+          "Attack": "27",
+          "Defence": "27",
+          "Agility": "27",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9424",
+          "Pic": "ring64",
+          "Attack": "38",
+          "Defence": "38",
+          "Agility": "38",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9524",
+          "Pic": "ring65",
+          "Attack": "53",
+          "Defence": "53",
+          "Agility": "53",
+          "Luck": "53",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95240",
+          "Pic": "ring66",
+          "Attack": "74",
+          "Defence": "74",
+          "Agility": "74",
+          "Luck": "74",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95241",
+          "Pic": "ring67",
+          "Attack": "104",
+          "Defence": "104",
+          "Agility": "104",
+          "Luck": "104",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95242",
+          "Pic": "ring68",
+          "Attack": "146",
+          "Defence": "146",
+          "Agility": "146",
+          "Luck": "146",
+          "Property1": "8"
+        }
+      },
+      "price": 350
+    },
+    {
+      "TemplateID": "9025",
+      "Name": "Hạnh phúc ",
+      "Pic": "ring70",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9025",
+          "Pic": "ring70",
+          "Attack": "15",
+          "Defence": "10",
+          "Agility": "15",
+          "Luck": "10",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9125",
+          "Pic": "ring71",
+          "Attack": "21",
+          "Defence": "14",
+          "Agility": "21",
+          "Luck": "14",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9225",
+          "Pic": "ring72",
+          "Attack": "29",
+          "Defence": "19",
+          "Agility": "29",
+          "Luck": "19",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9325",
+          "Pic": "ring73",
+          "Attack": "41",
+          "Defence": "27",
+          "Agility": "41",
+          "Luck": "27",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9425",
+          "Pic": "ring74",
+          "Attack": "57",
+          "Defence": "38",
+          "Agility": "57",
+          "Luck": "38",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9525",
+          "Pic": "ring75",
+          "Attack": "80",
+          "Defence": "53",
+          "Agility": "80",
+          "Luck": "53",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95250",
+          "Pic": "ring76",
+          "Attack": "112",
+          "Defence": "74",
+          "Agility": "112",
+          "Luck": "74",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95251",
+          "Pic": "ring77",
+          "Attack": "157",
+          "Defence": "104",
+          "Agility": "157",
+          "Luck": "104",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95252",
+          "Pic": "ring78",
+          "Attack": "220",
+          "Defence": "146",
+          "Agility": "220",
+          "Luck": "146",
+          "Property1": "8"
+        }
+      },
+      "price": 400
+    },
+    {
+      "TemplateID": "9026",
+      "Name": "Sát Long",
+      "Pic": "HyperionRing1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9026",
+          "Pic": "HyperionRing1",
+          "Attack": "20",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9126",
+          "Pic": "HyperionRing2",
+          "Attack": "28",
+          "Defence": "28",
+          "Agility": "28",
+          "Luck": "28",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9226",
+          "Pic": "HyperionRing3",
+          "Attack": "41",
+          "Defence": "41",
+          "Agility": "41",
+          "Luck": "41",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9326",
+          "Pic": "HyperionRing4",
+          "Attack": "59",
+          "Defence": "59",
+          "Agility": "59",
+          "Luck": "59",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9426",
+          "Pic": "HyperionRing5",
+          "Attack": "82",
+          "Defence": "82",
+          "Agility": "82",
+          "Luck": "82",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9526",
+          "Pic": "HyperionRing6",
+          "Attack": "110",
+          "Defence": "110",
+          "Agility": "110",
+          "Luck": "110",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95260",
+          "Pic": "HyperionRing7",
+          "Attack": "154",
+          "Defence": "154",
+          "Agility": "154",
+          "Luck": "154",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95261",
+          "Pic": "HyperionRing8",
+          "Attack": "215",
+          "Defence": "215",
+          "Agility": "215",
+          "Luck": "215",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95262",
+          "Pic": "HyperionRing9",
+          "Attack": "301",
+          "Defence": "301",
+          "Agility": "301",
+          "Luck": "301",
+          "Property1": "8"
+        }
+      },
+      "price": 650
+    },
+    {
+      "TemplateID": "9027",
+      "Name": "Nhẫn Bạc Sinh Nhật",
+      "Pic": "fiveyearjz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9027",
+          "Pic": "fiveyearjz0",
+          "Attack": "20",
+          "Defence": "15",
+          "Agility": "15",
+          "Luck": "20",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9127",
+          "Pic": "fiveyearjz1",
+          "Attack": "35",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "35",
+          "Property1": "0"
+        },
+        "2": {
+          "TemplateID": "9227",
+          "Pic": "fiveyearjz2",
+          "Attack": "60",
+          "Defence": "40",
+          "Agility": "40",
+          "Luck": "60",
+          "Property1": "0"
+        },
+        "3": {
+          "TemplateID": "9327",
+          "Pic": "fiveyearjz3",
+          "Attack": "80",
+          "Defence": "55",
+          "Agility": "55",
+          "Luck": "80",
+          "Property1": "0"
+        },
+        "4": {
+          "TemplateID": "9427",
+          "Pic": "fiveyearjz4",
+          "Attack": "97",
+          "Defence": "70",
+          "Agility": "70",
+          "Luck": "97",
+          "Property1": "0"
+        },
+        "5": {
+          "TemplateID": "9527",
+          "Pic": "fiveyearjz5",
+          "Attack": "107",
+          "Defence": "80",
+          "Agility": "80",
+          "Luck": "107",
+          "Property1": "0"
+        }
+      },
+      "price": 600
+    },
+    {
+      "TemplateID": "9028",
+      "Name": "Nhẫn Athena",
+      "Pic": "fiveyearjz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9028",
+          "Pic": "fiveyearjz0",
+          "Attack": "25",
+          "Defence": "25",
+          "Agility": "25",
+          "Luck": "25",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9128",
+          "Pic": "fiveyearjz1",
+          "Attack": "35",
+          "Defence": "35",
+          "Agility": "35",
+          "Luck": "35",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9228",
+          "Pic": "fiveyearjz2",
+          "Attack": "50",
+          "Defence": "50",
+          "Agility": "50",
+          "Luck": "50",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9328",
+          "Pic": "fiveyearjz3",
+          "Attack": "70",
+          "Defence": "70",
+          "Agility": "70",
+          "Luck": "70",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9428",
+          "Pic": "fiveyearjz4",
+          "Attack": "95",
+          "Defence": "95",
+          "Agility": "95",
+          "Luck": "95",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9528",
+          "Pic": "fiveyearjz5",
+          "Attack": "125",
+          "Defence": "125",
+          "Agility": "125",
+          "Luck": "125",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "9628",
+          "Pic": "fiveyearjz6",
+          "Attack": "171",
+          "Defence": "171",
+          "Agility": "171",
+          "Luck": "171",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "9728",
+          "Pic": "fiveyearjz7",
+          "Attack": "234",
+          "Defence": "234",
+          "Agility": "234",
+          "Luck": "234",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "9828",
+          "Pic": "fiveyearjz8",
+          "Attack": "322",
+          "Defence": "322",
+          "Agility": "322",
+          "Luck": "322",
+          "Property1": "8"
+        }
+      },
+      "price": 800
+    },
+    {
+      "TemplateID": "9029",
+      "Name": "Nhẫn 9 Tuổi",
+      "Pic": "9fiveyearjz0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9029",
+          "Pic": "9fiveyearjz0",
+          "Attack": "27",
+          "Defence": "25",
+          "Agility": "27",
+          "Luck": "25",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9129",
+          "Pic": "9fiveyearjz1",
+          "Attack": "38",
+          "Defence": "35",
+          "Agility": "38",
+          "Luck": "35",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9229",
+          "Pic": "9fiveyearjz2",
+          "Attack": "54",
+          "Defence": "50",
+          "Agility": "54",
+          "Luck": "50",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9329",
+          "Pic": "9fiveyearjz3",
+          "Attack": "76",
+          "Defence": "70",
+          "Agility": "76",
+          "Luck": "70",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9429",
+          "Pic": "9fiveyearjz4",
+          "Attack": "103",
+          "Defence": "95",
+          "Agility": "103",
+          "Luck": "95",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9529",
+          "Pic": "9fiveyearjz5",
+          "Attack": "135",
+          "Defence": "125",
+          "Agility": "135",
+          "Luck": "125",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95290",
+          "Pic": "9fiveyearjz6",
+          "Attack": "185",
+          "Defence": "171",
+          "Agility": "185",
+          "Luck": "171",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95291",
+          "Pic": "9fiveyearjz7",
+          "Attack": "253",
+          "Defence": "234",
+          "Agility": "253",
+          "Luck": "234",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95292",
+          "Pic": "9fiveyearjz8",
+          "Attack": "348",
+          "Defence": "322",
+          "Agility": "348",
+          "Luck": "322",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "95293",
+          "Pic": "9fiveyearjz8",
+          "Attack": "487",
+          "Defence": "451",
+          "Agility": "487",
+          "Luck": "451",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "95294",
+          "Pic": "9fiveyearjz8",
+          "Attack": "683",
+          "Defence": "632",
+          "Agility": "683",
+          "Luck": "632",
+          "Property1": "10"
+        }
+      },
+      "price": 850
+    },
+    {
+      "TemplateID": "9030",
+      "Name": "Nhẫn 10 Tuổi",
+      "Pic": "10fiveyearjz1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9030",
+          "Pic": "10fiveyearjz1",
+          "Attack": "27",
+          "Defence": "25",
+          "Agility": "27",
+          "Luck": "25",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9130",
+          "Pic": "10fiveyearjz1",
+          "Attack": "38",
+          "Defence": "35",
+          "Agility": "38",
+          "Luck": "35",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9230",
+          "Pic": "10fiveyearjz2",
+          "Attack": "54",
+          "Defence": "50",
+          "Agility": "54",
+          "Luck": "50",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9330",
+          "Pic": "10fiveyearjz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9430",
+          "Pic": "10fiveyearjz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9530",
+          "Pic": "10fiveyearjz4",
+          "Attack": "155",
+          "Defence": "145",
+          "Agility": "155",
+          "Luck": "145",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95300",
+          "Pic": "10fiveyearjz5",
+          "Attack": "203",
+          "Defence": "189",
+          "Agility": "203",
+          "Luck": "189",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95301",
+          "Pic": "10fiveyearjz5",
+          "Attack": "269",
+          "Defence": "250",
+          "Agility": "269",
+          "Luck": "250",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95302",
+          "Pic": "10fiveyearjz6",
+          "Attack": "360",
+          "Defence": "334",
+          "Agility": "360",
+          "Luck": "334",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "95303",
+          "Pic": "10fiveyearjz6",
+          "Attack": "487",
+          "Defence": "451",
+          "Agility": "487",
+          "Luck": "451",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "95304",
+          "Pic": "10fiveyearjz6",
+          "Attack": "683",
+          "Defence": "632",
+          "Agility": "683",
+          "Luck": "632",
+          "Property1": "10"
+        }
+      },
+      "price": 850
+    },
+    {
+      "TemplateID": "9035",
+      "Name": "Nhẫn 12 Tuổi ",
+      "Pic": "twelveyearjz1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9035",
+          "Pic": "twelveyearjz1",
+          "Attack": "27",
+          "Defence": "25",
+          "Agility": "27",
+          "Luck": "25",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9135",
+          "Pic": "twelveyearjz1",
+          "Attack": "38",
+          "Defence": "35",
+          "Agility": "38",
+          "Luck": "35",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9235",
+          "Pic": "twelveyearjz2",
+          "Attack": "54",
+          "Defence": "50",
+          "Agility": "54",
+          "Luck": "50",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9335",
+          "Pic": "twelveyearjz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9435",
+          "Pic": "twelveyearjz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9535",
+          "Pic": "twelveyearjz4",
+          "Attack": "160",
+          "Defence": "149",
+          "Agility": "160",
+          "Luck": "149",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95350",
+          "Pic": "twelveyearjz5",
+          "Attack": "209",
+          "Defence": "195",
+          "Agility": "209",
+          "Luck": "195",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95351",
+          "Pic": "twelveyearjz5",
+          "Attack": "277",
+          "Defence": "258",
+          "Agility": "277",
+          "Luck": "258",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95352",
+          "Pic": "twelveyearjz6",
+          "Attack": "371",
+          "Defence": "344",
+          "Agility": "371",
+          "Luck": "344",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "95353",
+          "Pic": "twelveyearjz6",
+          "Attack": "502",
+          "Defence": "465",
+          "Agility": "502",
+          "Luck": "465",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "95354",
+          "Pic": "twelveyearjz6",
+          "Attack": "703",
+          "Defence": "651",
+          "Agility": "703",
+          "Luck": "651",
+          "Property1": "10"
+        }
+      },
+      "price": 850
+    },
+    {
+      "TemplateID": "9037",
+      "Name": "Nhẫn 11 Tuổi",
+      "Pic": "11fiveyearjz1",
+      "Description": "Không thể bồi dưỡng",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9037",
+          "Pic": "11fiveyearjz1",
+          "Attack": "27",
+          "Defence": "25",
+          "Agility": "27",
+          "Luck": "25",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9137",
+          "Pic": "11fiveyearjz1",
+          "Attack": "38",
+          "Defence": "35",
+          "Agility": "38",
+          "Luck": "35",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9237",
+          "Pic": "11fiveyearjz2",
+          "Attack": "54",
+          "Defence": "50",
+          "Agility": "54",
+          "Luck": "50",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9337",
+          "Pic": "11fiveyearjz2",
+          "Attack": "98",
+          "Defence": "92",
+          "Agility": "98",
+          "Luck": "92",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9437",
+          "Pic": "11fiveyearjz3",
+          "Attack": "124",
+          "Defence": "116",
+          "Agility": "124",
+          "Luck": "116",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9537",
+          "Pic": "11fiveyearjz4",
+          "Attack": "155",
+          "Defence": "145",
+          "Agility": "155",
+          "Luck": "145",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95370",
+          "Pic": "11fiveyearjz5",
+          "Attack": "203",
+          "Defence": "189",
+          "Agility": "203",
+          "Luck": "189",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95371",
+          "Pic": "11fiveyearjz5",
+          "Attack": "269",
+          "Defence": "250",
+          "Agility": "269",
+          "Luck": "250",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95372",
+          "Pic": "11fiveyearjz6",
+          "Attack": "360",
+          "Defence": "334",
+          "Agility": "360",
+          "Luck": "334",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "95373",
+          "Pic": "11fiveyearjz6",
+          "Attack": "487",
+          "Defence": "451",
+          "Agility": "487",
+          "Luck": "451",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "95374",
+          "Pic": "11fiveyearjz6",
+          "Attack": "683",
+          "Defence": "632",
+          "Agility": "683",
+          "Luck": "632",
+          "Property1": "10"
+        }
+      },
+      "price": 850
+    },
+    {
+      "TemplateID": "9038",
+      "Name": "Nhẫn 13 Tuổi ",
+      "Pic": "13fiveyearjz1",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "6",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9038",
+          "Pic": "13fiveyearjz1",
+          "Attack": "30",
+          "Defence": "22",
+          "Agility": "30",
+          "Luck": "22",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9138",
+          "Pic": "13fiveyearjz1",
+          "Attack": "43",
+          "Defence": "31",
+          "Agility": "43",
+          "Luck": "31",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9238",
+          "Pic": "13fiveyearjz2",
+          "Attack": "58",
+          "Defence": "42",
+          "Agility": "58",
+          "Luck": "42",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9338",
+          "Pic": "13fiveyearjz2",
+          "Attack": "79",
+          "Defence": "58",
+          "Agility": "79",
+          "Luck": "58",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9438",
+          "Pic": "13fiveyearjz3",
+          "Attack": "108",
+          "Defence": "79",
+          "Agility": "108",
+          "Luck": "79",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9538",
+          "Pic": "13fiveyearjz4",
+          "Attack": "151",
+          "Defence": "162",
+          "Agility": "162",
+          "Luck": "151",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95380",
+          "Pic": "13fiveyearjz5",
+          "Attack": "198",
+          "Defence": "212",
+          "Agility": "212",
+          "Luck": "198",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95381",
+          "Pic": "13fiveyearjz5",
+          "Attack": "262",
+          "Defence": "281",
+          "Agility": "281",
+          "Luck": "262",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95382",
+          "Pic": "13fiveyearjz6",
+          "Attack": "349",
+          "Defence": "377",
+          "Agility": "377",
+          "Luck": "349",
+          "Property1": "8"
+        },
+        "9": {
+          "TemplateID": "95383",
+          "Pic": "13fiveyearjz6",
+          "Attack": "472",
+          "Defence": "510",
+          "Agility": "510",
+          "Luck": "472",
+          "Property1": "9"
+        },
+        "10": {
+          "TemplateID": "95384",
+          "Pic": "13fiveyearjz6",
+          "Attack": "661",
+          "Defence": "714",
+          "Agility": "714",
+          "Luck": "661",
+          "Property1": "10"
+        }
+      },
+      "price": 850
+    },
+    {
+      "TemplateID": "9099",
+      "Name": "Lạc Việt ",
+      "Pic": "lyring0",
+      "Description": "Bồi dưỡng có thể nhận được trang sức phẩm chất cao hơn",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9099",
+          "Pic": "lyring0",
+          "Attack": "30",
+          "Defence": "30",
+          "Agility": "30",
+          "Luck": "30",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9199",
+          "Pic": "lyring1",
+          "Attack": "40",
+          "Defence": "40",
+          "Agility": "40",
+          "Luck": "40",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9299",
+          "Pic": "lyring2",
+          "Attack": "55",
+          "Defence": "55",
+          "Agility": "55",
+          "Luck": "55",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9399",
+          "Pic": "lyring3",
+          "Attack": "75",
+          "Defence": "75",
+          "Agility": "75",
+          "Luck": "75",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9499",
+          "Pic": "lyring4",
+          "Attack": "100",
+          "Defence": "100",
+          "Agility": "100",
+          "Luck": "100",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9599",
+          "Pic": "lyring5",
+          "Attack": "130",
+          "Defence": "130",
+          "Agility": "130",
+          "Luck": "130",
+          "Property1": "5"
+        },
+        "6": {
+          "TemplateID": "95990",
+          "Pic": "lyring6",
+          "Attack": "165",
+          "Defence": "165",
+          "Agility": "165",
+          "Luck": "165",
+          "Property1": "6"
+        },
+        "7": {
+          "TemplateID": "95991",
+          "Pic": "lyring7",
+          "Attack": "220",
+          "Defence": "220",
+          "Agility": "220",
+          "Luck": "220",
+          "Property1": "7"
+        },
+        "8": {
+          "TemplateID": "95992",
+          "Pic": "lyring8",
+          "Attack": "310",
+          "Defence": "310",
+          "Agility": "310",
+          "Luck": "310",
+          "Property1": "8"
+        }
+      },
+      "price": 1000
+    },
+    {
+      "TemplateID": "9108",
+      "Name": "Nhẫn EXP",
+      "Pic": "crystalring1",
+      "Description": "Gộp tăng nhiều EXP, không thể bồi dưỡng.",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9108",
+          "Pic": "crystalring1",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "0"
+        },
+        "1": {
+          "TemplateID": "9208",
+          "Pic": "crystalring2",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "1"
+        },
+        "2": {
+          "TemplateID": "9308",
+          "Pic": "crystalring3",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "2"
+        },
+        "3": {
+          "TemplateID": "9408",
+          "Pic": "crystalring4",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "3"
+        },
+        "4": {
+          "TemplateID": "9508",
+          "Pic": "crystalring5",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "4"
+        },
+        "5": {
+          "TemplateID": "9608",
+          "Pic": "crystalring6",
+          "Attack": "1",
+          "Defence": "1",
+          "Agility": "1",
+          "Luck": "1",
+          "Property1": "5"
+        }
+      },
+      "price": 100
+    },
+    {
+      "TemplateID": "9900",
+      "Name": "Ngọc Kim Lan",
+      "Pic": "jinlanpei",
+      "Description": "Biểu tượng của ước nguyện kết nghĩa chân thành. Tăng điểm nghĩa khí để tăng cấp và bậc của Ngọc Kim Lan.",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 9,
+      "levels": {
+        "0": {
+          "TemplateID": "9900",
+          "Pic": "jinlanpei",
+          "Attack": "15",
+          "Defence": "8",
+          "Agility": "8",
+          "Luck": "8",
+          "Property1": "0"
+        }
+      },
+      "price": 350
+    },
+    {
+      "TemplateID": "14001",
+      "Name": "Lục bảo thạch",
+      "Pic": "necklace1",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14001",
+          "Pic": "necklace1",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "10"
+        }
+      },
+      "price": 150
+    },
+    {
+      "TemplateID": "14002",
+      "Name": "Mắt rồng",
+      "Pic": "necklace2",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14002",
+          "Pic": "necklace2",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "20"
+        }
+      },
+      "price": 250
+    },
+    {
+      "TemplateID": "14003",
+      "Name": "Giọt nước",
+      "Pic": "necklace3",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14003",
+          "Pic": "necklace3",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "30"
+        }
+      },
+      "price": 400
+    },
+    {
+      "TemplateID": "14004",
+      "Name": "Nước mắt",
+      "Pic": "necklace4",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14004",
+          "Pic": "necklace4",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "40"
+        }
+      },
+      "price": 500
+    },
+    {
+      "TemplateID": "14005",
+      "Name": "Ares",
+      "Pic": "necklace5",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14005",
+          "Pic": "necklace5",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "50"
+        }
+      },
+      "price": 600
+    },
+    {
+      "TemplateID": "14006",
+      "Name": "VIP·Lục Bảo Thạch",
+      "Pic": "necklace1",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14006",
+          "Pic": "necklace1",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "18"
+        }
+      },
+      "price": 250
+    },
+    {
+      "TemplateID": "14007",
+      "Name": "VIP·Mắt Rồng",
+      "Pic": "necklace2",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14007",
+          "Pic": "necklace2",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "28"
+        }
+      },
+      "price": 350
+    },
+    {
+      "TemplateID": "14008",
+      "Name": "VIP·Giọt Nước",
+      "Pic": "necklace3",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14008",
+          "Pic": "necklace3",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "38"
+        }
+      },
+      "price": 500
+    },
+    {
+      "TemplateID": "14009",
+      "Name": "VIP·Nữ Thần",
+      "Pic": "necklace4",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14009",
+          "Pic": "necklace4",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "48"
+        }
+      },
+      "price": 600
+    },
+    {
+      "TemplateID": "14010",
+      "Name": "VIP·Ares",
+      "Pic": "necklace5",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14010",
+          "Pic": "necklace5",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "58"
+        }
+      },
+      "price": 700
+    },
+    {
+      "TemplateID": "14011",
+      "Name": "S-Lục bảo thạch",
+      "Pic": "necklace1",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14011",
+          "Pic": "necklace1",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "13"
+        }
+      },
+      "price": 200
+    },
+    {
+      "TemplateID": "14012",
+      "Name": "S-Mắt rồng",
+      "Pic": "necklace2",
+      "Description": "Vật phẩm này không thể tiếp phí,sau khi hết hạn có thể mua trong shop guild",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14012",
+          "Pic": "necklace2",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "23"
+        }
+      },
+      "price": 300
+    },
+    {
+      "TemplateID": "14013",
+      "Name": "S-Giọt Nước",
+      "Pic": "necklace3",
+      "Description": "Vật phẩm này không thể tiếp phí,sau khi hết hạn có thể mua trong shop guild",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14013",
+          "Pic": "necklace3",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "33"
+        }
+      },
+      "price": 400
+    },
+    {
+      "TemplateID": "14014",
+      "Name": "S-Nữ Thần",
+      "Pic": "necklace4",
+      "Description": "Vật phẩm này không thể tiếp phí,sau khi hết hạn có thể mua trong shop guild",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14014",
+          "Pic": "necklace4",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "43"
+        }
+      },
+      "price": 550
+    },
+    {
+      "TemplateID": "14015",
+      "Name": "S-Ares",
+      "Pic": "necklace5",
+      "Description": "Vật phẩm này không thể tiếp phí,sau khi hết hạn có thể mua trong shop guild",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14015",
+          "Pic": "necklace5",
+          "Attack": "0",
+          "Defence": "0",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "53"
+        }
+      },
+      "price": 650
+    },
+    {
+      "TemplateID": "14028",
+      "Name": "S-Athena",
+      "Pic": "necklace6",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14028",
+          "Pic": "necklace6",
+          "Attack": "20",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "20",
+          "Property1": "63"
+        }
+      },
+      "price": 1400
+    },
+    {
+      "TemplateID": "14029",
+      "Name": "VIP-Chúc phúc hoa tam sắc",
+      "Pic": "necklace6",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14029",
+          "Pic": "necklace6",
+          "Attack": "0",
+          "Defence": "50",
+          "Agility": "0",
+          "Luck": "0",
+          "Property1": "63"
+        }
+      },
+      "price": 1200
+    },
+    {
+      "TemplateID": "14030",
+      "Name": "Vip-Athena",
+      "Pic": "ynxl68",
+      "Description": "Tăng công, thủ, nhanh, may mỗi loại 20, HP tăng 68%(Có thể tiếp phí )",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14030",
+          "Pic": "ynxl68",
+          "Attack": "20",
+          "Defence": "20",
+          "Agility": "20",
+          "Luck": "20",
+          "Property1": "68"
+        }
+      },
+      "price": 1500
+    },
+    {
+      "TemplateID": "14031",
+      "Name": "S-Trăng Bạc",
+      "Pic": "necklace11",
+      "Description": "Không thể tiếp phí ",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14031",
+          "Pic": "necklace11",
+          "Attack": "10",
+          "Defence": "10",
+          "Agility": "10",
+          "Luck": "10",
+          "Property1": "68"
+        }
+      },
+      "price": 1150
+    },
+    {
+      "TemplateID": "14032",
+      "Name": "S-Trăng Vàng",
+      "Pic": "necklace12",
+      "Description": "Không thể tiếp phí ",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14032",
+          "Pic": "necklace12",
+          "Attack": "15",
+          "Defence": "15",
+          "Agility": "15",
+          "Luck": "15",
+          "Property1": "73"
+        }
+      },
+      "price": 1400
+    },
+    {
+      "TemplateID": "14033",
+      "Name": "S-Trăng Hoàng Kim",
+      "Pic": "necklace13",
+      "Description": "Không thể tiếp phí ",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14033",
+          "Pic": "necklace13",
+          "Attack": "25",
+          "Defence": "25",
+          "Agility": "25",
+          "Luck": "25",
+          "Property1": "78"
+        }
+      },
+      "price": 1750
+    },
+    {
+      "TemplateID": "14038",
+      "Name": "S-Sao Hộ Mệnh",
+      "Pic": "xingxiu1",
+      "Description": "Bùa hộ mệnh trong truyền thuyết! ",
+      "NeedLevel": "0",
+      "Quality": "5",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14038",
+          "Pic": "xingxiu1",
+          "Attack": "30",
+          "Defence": "30",
+          "Agility": "30",
+          "Luck": "30",
+          "Property1": "78"
+        }
+      },
+      "price": 1900
+    },
+    {
+      "TemplateID": "14045",
+      "Name": "S-Cún Con Độc Thân",
+      "Pic": "necklace7",
+      "Description": "",
+      "NeedLevel": "0",
+      "Quality": "4",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14045",
+          "Pic": "necklace7",
+          "Attack": "30",
+          "Defence": "30",
+          "Agility": "30",
+          "Luck": "30",
+          "Property1": "68"
+        }
+      },
+      "price": 1800
+    },
+    {
+      "TemplateID": "14046",
+      "Name": "Dây Chuyền 10 Tuổi",
+      "Pic": "necklace8",
+      "Description": "Dây chuyền đặc biệt nhân dịp Gunny 10 Tuổi, không thể gia hạn",
+      "NeedLevel": "0",
+      "Quality": "5",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14046",
+          "Pic": "necklace8",
+          "Attack": "35",
+          "Defence": "35",
+          "Agility": "35",
+          "Luck": "35",
+          "Property1": "80"
+        }
+      },
+      "price": 2100
+    },
+    {
+      "TemplateID": "14050",
+      "Name": "Dây Chuyền 11 Tuổi",
+      "Pic": "necklace9",
+      "Description": "Dây chuyền đặc biệt nhân dịp Gunny 11 Tuổi, không thể gia hạn.",
+      "NeedLevel": "0",
+      "Quality": "5",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14050",
+          "Pic": "necklace9",
+          "Attack": "38",
+          "Defence": "38",
+          "Agility": "38",
+          "Luck": "38",
+          "Property1": "81"
+        }
+      },
+      "price": 2200
+    },
+    {
+      "TemplateID": "14052",
+      "Name": "Dây Chuyền 12 Tuổi",
+      "Pic": "twelveyear",
+      "Description": "Dây chuyền đặc biệt nhân dịp Gunny 12 Tuổi, không thể gia hạn.",
+      "NeedLevel": "0",
+      "Quality": "5",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14052",
+          "Pic": "twelveyear",
+          "Attack": "39",
+          "Defence": "39",
+          "Agility": "39",
+          "Luck": "39",
+          "Property1": "82"
+        }
+      },
+      "price": 2250
+    },
+    {
+      "TemplateID": "14056",
+      "Name": "Dây Chuyền 13 Tuổi",
+      "Pic": "necklace10",
+      "Description": "Dây chuyền đặc biệt nhân dịp Gunny 13 Tuổi, không thể gia hạn.",
+      "NeedLevel": "0",
+      "Quality": "5",
+      "category": 14,
+      "levels": {
+        "0": {
+          "TemplateID": "14056",
+          "Pic": "necklace10",
+          "Attack": "40",
+          "Defence": "40",
+          "Agility": "40",
+          "Luck": "40",
+          "Property1": "83"
+        }
+      },
+      "price": 2300
+    }
+  ]
+}
