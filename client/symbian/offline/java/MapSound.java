@@ -2,6 +2,7 @@ import nativegunny.Host;
 /** Streaming native audio: no compressed whole-song byte array or Java worker. */
 final class MapSound {
     private String wanted="";private boolean closed;
+    void compactProfile(boolean compact){}
     void levels(int music,int effects){Host.command(62,music,effects,0,0,0,0,0,0,null);}
     void request(String track){if(!closed&&!track.equals(wanted)){wanted=track;Host.command(60,0,0,0,0,0,0,0,0,track);}}
     boolean ready(String track){return track.equals(wanted)&&Host.command(63,0,0,0,0,0,0,0,0,track)>0;}
@@ -14,7 +15,8 @@ final class MapSound {
         lastCue[event]=now;
         if(event<6){Host.command(61,event,0,0,0,0,0,0,0,null);return;}
         int cue=PetFullSounds.source(event);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
-        String name=(WeaponSound.weapon(cue)?"wfx-":"sfx-")+(resource<10?"00":resource<100?"0":"")+resource+".dat";
+        if(UiSound.original(event))resource=UiSound.resource(event);
+        String name=(UiSound.original(event)?"ui-sfx-":WeaponSound.weapon(cue)?"wfx-":"sfx-")+(resource<10?"00":resource<100?"0":"")+resource+".dat";
         Host.command(67,event,0,0,0,0,0,0,0,name);
     }
     // Native does not start a looping charge sample, so nothing to cancel.

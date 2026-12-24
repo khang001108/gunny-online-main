@@ -13,6 +13,8 @@ import json
 from package_downloads import PROFILES, restore_missing, package
 from retire_asha import retire_asha
 from tools.prepare_audio import load_pack
+from tools.jewelry_pack import kept_icons, omitted as omitted_jewelry
+from tools.pet_lossless_pack import prepare as prepare_pet_pack, omitted as omitted_pet
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -73,6 +75,8 @@ for intermediate in (build/'classes.jar', build/'preverified.jar'):
 for stale in classes.glob('*.class'):
     stale.unlink()
 required_classes = ('PowPortraitCache.class', 'ForgeExchangeRules.class', 'ForgeWorkshop.class', 'ForgeSupplies.class', 'ForgeLocal.class', 'Native360Layout.class', 'PracticeLab.class', 'AegisRules.class', 'AngelRules.class', 'AngelInventory.class', 'MapSpawns.class', 'Battle$SpawnGround.class', 'BattleProps.class', 'PropCombatArt.class', 'MapSound.class', 'MapAudio.class', 'BattleAchievements.class', 'GameEntry.class', 'QuestScreen.class', 'QuestBook.class', 'QuestData.class', 'GuideData.class', 'GuideDialog.class', 'OfflineQuests.class', 'QuestPractice.class', 'CombatTracker.class', 'GameRelease.class', 'PvpCardRules.class', 'CombatTitles.class', 'WeaponCombatArt.class', 'WeaponCombatArt$Pack.class', 'StudioArmOverlay.class', 'StudioArmOverlay$Entry.class', 'StudioWeaponPose.class', 'VipSystem.class', 'WingAttachment.class', 'WingOneArt.class', 'WingGroupArt.class', 'WingBattleArt.class', 'WingBalancedArt.class', 'WingPackedArt.class', 'WingPackedArt$Work.class')
+# Repack source timelines losslessly before compiling/loading the final overlays.
+pet_pack_files = None if args.code_only else prepare_pet_pack(root)
 source_receipt = json.dumps({'format':1,'version':APP_VERSION,
     'sources':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root/'src').glob('*.java'))}},
     sort_keys=True,separators=(',',':')).encode('utf-8')
@@ -184,7 +188,10 @@ def upsert_prop_text(text, key, value):
     ending = "" if text.endswith(("\n", "\r")) else "\n"
     return text + ending + line + "\n"
 # These sizes/effects have no runtime references; do not reintroduce them via overlays.
+jewelry_icons = kept_icons(root)
 def retired_asset(name):
+    if pet_pack_files is not None and omitted_pet(name, pet_pack_files): return True
+    if omitted_jewelry(name, jewelry_icons): return True
     if name in {'music-hall.mp3', 'auth-logo.png', 'online-button.png', 'online-waiting.png', 'roomlist-font.png', 'auth-background.png', 'teams-room-slot.png', 'online-card.png', 'auth-input.png', 'online-frame.png', 'teams-room-closed.png', 'auth-logo-small.png', 'auth-register-panel.png', 'roomlist-card.png', 'auth-button.png', 'teams-start.png', 'auth-login-panel.png', 'online-classic-frame.png'}:return True
     return name.startswith('hf39-npc-') or name == 'fx-pow-ring.png' or name.startswith(('wing795-game-', 'wing812-packed-', 'wing1-free-', 'winggroup-free-', 'wingbal')) or bool(re.fullmatch(r'vip-ring-[0-2]-(144|216)\.png', name)) or bool(re.fullmatch(r'vip-ring-hf18-[0-2]-8\.png', name))
 

@@ -39,7 +39,7 @@ final class ForgeWorkshop {
  // Original open-ended PC tabs touch each other and meet the workspace rim.
  static final int TAB_WIDTH=26,TAB_HEIGHT=46;
  int tabX(){return forge.contentX(35)-TAB_WIDTH+2;}
- int tabY(int i){return (forge.compact()?28:55)+i*(TAB_HEIGHT-1);}
+ int tabY(int i){return forge.panelY()+6+i*(TAB_HEIGHT-1);}
  int tabAt(int position){return position==0?0:position==1?2:1;}
  int nextTab(int current,int direction){return tabAt((tabAt(current)+direction+3)%3);}
  int tabLeft(int position){return tabX()+(tabAt(position)==forge.tab?0:-2);}
@@ -174,7 +174,7 @@ final class ForgeWorkshop {
  }
  void previewFusionStone(){if(selection>=0&&selection<4)grade=selection+1;}
  void pick(){if(forge.tab==2&&transferFxActive())return;if(forge.tab==1){if(selection<4){previewFusionStone();focus=3;}else if(selection==6){focus=3;}else forge.info=true;return;}refresh();if(count==0)return;if(stage==0){sourceKind=kinds[selection];source=items[selection];sourceRank=rank(sourceKind,source);sourceProgress=progress(sourceKind,source);target=-1;stage=1;selection=0;}else{target=items[selection];targetRank=rank(sourceKind,target);targetProgress=progress(sourceKind,target);focus=1;}}
- void quantity(){if(locked())return;c.typing.open("Số lần dung luyện (1-1000)",""+quantity,4,true,false,new InlineText.Done(){public void accept(String value){try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();quantity=n;}catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}}});}
+ void quantity(){if(locked())return;c.quests.gifts.quantityPicker.openCustom("Số lần dung luyện",1000,new InlineText.Done(){public void accept(String value){try{int n=Integer.parseInt(value);if(n<1||n>1000)throw new NumberFormatException();quantity=n;}catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}}});}
  void check(){
   if(c.net.roomId>0)throw new IllegalArgumentException("Rời phòng trước khi rèn");
   if(c.onlineAccount()&&c.net.forgeExchangeVersion<3)throw new IllegalArgumentException("Cần cập nhật máy chủ Tiệm Rèn");
@@ -227,13 +227,20 @@ final class ForgeWorkshop {
   selection=focus=0;
  }
  void failed(boolean definitive){if(definitive){requestKey="";sentOperation="";c.economy.supplies.loaded=false;if(forge.tab==2){source=target=-1;stage=selection=0;}}focus=1;}
+ void nextPage(){
+  if(locked())return;
+  int size=forge.tab==1?FUSION_ITEMS.length:count,pages=Math.max(1,(size+pageSize()-1)/pageSize());
+  if(pages>1)selection=((selection/pageSize()+1)%pages)*pageSize();
+  focus=0;if(forge.tab==1)previewFusionStone();
+ }
  void key(int key,int dir,boolean ok){
   if(locked()){if(ok&&!sending())submit();else if(!sending()&&key==-7)forge.leave();return;}
   if(key==-6){forge.info=!forge.info;return;}
   if(forge.info){forge.info=false;if(key==-7||ok)return;}
   if(forge.tab==1&&(key=='q'||key=='Q')){quantity();return;}
   if(key==-7){if(forge.tab==2&&stage>0){reset();return;}forge.leave();return;}
-  if(key==32){focus=focus==0?(forge.tab==1?3:1):0;if(forge.tab==1&&focus==0)previewFusionStone();return;}
+  if(key==32){nextPage();return;}
+  if(dir==1&&focus==0&&selection%ForgeScreen.GRID_COLUMNS==0){forge.focusTabs();return;}
   if(dir!=0){
    if(focus==0){int size=forge.tab==1?FUSION_ITEMS.length:count;if(dir==4){if(selection>=ForgeScreen.GRID_COLUMNS)selection-=ForgeScreen.GRID_COLUMNS;else focus=forge.tab==1?3:1;}else if(dir==8){if(selection+ForgeScreen.GRID_COLUMNS<size)selection+=ForgeScreen.GRID_COLUMNS;else focus=forge.tab==1?3:1;}else selection=Battle.clamp(selection+(dir==1?-1:1),0,Math.max(0,size-1));if(forge.tab==1&&focus==0)previewFusionStone();}
    else if(forge.tab==1){
@@ -249,7 +256,7 @@ final class ForgeWorkshop {
  void pointer(int x,int y){
   if(locked()){if(!sending()&&x>=forge.contentX(69)&&x<forge.contentX(137)&&y>=actionY()&&y<actionY()+20)submit();return;}
   if(forge.info){forge.info=false;return;}
-  if(x>=289&&y<(forge.compact()?25:33)){forge.leave();return;}
+  if(forge.closeHit(x,y)){forge.leave();return;}
   x-=ForgeScreen.CONTENT_OFFSET_X; // Match the translated content, not the fixed sidebar/header.
   if(x>=69&&x<137&&y>=actionY()&&y<actionY()+20){focus=1;confirm();return;}
   int slot=forge.gridIndex(x+ForgeScreen.CONTENT_OFFSET_X,y);if(slot>=0){int index=selection/pageSize()*pageSize()+slot;if(index<(forge.tab==1?FUSION_ITEMS.length:count)){selection=index;focus=0;pick();}return;}

@@ -177,6 +177,7 @@ final class Battle {
     final Unit[] units = new Unit[MAX_UNITS];
     int unitCount = 2;
     boolean teams;
+    boolean petsDisabled; // Arena only; equipped account pets are never modified.
     boolean laboratory, lessonRules;
     int lessonStep;
     boolean explicitHumans;
@@ -431,7 +432,7 @@ final class Battle {
     int viewX = -25, viewY = -10000, viewWidth = W + 50, viewHeight = H + 10035;
     boolean sequentialAttack;
     boolean botActing, deferBotPow, botPowQueued;
-    int botBlocked, botPhase, botTargetAngle, botTargetPower;
+    int botBlocked, botPhase, botTargetAngle, botTargetPower,botSupportTarget=-1;
 
     void releaseBotPow() {
         if (!botPowQueued)
@@ -515,6 +516,7 @@ final class Battle {
                 forgeLuck, wornMask = 3;
         boolean god, statsEnabled;
         final int[] kit = { 0, 1, 2 };
+        int auxiliary=-1;final int[] propCooldown=new int[ITEM_COST.length];
         int itemUsed, frozen, freezeTurns, invisible, flyCooldown;
         boolean assist, flightAim;
         int team, botStyle = -1;
@@ -559,6 +561,7 @@ final class Battle {
     int dungeonParty = 1;
 
     void start(boolean two) {
+        petsDisabled = false;
         laboratory = false;
         for(int p=0;p<units.length;p++){units[p].pet=null;units[p].jewelAttack=units[p].jewelDefense=units[p].jewelAgility=units[p].jewelLuck=units[p].jewelHp=0;}
         BattleProps.reset(this);
@@ -588,6 +591,7 @@ final class Battle {
             u.dead = false;
             u.god = false;
             u.assist = false;
+            u.auxiliary=-1;for(int item=0;item<u.propCooldown.length;item++)u.propCooldown[item]=0;
             u.kit[0] = 0;
             u.kit[1] = 1;
             u.kit[2] = 2;
@@ -933,10 +937,10 @@ final class Battle {
     }
 
     boolean item(int slot) {
-        if (!input() || charging || slot < 0 || slot >= 3)
+        if (!input() || charging || slot < 0 || slot >= 4)
             return false;
         Unit u = units[active];
-        int id = u.kit[slot];
+        int id = slot==3?u.auxiliary:u.kit[slot];
         if (!BattleProps.valid(id) || (u.itemUsed & (1 << slot)) != 0 || u.energy < ITEM_COST[id]
                 || BattleProps.blocked(this, active, id) != null)
             return false;
@@ -998,6 +1002,7 @@ final class Battle {
             u.propHeal = 0;
         u.energy -= ITEM_COST[id];PetSpecialSkills.usedItem(u);
         u.itemUsed |= 1 << slot;
+        if(AngelRules.stock(id))u.propCooldown[id]=2;
         // Activation flash is distinct from the later impact effect (21..26).
         u.flashTicks = 36;
         u.lastBuff = id >= 10 ? 40 + id : 11 + id;
@@ -1214,6 +1219,8 @@ final class Battle {
                         || x > W + 25 || y > H + 35 || b.age > 1600) {
                     if (b.sulanVictim >= 0)
                         impact(b);
+                    else
+                        PetCombat.missedPoint(this,b,x,y);
                     removeBall(i);
                 }
             }
@@ -1478,6 +1485,7 @@ final class Battle {
             return;
         }
         if (b.freeze) {
+            PetCombat.impactPoint(this,b,x,y);
             if (SulanRules.active(this))
                 SulanRules.extinguish(this, x, y);
             Blast ice = new Blast();
@@ -1517,6 +1525,7 @@ final class Battle {
             x = units[assigned].x;
             y = targetY(units[assigned]);
         }
+        PetCombat.impactPoint(this,b,x,y);
         Blast fx = new Blast();
         fx.x = x;
         fx.y = y;
@@ -1724,6 +1733,7 @@ final class Battle {
     }
 
     void beginTurn(int actor) {
+        botSupportTarget=-1;
         AngelRules.turn(this, actor);
         BattleProps.turn(this, actor);
         active = actor;
@@ -2000,20 +2010,21 @@ final class Battle {
     }
 
     static int botDifficulty(Unit u) {
-        return clamp((Progression.level(u.experience) - 1) / 15, 0, 4);
+        return u.botStyle==4?4:clamp((Progression.level(u.experience) - 1) / 15, 0, 4);
     }
 
     boolean botItem(int id, int reserve) {
         Unit u = units[active];
         if (u.energy < ITEM_COST[id] + reserve)
             return false;
-        for (int k = 0; k < 3; k++)
-            if (u.kit[k] == id && item(k))
+        for (int k = 0; k < 4; k++)
+            if ((k==3?u.auxiliary:u.kit[k]) == id && item(k))
                 return true;
         return false;
     }
 
     void botSupport() {
+        if(BotSupportAI.support(this))return;
         Unit u = units[active], enemy = units[enemyOf(active)];
         int rank = botDifficulty(u), style = Math.max(0, u.botStyle);
         boolean hurt = false;
@@ -2157,6 +2168,7 @@ final class Battle {
                     prop(3);
             }
             if (botWait == 13) {
+                BotSupportAI.skill(this);
                 // In dungeons, spend full rage before optional exclusive support items.
                 if (dungeonStage > 0 && u.rage >= 100)
                     prop(5);
@@ -2185,7 +2197,8 @@ final class Battle {
                         botBlocked++;
                 }
             }
-            if (botWait == 14) {
+            if (botWait == 14 && angelShot>0) {BotSupportAI.aim(this,botSupportTarget);}
+            if (botWait == 14 && angelShot==0) {
                 int oldAngle = u.angle;
                 aim();
                 if (dungeonStage > 0 && error(u.angle, u.power) > 3600) {
@@ -2211,8 +2224,7 @@ final class Battle {
                 // Player-like allies use the same item and energy rules in PvP and dungeons.
                 botAttackItems();
                 if (angelShot > 0) {
-                    botTargetAngle = clamp(90 - u.slope * u.face, minLocalAngle(u), maxLocalAngle(u));
-                    botTargetPower = 25;
+                    if(botSupportTarget<0){botSupportTarget=BotSupportAI.target(this,angelShot);BotSupportAI.aim(this,botSupportTarget);}
                 } else if (dungeonStage > 0 && error(botTargetAngle, botTargetPower) > 3600) {
                     // POW, nuclear and other items can change the shot's safe landing.
                     int oldAngle = u.angle;

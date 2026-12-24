@@ -32,6 +32,11 @@ static void* nativeWorkerLoop(void* value){
     return 0;
 }
 extern "C" int gunny_thread_create(pthread_t* thread,void*(*entry)(void*),void* arg,unsigned stackSize){
+#ifdef GUNNY_E72_WORKER_STACK
+    // S60 FP2 rejects oversized thread stacks. Leave room for PIPS'
+    // thread wrapper rather than requesting the full 80 KiB OS limit.
+    if(!stackSize||stackSize>GUNNY_E72_WORKER_STACK)stackSize=GUNNY_E72_WORKER_STACK;
+#endif
     workerGuard.mutex.Wait();NativeWorker* w=0;
     for(unsigned i=0;i<8;i++)if(!workers[i].busy){w=&workers[i];break;}
     if(!w){workerGuard.mutex.Signal();return EAGAIN;}

@@ -8,7 +8,7 @@ final class DungeonGiftRules {
  static int tier(int type){return type==1?1:type-1;}
  static int max(int level){return level==4?5:level;}
  static int chance(int level,int stock){return CHANCE[stock]+level-1;}
- static int stone(int base,int level){return base*(level+1)/2;}
+ static int stone(int base,int level){return Math.max(1,(base*(level+1)+9)/10);}
  static int reward(int stock){return stock==8?19:20+stock;}
  static int stock(int reward){return reward==19?8:reward>=20&&reward<=27?reward-20:-1;}
 }

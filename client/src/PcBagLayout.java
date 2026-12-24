@@ -14,5 +14,5 @@ final class PcBagLayout {
  }
  // Source rectangle and destination height (logical pixels).
  static int[] gridPanelExtension(){return new int[]{145,30,144,160,169};}
- static int[] closeBox(boolean wide,boolean ranking){return new int[]{287,ranking?9:wide?7:14,18,18};}
+ static int[] closeBox(boolean wide,boolean ranking){return new int[]{289,ranking?9:wide?9:16,16,16};}
 }

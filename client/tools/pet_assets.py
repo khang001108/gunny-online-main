@@ -90,7 +90,7 @@ def main():
                 im.resize((size[0]*s,size[1]*s),Image.Resampling.LANCZOS).save(ROOT/('assets'+str(s))/('pet-button'+room+'-'+str(state)+'.png'))
     # Exact retained bitmap 63 from the PC toolbar, matching the user's reference.
     paw_path=ROOT/'source-assets/pets/toolbar-paw.png'
-    paw=Image.open(paw_path).convert('RGBA')
+    paw=Image.open(paw_path).convert('RGBA');paw=paw.crop(paw.getchannel('A').getbbox())
     def highlighted(original,size,scale,pad=3):
         # Same highlight recipe used by the existing room toolbar (outlined_exit).
         w,h=size;tile=Image.new('RGBA',(w*scale,h*scale))
@@ -106,7 +106,7 @@ def main():
         for state in (0,1):
             if state:tile=highlighted(paw,(44,46),scale)
             else:
-                tile=Image.new('RGBA',(34*scale,38*scale));body=paw.copy();body.thumbnail(tile.size,Image.Resampling.LANCZOS)
+                tile=Image.new('RGBA',(34*scale,38*scale));ratio=min(tile.width/paw.width,tile.height/paw.height);body=paw.resize((max(1,round(paw.width*ratio)),max(1,round(paw.height*ratio))),Image.Resampling.LANCZOS)
                 tile.alpha_composite(body,((tile.width-body.width)//2,tile.height-body.height))
             for room in ('','-room'):tile.save(ROOT/('assets'+str(scale))/('pet-toolbar'+room+'-'+str(state)+'.png'),optimize=True)
     toolbar.append(dict(source='GunnyNokia/source-assets/upgrade631/toolbar-63.png',swf='01abe2636b0f2ab4da71.swf',bitmap=63,

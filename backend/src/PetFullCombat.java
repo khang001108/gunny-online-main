@@ -45,7 +45,7 @@ final class PetFullCombat {
  static int animationAction(int species,int level,int skill){
   if(species<4&&level<40)return 2;int index=PetPcCatalog.index(skill);String name=index<0?"":PetFullCatalog.ACTION[index];int movie=PetFullTimings.MOVIES[species][PetPcCatalog.form(level)];
   if(name.length()>0)for(int i=0;i<PetFullTimings.ACTIONS[movie].length;i++)if(name.equals(PetFullTimings.ACTIONS[movie][i]))return i;
-  return 2;
+  return PetFullTimings.attackAction(movie);
  }
  static int animationDuration(int species,int level,int skill){if(species<4&&level<40)return PetCombat.attackDuration(species,level);int movie=PetFullTimings.MOVIES[species][PetPcCatalog.form(level)];return PetFullTimings.DURATION[movie][animationAction(species,level,skill)];}
  static boolean use(Battle b,int slot,int skill,int index){

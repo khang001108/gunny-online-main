@@ -18,6 +18,10 @@ class MapSound implements Runnable {
  private Thread worker;
  // Only the worker owns these resources; callers never wait for the device to close them.
  private volatile int musicVolume=100,sfxVolume=65;private boolean volumeDirty;
+ private volatile boolean compactProfile;
+ private long musicRetryAt;private int musicRetryCount;
+ void compactProfile(boolean compact){compactProfile=compact;}
+ private boolean expired(int event,long age){return age>=BattleAudioPolicy.maxAge(event)+(compactProfile?450:0);}
  synchronized void levels(int music,int effects){musicVolume=Battle.clamp(music,0,100);sfxVolume=Battle.clamp(effects,0,100);if(worker!=null){volumeDirty=true;notifyAll();}}
  private void volume(){if(player!=null)try{javax.microedition.media.Control control=player.getControl("VolumeControl");if(control instanceof javax.microedition.media.control.VolumeControl)((javax.microedition.media.control.VolumeControl)control).setLevel(musicVolume);}catch(Throwable unsupported){}}
  private Player player;
@@ -44,7 +48,7 @@ class MapSound implements Runnable {
   lastCue[event]=now;
   for(int i=queueSize-1;i>=0;i--){
    int q=effectQueue[i];long age=now-effectTimes[i];
-   if(BattleAudioPolicy.expired(q,age)||supersedes(event,q))removeEffect(i);
+   if(expired(q,age)||UiSound.group(event)&&UiSound.group(q)||supersedes(event,q))removeEffect(i);
    else if(q==event&&BattleAudioPolicy.duplicate(event,age))return;
   }
   if(queueSize==effectQueue.length){
@@ -62,14 +66,14 @@ class MapSound implements Runnable {
   // voices are independent and may overlap naturally.
   return (WeaponSound.impact(incoming)||incoming==3||incoming==4)&&WeaponSound.launch(queued);
  }
- private int nextEffect(long now){int best=-1;for(int i=queueSize-1;i>=0;i--)if(BattleAudioPolicy.expired(effectQueue[i],now-effectTimes[i]))removeEffect(i);
+ private int nextEffect(long now){int best=-1;for(int i=queueSize-1;i>=0;i--)if(expired(effectQueue[i],now-effectTimes[i]))removeEffect(i);
   for(int i=0;i<queueSize;i++)if(best<0||!parallel()&&priority(effectQueue[i])>priority(effectQueue[best]))best=i;return best;}
- private synchronized boolean obsolete(int e,long at,int epoch){if(closed||dirty||clearSfx||(e!=8&&epoch!=sceneEpoch)||e==20&&cancelCharge||sfxVolume<=0||BattleAudioPolicy.expired(e,System.currentTimeMillis()-at))return true;
+ private synchronized boolean obsolete(int e,long at,int epoch){if(closed||dirty||clearSfx||(!UiSound.transition(e)&&epoch!=sceneEpoch)||e==20&&cancelCharge||sfxVolume<=0||expired(e,System.currentTimeMillis()-at))return true;
   for(int i=0;i<queueSize;i++)if(effectTimes[i]>=at&&supersedes(effectQueue[i],e))return true;return false;}
  synchronized void sceneChanged(){
   sceneEpoch++;sceneReset=true;
-  for(int i=queueSize-1;i>=0;i--)if(effectQueue[i]!=8)removeEffect(i);
-  for(int i=0;i<lastCue.length;i++)if(i!=8)lastCue[i]=0;
+  for(int i=queueSize-1;i>=0;i--)if(!UiSound.transition(effectQueue[i]))removeEffect(i);
+  for(int i=0;i<lastCue.length;i++)if(!UiSound.transition(i))lastCue[i]=0;
   notifyAll();
  }
  synchronized void clearEffect(){pendingEffect=0;queueSize=0;for(int i=0;i<lastCue.length;i++)lastCue[i]=0;clearSfx=true;notifyAll();}
@@ -78,7 +82,7 @@ class MapSound implements Runnable {
  private final long[] lastCue=new long[WeaponSound.EVENT_LIMIT];
  private static int priority(int e){return BattleAudioPolicy.priority(e);}
  private static int cooldown(int e){return WeaponSound.impact(e)?65:WeaponSound.launch(e)?0:e==39?0:BattleAudioPolicy.presentation(e)?80:e==6?80:e==44?350:e==8?80:e==78?500:40;}
- private static int duration(int e){if(e>=600)return PetFullSounds.duration(e);switch(e){case 170:return 2083;case 171:return 1908;case 172:return 1908;case 173:return 2093;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
+ private static int duration(int e){if(UiSound.original(e))return e==UiSound.PANEL?847:e==UiSound.HOUSE?830:e==UiSound.NAVIGATION?174:127;if(e>=600)return PetFullSounds.duration(e);switch(e){case 170:return 2083;case 171:return 1908;case 172:return 1908;case 173:return 2093;}if(WeaponSound.weapon(e))return WeaponSound.duration(e);switch(e){case 150:return 257;case 158:return 1354;case 21:return 1542;case 23:return 1787;case 40:return 2265;case 47:return 860;case 6:return 94;case 8:return 494;case 14:return 158;case 16:return 1337;case 19:return 646;case 20:return 3543;case 38:return 849;case 39:return 1365;case 42:return 1650;case 44:return 251;case 48:return 507;case 63:return 7925;case 64:return 8232;case 67:return 1046;case 78:return 1144;default:return 200;}}
  private Player fx;private InputStream fxSource;private long fxUntil;private int fxEvent;private boolean musicPaused;private long fxStarted;private int fxCodec;
  boolean mixing(){try{return "true".equalsIgnoreCase(System.getProperty("supports.mixing"));}catch(Throwable ex){return false;}}
  // Flash-style independent voices, bounded for small Java ME heaps. A single
@@ -101,6 +105,7 @@ class MapSound implements Runnable {
  private void serviceVoices(boolean clear,boolean scene,boolean stopCharge,boolean adjust){long now=System.currentTimeMillis();for(int i=0;i<VOICES;i++)if(voice[i]!=null){if(clear||sfxVolume<=0||scene&&voiceEvent[i]!=8||stopCharge&&voiceEvent[i]==20||now>=voiceEnd[i])closeVoice(i);else if(adjust)voiceVolume(voice[i]);}}
  private int family(int e){if(WeaponSound.launch(e)||e==19)return 1;if(WeaponSound.impact(e)||e==3||e==4)return 2;if(e==20||e==44||e==6)return 3;if(BattleAudioPolicy.presentation(e))return 4;return 5;}
  private int chooseVoice(int e){
+  if(UiSound.group(e))for(int i=0;i<VOICES;i++)if(voice[i]!=null&&UiSound.group(voiceEvent[i]))return i;
   if(activeVoices()<voiceLimit)for(int i=0;i<VOICES;i++)if(voice[i]==null)return i;
   int best=-1;
   // Prefer an old cue from the same family or a lower-priority voice, but
@@ -120,7 +125,8 @@ class MapSound implements Runnable {
   int slot=chooseVoice(e);if(slot<0)return;
   closeVoice(slot);
   int cue=PetFullSounds.source(e);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
-  String name=(WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
+  if(UiSound.original(e))resource=UiSound.resource(e);
+  String name=(UiSound.original(e)?"/ui-sfx-":WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
   boolean failed=false;
   for(int n=0;n<2;n++){int codec=(fxCodec+n)%2;try{
    if(obsolete(e,at,epoch))return;
@@ -146,10 +152,21 @@ class MapSound implements Runnable {
   else if(!obsolete(e,at,epoch)&&WeaponSound.impact(e)&&!WeaponSound.silentFallback(e))tone(4);
  }
  private void closeFx(boolean resume){
+  musicRetryAt=0;
   if(fx!=null){try{fx.stop();}catch(Throwable ignored){}try{fx.close();}catch(Throwable ignored){}fx=null;}
   if(fxSource!=null){try{fxSource.close();}catch(Throwable ignored){}fxSource=null;}
   fxEvent=0;fxUntil=0;
-  if(musicPaused){musicPaused=false;if(resume&&player!=null&&musicVolume>0)try{player.prefetch();player.start();}catch(Throwable ex){log("resume music: "+ex);}}
+  if(musicPaused){
+   musicPaused=false;
+   if(resume&&player!=null&&musicVolume>0){
+    try{player.prefetch();volume();player.start();musicRetryAt=0;musicRetryCount=0;}
+    catch(Throwable ex){
+     log("resume music: "+ex);
+     if(++musicRetryCount<=3){musicPaused=true;musicRetryAt=System.currentTimeMillis()+350;}
+     else{musicRetryAt=0;musicRetryCount=0;synchronized(this){if(!closed&&wanted.length()>0){dirty=true;notifyAll();}}}
+    }
+   }
+  }
  }
  private void fxVolume(){if(fx!=null)try{javax.microedition.media.Control v=fx.getControl("VolumeControl");if(v instanceof javax.microedition.media.control.VolumeControl)((javax.microedition.media.control.VolumeControl)v).setLevel(sfxVolume);}catch(Throwable ignored){}}
  private int actualDuration(int e){try{long us=fx.getDuration();if(us>0&&us<15000000L)return (int)((us+999)/1000)+30;}catch(Throwable ignored){}return duration(e);}
@@ -166,11 +183,12 @@ class MapSound implements Runnable {
   if(fx!=null&&fxEvent==e){try{fx.stop();fx.setMediaTime(0);fx.start();fxStarted=System.currentTimeMillis();fxUntil=fxStarted+actualDuration(e);return;}catch(Throwable ignored){}}
   // Do not interrupt music for frequent low-priority UI/angle sounds on single-decoder devices.
   if(player!=null&&!parallel()&&priority(e)<=2&&!BattleAudioPolicy.presentation(e))return;
-  boolean wasPaused=musicPaused;closeFx(false);musicPaused=wasPaused;
+  boolean wasPaused=musicPaused;closeFx(false);musicPaused=wasPaused;musicRetryAt=0;
   if(e<6){if(player!=null&&!parallel()&&!musicPaused)try{player.stop();musicPaused=true;player.deallocate();}catch(Throwable ignored){}tone(e);if(musicPaused){fxUntil=System.currentTimeMillis()+200;fxEvent=e;}return;} // keep existing generic explosion/message fallback
   if(player!=null&&!parallel()&&!musicPaused)try{player.stop();musicPaused=true;player.deallocate();}catch(Throwable ex){log("pause music: "+ex);closeFx(true);return;}
   int cue=PetFullSounds.source(e);int resource=WeaponSound.weapon(cue)?WeaponSound.resource(cue):cue;
-  String name=(WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
+  if(UiSound.original(e))resource=UiSound.resource(e);
+  String name=(UiSound.original(e)?"/ui-sfx-":WeaponSound.weapon(cue)?"/wfx-":"/sfx-")+(resource<10?"00":resource<100?"0":"")+resource;
   for(int n=0;n<2;n++){int i=(fxCodec+n)%2;try{
    if(obsolete(e,at,epoch))break;
    fxSource=openEffect(name+(i==0?".dat":"-mp.dat"));
@@ -230,7 +248,7 @@ class MapSound implements Runnable {
    String track;int token,event=0,epoch;boolean change,adjust,clear,stopCharge,resetScene;long eventAt=0;
    synchronized(this){
     while(!dirty&&!closed&&queueSize==0&&!volumeDirty&&!clearSfx&&!cancelCharge&&!sceneReset){
-     long end=nextVoiceEnd();if(fxUntil!=0&&(end==0||fxUntil<end))end=fxUntil;long remaining=end-System.currentTimeMillis();if(end!=0&&remaining<=0)break;
+     long end=nextVoiceEnd();if(fxUntil!=0&&(end==0||fxUntil<end))end=fxUntil;if(musicRetryAt!=0&&(end==0||musicRetryAt<end))end=musicRetryAt;long remaining=end-System.currentTimeMillis();if(end!=0&&remaining<=0)break;
      try{if(end!=0)wait(remaining);else wait();}catch(InterruptedException ignored){}
     }
     // Give the join cue a short audible onset, not its entire tail. A greeting
@@ -254,11 +272,11 @@ class MapSound implements Runnable {
     }
     if(adjust){volume();fxVolume();}
     if(event!=0&&!clear){if(parallel())playParallel(event,eventAt,epoch);else playEffect(event,eventAt,epoch);}
-    if(fx==null&&musicPaused&&fxUntil==0)closeFx(true);
+    if(fx==null&&musicPaused&&fxUntil==0&&(musicRetryAt==0||System.currentTimeMillis()>=musicRetryAt))closeFx(true);
     continue;
    }
    serviceVoices(closed||clear,resetScene,stopCharge,adjust);
-   closeFx(false);release();
+   closeFx(false);musicRetryAt=0;musicRetryCount=0;release();
    synchronized(this){if(closed)return;}
    if(track.length()==0||!current(token))continue;
    diagnose();

@@ -4,11 +4,11 @@ final class NativePopup {
     void releaseArt(){frame=button=close=fittedFrame=playerPortrait=searchInput=searchInputFit=null;for(int i=0;i<fittedButtons.length;i++)fittedButtons[i]=null;}
 
  static final int CONFIRM_QUIT = 8, INVITE_TEAM=30;
- Image playerPortrait;String playerName;int playerLevel;
+ Image itemPortrait;Image playerPortrait;String playerName;int playerLevel;
  final PhoneCanvas c;boolean opened,pausedOffline;int action,selected;String title="",text="";String[] options={"Đóng"};Image frame,button,close;final Image[] fittedButtons=new Image[4];final int[] fittedWidths=new int[4];
  NativePopup(PhoneCanvas canvas){c=canvas;}
  boolean skipHint, hintFocused;
- void open(String heading,String message,String[] choices,int callback){c.gifts.showing=false;playerPortrait=null;title=heading;text=message;options=choices;action=callback;selected=scroll=0;skipHint=hintFocused=false;opened=true;c.toastTicks=0;c.held=0;}
+ void open(String heading,String message,String[] choices,int callback){c.gifts.showing=false;playerPortrait=null;itemPortrait=null;title=heading;text=message;options=choices;action=callback;selected=scroll=0;skipHint=hintFocused=false;opened=true;c.toastTicks=0;c.held=0;}
  void playerNotice(String heading,String message,Image portrait,String name,int level,String[] choices,int callback){open(heading,message,choices,callback);playerPortrait=portrait;playerName=name;playerLevel=level;}
  void notice(String heading,String message){open(heading,message,new String[]{"Đóng"},0);}
  void confirmQuit(){
@@ -53,7 +53,7 @@ final class NativePopup {
  int choiceAt(String[] choices,int x,int y){for(int i=0;i<choices.length;i++){int w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w),by=choiceY(choices.length,i);if(x>=bx&&x<bx+w&&y>=by&&y<by+22)return i;}return -1;}
  Image fittedButton(int index,int width){if(fittedButtons[index]!=null&&fittedWidths[index]==width)return fittedButtons[index];int sw=button.getWidth(),h=button.getHeight(),w=width*c.s,cap=8*c.s;int[] source=new int[sw*h],pixels=new int[w*h];button.getRGB(source,0,sw,0,0,sw,h);for(int y=0;y<h;y++)for(int x=0;x<w;x++){int sx=x<cap?x:x>=w-cap?sw-(w-x):sw/2;pixels[y*w+x]=source[y*sw+sx];}fittedWidths[index]=width;return fittedButtons[index]=Image.createRGBImage(pixels,w,h,true);}
  Image fitFrame(){if(fittedFrame!=null&&frameW==width&&frameH==height)return fittedFrame;int sw=frame.getWidth(),sh=frame.getHeight(),w=width*c.s,h=height*c.s,edge=6*c.s,header=25*c.s;int[] src=new int[sw*sh],dst=new int[w*h];frame.getRGB(src,0,sw,0,0,sw,sh);for(int y=0;y<h;y++){int sy=y<header?y:y>=h-edge?sh-h+y:header+(y-header)*(sh-header-edge)/(h-header-edge);for(int x=0;x<w;x++){int sx=x<edge?x:x>=w-edge?sw-w+x:edge+(x-edge)*(sw-2*edge)/(w-2*edge);dst[y*w+x]=src[sy*sw+sx];}}frameW=width;frameH=height;return fittedFrame=Image.createRGBImage(dst,w,h,true);}
- void render(String heading,String message,String[] choices,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}layout(heading,message,choices);if(forgePopup()){renderForge(heading,choices,focus);return;}if(c.wideLayout!=null){c.wideLayout.popup(heading,choices,focus);return;}c.all();c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);if(opened&&action!=4)c.img(close,left+width-25,top+5);int y=top+31;if(playerPortrait!=null){c.img(playerPortrait,left+18,y);c.pcText(c.pcShort(playerName,width-100),left+80,y+10);c.pcText("Lv "+playerLevel,left+80,y+28);y+=66;}for(int row=0;row<visibleRows;row++)c.pcCenter(lines[scroll+row],160,y+row*12);if(rows>visibleRows)c.pcCenter((scroll+1)+"/"+(rows-visibleRows+1)+" • ↑↓",160,top+height-44);if(opened&&action==4&&c.notices.hasAppeal())c.pcCenter(c.pcShort("Khiếu nại: "+c.notices.appeals[c.notices.index]+" (trái)",222),160,139);for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(c.pcShort(choices[i],w-28),bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}}
+ void render(String heading,String message,String[] choices,int focus){if(frame==null){frame=c.combatRoomArt("settings743-popup");button=c.combatRoomArt("popup751-button");close=c.combatRoomArt("bag715-close");}layout(heading,message,choices);if(forgePopup()){renderForge(heading,choices,focus);return;}if(c.wideLayout!=null){c.wideLayout.popup(heading,choices,focus);return;}c.all();c.img(fitFrame(),left,top);c.pcCenter(c.pcShort(heading,width-62),160,top+9);if(opened&&action!=4)c.img(close,left+width-25,top+5);int y=top+31;if(itemPortrait!=null)c.img(itemPortrait,left+5,y);if(playerPortrait!=null){c.img(playerPortrait,left+18,y);c.pcText(c.pcShort(playerName,width-100),left+80,y+10);c.pcText("Lv "+playerLevel,left+80,y+28);y+=66;}for(int row=0;row<visibleRows;row++)c.pcCenter(lines[scroll+row],160,y+row*12);if(rows>visibleRows)c.pcCenter((scroll+1)+"/"+(rows-visibleRows+1)+" • ↑↓",160,top+height-44);if(opened&&action==4&&c.notices.hasAppeal())c.pcCenter(c.pcShort("Khiếu nại: "+c.notices.appeals[c.notices.index]+" (trái)",222),160,139);for(int i=0;i<choices.length;i++){int by=choiceY(choices.length,i),w=buttonWidth(choices[i]),bx=choiceX(choices.length,i,w);c.img(fittedButton(i,w),bx,by);c.pcCenter(c.pcShort(choices[i],w-28),bx+w/2,by+5);if(focus==i)c.drawSelectionGlow(bx-1,by-1,w+2,23);}}
  void renderForge(String heading,String[] choices,int focus){
   c.all();if(c.wideLayout!=null)c.wideLayout.direct=true;
   try{
@@ -95,6 +95,7 @@ final class NativePopup {
  }
  void draw(){
   if(!opened)return;
+  if(action==QuestInventory.QUANTITY){c.quests.gifts.quantityPicker.draw();return;}
   if(rangeOpen()){if(!rangeBattle())closeRange(false);else ForceTableHF48.draw(c,rangePage);return;}
   if(c.gifts.showing){c.gifts.draw();return;}
   render(title,text,options,hintFocused?-1:selected);
@@ -132,6 +133,7 @@ final class NativePopup {
   int callback=action,index=selected;if((callback==70||callback==1)&&index==1){openRange(true);return;}opened=false;if(callback==70){resumeOffline();if(index==2){QuestPractice p=c.quests.practice;p.start(p.lesson,p.survival,p.weapon,p.map);}else if(index==3)c.quests.practice.leave();}else if(callback==34){if(index==1)c.dungeon.beginPicker(true);}else if(callback==32){if(index==1&&c.net.request("logout"))c.presentation.settings=false;}else if(callback==31){if(index==1)c.stoneShop.confirmConversion();}else if(callback==DungeonScreen.CONFIRM_LEAVE_CAMPAIGN){if(index==1)c.dungeon.confirmLeaveWaiting();}else if(callback==DungeonScreen.CONFIRM_SOLO){if(index==0)c.dungeon.confirmSolo(skipHint);}else if(callback==StoneShop.CONFIRM_PURCHASE){if(index==1)c.stoneShop.confirmPurchase();}else if(callback==1){if(index==0)resumeOffline();else if(index==2)c.presentation.settings=true;else if(index==3)open("Thoát trận","Bạn muốn rời trận đang chơi?",new String[]{"Ở lại","Thoát trận"},3);}else if(callback==3){resumeOffline();if(index==1){if(c.onlineBattle())c.net.request(c.net.roomKind==3?"dungeonretreat":c.net.roomKind==1?"leave":"pvpretreat");else c.returnOfflineEncounter(false);}}else if(callback==4){c.notices.confirm();}else if(callback==2){c.net.departureVersion=c.net.departure.alertVersion;c.net.departureFinish=index==1;c.net.request("departure");}
  }
  void key(int key,int dir,boolean ok){
+  if(action==QuestInventory.QUANTITY){c.quests.gifts.quantityPicker.key(key,dir,ok);return;}
   if(rangeOpen()){
    if(!rangeBattle()){closeRange(false);return;}
    if(key=='n'||key=='N'||key=='0'||key==-7||key==-6||ok)closeRange(true);
@@ -154,6 +156,7 @@ final class NativePopup {
   if(dir!=0)selected=(selected+options.length+(dir==4||dir==1?-1:1))%options.length;else if(ok||key==-6)choose();
  }
  void pointer(int x,int y){
+  if(action==QuestInventory.QUANTITY){c.quests.gifts.quantityPicker.point(x,y);return;}
   if(rangeOpen()){
    if(!rangeBattle()){closeRange(false);return;}
    if(c.wideLayout!=null){if(x>=286&&y>=8&&y<25||y>=160&&y<174&&x>=112&&x<208)closeRange(true);else if(y>=160&&y<174){if(x>=12&&x<112)rangePage=0;else if(x>=208&&x<308)rangePage=1;}return;}

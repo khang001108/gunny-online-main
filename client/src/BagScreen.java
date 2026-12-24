@@ -14,7 +14,7 @@ final class BagScreen {
             worn[i] = null;
     }
 
-    static final int STONE_KIND = -2, GIFT_KIND = -3, VIP_KIND = -4, WING_KIND = -5, QUEST_GIFT_KIND = -6, ANGEL_KIND = -7;
+    static final int STONE_KIND = -2, GIFT_KIND = -3, VIP_KIND = -4, WING_KIND = -5, QUEST_GIFT_KIND = -6, ANGEL_KIND = -7, PET_FRAGMENT_KIND = -8;
     final PhoneCanvas c;
     final PetScreen pet;
     int tab, filter, page, focus, selected, count;
@@ -37,6 +37,7 @@ final class BagScreen {
             candidate[i]=c.combatRoomArt("bagpc-"+PC_NAMES[i]+suffix);
             if(candidate[i]==null)return;
         }
+        candidate[3]=NativeUi.fit(candidate[3],(wide?132:129)*c.s,candidate[3].getHeight(),3*c.s);
         pcSkin=candidate;
     }
     private Image pcArt(int index,Image fallback){return c.mode==8&&pcSkin!=null?pcSkin[index]:fallback;}
@@ -52,6 +53,7 @@ final class BagScreen {
     Image stoneIcon;
     Image statsPanel;
     Image moving;
+    Image jewelMoving;int jewelInstance=-1,jewelSlot=-1,jewelFromX,jewelFromY;boolean jewelRemove,jewelOnline;String jewelToken="";
     int sx, sy, tx, ty, pendingKind, pendingItem;
     boolean pendingRemove;
     int heldSource = -1, wingHeld = -1;
@@ -65,6 +67,7 @@ final class BagScreen {
     }
 
     void open() {
+        cancelJewelryMove();
         pet.release();
         c.jewels.view.opened=false;
         tab = c.bagTab == 1 ? 1 : 0;
@@ -89,6 +92,7 @@ final class BagScreen {
                 kinds[at]=9;items[at]=i;count=Math.max(count,++at);
             }
         }
+        if(tab==2){PetState pets=c.pets.state();for(int i=0;i<PetPcCatalog.COUNT&&count<kinds.length;i++)if(pets.fragments[i]>0){kinds[count]=PET_FRAGMENT_KIND;items[count++]=i;}}
         if(tab==2)for(int i=0;i<AngelRules.COUNT&&count<kinds.length;i++)if(c.angels.count(i)>0){kinds[count]=ANGEL_KIND;items[count++]=i;}
         if (tab == 2)
             for (int type = 0; type < GiftBoxRules.END; type++)
@@ -152,6 +156,7 @@ final class BagScreen {
     }
 
     Image itemIcon(int kind, int item) {
+        if(kind==PET_FRAGMENT_KIND)return pet.fragmentIcon(item);
         if(kind==9){JewelryState s=c.jewels.state();return c.jewels.icon(s.catalog(item),s.rank[item]);}
         if(kind==ANGEL_KIND)return c.loadout.icon(AngelRules.IDS[item]);
         if (kind == 0)
@@ -221,6 +226,7 @@ final class BagScreen {
     }
 
     String entryName(int id) {
+        if(kinds[id]==PET_FRAGMENT_KIND)return "Mảnh "+PetPcCatalog.NAMES[items[id]];
         if (kinds[id] == QUEST_GIFT_KIND)
             return c.quests.gifts.name(items[id]);
         if (kinds[id] == VIP_KIND)
@@ -323,7 +329,8 @@ final class BagScreen {
                 c.img(fittedCell,x,y);
             }
             int id = page * PAGE + i;
-            if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);c.pcText(GiftBag.quantity(c.angels.count(items[id])),x+1,y+16);}
+            if(id<count&&kinds[id]==PET_FRAGMENT_KIND){c.img(itemIcon(PET_FRAGMENT_KIND,items[id]),x+1,y+1);c.pcText(GiftBag.quantity(c.pets.state().fragments[items[id]]),x+1,y+16);}
+            else if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);c.pcText(GiftBag.quantity(c.angels.count(items[id])),x+1,y+16);}
             else if (id < count && kinds[id] == QUEST_GIFT_KIND)
                 c.quests.gifts.draw(items[id], x + 1, y + 1);
             else if (id < count && kinds[id] == VIP_KIND) {
@@ -351,7 +358,7 @@ final class BagScreen {
         }
         if(!petView)drawVisibilityButton();
         drawUnifiedTabs(tab);
-        c.pcCenter((page + 1) + "/" + (lastPage() + 1), 219, pageLabelY());
+        c.pcCenter(pageText(),215,pageLabelY());
         int[] b = box(focus);
         if(!petView&&valid(focus)&&focus!=43&&focus!=44&&focus!=25&&focus!=26)c.drawItemSelection(b[0], b[1], b[2], b[3], info);
         drawMove();
@@ -368,7 +375,7 @@ final class BagScreen {
     void drawPetFrame(){
         boolean wide=wideBag(),old=wide&&c.wideLayout.direct;
         load();loadPcSkin(wide);if(wide)c.wideLayout.direct=true;
-        try{c.all();c.drawMenuBackground();c.img(petFrame(wide),3,wide?2:8);drawPetGoodsPanel(wide);drawClose();}
+        try{c.all();c.drawMenuBackground();c.img(petFrame(wide),3,wide?2:8);drawPetGoodsPanel(wide);HeaderArt.panel(c,HeaderArt.PANEL_PET,14,wide?16:24);drawClose();}
         finally{if(wide)c.wideLayout.direct=old;}
     }
 
@@ -390,7 +397,7 @@ final class BagScreen {
     int[] box360(int id){
         if(c.mode==8){int[] b=new PcBagLayout(true).slot(id,tab);if(b!=null)return b;}
         if(id==44)return tabBox(2);
-        if(id<PAGE)return new int[]{157+id%5*26,38+id/5*24,23,23};
+        if(id<PAGE)return new int[]{153+id%5*26,38+id/5*24,23,23};
         // Left: hat, hair, clothes, costume. Right: glasses, eyes, face, weapon.
         if(id>=31&&id<=34)return new int[]{13,38+(id-31)*25,24,24};
         if(id==35||id==36)return new int[]{117,38+(id-35)*25,24,24};
@@ -401,8 +408,8 @@ final class BagScreen {
         if(id==43)return new int[]{68,120,42,16};
         if(id==25||id==26)return tabBox(id-25);
         // Raise paging buttons a little so they do not touch the bottom brown frame.
-        if(id==27||id==28)return new int[]{id==27?152:268,25,20,12};
-        if(id==30)return new int[]{174,25,92,12};
+        if(id==27||id==28)return new int[]{id==27?150:263,pageLabelY()-1,20,12};
+        if(id==30)return new int[]{170,25,92,12};
         if(id==38)return PcBagLayout.closeBox(true,false);
         return new int[]{0,0,0,0};
     }
@@ -447,7 +454,8 @@ final class BagScreen {
                 int[] b=box360(i);int x=b[0],y=b[1];c.img(pcArt(1,wideCell),x,y);
                 c.clip(x+1,y+1,21,21);
             int id = page * PAGE + i;
-            if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);small360(GiftBag.quantity(c.angels.count(items[id])),x+12,y+14,21);}
+            if(id<count&&kinds[id]==PET_FRAGMENT_KIND){c.img(itemIcon(PET_FRAGMENT_KIND,items[id]),x+1,y+1);c.pcText(GiftBag.quantity(c.pets.state().fragments[items[id]]),x+1,y+16);}
+            else if(id<count&&kinds[id]==ANGEL_KIND){c.img(c.loadout.icon(AngelRules.IDS[items[id]]),x+1,y+1);small360(GiftBag.quantity(c.angels.count(items[id])),x+12,y+14,21);}
             else if (id < count && kinds[id] == QUEST_GIFT_KIND){
                 QuestParcel parcel=c.quests.gifts.find(items[id]);if(parcel!=null){c.part(c.quests.gifts.icon(items[id]),(parcel.icon-1)*22,0,22,22,x+1,y+1,false);small360(GiftBag.quantity(QuestParcel.groupQuantity(c.quests.gifts.items(),parcel)),x+12,y+14,21);}
             }
@@ -475,7 +483,7 @@ final class BagScreen {
                 c.clip(0,0,320,180);
             }
             drawUnifiedTabs(tab);
-            small360((page+1)+"/"+(lastPage()+1),219,pageLabelY(),55);
+            small360(pageText(),219,pageLabelY(),90);
             int[] b=box(focus);if(!petView&&valid(focus)&&focus!=43&&focus!=44&&focus!=25&&focus!=26)c.drawItemSelection(b[0],b[1],b[2],b[3],info);
             drawMove();
             if(tab!=2&&heldSource>=0&&focus<PAGE&&page*PAGE+focus!=heldSource&&page*PAGE+focus<c.bagLayout.capacity(tab)){int value=c.bagLayout.current()[c.bagLayout.position(tab,heldSource)];if(value>=0&&c.bagLayout.current()[c.bagLayout.position(tab,page*PAGE+focus)]<0)c.img(itemIcon(WeaponCatalog.bagKind(value),WeaponCatalog.bagItem(value)),b[0]+1,b[1]+1);}
@@ -499,10 +507,8 @@ final class BagScreen {
         if(!pcActive()||raw==null){if(!wide)drawExtendedGridPanel();return;}
         int y=wide?21:30, base=wide?2:8, h=wide?137:169;
         // Restore the exposed strip using the adjacent wooden frame texture.
-        c.part(raw,290,y,dx,wide?h:160,148,base+y,false);
-        if(!wide)c.part(raw,290,190,dx,9,148,base+190,false);
-        if(wide)c.part(raw,145,y,144,h,148+dx,base+y,false);
-        else drawExtendedGridPanel(dx);
+        for(int strip=0;strip<dx;strip+=16){int width=Math.min(16,dx-strip);c.part(raw,290,y,width,wide?h:160,148+strip,base+y,false);if(!wide)c.part(raw,290,190,width,9,148+strip,base+190,false);}
+        pet.drawGoodsPanel(raw,wide);
     }
     void drawExtendedGridPanel(){drawExtendedGridPanel(0);}
     void drawExtendedGridPanel(int dx){
@@ -519,10 +525,12 @@ final class BagScreen {
         int[] r=PcBagLayout.gridPanelExtension();
         if(extendedGridPanel==null||extendedPanelSource!=raw||extendedGridPanel.getHeight()!=r[4]*c.s){
             Image inset=Image.createImage(raw,r[0]*c.s,r[1]*c.s,r[2]*c.s,r[3]*c.s,0);
-            extendedGridPanel=NativeUi.fit(inset,r[2]*c.s,r[4]*c.s,4*c.s);
+            extendedGridPanel=NativeUi.fit(inset,(r[2]-4)*c.s,r[4]*c.s,4*c.s);
             extendedPanelSource=raw;
         }
-        c.img(extendedGridPanel,3+r[0]+dx,8+r[1]);
+        // Cover the old inset seam exposed by moving the right pane left.
+        c.part(raw,294,r[1],7,r[3],1+r[0]+r[2]-4,8+r[1],false);
+        c.img(extendedGridPanel,1+r[0]+dx,8+r[1]);
     }
 
     // Use the original eleven-pixel glyphs whenever possible, not the reduced 8px font.
@@ -554,11 +562,14 @@ final class BagScreen {
         c.clip(40,wide?34:54,74,feet-(wide?34:54));
         c.vip.back(c.vip.exp(),c.vip.wing(),center,feet,0,false);c.img(preview,center-pw/2,feet-ph);c.clip(0,0,320,wide?180:240);
         c.pcCenter(c.pcShort(c.playerName,128),77,wide?26:43);
+        c.drawLevel(c.experience,43,wide?112:151);c.vip.bagBadge(c.vip.exp(),wide?41:43,wide?34:56);
         for(int i=0;i<9;i++){
             int id=i<7?31+i:i==7?42:41;
             if(!valid(id))continue;
             int[] b=box(id);Image raw=null;
-            if(reservedSlot(id)&&id>=31&&id<=35)raw=c.jewels.equippedIcon(id-31);
+            if(reservedSlot(id)&&id>=31&&id<=35&&!(moving!=null&&pendingKind==9&&!pendingRemove&&c.jewels.state().gear[id-31]==pendingItem))raw=c.jewels.equippedIcon(id-31);
+            if(reservedSlot(id)&&id==36){int pet=c.pets.state().active;if(pet>=0){if(this.pet.icons[pet]==null)this.pet.icons[pet]=c.combatRoomArt("pcpet-icon-"+pet);raw=this.pet.icons[pet];}}
+            if(reservedSlot(id)&&id==42){int item=c.pets.state().auxiliary;if(item>=0)raw=c.loadout.icon(item);}
             if(!reservedSlot(id)){
                 if(id==41){if(c.vip.wing()>=0)raw=c.vip.wingIcon(c.vip.wing());}
                 else{int kind=id==42?7:WORN[id-31];if((c.wornMask&(1<<kind))!=0&&!(moving!=null&&!pendingRemove&&pendingKind==kind))raw=itemIcon(kind,wornItem(kind));}
@@ -687,8 +698,11 @@ final class BagScreen {
         boolean wide=wideBag();int order=t==0?0:t==2?1:2;
         int[] first=box(0),last=box(PAGE-1);
         int height=last[1]+last[3]-first[1],start=height*order/3,end=height*(order+1)/3;
-        return new int[]{last[0]+last[2]+2,first[1]+start,wide?22:26,end-start-(order<2?1:0)};
+        // Put the whole tab rail outside the grid, beside its right-hand frame.
+        // Inactive tabs slide left underneath this same panel seam.
+        return new int[]{last[0]+last[2]+6,first[1]+start,wide?22:26,end-start-(order<2?1:0)};
     }
+    String pageText(){return "(space) "+(page+1)+"/"+(lastPage()+1);}
     int pageLabelY(){int[] b=box(PAGE-1);return b[1]+b[3]+(wideBag()?6:7);}
     static boolean contains(int[] b,int x,int y){return x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3];}
     void drawClose(){
@@ -712,7 +726,10 @@ final class BagScreen {
         else c.pcCenter(c.pcShort(label,b[2]-4),center,48);
     }
     void drawBalances(boolean wide){
-        int y=wide?7:16, size=12*c.s;
+        drawBalancesAt(wide?7:16);
+    }
+    void drawBalancesAt(int y){
+        int size=12*c.s;
         if(coinHeader==null||coinHeader.getWidth()!=size){
             Image raw=c.combatRoomArt("wallet-coin");
             if(raw!=null)coinHeader=NativeUi.fit(raw,size,size,0);
@@ -735,23 +752,56 @@ final class BagScreen {
     }
     int[] infoTabBox(){return new int[]{12,wideBag()?5:13,61,wideBag()?18:22};}
     boolean infoTabHit(int x,int y){return false;}
-    int tabHit(int x,int y){for(int t=0;t<3;t++){int[] b=tabBox(t);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3])return t;}return -1;}
+    int[] tabDisplayBox(int t,int active){
+        int[] b=tabBox(t);
+        // One shared expansion for all selected tabs, including fashion.
+        // Keep the centre fixed and remain inside the outer bag frame.
+        if(t==active){b[0]-=2;b[1]--;b[2]+=4;b[3]+=2;}
+        return b;
+    }
+    int tabHit(int x,int y){
+        // The selected tab is painted last and owns its enlarged hit area.
+        if(contains(tabDisplayBox(tab,tab),x,y))return tab;
+        for(int t=0;t<3;t++)if(t!=tab){int[] b=tabBox(t);b[2]-=4;if(contains(b,x,y))return t;}
+        return -1;
+    }
     private Image[] sharpTabs=new Image[6];
     void drawUnifiedTabs(int active){
         boolean wide=wideBag();if(unifiedWide!=wide){unifiedWide=wide;for(int i=0;i<6;i++)sharpTabs[i]=null;}
-        c.pcText(pet.opened?"Hệ thống Pet":"Túi đồ",14,wide?9:18);
+        HeaderArt.panel(c,HeaderArt.PANEL_BAG,14,wide?16:24);
         drawBalances(wide);
-        for(int t=0;t<3;t++){
-            int[] b=tabBox(t);int id=t==2?44:25+t;int k=t*2+(t==active?1:0);
+        for(int order=0;order<3;order++){
+            int t=order==2?active:order>=active?order+1:order;
+            int[] b=tabDisplayBox(t,active);int id=t==2?44:25+t;
+            // Artwork follows stored indices, NOT the visual order:
+            // equipment 0/1, fashion 2/3, props 4/5 (normal/selected).
+            // tabBox alone places them as equipment -> props -> fashion.
+            int k=t*2+(t==active?1:0);
             if(sharpTabs[k]==null||sharpTabs[k].getWidth()!=b[2]*c.s||sharpTabs[k].getHeight()!=b[3]*c.s){
                 Image raw=c.combatRoomArt("bag3-tab-"+k+(wide?"-wide":""));
+                if(t==1&&t==active){
+                    // Original SWF symbol 185, including the source selected paper,
+                    // shirt and Vietnamese label. No generated colour replacement.
+                    Image original=c.combatRoomArt("bag3-fashion-selected-original");
+                    if(original!=null){
+                        int width=original.getWidth(),height=original.getHeight();
+                        int tabWidth=width*51/81;
+                        raw=Image.createImage(original,width-tabWidth,0,tabWidth,height,0);
+                    }
+                }
                 if(raw!=null)sharpTabs[k]=NativeUi.fit(raw,b[2]*c.s,b[3]*c.s,2*c.s);
             }
-            c.img(sharpTabs[k],b[0],b[1]);
-            // Original PC screenshot art includes the full frame, icon and rotated label.
-            // Fashion selected artwork was not available: use the original focus border.
-            if(t==1&&t==active)c.drawItemSelection(b[0],b[1],b[2],b[3],false);
-            if(!pet.opened&&focus==id&&!(t==1&&t==active))c.drawItemSelection(b[0],b[1],b[2],b[3],false);
+            if(t==active){
+                // Selected tab projects to the right, next to the panel frame.
+                c.img(sharpTabs[k],b[0],b[1]);
+                if(!pet.opened&&focus==id)c.drawItemSelection(b[0],b[1],b[2],b[3],false);
+            }else{
+                // Recess the tab beneath the grid: its left edge is hidden by
+                // the panel seam, without painting over the original gold border.
+                c.clip(b[0],b[1],b[2]-4,b[3]);
+                c.img(sharpTabs[k],b[0]-4,b[1]);
+                c.all();
+            }
         }
     }
 
@@ -760,7 +810,8 @@ final class BagScreen {
     void openPet(){heldSource=wingHeld=-1;info=false;touchId=-1;closeVisibility();petTab(2);pet.open();}
     void petTab(int value){tab=value;filter=page=selected=focus=0;heldSource=wingHeld=-1;info=false;list();}
     void showInfo() {
-        if(reservedSlot(focus)){info=false;if(focus>=31&&focus<=35)c.jewels.openSlot(focus-31);else c.message(slotLabel(focus)+": chưa mở");return;}
+        if(reservedSlot(focus)&&focus==42){int id=AngelRules.index(c.pets.state().auxiliary);info=id>=0;infoKind=ANGEL_KIND;infoItem=id;return;}
+        if(reservedSlot(focus)){info=false;if(focus>=31&&focus<=35){int instance=c.jewels.state().gear[focus-31];if(instance>=0){infoKind=9;infoItem=instance;info=true;}}else c.message(slotLabel(focus)+": chưa mở");return;}
         if (focus < PAGE && page * PAGE + focus < count && kinds[page * PAGE + focus] < -1) {
             infoKind = kinds[page * PAGE + focus];
             infoItem = items[page * PAGE + focus];
@@ -803,8 +854,9 @@ final class BagScreen {
     }
 
     void drawInfo() {
+        if(infoKind==PET_FRAGMENT_KIND){PetState p=c.pets.state();c.tooltip.goods("Mảnh "+PetPcCatalog.NAMES[infoItem],"Mảnh Pet","Có: "+p.fragments[infoItem]+"/10\n"+(p.owns(infoItem)?"Bấm lần 2 đổi 1 mảnh dư lấy 800 xu thường.":"Đủ 10 mảnh: bấm lần 2 để nhận Pet."),box(focus));return;}
         if(infoKind==9){JewelryState s=c.jewels.state();int catalog=c.mode==6?infoItem:s.catalog(infoItem);if(catalog>=0)c.tooltip.jewelry(catalog,c.mode==6?0:s.rank[infoItem],c.mode==6?c.shop.box(c.shop.focus):box(focus),c.mode==6?"Giá: "+JewelryCatalog.PRICE[catalog]+" tiền mua sắm":s.worn(infoItem)>=0?"Đang đeo":"Đã sở hữu");return;}
-        if(infoKind==ANGEL_KIND){c.tooltip.goods(AngelRules.NAMES[infoItem],"Đạo cụ trận",AngelRules.description(infoItem)+"\nCó: "+c.angels.count(infoItem)+". Chọn ở phòng trận; mỗi lần sử dụng tiêu hao 1.",box(focus));return;}
+        if(infoKind==ANGEL_KIND){c.tooltip.goods(AngelRules.NAMES[infoItem],"Đạo cụ trận",AngelRules.description(infoItem)+"\nCó: "+c.angels.count(infoItem)+". Bấm lần 2 để gắn VK phụ. Vẫn chọn riêng ở phòng trận; mỗi ô dùng 1 lần.",box(focus));return;}
         if (infoKind == QUEST_GIFT_KIND) {
             c.tooltip.goods(c.quests.gifts.name(infoItem), "Quà nhiệm vụ", c.quests.gifts.description(infoItem),
                     box(focus));
@@ -865,13 +917,13 @@ final class BagScreen {
         if (id == 41)
             return c.mode == 8 ? new int[] { 43, 144, 25, 27 } : new int[] { 16, 168, 25, 27 };
         if (id < PAGE)
-            return new int[] { 154 + id % 5 * 26, 64 + id / 5 * (c.mode==8?28:26), 25, c.mode==8?27:25 };
+            return new int[] { 150 + id % 5 * 26, 64 + id / 5 * (c.mode==8?28:26), 25, c.mode==8?27:25 };
         if (id == 25 || id == 26)
             return new int[] { 292, id == 25 ? 45 : 91, 23, 45 };
         if (id == 27 || id == 28)
-            return c.mode==8?new int[]{id==27?154:267,44,20,15}:new int[] { id == 27 ? 155 : 269, 203, 20, 15 };
+            return c.mode==8?new int[]{id==27?150:263,pageLabelY()-1,20,15}:new int[] { id == 27 ? 155 : 269, 203, 20, 15 };
         if (id == 30)
-            return c.mode==8?new int[]{176,43,90,18}:new int[] { 153, 43, 135, 18 };
+            return c.mode==8?new int[]{172,43,90,18}:new int[] { 153, 43, 135, 18 };
         if (id == 38)
             return c.mode==8?PcBagLayout.closeBox(false,false):new int[] { 289, 12, 21, 19 };
         int i = id - 31;
@@ -895,7 +947,13 @@ final class BagScreen {
 
     void choose(int id) {
         focus = id;
-        if(id==43||id==44||reservedSlot(id)){info=false;return;}
+        if(id==43||id==44){info=false;return;}
+        if(reservedSlot(id)&&id==42){int item=AngelRules.index(c.pets.state().auxiliary);info=info&&infoKind==ANGEL_KIND&&infoItem==item;infoKind=ANGEL_KIND;infoItem=item;return;}
+        if(reservedSlot(id)){
+            int instance=id>=31&&id<=35?c.jewels.state().gear[id-31]:-1;
+            boolean same=instance>=0&&info&&infoKind==9&&infoItem==instance;
+            info=same;if(instance>=0){infoKind=9;infoItem=instance;}return;
+        }
         if (id == 41) {
             infoKind = WING_KIND;
             infoItem = c.vip.wing();
@@ -941,12 +999,13 @@ final class BagScreen {
     }
 
     void move(int dir) {
-        if(c.mode==8){
-            if(focus==25&&dir==8){choose(44);return;}
-            if(focus==44&&dir==8){choose(26);return;}
-            if(focus==44&&dir==4){choose(25);return;}
-            if(focus==26&&dir==4){choose(44);return;}
-            if((focus==25||focus==26||focus==44)&&dir==1){choose(nearestBag(box(focus)));return;}
+        if(c.mode==8&&tabFocused()){
+            if(dir==4||dir==8){
+                int order=tab==0?0:tab==2?1:2;
+                int next=Battle.clamp(order+(dir==4?-1:1),0,2);
+                if(next!=order){switchTab(next==0?0:next==1?2:1);choose(tabFocus(tab));}
+            }else if(dir==1)enterTab();
+            return;
         }
         if (c.mode!=8 && !wideBag() && (dir == 1 && (focus == 25 || focus == 26) || dir == 2 && focus >= 31 && focus <= 37)) {
             choose(nearestBag(box(focus)));
@@ -958,9 +1017,7 @@ final class BagScreen {
                 if (col < 4)
                     choose(focus + 1);
                 else if(c.mode==8&&heldSource<0&&wingHeld<0){
-                    int[] b=box(focus),t0=tabBox(0),t2=tabBox(2);
-                    int cy=b[1]+b[3]/2;
-                    choose(cy<t0[1]+t0[3]+1?25:cy<t2[1]+t2[3]+1?44:26);
+                    info=false;choose(tabFocus(tab));
                 }
                 else if (page < lastPage()) {turnPage(1);choose(row * 5);}
                 return;
@@ -968,11 +1025,8 @@ final class BagScreen {
             if (dir == 1) {
                 if (col > 0)
                     choose(focus - 1);
-                else if (page > 0) {
-                    turnPage(-1);
-                    choose(row * 5 + 4);
-                } else
-                    choose(nearestWorn(box(focus)));
+                else if(c.mode!=8&&page>0){turnPage(-1);choose(row*5+4);}
+                else choose(nearestWorn(box(focus)));
                 return;
             }
             if (dir == 4) {
@@ -1003,6 +1057,14 @@ final class BagScreen {
         choose(best);
     }
 
+    int tabFocus(int value){return value==0?25:value==2?44:26;}
+    boolean tabFocused(){return focus==25||focus==26||focus==44;}
+    void enterTab(){info=false;choose(0);}
+    void nextInventoryPage(){
+        info=false;
+        page=(page+1)%(lastPage()+1);
+        choose(0);
+    }
     void switchTab(int value) {
         pet.release();
         heldSource = wingHeld = -1;
@@ -1079,7 +1141,7 @@ final class BagScreen {
         else if(y>=top+81&&y<top+98&&x>=left+33&&x<left+83){closeVisibility();}
     }
     void change(int kind, int item, boolean remove) {
-        if(kind==9){c.jewels.itemMenu(item,-1);return;}
+        if(kind==9){c.jewels.equipDirect(item,remove);return;}
         if (c.net.pending.length() > 0
                 || c.net.busy && !c.net.operation.equals("sync") && !c.net.operation.equals("socialpulse")
                         && !c.net.operation.equals("presence") && !c.net.operation.equals("rooms"))
@@ -1105,6 +1167,30 @@ final class BagScreen {
             c.setEquipment(kind, item, remove);
             confirmMove();
         }
+    }
+
+    void cancelJewelryMove(){jewelInstance=jewelSlot=-1;jewelMoving=null;}
+    void prepareJewelryMove(int instance,int target,boolean remove){
+        cancelJewelryMove();if(c.mode!=8||pet.opened||c.jewels.view.opened)return;
+        JewelryState state=c.jewels.state();int catalog=state.catalog(instance);if(catalog<0)return;
+        int[] from=null;
+        if(remove)from=box(31+target);
+        else for(int i=page*PAGE;i<Math.min(count,(page+1)*PAGE);i++)if(kinds[i]==9&&items[i]==instance){from=box(i%PAGE);break;}
+        if(from==null)return;
+        jewelMoving=c.jewels.icon(catalog,state.rank[instance]);jewelInstance=instance;jewelSlot=target;jewelRemove=remove;jewelFromX=from[0]+1;jewelFromY=from[1]+1;
+        jewelOnline=c.onlineAccount();jewelToken=c.net.token;
+    }
+    void finishJewelryMove(){
+        if(jewelInstance<0)return;
+        if(c.mode!=8||tab!=0||pet.opened||c.jewels.view.opened||jewelOnline!=c.onlineAccount()||!jewelToken.equals(c.net.token)){cancelJewelryMove();return;}
+        JewelryState state=c.jewels.state();int instance=jewelInstance,slot=jewelSlot;boolean remove=jewelRemove;int[] to=null;int destFocus=31+slot;
+        if(remove){
+            if(state.worn(instance)>=0){cancelJewelryMove();return;}
+            for(int i=0;i<count;i++)if(kinds[i]==9&&items[i]==instance){page=i/PAGE;destFocus=i%PAGE;to=box(destFocus);break;}
+        }else if(state.gear[slot]==instance)to=box(destFocus);
+        if(to==null){cancelJewelryMove();return;}
+        sx=jewelFromX;sy=jewelFromY;tx=to[0]+1;ty=to[1]+1;moving=jewelMoving;pendingKind=9;pendingItem=instance;pendingRemove=remove;moveAt=System.currentTimeMillis();focus=destFocus;info=false;heldSource=-1;previewKey="";
+        cancelJewelryMove();
     }
 
     void confirmMove() {
@@ -1163,9 +1249,13 @@ final class BagScreen {
     }
 
     void activate() {
-        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==9){if(!info){showInfo();return;}heldSource=-1;info=false;c.jewels.itemMenu(items[page*PAGE+focus],-1);return;}
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==PET_FRAGMENT_KIND){int species=items[page*PAGE+focus];if(!info||infoKind!=PET_FRAGMENT_KIND||infoItem!=species){showInfo();return;}info=false;PetState state=c.pets.state();if(state.owns(species)){int max=Math.min(state.fragments[species],(999999-c.coins)/800);if(max<1){c.message("Ví xu đã đầy");return;}c.quests.gifts.quantityPicker.exchange(species,max);}else{pet.choice=species;pet.ask("adopt",0,1,0);}return;}
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==9){if(!info){showInfo();return;}heldSource=-1;info=false;change(9,items[page*PAGE+focus],false);return;}
+        if(c.mode==8&&tabFocused()){enterTab();return;}
         if(focus==44){switchTab(2);return;}
-        if(reservedSlot(focus)){if(focus>=31&&focus<=35)c.jewels.openSlot(focus-31);else c.message(slotLabel(focus)+": chưa mở");return;}
+        if(reservedSlot(focus)&&focus==42){if(c.pets.state().auxiliary<0)return;if(!info){showInfo();return;}info=false;c.pets.submit("aux",0,255,1);return;}
+        if(reservedSlot(focus)&&focus==36){openPet();return;}
+        if(reservedSlot(focus)){if(focus>=31&&focus<=35){int instance=c.jewels.state().gear[focus-31];if(instance<0)return;if(!info){showInfo();return;}info=false;change(9,instance,true);}else c.message(slotLabel(focus)+": chưa mở");return;}
         if(focus==43){openVisibility();return;}
         if (focus == 42) {
             if ((c.wornMask & 128) != 0)
@@ -1196,7 +1286,7 @@ final class BagScreen {
             }
         }
 
-        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==ANGEL_KIND){heldSource=-1;infoKind=ANGEL_KIND;infoItem=items[page*PAGE+focus];info=!info;return;}
+        if(focus<PAGE&&page*PAGE+focus<count&&kinds[page*PAGE+focus]==ANGEL_KIND){heldSource=-1;int item=items[page*PAGE+focus];if(info&&infoKind==ANGEL_KIND&&infoItem==item){info=false;c.pets.submit("aux",0,AngelRules.IDS[item],1);}else{infoKind=ANGEL_KIND;infoItem=item;info=true;}return;}
         if (focus < PAGE && page * PAGE + focus < count && kinds[page * PAGE + focus] == QUEST_GIFT_KIND) {
             heldSource = -1;
             info = false;
@@ -1308,6 +1398,7 @@ final class BagScreen {
     }
 
     void release() {
+        cancelJewelryMove();
         pet.release();c.jewels.view.opened=false;
         closeVisibility();
         releaseWide();
@@ -1326,6 +1417,8 @@ final class BagScreen {
         if(key=='j'||key=='J'){c.jewels.openSlot(-1);return;}
         if(pet.opened){pet.key(key,dir,ok);return;}
         if(visibilityOpen){visibilityKey(key,dir,ok);return;}
+        if(key==32){if(tabFocused()){switchTab(tab==0?2:tab==2?1:0);choose(tabFocus(tab));}else nextInventoryPage();return;}
+        if(tabFocused()&&ok){enterTab();return;}
         if ((key == 'w' || key == 'W') && c.onlineAccount() && c.economy.wings > 0) {
             c.vip.submit("vipequip", c.vip.wing() == 5 ? -1 : 5);
             return;
@@ -1398,6 +1491,10 @@ final class BagScreen {
         if(hit==38){leave();return;}
         if(hit==27||hit==28){info=false;choose(hit);activate();return;}
         if(hit==43){choose(43);info=false;openVisibility();return;}
+        if(hit>=31&&hit<=35&&reservedSlot(hit)||hit>=0&&hit<PAGE&&page*PAGE+hit<count&&kinds[page*PAGE+hit]==9){
+            boolean again=info&&focus==hit&&infoKind==9;choose(hit);heldSource=-1;
+            if(again)activate();else{info=false;showInfo();}return;
+        }
         if(wideBag()){
             if(info){info=false;return;}
             for(int id=42;id>=0;id--)if(valid(id)){int[] b=box(id);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]){boolean again=focus==id;choose(id);if(id>=PAGE||again||heldSource>=0)activate();return;}}

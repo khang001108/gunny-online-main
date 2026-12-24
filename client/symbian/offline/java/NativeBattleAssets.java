@@ -60,7 +60,7 @@ final class NativeBattleAssets {
             catch(java.io.IOException missing){}
         }
         for(int i=0;i<c.game.unitCount&&i<6;i++)if(c.game.units[i].npc==0)c.vip.preparePowBack(i);
-        prepareArms(c);
+        // Arm poses are populated on demand rather than rendering every pose at loading.
         Host.command(64,0,0,0,0,0,0,0,0,null);
         c.nativePowFast=Host.command(89,320*c.s,c.viewHeight()*c.s,0,0,0,0,0,0,null)>0;
         if(Host.command(37,0,0,0,0,0,0,0,0,null)<0)

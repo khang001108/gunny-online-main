@@ -29,6 +29,9 @@ public final class CombatAudioWorkerCheck {
    f.effect(WeaponSound.shoot(1,true));waitFor(f,2);ok(f.starts.get(1).equals("/wfx-083.dat"),"next volley can interrupt old impact tail");
    f.clearEffect();f.effect(WeaponSound.PLANE_LAND);waitFor(f,3);ok(f.starts.get(2).equals("/wfx-096.dat"),"new cue survives clearing previous scene");
   }finally{f.release.countDown();f.shutdown();}
+  Fake compact=new Fake();compact.compactProfile(true);try{
+   compact.effect(UiSound.PANEL);ok(compact.entered.await(2,TimeUnit.SECONDS),"compact UI cue enters device decoder");Thread.sleep(410);compact.block=false;compact.release.countDown();waitFor(compact,1);ok(compact.starts.get(0).equals("/ui-sfx-003.dat"),"slow compact decoder retains current cue");
+  }finally{compact.release.countDown();compact.shutdown();}
   System.out.println("PASS CombatAudioWorkerCheck: stale launch, next volley, scene reset");
  }
 }

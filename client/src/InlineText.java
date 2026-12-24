@@ -20,6 +20,7 @@ final class InlineText {
     boolean nativeRequested;
     private TextBox nativeBox;
     boolean nativeActive(){return nativeBox!=null;}
+    boolean numericInput(){return active()&&numeric;}
     private Image popupFrame, popupClose, popupInput, popupButton;
     private int skinScale;
     private int quantityPrice=-1;
@@ -43,8 +44,9 @@ final class InlineText {
     }
 
     void openQuantity(String title,int price,Done action){
-        open(title,"1",4,true,false,action);
-        quantityPrice=price;nativeRequested=false;
+        int max=price>0?Math.min(1000,c.shoppingMoney/price):1000;
+        if(max<1){c.message("Chưa đủ tiền mua sắm");return;}
+        c.quests.gifts.quantityPicker.openCustom(title,max,action);
     }
 
     void field(String title, String initial, int limit, boolean digits, boolean masked,

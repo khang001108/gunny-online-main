@@ -24,6 +24,7 @@ final class NativeForms {
         if(part==8)return d!=null&&!(d instanceof Canvas)?"1":"0";
         if(part==12||part==13)return Integer.toString(command(d,part==12));
         if(part==14)return d instanceof Form?"1":"0";
+        if(part==15&&current instanceof TextField){int type=((TextField)current).getConstraints()&65535;return type==TextField.NUMERIC||type==TextField.PHONENUMBER||type==TextField.DECIMAL?"1":"0";}
         if(part==10&&d instanceof Form){Form f=(Form)d;int count=0;for(int i=0;i<f.size();i++)if(f.get(i) instanceof TextField||f.get(i) instanceof ChoiceGroup)count++;if(count>0)selected=(selected+index+count)%count;return "";}
         if(part==11&&current instanceof ChoiceGroup){ChoiceGroup c=(ChoiceGroup)current;if(c.size()>0)c.setSelectedIndex((c.getSelectedIndex()+index+c.size())%c.size(),true);return "";}
         if(part==5&&popup!=null&&choices!=null)return Integer.toString(popup.choiceAt(choices,index>>>16,index&65535));

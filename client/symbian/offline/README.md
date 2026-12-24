@@ -14,7 +14,7 @@ Giữ nguồn luật/UI trong `client/src`, nguyên byte tài nguyên Indexed PA
 
 E6 còn chữ Offline trong tên file để cài đè bằng cùng UID. **Cả hai có Online và Offline**: nhấn O ở đại sảnh để đăng nhập/đăng xuất, dùng tài khoản và server hiện có.
 
-E6 Anna/Belle có các dịch vụ C/C++/GLES hệ thống. SISX E72 nhúng các bộ cài Open C/PIPS/C++ gốc khi máy thiếu; không nhúng Qt. ZIP kèm giấy phép và helper cài EKA2L1. Không đưa khóa ký, SDK hoặc file cài rời lên Git.
+E6 Anna/Belle có các dịch vụ C/C++/GLES hệ thống. SISX E72 có launcher dùng API hệ điều hành. ZIP kèm bộ cài Open C/PIPS và Standard C++ gốc để cài riêng khi máy thiếu, cùng giấy phép và helper EKA2L1. Không dùng SSL/libz hoặc Qt. Không đưa khóa ký, SDK hoặc file cài rời lên Git.
 
 Cài đè trên **cùng ổ cũ** để giữ tiến độ:
 

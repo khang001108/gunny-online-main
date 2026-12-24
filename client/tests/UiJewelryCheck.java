@@ -18,11 +18,13 @@ public final class UiJewelryCheck {
 
   c.shoppingMoney=999999;c.inventory.save();c.economy.load();
   int ring=-1,wrist=-1,neck=-1;for(int i=0;i<JewelryCatalog.COUNT;i++){int cat=JewelryCatalog.CAT[i];if(cat==9&&ring<0)ring=i;if(cat==8&&wrist<0)wrist=i;if(cat==14&&neck<0)neck=i;ok(c.jewels.icon(i,0)!=null,"source base icon "+i);}
-  c.mode=6;c.shop.tab=0;c.shop.kind=9;c.jewels.buy(ring);ok(c.typing.active(),"jewelry quantity popup");
-  c.typing.key(8);c.typing.key('3');c.typing.key(13);ok(c.popup.opened,"purchase confirmation");c.popup.opened=false;c.jewels.choose(97,1);
+  c.mode=6;c.shop.tab=0;c.shop.kind=9;c.jewels.buy(ring);ok(c.popup.opened&&c.popup.action==QuestInventory.QUANTITY,"jewelry quantity slider");
+  c.quests.gifts.quantityPicker.value=3;c.quests.gifts.quantityPicker.confirm();ok(!c.shop.cartOpen&&c.shop.pickedJewels[ring]==3,"quantity stages jewelry");c.shop.checkout();ok(c.shop.cartOpen,"purchase confirmation");c.shop.confirmCart();
   c.openBag();c.bag.list();int bought=0,first=-1;for(int n=0;n<c.bag.count;n++)if(c.bag.kinds[n]==9){bought++;if(first<0)first=n;}
   ok(bought==3,"three purchased copies visible in main equipment bag");c.bag.page=first/25;c.bag.focus=first%25;c.bag.showInfo();ok(c.bag.info&&c.bag.infoKind==9,"bag jewelry tooltip");capture(c,"purchased-tooltip");
-  c.bag.activate();ok(c.jewels.menuInstance==c.bag.items[first],"main bag equip action");c.popup.opened=false;c.jewels.choose(98,0);ok(c.jewels.state().gear[0]>=0,"equip purchased ring");c.bag.list();int remaining=0;for(int n=0;n<c.bag.count;n++)if(c.bag.kinds[n]==9)remaining++;ok(remaining==2,"equipped copy removed from loose inventory");
+  int instance=c.bag.items[first];int[] source=c.bag.box(first%25);c.bag.activate();ok(!c.popup.opened&&c.jewels.state().gear[0]==instance,"second press equips jewelry without menu");ok(c.bag.moving!=null&&c.bag.pendingKind==9&&!c.bag.pendingRemove&&c.bag.sx==source[0]+1&&c.bag.tx==c.bag.box(31)[0]+1,"jewelry flies from bag to equipped slot after confirmation");c.bag.list();int remaining=0;for(int n=0;n<c.bag.count;n++)if(c.bag.kinds[n]==9)remaining++;ok(remaining==2,"equipped copy removed from loose inventory");
+  int[] worn=c.bag.box(31);c.bag.touchPress(worn[0]+3,worn[1]+3);c.bag.touchRelease(worn[0]+3,worn[1]+3);ok(c.bag.info&&c.bag.infoKind==9&&c.bag.infoItem==instance,"first worn-slot press shows source tooltip");c.bag.touchPress(worn[0]+3,worn[1]+3);c.bag.touchRelease(worn[0]+3,worn[1]+3);ok(!c.popup.opened&&c.jewels.state().gear[0]<0&&c.bag.moving!=null&&c.bag.pendingRemove,"second worn-slot press removes with reverse animation");
+  int restored=-1;for(int n=0;n<c.bag.count;n++)if(c.bag.kinds[n]==9&&c.bag.items[n]==instance){restored=n;break;}ok(restored>=0,"removed jewelry returns to main bag");c.bag.page=restored/25;int[] cell=c.bag.box(restored%25);c.bag.pointer(cell[0]+3,cell[1]+3);ok(c.bag.info,"direct pointer first press is tooltip");c.bag.pointer(cell[0]+3,cell[1]+3);ok(!c.popup.opened&&c.jewels.state().gear[0]==instance,"direct pointer second press equips");
   JewelryLocal j=c.jewels.local;
   j.transact(c,"buy",wrist,2,-1,0,1,1,0,false);j.transact(c,"buy",neck,1,-1,0,1,1,0,false);
   int[] instances={0,1,3,4,5};for(int i=0;i<5;i++){j.transact(c,"equip",instances[i],1,i,0,1,1,0,false);ok(c.jewels.equippedIcon(i)!=null,"five equipped source icons "+i);}

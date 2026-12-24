@@ -6,7 +6,7 @@ final class StudioLobbyArt {
     final PhoneCanvas c;
     int device=-1, selectedIndex=-1;
     Image bg, selected, selectedCaption;
-    final Image[] captions=new Image[12];
+    final Image[] captions=new Image[14];
     final Image[] normal=new Image[10];
     final int[] order=new int[10];
     boolean failed;
@@ -43,7 +43,7 @@ final class StudioLobbyArt {
     private Image caption(int action) {
         int k=action;
         if(captions[k]!=null)return captions[k];
-        String id=action==2?"hall":action==5?"expedition":action==6?"ranking":action==7?"forge":action==HomeScreen.ACHIEVEMENT?"achievement":action==HomeScreen.QUEST?"quest":"server";
+        String id=action==2?"hall":action==5?"expedition":action==6?"ranking":action==7?"forge":action==HomeScreen.ARENA?"arena":action==HomeScreen.ACHIEVEMENT?"achievement":action==HomeScreen.QUEST?"quest":"server";
         Image im=c.combatRoomArt(prefix()+"label-"+id);
         return captions[k]=im;
     }

@@ -32,7 +32,7 @@ def timings(cat):
  duration=re.search(r' static final int\[\]\[\] DURATION=.*?;',text,re.S)[0]
  actions=re.search(r' static final String\[\]\[\] ACTIONS=.*?;',text,re.S)[0]
  movies=[[int(p['GameAssetUrl'][3:])-1 for p in f['forms']] for f in cat['families']]
- shared('PetFullTimings.java','/** Source timeline durations shared by UI and authority. */\nfinal class PetFullTimings {\n static final int[][] MOVIES='+ar(movies)+';\n'+duration+'\n'+actions+'\n}\n')
+ shared('PetFullTimings.java','/** Source timeline durations shared by UI and authority. */\nfinal class PetFullTimings {\n static final int[][] MOVIES='+ar(movies)+';\n'+duration+'\n'+actions+'\n static int attackAction(int movie){if(ACTIONS[movie][2].startsWith("stand"))for(int i=0;i<ACTIONS[movie].length;i++)if(ACTIONS[movie][i].equals("beatA"))return i;return 2;}\n}\n')
 def fit(path,size,scale):
  im=Image.open(path).convert('RGBA');im.thumbnail((size*scale,size*scale),Image.Resampling.LANCZOS);out=Image.new('RGBA',(size*scale,size*scale));out.alpha_composite(im,((out.width-im.width)//2,(out.height-im.height)//2));return out
 def icons(cat):

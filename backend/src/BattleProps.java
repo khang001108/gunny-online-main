@@ -35,6 +35,7 @@ final class BattleProps {
   Battle.Unit u=b.units[actor];
   if(exclusiveItem(id)&&turnBuff(b)||exclusiveUsed(b))return ANGEL_ONLY;
   if(AngelRules.stock(id)&&u.angelCounts[AngelRules.index(id)]<1)return "Không có vật phẩm này.";
+  if(AngelRules.stock(id)&&id!=AEGIS&&id!=SHIELD&&u.propCooldown[id]>0)return "Đạo cụ cần chờ "+u.propCooldown[id]+" lượt nữa.";
   if(id==WIND&&b.wind==0)return "Gió đang lặng, chưa cần đảo gió.";
   if(id==PIERCE&&(b.piercingShot||b.fly||b.freezeShot))return "Xuyên giáp đã bật hoặc đang dùng bay / đạn băng.";
   if(id==NUCLEAR&&(b.nuclearShot||b.pow||b.fly||b.freezeShot))return "Nguyên tử đã bật hoặc đang dùng POW / bay / đạn băng.";
@@ -59,7 +60,7 @@ final class BattleProps {
  static void reset(Battle b){for(int i=0;i<b.units.length;i++){Battle.Unit u=b.units[i];u.armorBuff=u.armorTurns=u.attackBuff=u.armorItem=u.propHeal=u.aegisHits=u.aegisTicks=u.guardTicks=0;u.aegisGuard=u.aegisLeft=false;}}
  static void turn(Battle b,int actor){
   for(int i=0;i<b.units.length;i++)b.units[i].attackBuff=0;
-  Battle.Unit u=b.units[actor];if(u.armorTurns>0)u.armorTurns--;if(u.armorTurns==0)u.armorBuff=u.armorItem=0;
+  Battle.Unit u=b.units[actor];for(int i=0;i<u.propCooldown.length;i++)if(u.propCooldown[i]>0)u.propCooldown[i]--;if(u.armorTurns>0)u.armorTurns--;if(u.armorTurns==0)u.armorBuff=u.armorItem=0;
  }
  static void write(DataOutputStream out,Battle b)throws IOException{
   out.writeByte(5);out.writeByte(b.unitCount);out.writeByte(b.angelShot);out.writeBoolean(b.angelFired);out.writeBoolean(b.piercingShot);out.writeBoolean(b.nuclearShot);

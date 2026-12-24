@@ -448,7 +448,7 @@ final class RoomLoadout {
             if(TOOL_IDS[i]==QuestScreen.TOOL){c.quests.drawTool(tx,238,focus==TOOL_IDS[i]);if(focus==TOOL_IDS[i])c.drawTooltip("Nhiệm vụ (C)",Math.min(tx,208-(c.textWidth("Nhiệm vụ (C)")+12)/2),168);continue;}
             int id=TOOL_IDS[i],state=focus==id?1:0;
             Image image=id==PetToolbar.TOOL?c.home.petIcon(state,true):tools[PetToolbar.art(id)*2+state];
-            if(image!=null)c.img(image,tx-image.getWidth()/(2*c.s),238-image.getHeight()/c.s-(id==PetToolbar.TOOL&&state==1?2:0));
+            if(image!=null)c.img(image,tx-image.getWidth()/(2*c.s),238-image.getHeight()/c.s);
             if (focus == TOOL_IDS[i]) {
                 String title = PetToolbar.title(TOOL_IDS[i],true);
                 c.drawTooltip(title, Math.min(tx, 208 - (c.textWidth(title) + 12) / 2), 168);
@@ -785,9 +785,12 @@ final class RoomLoadout {
         return true;
     }
 
+    int[] auxiliaryBox(){return new int[]{155,c.wideLayout==null?170:110,24,24};}
+    void auxiliaryHud(){int actor=c.playerActor();if(actor<0||actor>=c.game.unitCount||!c.battleControlsVisible())return;Battle.Unit u=c.game.units[actor];if(!AngelRules.stock(u.auxiliary))return;int[] b=auxiliaryBox();boolean wide=c.wideLayout!=null,old=wide&&c.wideLayout.direct;if(wide)c.wideLayout.direct=true;c.img(c.hudPropSlot,b[0],b[1]);if((u.itemUsed&8)==0)c.img(icon(u.auxiliary),b[0]+1,b[1]+1);if(c.presentation.showKeyHints)c.text("G",b[0],b[1]-9);if(wide)c.wideLayout.direct=old;}
+    boolean auxiliaryPointer(int x,int y){if(BagScreen.contains(auxiliaryBox(),x,y)&&c.playerActor()>=0&&c.game.units[c.playerActor()].auxiliary>=0){use(3);return true;}return false;}
     void use(int slot) {
         if(c.quests.lab.active)c.quests.lab.refill();
-        if (slot < 0 || slot >= 3)
+        if (slot < 0 || slot >= 4)
             return;
         if (!c.isLocalTurn() || c.freeCamera) {
             c.message("Đến lượt bạn và trở về nhân vật để dùng.");
@@ -797,7 +800,7 @@ final class RoomLoadout {
         if (actor < 0 || actor >= c.game.unitCount)
             return;
         Battle.Unit u = c.game.units[actor];
-        int id = u.kit[slot];
+        int id = slot==3?u.auxiliary:u.kit[slot];
         if (!validItem(id)) {
             c.message(id == Battle.EMPTY_ITEM ? "Ô đạo cụ trống." : "Đạo cụ đang đồng bộ, chờ một chút.");
             return;

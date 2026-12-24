@@ -10,7 +10,7 @@ Giải nén hai ZIP native vào cùng thư mục, đóng EKA2L1 rồi chạy:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-EKA2L1.ps1 -EmulatorRoot "D:\EKA2L1-Windows-x86_64" -Device both
 ```
 
-Dùng `-Device e6` / `e72` để cài một bản; `-CheckOnly` để kiểm tra hash/ROM. Với manifest `qt_framework_required=false`, helper **không cài hay chép Qt**. Trên E72 SISX chỉ nhúng các component Open C/PIPS/C++ gốc có điều kiện cài khi thiếu. Không cần `eka-qt463-fp2.zip` hoặc Qt trên điện thoại.
+Dùng `-Device e6` / `e72` để cài một bản; `-CheckOnly` để kiểm tra hash/ROM. Với manifest `qt_framework_required=false`, helper **không cài hay chép Qt**. Trên E72 ZIP có PIPS và Standard C++ gốc để cài riêng nếu thiếu. SISX chứa launcher và game, không tự cài các gói runtime. Không cần `eka-qt463-fp2.zip` hoặc Qt trên điện thoại.
 
 SISX giữ nguyên UID, thư mục PAK/profile và tên EXE. Cài cùng ổ để giữ save. E6 còn chữ Offline trong tên SISX do tương thích; cả hai có Online.
 

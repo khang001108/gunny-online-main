@@ -3,7 +3,7 @@ import javax.microedition.lcdui.Image;
 /** PC settings artwork; two tabs, real volume/effect controls and commit/cancel. */
 final class SettingsPanel {
  final PhoneCanvas c;final GamePresentation p;
- int tab,focus,scroll,drag=-1;boolean opened;int[] saved=new int[13];
+ int tab,focus,scroll,drag=-1;boolean opened,dataLocationAvailable;int[] saved=new int[13];
  Image frame,button,tabOn,tabOff,section,rail,fill,empty,thumb,thumbOff;
  WideModalArt scrollArt;boolean scrollDrag;
  static final int W=188;
@@ -11,11 +11,14 @@ final class SettingsPanel {
  SettingsPanel(PhoneCanvas canvas,GamePresentation owner){c=canvas;p=owner;}
  int h(){return Math.min(238,c.viewHeight()-2);}int x(){return (320-width())/2;}int y(){return (c.viewHeight()-h())/2;}
  int bottom(){return y()+h()-27;}int body(){return y()+(c.wideLayout!=null?51:48);}
- void begin(){if(opened)return;opened=true;tab=focus=scroll=0;drag=-1;scrollDrag=false;
+ boolean supportsDataLocation(){return false;}
+ void selectDataLocation(){}
+ void begin(){if(opened)return;opened=true;dataLocationAvailable=supportsDataLocation();tab=focus=scroll=0;drag=-1;scrollDrag=false;
   saved[0]=p.music?1:0;saved[1]=p.effects?1:0;saved[2]=p.sfx?1:0;saved[3]=p.showFps?1:0;saved[4]=p.vibration?1:0;
   saved[5]=p.musicVolume;saved[6]=p.sfxVolume;saved[7]=p.effectsLevel;saved[8]=p.explosionEffects?1:0;saved[9]=p.vibrationLevel;saved[10]=p.masterAudio?1:0;saved[11]=p.masterVolume;saved[12]=p.showKeyHints?1:0;
  }
  void finish(boolean apply){
+  c.stopSliderHold();
   if(!apply){p.music=saved[0]!=0;p.effects=saved[1]!=0;p.sfx=saved[2]!=0;p.showFps=saved[3]!=0;p.vibration=saved[4]!=0;p.musicVolume=saved[5];p.sfxVolume=saved[6];p.effectsLevel=saved[7];p.explosionEffects=saved[8]!=0;p.vibrationLevel=saved[9];p.masterAudio=saved[10]!=0;p.masterVolume=saved[11];p.showKeyHints=saved[12]!=0;}
   else p.save();
   if(!p.vibration||p.vibrationLevel==0)p.cancelVibration();
@@ -34,14 +37,18 @@ final class SettingsPanel {
  void check(String text,boolean on,int px,int py){c.ui.checkbox(on,px,py,14);label(text,px+18,py+3);}
  void band(String text,int py){c.img(section,x()+12,py);label(text,x()+16,py+1);}
  void slider(int id,int value,int py,boolean enabled){
-  int px=x()+12;c.img(rail,px,py);c.img(empty,px+20,py+5);
-  int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();
-  if(enabled&&value>0){c.g.clipRect(c.ox+(px+20)*c.s,c.oy+(py+5)*c.s,124*c.s*value/100,12*c.s);c.img(fill,px+20,py+5);c.g.setClip(cx,cy,cw,ch);}
-  c.img(enabled?thumb:thumbOff,px+11+112*value/100,py+4);if(id>=0)label(value+"%",x()+139,py-14);
+  int px=x()+12;drawSlider(c,rail,empty,fill,enabled?thumb:thumbOff,px,py,value,enabled);
+  if(id>=0)label(value+"%",x()+139,py-14);
   if(focus==id)c.drawSelectionGlow(px-1,py-1,166,23);
  }
+ static void drawSlider(PhoneCanvas c,Image rail,Image empty,Image fill,Image thumb,int px,int py,int value,boolean enabled){
+  c.img(rail,px,py);c.img(empty,px+20,py+5);
+  int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();
+  if(enabled&&value>0){c.g.clipRect(c.ox+(px+20)*c.s,c.oy+(py+5)*c.s,124*c.s*value/100,12*c.s);c.img(fill,px+20,py+5);c.g.setClip(cx,cy,cw,ch);}
+  c.img(thumb,px+11+112*value/100,py+4);
+ }
  void draw(){begin();load();boolean wide=c.wideLayout!=null;if(wide)c.wideLayout.direct=true;
-  try{c.all();c.img(frame,x(),y());label("Thiết lập",x()+11,y()+8);c.img(p.settingsClose,x()+width()-26,y()+4);
+  try{c.all();c.img(frame,x(),y());HeaderArt.panel(c,HeaderArt.PANEL_SETTINGS,x()+11,y()+13);c.img(p.settingsClose,x()+width()-26,y()+6);
    for(int i=0;i<2;i++){c.img(tab==i?tabOn:tabOff,x()+13+(width()-W)/2+i*80,y()+27);c.pcCenter(i==0?"Tính năng":"Âm thanh",x()+52+(width()-W)/2+i*80,y()+32);}
    int cx=c.g.getClipX(),cy=c.g.getClipY(),cw=c.g.getClipWidth(),ch=c.g.getClipHeight();c.g.clipRect(c.ox+(x()+8)*c.s,c.oy+body()*c.s,(width()-(wide?25:16))*c.s,(bottom()-body()-2)*c.s);
    int t=body()-scroll;
@@ -51,6 +58,7 @@ final class SettingsPanel {
     check("Hiện phím tắt",p.showKeyHints,x()+14,t+110);if(focus==4)c.drawSelectionGlow(x()+12,t+108,164,20);
     band("Thiết lập tính năng",t+132);label("Gán phím điều khiển",x()+17,t+152);if(focus==5)c.drawSelectionGlow(x()+12,t+148,164,20);
     label(c.onlineAccount()?"Đăng xuất":p.canResetOffline()?"Khôi phục Offline":"Thông tin phiên bản",x()+17,t+170);if(focus==6)c.drawSelectionGlow(x()+12,t+166,164,20);
+    if(dataLocationAvailable){label("Đường dẫn dữ liệu",x()+17,t+190);if(focus==7)c.drawSelectionGlow(x()+12,t+186,164,20);}
     if(focus<3)c.drawSelectionGlow(x()+12+(focus==2?87:0),t+(focus==0?16:36),focus==0?164:focus==1?85:78,20);
    }else{
     band("Thiết lập âm thanh",t);
@@ -71,10 +79,10 @@ final class SettingsPanel {
    int count=count();if(focus>=count)c.drawSelectionGlow(x()+(focus==count?17:105),bottom()+1,66,22);
   }finally{if(wide)c.wideLayout.direct=false;}
  }
- int count(){return tab==0?7:8;}
- int maxScroll(){return Math.max(1,(tab==0?192:169)-(bottom()-body()-2));}
+ int count(){return tab==0?(dataLocationAvailable?8:7):8;}
+ int maxScroll(){return Math.max(1,(tab==0?(dataLocationAvailable?212:192):169)-(bottom()-body()-2));}
  void scrollTo(int py){int t=body()+10,h=Math.max(1,bottom()-3-body()-20-14);scroll=Battle.clamp((py-t-7)*maxScroll()/h,0,maxScroll());}
- void visible(){int pos=tab==0?(focus==0?18:focus<3?38:focus==3?76:focus==4?110:focus==5?152:170):(18+35*(focus/2)+(focus%2==1?14:0));int room=bottom()-body()-3;
+ void visible(){int pos=tab==0?(focus==0?18:focus<3?38:focus==3?76:focus==4?110:focus==5?152:focus==6?170:190):(18+35*(focus/2)+(focus%2==1?14:0));int room=bottom()-body()-3;
   if(focus>=count())return;if(pos-scroll<0)scroll=pos;else if(pos+32-scroll>room)scroll=pos+32-room;scroll=Battle.clamp(scroll,0,maxScroll());
  }
  void change(int value){value=Battle.clamp(value,0,100);if(tab==0){p.setEffectsLevel(value);}else if(focus==1)p.masterVolume=value;else if(focus==3)p.musicVolume=value;else if(focus==5)p.sfxVolume=value;else if(focus==7){p.vibrationLevel=value;if(value==0)p.cancelVibration();}p.applyLevels();}
@@ -82,7 +90,7 @@ final class SettingsPanel {
  boolean isSlider(){return tab==0?focus==3:(focus==1||focus==3||focus==5||focus==7);}
  void activate(){
   if(focus==count()){finish(true);return;}if(focus==count()+1){finish(false);return;}
-  if(tab==0){if(focus==0)p.setEffectsLevel(p.effects?0:100);else if(focus==1)p.explosionEffects=!p.explosionEffects;else if(focus==2)p.showFps=!p.showFps;else if(focus==4)p.showKeyHints=!p.showKeyHints;else if(focus==5)c.keyBindings.open();else if(focus==6){if(c.onlineAccount()||p.canResetOffline()){finish(true);p.lastOption();}else c.message("Gunny Java "+c.app.appVersion());}}
+  if(tab==0){if(focus==0)p.setEffectsLevel(p.effects?0:100);else if(focus==1)p.explosionEffects=!p.explosionEffects;else if(focus==2)p.showFps=!p.showFps;else if(focus==4)p.showKeyHints=!p.showKeyHints;else if(focus==5)c.keyBindings.open();else if(focus==6){if(c.onlineAccount()||p.canResetOffline()){finish(true);p.lastOption();}else c.message("Gunny Java "+c.app.appVersion());}else if(focus==7&&dataLocationAvailable)selectDataLocation();}
   else if(focus==0)p.masterAudio=!p.masterAudio;else if(focus==2)p.music=!p.music;else if(focus==4)p.sfx=!p.sfx;else if(focus==6){p.vibration=!p.vibration;if(p.vibration)p.vibrate(140);else p.cancelVibration();}p.applyLevels();
  }
  void key(int key,int dir,boolean ok){begin();if(key==-6){finish(true);return;}if(key==-7){finish(false);return;}if(key=='1'||key=='2'||key=='*'){tab=key=='*'?1-tab:key-'1';focus=scroll=0;return;}
@@ -97,7 +105,7 @@ final class SettingsPanel {
   int local=py-body()+scroll;
   if(px<x()||px>=x()+width()||py<y()||py>=y()+h()){finish(false);return true;}
   if(py<body()||local<16)return true;
-  if(tab==0)focus=local<34?0:local<59?(px<x()+98?1:2):local<108?3:local<130?4:local<165?5:6;
+  if(tab==0)focus=local<34?0:local<59?(px<x()+98?1:2):local<108?3:local<130?4:local<165?5:local<186||!dataLocationAvailable?6:7;
   else focus=local<31?0:local<53?1:local<67?2:local<88?3:local<102?4:local<123?5:local<137?6:7;
   if(isSlider()){drag=focus;move(px);}else activate();visible();return true;
  }

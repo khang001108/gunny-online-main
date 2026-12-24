@@ -16,11 +16,39 @@ Sha1::Sha1():bytes(0),used(0){h[0]=0x67452301;h[1]=0xefcdab89;h[2]=0x98badcfe;h[
 void Sha1::block(const unsigned char* p){uint32_t w[80];for(int i=0;i<16;i++)w[i]=be32(p+i*4);for(int i=16;i<80;i++)w[i]=rol(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);uint32_t a=h[0],b=h[1],c=h[2],d=h[3],e=h[4];for(int i=0;i<80;i++){uint32_t f,k;if(i<20){f=(b&c)|(~b&d);k=0x5a827999;}else if(i<40){f=b^c^d;k=0x6ed9eba1;}else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8f1bbcdc;}else{f=b^c^d;k=0xca62c1d6;}uint32_t t=rol(a,5)+f+e+k+w[i];e=d;d=c;c=rol(b,30);b=a;a=t;}h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;}
 void Sha1::add(const void* p,unsigned n){const unsigned char* s=static_cast<const unsigned char*>(p);bytes+=n;while(n){unsigned take=minimum<unsigned>(n,64-used);memcpy(buffer+used,s,take);used+=take;s+=take;n-=take;if(used==64){block(buffer);used=0;}}}
 void Sha1::finish(unsigned char out[20]){uint64_t bits=bytes*8;unsigned char tail[72]={128};unsigned n=used<56?56-used:120-used;add(tail,n);for(int i=7;i>=0;i--){tail[i]=static_cast<unsigned char>(bits);bits>>=8;}add(tail,8);for(int i=0;i<5;i++)put32(out+i*4,h[i]);}
-Bitmap Bitmap::copy(int x,int y,int w,int h,int tr)const{Bitmap out(tr>=4?h:w,tr>=4?w:h);if(out.empty())return out;out.fill(0);for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++){int dx=xx,dy=yy;switch(tr){case 1:dy=h-1-yy;break;case 2:dx=w-1-xx;break;case 3:dx=w-1-xx;dy=h-1-yy;break;case 4:dx=yy;dy=xx;break;case 5:dx=h-1-yy;dy=xx;break;case 6:dx=yy;dy=w-1-xx;break;case 7:dx=h-1-yy;dy=w-1-xx;break;}if(!empty()&&x+xx>=0&&x+xx<width&&y+yy>=0&&y+yy<height)out.row(dy)[dx]=row(y+yy)[x+xx];}return out;}
-uint32_t premultiply(uint32_t p){unsigned a=p>>24;return (p&0xff000000u)|(CpuBlit::multiply(p,a)&0xffffff);}
+Bitmap Bitmap::copy(int x,int y,int w,int h,int tr)const{
+    Bitmap out(tr>=4?h:w,tr>=4?w:h);if(out.empty())return out;
+    if(!empty()&&x>=0&&y>=0&&w<=width-x&&h<=height-y&&(tr==0||tr==1)){
+        for(int yy=0;yy<h;yy++)memcpy(out.row(tr==1?h-1-yy:yy),row(y+yy)+x,w*4);
+        return out;
+    }
+    out.fill(0);for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++){int dx=xx,dy=yy;switch(tr){case 1:dy=h-1-yy;break;case 2:dx=w-1-xx;break;case 3:dx=w-1-xx;dy=h-1-yy;break;case 4:dx=yy;dy=xx;break;case 5:dx=h-1-yy;dy=xx;break;case 6:dx=yy;dy=w-1-xx;break;case 7:dx=h-1-yy;dy=w-1-xx;break;}if(!empty()&&x+xx>=0&&x+xx<width&&y+yy>=0&&y+yy<height)out.row(dy)[dx]=row(y+yy)[x+xx];}return out;}
+uint32_t premultiply(uint32_t p){unsigned a=p>>24;if(a==255)return p;if(!a)return 0;return (p&0xff000000u)|(CpuBlit::multiply(p,a)&0xffffff);}
 uint32_t unpremultiply(uint32_t p){unsigned a=p>>24;if(a==255)return p;if(!a)return 0;uint32_t out=a<<24;for(int k=0;k<3;k++){unsigned v=(p>>(k*8))&255;out|=minimum<unsigned>(255,(v*(0xff0000u/a))>>16)<<(k*8);}return out;}
 uint32_t sourceOver(uint32_t s,uint32_t d){unsigned a=s>>24;if(a==255)return s;return unpremultiply(premultiply(s)+CpuBlit::multiply(premultiply(d),255-a));}
-void blit(Bitmap& d,const Bitmap& s,const Rect& clip,int x,int y,bool opaque){if(d.empty()||s.empty())return;Rect r=Rect(x,y,s.width,s.height).intersect(clip).intersect(Rect(0,0,d.width,d.height));for(int yy=r.y;yy<r.y+r.h;yy++){uint32_t* dest=d.row(yy)+r.x;const uint32_t* src=s.row(yy-y)+r.x-x;for(int xx=0;xx<r.w;xx++)dest[xx]=opaque?CpuBlit::over(premultiply(src[xx]),dest[xx]):sourceOver(src[xx],dest[xx]);}}
+void blitRegion(Bitmap& d,const Bitmap& s,const Rect& source,const Rect& clip,int x,int y,bool opaque){
+    if(d.empty()||s.empty())return;
+    Rect r=Rect(x,y,source.w,source.h).intersect(clip).intersect(Rect(0,0,d.width,d.height));
+    for(int yy=r.y;yy<r.y+r.h;yy++){
+        uint32_t* dest=d.row(yy)+r.x;
+        const uint32_t* src=s.row(source.y+yy-y)+source.x+r.x-x;
+        int xx=0;
+        for(;xx+4<=r.w;xx+=4){
+            if(((src[xx]&src[xx+1]&src[xx+2]&src[xx+3])>>24)==255){memcpy(dest+xx,src+xx,16);continue;}
+            for(int k=xx;k<xx+4;k++){
+                uint32_t pixel=src[k];if(!(pixel>>24)&&(opaque||(dest[k]>>24)==255))continue;
+                dest[k]=opaque?CpuBlit::over(premultiply(pixel),dest[k]):sourceOver(pixel,dest[k]);
+            }
+        }
+        for(;xx<r.w;xx++){
+            uint32_t pixel=src[xx];if(!(pixel>>24)&&(opaque||(dest[xx]>>24)==255))continue;
+            dest[xx]=opaque?CpuBlit::over(premultiply(pixel),dest[xx]):sourceOver(pixel,dest[xx]);
+        }
+    }
+}
+void blit(Bitmap& d,const Bitmap& s,const Rect& clip,int x,int y,bool opaque){
+    blitRegion(d,s,Rect(0,0,s.width,s.height),clip,x,y,opaque);
+}
 void fillRect(Bitmap& dst,Rect area,const Rect& clip,uint32_t color){if(dst.empty())return;Rect r=area.intersect(clip).intersect(Rect(0,0,dst.width,dst.height));for(int y=r.y;y<r.y+r.h;y++)std::fill(dst.row(y)+r.x,dst.row(y)+r.x+r.w,color);}
 void line(Bitmap& dst,int x,int y,int x1,int y1,const Rect& clip,uint32_t color,bool dotted){int dx=abs(x1-x),dy=abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1,error=dx-dy,step=0;for(;;){if(!dotted||!(step++&1))fillRect(dst,Rect(x,y,1,1),clip,color);if(x==x1&&y==y1)break;int e=error*2;if(e>-dy){error-=dy;x+=sx;}if(e<dx){error+=dx;y+=sy;}}}
 }

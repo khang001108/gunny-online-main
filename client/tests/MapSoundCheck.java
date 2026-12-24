@@ -14,7 +14,7 @@ public final class MapSoundCheck {
  }
  static class Fake extends MapSound {
   volatile int reads,packedClosed,players,closedPlayers,live,peak,starts;
-  volatile boolean fail,block;
+  volatile boolean fail,block;volatile int failResumes;
   final CountDownLatch prefetched=new CountDownLatch(1),resume=new CountDownLatch(1);
   final List<Thread> threads=Collections.synchronizedList(new ArrayList<>());
   final List<String> played=Collections.synchronizedList(new ArrayList<>());
@@ -32,7 +32,7 @@ public final class MapSoundCheck {
    return (Player)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{Player.class},(p,m,a)->{
     switch(m.getName()){
      case "prefetch":if(block){prefetched.countDown();resume.await();}break;
-     case "start":starts++;played.add(track);break;
+     case "start":if(starts>0&&failResumes>0){failResumes--;throw new IOException("temporary resume failure");}starts++;played.add(track);break;
      case "close":if(!closed[0]){closed[0]=true;closedPlayers++;live--;in.close();}break;
     }
     Class<?> type=m.getReturnType();if(type==int.class)return 0;if(type==long.class)return 0L;if(type==boolean.class)return false;return null;
@@ -72,6 +72,11 @@ public final class MapSoundCheck {
    Thread.sleep(MapSound.WAIT_MS+30);ok(timeout.ready(MapAudio.map(14)),"failed driver cannot hold battle loading forever");
    timeout.resume.countDown();waitFor(()->timeout.live==0);ok(timeout.starts==0,"timed-out song cannot start during combat");
   }finally{timeout.resume.countDown();timeout.shutdown();}
+  Fake recover=new Fake(){
+   boolean mixing(){return false;}
+   InputStream openEffect(String path){return new ByteArrayInputStream(new byte[1]);}
+   Player createEffect(InputStream input,int codec){return (Player)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{Player.class},(p,m,a)->{Class<?> type=m.getReturnType();if(type==long.class)return 100000L;if(type==int.class)return 0;if(type==boolean.class)return false;return null;});}
+  };try{recover.compactProfile(true);recover.request(MapAudio.MENU);waitFor(()->recover.ready(MapAudio.MENU));recover.failResumes=1;recover.effect(UiSound.PANEL);waitFor(()->recover.starts==2);ok(recover.diagnostics().contains("resume music:"),"Transient MMAPI resume failure recovered without another input");}finally{recover.shutdown();}
   System.out.println("PASS MapSoundCheck: "+checks+" checks");
  }
 }

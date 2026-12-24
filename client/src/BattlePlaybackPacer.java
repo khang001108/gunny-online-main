@@ -1,6 +1,6 @@
 /** Client-only time pacing. One original simulation/snapshot step per flight render. */
 final class BattlePlaybackPacer {
-    static final int NORMAL_MS=33, FLIGHT_MS=39;
+    static final int NORMAL_MS=33, FLIGHT_MS=34;
     private long clock, debt;
     // HF39: the emulator's wall clock can jump when its speed multiplier changes.
     static final long CLOCK_GAP_MS=1500;

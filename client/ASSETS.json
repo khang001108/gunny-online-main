@@ -53,5 +53,15 @@
   "forgepc-strength-luck15.png": "SRC Gunny PC: Resource/image/unfrightprop/symbol1/icon.png / red-luck15-original.png",
   "forgepc-strength-luck25.png": "SRC Gunny PC: Resource/image/unfrightprop/symbol3/icon.png / red-luck25-original.png",
   "shop-pc-buy.png": "SRC Gunny PC: Source Flash/FlashSV1/ui/vietnam/swf/shop.swf:asset.shop.BtnPurchase / pc-buy-original.png",
-  "shop-pc-buy-wide.png": "SRC Gunny PC: shop.swf / asset.shop.BtnPurchase, native 640x360 placement"
+  "shop-pc-buy-wide.png": "SRC Gunny PC: shop.swf / asset.shop.BtnPurchase, native 640x360 placement",
+  "shop-pc-title.png": "SRC Gunny PC: Source Flash/FlashSV1/ui/vietnam/swf/shop.swf / symbol 111 asset.shop.BgTitle (complete original)",
+  "panel-title-bag.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-pet.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-quest.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-settings.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-achievements.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-forge.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "panel-title-arena.png": "Shared panel title, Arial Bold cream with brown outline; labels rendered at both handset scales.",
+  "pet-mana-bar.png": "SRC Gunny PC: Source Flash/FlashSV1/ui/vietnam/swf/game.swf / symbol 538 asset.game.petEnergyBar, original empty/full frames; original gradient clipped to MP.",
+  "arena-challenge-button.png": "SRC Gunny PC: Source Flash/FlashSV1/ui/vietnam/swf/playertip.swf / symbol 15 asset.playerTip.PlayerTipChallengeBtn"
 }

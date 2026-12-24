@@ -29,6 +29,41 @@ final class OnlineSocial implements CommandListener {
         c = n.c;
     }
 
+    static final int ARENA_CHALLENGE=-2;
+    ArenaScreen.Entry arenaEntry;
+    Image arenaChallengeArt;final Image[] arenaGear=new Image[7];
+    int[] arenaChallengeBox(){return new int[]{196,profileWide()?4:11,64,21};}
+    int arenaJewelrySlot(int n){return n==11?0:n==12?1:n==13?4:n==14?2:n==15?3:-1;}
+    int arenaBonus(int stat){int total=0;if(arenaEntry!=null)for(int i=0;i<5;i++)if(arenaEntry.jewels[i]>=0)total+=JewelryCatalog.stat(arenaEntry.jewels[i],arenaEntry.jewelRanks[i],stat);return total;}
+    void openArenaProfile(ArenaScreen.Entry e){
+        arenaEntry=e;infoName=e.name;infoSex=e.sex;infoSkin=e.skin;infoMask=e.mask;infoWeapon=e.weapon;infoExp=e.xp;infoVip=e.vip;infoWing=e.wing;infoWins=e.wins;
+        System.arraycopy(e.look,0,infoLook,0,6);System.arraycopy(e.ranks,0,infoRanks,0,infoRanks.length);
+        int[] bonuses=ForgeRules.equipped(e.ranks,e.sex,e.mask,e.weapon,e.skin,e.look);System.arraycopy(bonuses,0,infoForge,0,3);
+        infoVisibility=AppearanceVisibility.selection(e.mask,e.custom,e.hidden);infoVisibilitySex=e.sex;
+        profileLoading=false;profileError="";infoAchievementView=itemInfo=false;infoFocus=ARENA_CHALLENGE;
+        clearProfileArt();
+        try{loadActiveAppearance();}catch(IOException ignored){profileError="Không tải được trang bị";}
+        for(int n=11;n<=17;n++){
+            int jewel=arenaJewelrySlot(n);Image icon=null;
+            if(jewel>=0&&e.jewels[jewel]>=0)icon=c.jewels.icon(e.jewels[jewel],e.jewelRanks[jewel]);
+            else if(n==16&&e.pet>=0)icon=c.combatRoomArt("pcpet-icon-"+e.pet);
+            else if(n==17&&AngelRules.stock(e.auxiliary))icon=c.loadout.icon(e.auxiliary);
+            if(icon!=null){int side=(infoBox(n)[2]-3)*c.s,w=icon.getWidth(),h=icon.getHeight(),m=Math.max(w,h);icon=NativeUi.fit(icon,Math.max(1,w*side/m),Math.max(1,h*side/m),0);}
+            arenaGear[n-11]=icon;
+        }
+        arenaChallengeArt=c.combatRoomArt("arena-challenge-button");
+    }
+    void closeArenaProfile(){
+        arenaEntry=null;arenaChallengeArt=null;for(int i=0;i<arenaGear.length;i++)arenaGear[i]=null;
+        infoHero=null;for(int i=0;i<infoIcons.length;i++)infoIcons[i]=null;infoAchievementView=itemInfo=false;profileError="";clearProfileArt();
+    }
+    void arenaSlotPointer(int x,int y){
+        if(profileLoading||profileError.length()>0)return;
+        for(int n=0;n<=FriendProfileLayout.LAST_RESERVED;n++)if(infoHas(n)&&BagScreen.contains(infoBox(n),x,y)){
+            if(infoFocus==n)infoToggle();else{infoFocus=n;itemInfo=false;}return;
+        }
+    }
+
     Image infoFrame;
     int infoFocus;
     boolean itemInfo;
@@ -50,6 +85,7 @@ final class OnlineSocial implements CommandListener {
     int infoScroll, infoDragY = -1;
 
     void readInfo(DataInputStream in) throws IOException {
+        if(arenaEntry!=null)closeArenaProfile();
         infoVisibility=-1;infoVisibilitySex=-1;
         infoName = in.readUTF();
         infoSex = in.readUnsignedByte();
@@ -107,7 +143,7 @@ final class OnlineSocial implements CommandListener {
     }
 
     int firstInfoSlot(){
-        for(int n=0;n<=FACE_SLOT;n++)if(infoHas(n))return n;
+        for(int n=0;n<=(arenaEntry!=null?FriendProfileLayout.LAST_RESERVED:FACE_SLOT);n++)if(infoHas(n))return n;
         return -1;
     }
 
@@ -191,7 +227,7 @@ final class OnlineSocial implements CommandListener {
         if(!infoHas(infoFocus)){infoFocus=firstInfoSlot();itemInfo=false;return;}
         int[] a = infoBox(infoFocus);
         int best = infoFocus, score = 999999;
-        for (int n = 0; n <= FACE_SLOT; n++)
+        for (int n = 0; n <= (arenaEntry!=null?FriendProfileLayout.LAST_RESERVED:FACE_SLOT); n++)
             if (n != infoFocus && infoHas(n)) {
                 int[] b = infoBox(n);
                 int dx = b[0] * 2 + b[2] - a[0] * 2 - a[2], dy = b[1] * 2 + b[3] - a[1] * 2 - a[3],
@@ -210,6 +246,7 @@ final class OnlineSocial implements CommandListener {
     }
 
     boolean infoHas(int n) {
+        if(arenaEntry!=null&&n>=11&&n<=17)return arenaGear[n-11]!=null;
         return n == FACE_SLOT ? infoIcons[7] != null
                 : n == 7 ? infoWing >= 0 : n >= 0 && n < 7 && infoIcons[BagScreen.WORN[n]] != null;
     }
@@ -253,14 +290,16 @@ final class OnlineSocial implements CommandListener {
     }
     void profileStats(FriendProfileLayout l){
         int[] g=ForgeRules.gear(infoMask,infoWeapon,infoForge,infoSex,infoLook[0],infoLook[1],infoLook[4]);
-        int attack=Progression.growth(infoExp,0)+g[0],def=Progression.growth(infoExp,1)+g[1],luck=Progression.growth(infoExp,2)+g[2];
-        int hp=Progression.maxHp(infoExp,def,VipRules.hp(infoWing)),mp=Progression.energy(infoExp);
+        int attack=Progression.growth(infoExp,0)+g[0]+arenaBonus(0),def=Progression.growth(infoExp,1)+g[1]+arenaBonus(1),luck=Progression.growth(infoExp,2)+g[2]+arenaBonus(3);
+        int hp=Progression.maxHp(infoExp,Progression.growth(infoExp,1)+g[1],VipRules.hp(infoWing)),mp=Progression.energy(infoExp);
+        if(arenaBonus(4)>0)hp=(int)Math.min(30000,(long)hp*(100+arenaBonus(4))/100);
+        boolean known=arenaEntry==null||arenaEntry.detailsKnown;
         int brown=0x936b37;
-        statCell(l,0,0,"AT",""+attack,brown);statCell(l,1,0,"DEF",""+def,brown);statCell(l,2,0,"LUK",""+luck,brown);
-        statCell(l,0,1,"HP",""+hp,0x9e3e2a);statCell(l,1,1,"MP",""+mp,0x388343);statCell(l,2,1,"VIP",""+VipRules.level(infoVip),0x9b762f);
+        statCell(l,0,0,"AT",known?""+attack:"?",brown);statCell(l,1,0,"DEF",known?""+def:"?",brown);statCell(l,2,0,"LUK",known?""+luck:"?",brown);
+        statCell(l,0,1,"HP",known?""+hp:"?",0x9e3e2a);statCell(l,1,1,"MP",""+mp,0x388343);statCell(l,2,1,"VIP",""+VipRules.level(infoVip),0x9b762f);
         int cap=Progression.limit(infoExp);
         String xp=cap<=0?"MAX":(int)(100L*Progression.within(infoExp)/cap)+"%";
-        statCell(l,0,2,"EXP",xp,0x86602b);statCell(l,1,2,"Thắng",""+infoWins,brown);
+        statCell(l,0,2,"EXP",xp,0x86602b);statCell(l,1,2,"Thắng",known?""+infoWins:"?",brown);
         statCell(l,2,2,"VIP XP",VipRules.need(infoVip)==0?"MAX":VipRules.within(infoVip)+"/"+VipRules.need(infoVip),0x86602b);
     }
 
@@ -269,7 +308,9 @@ final class OnlineSocial implements CommandListener {
         if(infoWideSlot!=null)c.img(infoWideSlot,x,y);
         else{c.rect(x,y,b[2],b[3],0x9b896b);c.rect(x+1,y+1,b[2]-2,b[3]-2,0xe3d9bb);}
         if(n>=FriendProfileLayout.FIRST_RESERVED){
-            c.bag.drawSlotLabel(FriendProfileLayout.reservedName(n),b);return;
+            Image icon=arenaEntry==null?null:arenaGear[n-11];
+            if(icon!=null)c.img(icon,x+(b[2]-icon.getWidth()/c.s)/2,y+(b[3]-icon.getHeight()/c.s)/2);
+            else c.bag.drawSlotLabel(FriendProfileLayout.reservedName(n),b);return;
         }
         int k=n==FACE_SLOT?7:n==7?-1:BagScreen.WORN[n];
         Image icon=k<0?(infoWing>=0?c.vip.wingIcon(infoWing):null):infoIcons[k];
@@ -291,8 +332,13 @@ final class OnlineSocial implements CommandListener {
         if(infoWideFrame!=null)c.img(infoWideFrame,f[0],f[1]);else c.rect(f[0],f[1],f[2],f[3],0x795233);
         c.pcText("Thông tin",f[0]+12,wide?10:18);
         c.img(profileClose,cl[0],cl[1]);
-        if(infoToggleIcon==null){Image art=c.combatRoomArt("achievement-cap");if(art!=null)infoToggleIcon=NativeUi.fit(art,16*c.s,16*c.s,0);}
-        c.img(infoToggleIcon,toggle[0]+1,toggle[1]+1);if(c.presentation.showKeyHints)c.pcText("(A)",toggle[0]+18,toggle[1]+4);
+        if(arenaEntry!=null){
+            int[] b=arenaChallengeBox();c.img(arenaChallengeArt,b[0],b[1]);
+            if(infoFocus==ARENA_CHALLENGE)c.drawSelectionGlow(b[0],b[1],b[2],b[3]);
+        }else{
+            if(infoToggleIcon==null){Image art=c.combatRoomArt("achievement-cap");if(art!=null)infoToggleIcon=NativeUi.fit(art,16*c.s,16*c.s,0);}
+            c.img(infoToggleIcon,toggle[0]+1,toggle[1]+1);if(c.presentation.showKeyHints)c.pcText("(A)",toggle[0]+18,toggle[1]+4);
+        }
         if(profileLoading||profileError.length()>0){c.pcCenter(c.pcShort(profileLoading?"Đang tải...":profileError,240),160,wide?84:110);return;}
         // A distinct compact paper panel, wider than the old narrow friend card.
         int pt=wide?26:35,pb=l.statsY()-2;
@@ -328,7 +374,12 @@ final class OnlineSocial implements CommandListener {
         if(profileLoading||profileError.length()>0||!itemInfo||!infoHas(infoFocus))return;
         int[] b=infoBox(infoFocus);
         if(wide)b=new int[]{b[0],b[1]*4/3,b[2],b[3]};
-        if(infoFocus==7)c.tooltip.goods(c.vip.wingName(infoWing),"Cánh","+"+VipRules.hp(infoWing)+" HP khi trang bị.",b);
+        if(arenaEntry!=null&&infoFocus>=11&&infoFocus<=17){
+            int slot=arenaJewelrySlot(infoFocus);
+            if(slot>=0){int item=arenaEntry.jewels[slot],rank=arenaEntry.jewelRanks[slot];c.tooltip.goods(JewelryCatalog.NAMES[item],"Trang sức",c.jewels.details(item,rank),b);}
+            else if(infoFocus==16)c.tooltip.goods(PetPcCatalog.NAMES[arenaEntry.pet],"Pet","Đang trang bị",b);
+            else if(infoFocus==17)c.tooltip.goods(AngelRules.NAMES[AngelRules.index(arenaEntry.auxiliary)],"Vũ khí phụ","Đang trang bị",b);
+        }else if(infoFocus==7)c.tooltip.goods(c.vip.wingName(infoWing),"Cánh","+"+VipRules.hp(infoWing)+" HP khi trang bị.",b);
         else if(infoFocus==FACE_SLOT){String name=infoSex==0?MaleFaceCatalog.NAMES[infoLook[5]]:FemaleFaceCatalog.NAMES[infoLook[5]];c.tooltip.goods(name,"Mặt","Đang trang bị",b);}
         else if(infoFocus<7){int k=BagScreen.WORN[infoFocus],item=k==0?infoWeapon:k==1?infoSkin:infoLook[k-2];c.tooltip.draw(k,item,b,"Đang trang bị",infoSex,infoRanks[ForgeRules.index(infoSex,k,item)]);}
         if(wide)c.wideLayout.control(0,0,320,180,0,0,320,180);

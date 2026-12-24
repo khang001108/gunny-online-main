@@ -75,7 +75,7 @@ final class VipSystem {
             for (int j = 0; j < 3; j++)
                 wings[i][j] = null;
         for (int i = 0; i < 10; i++)
-            badges[i] = null;
+            badges[i] = bagBadges[i] = null;
         for (int i = 0; i < 6; i++)
             wingIcons[i] = null;
         cardIcons[0] = cardIcons[1] = null;
@@ -352,6 +352,13 @@ final class VipSystem {
         c.pcCenter(VipRules.need(exp()) == 0 ? "MAX" : VipRules.within(exp()) + "/" + VipRules.need(exp()), 98, 69);
     }
 
+    final Image[] bagBadges=new Image[10];
+    void bagBadge(int xp,int x,int y){
+        int lv=VipRules.level(xp);
+        if(lv<1||lv>9)return;
+        if(bagBadges[lv]==null)bagBadges[lv]=NativeUi.fit(c.combatRoomArt("vip-icon-"+lv),24*c.s,17*c.s,0);
+        c.img(bagBadges[lv],x,y);
+    }
     void badge(int xp, int x, int y) {
         int lv = VipRules.level(xp);
         if (lv > 0 && lv <= 9) {

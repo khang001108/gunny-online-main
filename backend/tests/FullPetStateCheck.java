@@ -8,7 +8,7 @@ public final class FullPetStateCheck {
   ok(PetPcCatalog.COUNT==27&&PetPcCatalog.SKILL_ID.length==380,"complete source catalog");
   for(int i=0;i<27;i++){
    money=p.change("adopt",i,0,1,70,money);p.gp[i]=PetPcCatalog.XP[49];p.upgradeSkills(i,1);
-   ok(p.owns(i)&&p.stars[i]==PetFullCatalog.STAR[i],"source species and rarity "+i);
+   ok(p.owns(i)&&p.stars[i]==1,"new adoption starts with one star "+i);
    int[] learned=PetPcCatalog.learned(i,50);ok(learned.length>0,"source skill tree "+i);
    Set<Integer> seen=new HashSet<>();for(int skill:learned)ok(seen.add(skill)&&PetPcCatalog.index(skill)>=0,"valid distinct learned skill");
    for(int j=0;j<Math.min(4,learned.length);j++)p.equipped[i][j]=learned[j];

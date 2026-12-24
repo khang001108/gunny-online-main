@@ -77,6 +77,7 @@ class CloudStore {
             Profile p=profile(id);if(!p.petSupported)throw new PetServer.Rejected("Máy chủ cần cập nhật dữ liệu Pet.");
             Map<String,Object> probe=new LinkedHashMap<>();probe.put("p_user",id);probe.put("p_revision",p.petRevision);probe.put("p_before",p.shoppingMoney);probe.put("p_after",p.shoppingMoney);probe.put("p_experience",p.experience);probe.put("p_state","");probe.put("p_key",key);probe.put("p_signature",signature);
             Map<String,Object> receipt=Json.obj(request("/rest/v1/rpc/gunny_pet_commit","POST",Json.write(probe),true));if(Boolean.TRUE.equals(receipt.get("replayed")))return profile(id);
+            if(op.equals("fragmentexchange")&&(long)p.coins+800L*count>999999)throw new PetServer.Rejected("Ví xu thường đã đầy.");
             PetState state=PetServer.state(p);int money;try{money=state.change(op,pet,item,count,Progression.level(p.experience),p.shoppingMoney);}catch(IllegalArgumentException rejected){throw new PetServer.Rejected(rejected.getMessage());}
             Map<String,Object> body=new LinkedHashMap<>();body.put("p_user",id);body.put("p_revision",p.petRevision);body.put("p_before",p.shoppingMoney);body.put("p_after",money);body.put("p_experience",p.experience);body.put("p_state",HexFormat.of().formatHex(state.encode()));body.put("p_key",key);body.put("p_signature",signature);
             Map<String,Object> result=Json.obj(request("/rest/v1/rpc/gunny_pet_commit","POST",Json.write(body),true));
@@ -202,7 +203,9 @@ class CloudStore {
     int[] claim780(String match,String id,int pick,int card)throws Exception{Map<String,Object> r=Json.obj(request("/rest/v1/rpc/gunny_claim780","POST",Json.write(Map.of("p_match",match,"p_user",id,"p_pick",pick,"p_card",card)),true));return new int[]{Json.num(r,"card",-1),Json.num(r,"coins",0),Json.num(r,"stones",0),Json.num(r,"pick",-1)};}
     void finishAntStage(String match,int winner,List<Map<String,Object>> players,int difficulty)throws Exception{request("/rest/v1/rpc/gunny_finish_ant_stage","POST",Json.write(Map.of("p_match",match,"p_winner",winner,"p_players",players,"p_difficulty",difficulty)),true);}
     void finishDungeon780(String match,int winner,List<Map<String,Object>> players,int difficulty)throws Exception{request("/rest/v1/rpc/gunny_finish_dungeon780","POST",Json.write(Map.of("p_match",match,"p_winner",winner,"p_players",players,"p_difficulty",difficulty)),true);}
+    Map<String,Object> arena(String user,String op,Map<String,Object> data)throws Exception{if(this instanceof Memory)return ((Memory)this).arenaLedger.call(this,user,op,data);Map<String,Object> result=Json.obj(request("/rest/v1/rpc/gunny_arena","POST",Json.write(Map.of("p_user",user,"p_op",op,"p_data",data)),true));if(result.containsKey("rejected"))throw new IllegalArgumentException(Json.str(result,"rejected"));return result;}
     static final class Memory extends CloudStore {
+        final ArenaLedger arenaLedger=new ArenaLedger();
         int[] tribalDeck(String match){return ((int[])tribalStore.matches.get(match).get("deck")).clone();}
         final Map<String,int[]> giftReceipts=new HashMap<>();final Map<String,Integer> giftTypes=new HashMap<>();
         final Map<String,Integer> boxConversionReceipts=new HashMap<>();
@@ -304,8 +307,8 @@ class CloudStore {
         synchronized Profile petChange(String id,String op,int pet,int item,int count,String key)throws Exception{
             String receipt=id+":"+key,signature=op+":"+pet+":"+item+":"+count;
             if(petReceipts.containsKey(receipt)){if(!petReceipts.get(receipt).equals(signature))throw new IllegalArgumentException("Pet receipt mismatch");return profile(id);}
-            Profile p=profile(id);PetState state=PetServer.state(p);int money;try{money=state.change(op,pet,item,count,Progression.level(p.experience),p.shoppingMoney);}catch(IllegalArgumentException rejected){throw new PetServer.Rejected(rejected.getMessage());}
-            p.petState=HexFormat.of().formatHex(state.encode());p.petRevision++;p.petSupported=true;p.shoppingMoney=money;petReceipts.put(receipt,signature);return p;
+            Profile p=profile(id);if(op.equals("fragmentexchange")&&(long)p.coins+800L*count>999999)throw new PetServer.Rejected("Ví xu thường đã đầy.");PetState state=PetServer.state(p);int money;try{money=state.change(op,pet,item,count,Progression.level(p.experience),p.shoppingMoney);}catch(IllegalArgumentException rejected){throw new PetServer.Rejected(rejected.getMessage());}
+            p.petState=HexFormat.of().formatHex(state.encode());p.petRevision++;p.petSupported=true;p.shoppingMoney=money;if(op.equals("fragmentexchange"))p.coins+=800*count;petReceipts.put(receipt,signature);return p;
         }
         final boolean fresh;Memory(){this(false);}Memory(boolean clean){super(true);fresh=clean;}
         byte[] hash(String p,byte[] salt)throws Exception{PBEKeySpec spec=new PBEKeySpec(p.toCharArray(),salt,120000,256);try{return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();}finally{spec.clearPassword();}}

@@ -15,7 +15,7 @@ inline uint32_t multiply(uint32_t p,unsigned a){
 inline uint32_t over(uint32_t source,uint32_t destination){unsigned alpha=source>>24;return alpha==255?source:alpha==0?destination:source+multiply(destination,255-alpha);}
 inline int64_t maximum(int64_t a,int64_t b){return a>b?a:b;}
 inline int64_t minimum(int64_t a,int64_t b){return a<b?a:b;}
-inline void draw(uint32_t* dst,int dw,int dh,int dstStride,const uint32_t* src,int sw,int sh,int srcStride,int sx,int sy,int w,int h,int dx,int dy,int clipLeft,int clipTop,int clipRight,int clipBottom){
+inline void draw(uint32_t* dst,int dw,int dh,int dstStride,const uint32_t* src,int sw,int sh,int srcStride,int sx,int sy,int w,int h,int dx,int dy,int clipLeft,int clipTop,int clipRight,int clipBottom,bool fullyOpaque=false){
     if(!dst||!src||dw<1||dh<1||sw<1||sh<1||dstStride<dw||srcStride<sw||w<1||h<1)return;
     const int64_t left=maximum(maximum(0,-int64_t(sx)),maximum(-int64_t(dx),int64_t(clipLeft)-dx));
     const int64_t top=maximum(maximum(0,-int64_t(sy)),maximum(-int64_t(dy),int64_t(clipTop)-dy));
@@ -24,6 +24,11 @@ inline void draw(uint32_t* dst,int dw,int dh,int dstStride,const uint32_t* src,i
     if(left>=right||top>=bottom)return;
     const int count=int(right-left),rows=int(bottom-top);
     dst+=(dy+int(top))*dstStride+dx+int(left);src+=(sy+int(top))*srcStride+sx+int(left);
+    if(fullyOpaque){
+        for(int y=0;y<rows;y++,dst+=dstStride,src+=srcStride)
+            memcpy(dst,src,count*sizeof(uint32_t));
+        return;
+    }
     for(int y=0;y<rows;y++,dst+=dstStride,src+=srcStride){int x=0;
         for(;x+4<=count;x+=4){const uint32_t a=src[x],b=src[x+1],c=src[x+2],d=src[x+3];
             if(((a&b&c&d)>>24)==255){memcpy(dst+x,src+x,16);continue;}

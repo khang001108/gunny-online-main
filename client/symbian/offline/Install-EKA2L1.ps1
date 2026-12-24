@@ -40,7 +40,16 @@ foreach($targetDevice in $targets){
     if(!(Test-Path -LiteralPath $sis)){throw 'Thieu bo cai: '+$sis}
     $nativeInfo=Get-Content -LiteralPath (Join-Path $releaseFolder $manifestName) -Raw | ConvertFrom-Json
     if((Get-FileHash -LiteralPath $sis -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeInfo.sisx_sha256){throw 'Sai checksum SISX.'}
-    $jobs+=@{Device=$targetDevice;Rom=$rom;Root=$driveRoot;Sis=$sis;Exe=$exeName;Info=$nativeInfo}
+    $externalPak=$null
+    if($nativeInfo.pak_embedded -eq $false){
+        $expectedFolder=if($targetDevice -eq 'e6'){'GunnyOffline'}else{'GunnyOfflineE72'}
+        $expectedPath='data/'+$expectedFolder+'/game.pak'
+        if($nativeInfo.pak_archive_path -ne $expectedPath){throw 'Sai duong dan PAK.'}
+        $externalPak=Join-Path $releaseFolder ($expectedPath.Replace('/','\'))
+        if(!(Test-Path -LiteralPath $externalPak)){throw 'Thieu PAK: '+$externalPak}
+        if((Get-FileHash -LiteralPath $externalPak -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeInfo.pak.sha256){throw 'Sai checksum PAK.'}
+    }
+    $jobs+=@{Device=$targetDevice;Rom=$rom;Root=$driveRoot;Sis=$sis;Exe=$exeName;Info=$nativeInfo;Pak=$externalPak}
 }
 if(($jobs | Where-Object {$_.Device -eq 'e72' -and $_.Info.qt_framework_required}).Count -gt 0){
     $driveRoot=Device-Root $E72Rom
@@ -83,7 +92,22 @@ foreach($job in $jobs){
             $dataFolder=if($targetDevice -eq 'e6'){'GunnyOffline'}else{'GunnyOfflineE72'}
             $pak=Join-Path $driveRoot ($drive+'\data\'+$dataFolder+'\game.pak')
             $icon=Join-Path $driveRoot ($drive+'\resource\apps\'+[IO.Path]::GetFileNameWithoutExtension($exeName)+'.mif')
-            if((Test-Path -LiteralPath $installed) -and (Test-Path -LiteralPath $pak) -and (Test-Path -LiteralPath $icon) -and
+            $launcherOk=$true
+            if($nativeInfo.launcher){
+                if($nativeInfo.launcher.file -ne 'GunnyE72Start.exe'){throw 'Sai ten launcher E72.'}
+                $launcher=Join-Path $driveRoot ($drive+'\sys\bin\'+$nativeInfo.launcher.file)
+                $launcherOk=(Test-Path -LiteralPath $launcher) -and
+                    (Get-FileHash -LiteralPath $launcher -Algorithm SHA256).Hash.ToLowerInvariant() -eq $nativeInfo.launcher.sha256
+            }
+
+            if($job.Pak -and (Test-Path -LiteralPath $installed) -and
+                (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash.ToLowerInvariant() -eq $nativeInfo.arm_exe_sha256){
+                if(!(Test-Path -LiteralPath $pak) -or (Get-FileHash -LiteralPath $pak -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeInfo.pak.sha256){
+                    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($pak)) | Out-Null
+                    Copy-Item -LiteralPath $job.Pak -Destination $pak -Force
+                }
+            }
+            if($launcherOk -and (Test-Path -LiteralPath $installed) -and (Test-Path -LiteralPath $pak) -and (Test-Path -LiteralPath $icon) -and
                 (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash.ToLowerInvariant() -eq $nativeInfo.arm_exe_sha256 -and
                 (Get-FileHash -LiteralPath $pak -Algorithm SHA256).Hash.ToLowerInvariant() -eq $nativeInfo.pak.sha256 -and
                 (Get-FileHash -LiteralPath $icon -Algorithm SHA256).Hash.ToLowerInvariant() -eq $nativeInfo.icon_mif_sha256){$found=$true}

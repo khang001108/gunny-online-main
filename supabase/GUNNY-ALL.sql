@@ -1800,7 +1800,7 @@ begin
  if pick_no=1 and not exists(select 1 from public.gunny_tribal_rewards where match_id=mid and user_id=uid and pick=0) then raise exception 'Pick first card';end if;
  if exists(select 1 from public.gunny_tribal_rewards where match_id=mid and card=slot) then raise exception 'Card already taken';end if;
  kind:=m.deck[slot+1];amount:=1;
- if kind=0 then kind:=public.gunny_stone_grade(m.difficulty,floor(random()*100)::integer);kind:=case when kind=1 then 1 else kind+2 end;amount:=m.stone_min+floor(random()*(m.stone_max-m.stone_min+1))::integer;end if;
+ if kind=0 then kind:=public.gunny_stone_grade(m.difficulty,floor(random()*100)::integer);kind:=case when kind=1 then 1 else kind+2 end;amount:=least(5,m.stone_min+floor(random()*(m.stone_max-m.stone_min+1))::integer);end if;
  update public.profiles set stones=least(999999,stones+case when kind=1 then amount else 0 end),
   craft_stones=case when kind>=4 then array[least(999999,craft_stones[1]+case when kind=4 then amount else 0 end),least(999999,craft_stones[2]+case when kind=5 then amount else 0 end),least(999999,craft_stones[3]+case when kind=6 then amount else 0 end),least(999999,craft_stones[4]+case when kind=7 then amount else 0 end)] else craft_stones end,
   lucky_charms=least(999999,lucky_charms+1),wings=wings|case when kind=2 then 1 else 0 end,
@@ -1932,7 +1932,7 @@ begin
  if found then if prior.item_type<>p_type then raise exception 'Gift payload mismatch';end if;return prior.result;end if;
  if p_type=0 then
   lv:=p.gift_level;if lv>70 or p.experience<(array[0,150,350,600,900,1250,1650,2100,2600,3150,3750,4400,5100,5850,6650,7650,8750,9950,11250,12650,14150,15750,17450,19250,21150,23150,25250,27450,29750,32150,34650,37350,40250,43350,46650,50150,53850,57750,61850,66150,70650,75350,80250,85350,90650,96150,101850,107750,113850,120150,126875,134000,141525,149450,157775,166500,175625,185150,195075,205400,217400,230400,244400,259400,275400,292400,310400,329400,349400,370400])[lv] then raise exception 'Not enough level for chest %',lv;end if;
-  stone:=least(999999-p.stones,50+floor(random()*51)::integer);coin:=least(999999-p.coins,100*lv);
+  stone:=least(999999-p.stones,5+floor(random()*6)::integer);coin:=least(999999-p.coins,100*lv);
   update public.profiles set gift_level=gift_level+1,stones=stones+stone,coins=coins+coin where id=p_user;
   r:='[]'::jsonb;
   if lv<70 then r:=r||jsonb_build_array(jsonb_build_array(0,lv+1));end if;
@@ -3511,7 +3511,7 @@ begin
  if (case when p_level=1 then p.gift_bags else p.gift_tiers[p_level-1] end)<p_quantity then raise exception 'Not enough dungeon gifts';end if;
  lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;chance:=(p_config->>'vipChance')::integer;
  if lo is null or hi is null or chance is null or lo<1 or hi<lo or hi>300 or chance not between 0 and 100 then raise exception 'Invalid gift config';end if;
- lo:=lo*(p_level+1)/2;hi:=hi*(p_level+1)/2;max_qty:=case when p_level=4 then 5 else p_level end;
+ lo:=greatest(1,(lo*(p_level+1)+9)/10);hi:=greatest(1,(hi*(p_level+1)+9)/10);max_qty:=case when p_level=4 then 5 else p_level end;
  for i in 1..p_quantity loop
   stone:=stone+lo+floor(random()*(hi-lo+1))::integer;
   if random()*100<chance then slot:=1+floor(random()*9)::integer;cards[slot]:=cards[slot]+1;end if;
@@ -3538,7 +3538,7 @@ create or replace function public.gunny_gift_box_open(p_user uuid,p_type integer
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare p public.profiles%rowtype; prior public.gunny_gift_receipts%rowtype; k text:='box:'||p_key; result jsonb; rewards jsonb:='[]'::jsonb; excess jsonb:='[]'::jsonb;
  lv integer; lo integer; hi integer; vip integer; max_qty integer; i integer; j integer; code integer; r integer; g integer; old integer; got integer; amount integer; roll integer; kind integer; item integer; mask integer; pos integer; bits integer[];
- counts integer[]:=array_fill(0,array[28]); rates integer[]:=array[3,3,3,1,2,4,1,3,1]; prop_rates integer[]:=array[17,17,17,5,10,20,3,10,1]; stone_rates integer[]:=array[50,30,13,5,2]; lows integer[]:=array[20,10,5,2,1]; highs integer[]:=array[70,35,15,8,3];
+ counts integer[]:=array_fill(0,array[28]); rates integer[]:=array[3,3,3,1,2,4,1,3,1]; prop_rates integer[]:=array[17,17,17,5,10,20,3,10,1]; stone_rates integer[]:=array[50,30,13,5,2]; lows integer[]:=array[2,1,1,1,1]; highs integer[]:=array[5,3,2,2,1];
 begin
  if p_key is null or length(p_key) not between 1 and 110 or p_type is null or p_type not between 0 and 9 or p_quantity is null or p_quantity not between 1 and 10000 or (p_type in(0,9) and p_quantity<>1) then raise exception 'Invalid gift quantity';end if;
  select * into strict p from public.profiles where id=p_user for update;
@@ -3549,12 +3549,12 @@ begin
  if (case when p_type=0 then 1 when p_type=2 then p.vip_tickets when lv=1 then p.gift_bags when lv>1 then p.gift_tiers[lv-1] else p.special_gifts[p_type-5] end)<p_quantity then raise exception 'Not enough dungeon gifts';end if;
  if p_type=0 then
   if p.gift_level>70 or p.experience<(array[0,150,350,600,900,1250,1650,2100,2600,3150,3750,4400,5100,5850,6650,7650,8750,9950,11250,12650,14150,15750,17450,19250,21150,23150,25250,27450,29750,32150,34650,37350,40250,43350,46650,50150,53850,57750,61850,66150,70650,75350,80250,85350,90650,96150,101850,107750,113850,120150,126875,134000,141525,149450,157775,166500,175625,185150,195075,205400,217400,230400,244400,259400,275400,292400,310400,329400,349400,370400])[p.gift_level] then raise exception 'Level chest locked';end if;
-  counts[2]:=100*p.gift_level;counts[3]:=50+floor(random()*51)::integer;
+  counts[2]:=100*p.gift_level;counts[3]:=5+floor(random()*6)::integer;
  elsif p_type=2 then counts[11]:=p_quantity;
  elsif lv>0 then
   lo:=(p_config->>'stoneMin')::integer;hi:=(p_config->>'stoneMax')::integer;vip:=(p_config->>'vipChance')::integer;
   if lo is null or hi is null or vip is null or lo<1 or hi<lo or hi>300 or vip not between 0 and 100 then raise exception 'Invalid gift config';end if;
-  lo:=lo*(lv+1)/2;hi:=hi*(lv+1)/2;max_qty:=case when lv=4 then 5 else lv end;
+  lo:=greatest(1,(lo*(lv+1)+9)/10);hi:=greatest(1,(hi*(lv+1)+9)/10);max_qty:=case when lv=4 then 5 else lv end;
   for i in 1..p_quantity loop
    counts[4]:=counts[4]+lo+floor(random()*(hi-lo+1))::integer;
    if random()*100<vip then j:=11+floor(random()*9)::integer;counts[j]:=counts[j]+1;end if;
@@ -3648,9 +3648,11 @@ BEGIN
  END IF;
  -- Probe receipts before re-validating a command whose items may already be spent.
  IF p_state='' THEN RETURN jsonb_build_object('probe',true);END IF;
- IF p_state IS NULL OR NOT ((length(p_state)=480 AND p_state ~ '^00000002[0-9a-f]+$') OR (length(p_state) IN (1960,2464,2496) AND p_state ~ '^000000030000001b[0-9a-f]+$')) OR p_after IS NULL OR p_after<0 OR p_after>p_before THEN RAISE EXCEPTION 'Invalid pet state';END IF;
+ IF p_state IS NULL OR NOT ((length(p_state)=480 AND p_state ~ '^00000002[0-9a-f]+$') OR (length(p_state) IN (1960,2464,2496) AND p_state ~ '^000000030000001b[0-9a-f]+$') OR (length(p_state)=2720 AND p_state ~ '^000000040000001b[0-9a-f]+$')) OR p_after IS NULL OR p_after<0 OR p_after>p_before THEN RAISE EXCEPTION 'Invalid pet state';END IF;
  IF p.pet_revision IS DISTINCT FROM p_revision OR p.shopping_money IS DISTINCT FROM p_before OR p.experience IS DISTINCT FROM p_experience THEN RETURN jsonb_build_object('conflict',true);END IF;
- UPDATE public.profiles SET pet_state=p_state,pet_revision=pet_revision+1,shopping_money=p_after WHERE id=p_user;
+ IF p_signature LIKE 'fragmentexchange:%' AND (p_signature !~ '^fragmentexchange:[0-9]+:0:[0-9]{1,4}$' OR split_part(p_signature,':',4)::integer NOT BETWEEN 1 AND 1249) THEN RAISE EXCEPTION 'Invalid fragment quantity';END IF;
+ IF p_signature ~ '^fragmentexchange:[0-9]+:0:[0-9]{1,4}$' AND p.coins::bigint+800*split_part(p_signature,':',4)::integer>999999 THEN RAISE EXCEPTION 'Coin wallet full';END IF;
+ UPDATE public.profiles SET pet_state=p_state,pet_revision=pet_revision+1,shopping_money=p_after,coins=coins+CASE WHEN p_signature ~ '^fragmentexchange:[0-9]+:0:[0-9]{1,4}$' THEN 800*split_part(p_signature,':',4)::integer ELSE 0 END WHERE id=p_user;
  INSERT INTO public.gunny_pet_receipts(user_id,request_key,signature) VALUES(p_user,p_key,p_signature);
  RETURN jsonb_build_object('committed',true);
 END $$;
@@ -3730,6 +3732,55 @@ END $$;
 REVOKE ALL ON FUNCTION public.gunny_jewelry_do(uuid,text,jsonb,text) FROM public,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.gunny_jewelry_do(uuid,text,jsonb,text) TO service_role;
 -- JEWELRY STORAGE END
+
+-- ARENA: daily limits and idempotent, server-authoritative ghost matches.
+CREATE TABLE IF NOT EXISTS public.gunny_arena_profiles(user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,points integer NOT NULL DEFAULT 0 CHECK(points BETWEEN 0 AND 1000000),day_no bigint NOT NULL DEFAULT -1,used integer NOT NULL DEFAULT 0 CHECK(used BETWEEN 0 AND 5));
+CREATE TABLE IF NOT EXISTS public.gunny_arena_matches(match_id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,target_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,request_key text NOT NULL,finished boolean NOT NULL DEFAULT false,won boolean,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(user_id,request_key));
+ALTER TABLE public.gunny_arena_profiles ADD COLUMN IF NOT EXISTS kit integer[] NOT NULL DEFAULT ARRAY[0,1,2];
+ALTER TABLE public.gunny_arena_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.gunny_arena_matches ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.gunny_arena_profiles,public.gunny_arena_matches FROM public,anon,authenticated;
+GRANT ALL ON public.gunny_arena_profiles,public.gunny_arena_matches TO service_role;
+CREATE OR REPLACE FUNCTION public.gunny_arena(p_user uuid,p_op text,p_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE own public.gunny_arena_profiles%ROWTYPE;prior public.gunny_arena_matches%ROWTYPE;target uuid;mid uuid;key text;win boolean;day_now bigint:=floor((extract(epoch from now())+25200)/86400);page_no int;pages int;rank_no int;top_row jsonb;cards jsonb;
+BEGIN
+ INSERT INTO public.gunny_arena_profiles(user_id) VALUES(p_user) ON CONFLICT DO NOTHING;
+ SELECT * INTO STRICT own FROM public.gunny_arena_profiles WHERE user_id=p_user FOR UPDATE;
+ IF own.day_no<>day_now THEN UPDATE public.gunny_arena_profiles SET day_no=day_now,used=0 WHERE user_id=p_user;own.day_no:=day_now;own.used:=0;END IF;
+ IF p_data ? 'kit' THEN
+  IF jsonb_typeof(p_data->'kit')<>'array' OR jsonb_array_length(p_data->'kit')<>3 THEN RAISE EXCEPTION 'Invalid arena kit';END IF;
+  UPDATE public.gunny_arena_profiles SET kit=ARRAY(SELECT value::integer FROM jsonb_array_elements_text(p_data->'kit')) WHERE user_id=p_user;
+ END IF;
+ IF p_op IN ('loadout','getkit') THEN RETURN (SELECT jsonb_build_object('kit',kit) FROM public.gunny_arena_profiles WHERE user_id=p_user);END IF;
+ IF p_op='challenge' THEN
+  target:=(p_data->>'target')::uuid;mid:=(p_data->>'match')::uuid;key:=p_data->>'key';
+  IF target=p_user OR key IS NULL OR length(key) NOT BETWEEN 1 AND 110 OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=target AND NOT coalesce(test_cheats,false)) THEN RAISE EXCEPTION 'Invalid arena opponent';END IF;
+  SELECT * INTO prior FROM public.gunny_arena_matches WHERE user_id=p_user AND request_key=key;
+  IF FOUND THEN IF prior.target_id<>target OR prior.finished THEN RAISE EXCEPTION 'Arena request completed or changed';END IF;RETURN jsonb_build_object('match',prior.match_id,'remaining',5-own.used,'points',own.points);END IF;
+  IF own.used>=5 THEN RAISE EXCEPTION 'Daily arena limit (5) reached';END IF;
+  INSERT INTO public.gunny_arena_matches(match_id,user_id,target_id,request_key) VALUES(mid,p_user,target,key);
+  UPDATE public.gunny_arena_profiles SET used=used+1 WHERE user_id=p_user;
+  RETURN jsonb_build_object('match',mid,'remaining',4-own.used,'points',own.points);
+ ELSIF p_op='finish' THEN
+  mid:=(p_data->>'match')::uuid;win:=(p_data->>'win')::boolean;IF win IS NULL THEN RAISE EXCEPTION 'Invalid arena result';END IF;
+  SELECT * INTO STRICT prior FROM public.gunny_arena_matches WHERE match_id=mid AND user_id=p_user FOR UPDATE;
+  IF NOT prior.finished THEN
+   INSERT INTO public.gunny_arena_profiles(user_id) VALUES(prior.target_id) ON CONFLICT DO NOTHING;
+   UPDATE public.gunny_arena_profiles SET points=greatest(0,least(1000000,points+CASE WHEN win THEN 20 ELSE -10 END)) WHERE user_id=p_user;
+   UPDATE public.gunny_arena_profiles SET points=greatest(0,least(1000000,points+CASE WHEN win THEN -10 ELSE 20 END)) WHERE user_id=prior.target_id;
+   UPDATE public.gunny_arena_matches SET finished=true,won=win WHERE match_id=mid;
+  END IF;
+  RETURN (SELECT jsonb_build_object('points',points,'remaining',5-used) FROM public.gunny_arena_profiles WHERE user_id=p_user);
+ ELSIF p_op<>'board' THEN RAISE EXCEPTION 'Invalid arena operation';END IF;
+ SELECT greatest(1,ceil(count(*)::numeric/4)::int) INTO pages FROM public.profiles WHERE id<>p_user AND NOT coalesce(test_cheats,false);
+ page_no:=mod(greatest(0,coalesce((p_data->>'page')::int,0)),pages);
+ SELECT count(*)+1 INTO rank_no FROM public.gunny_arena_profiles WHERE points>own.points;
+ SELECT jsonb_build_object('id',p.id,'points',coalesce(a.points,0)) INTO top_row FROM public.profiles p LEFT JOIN public.gunny_arena_profiles a ON a.user_id=p.id WHERE NOT coalesce(p.test_cheats,false) ORDER BY coalesce(a.points,0) DESC,p.id LIMIT 1;
+ SELECT coalesce(jsonb_agg(t.card),'[]'::jsonb) INTO cards FROM (SELECT jsonb_build_object('id',p.id,'points',coalesce(a.points,0)) card FROM public.profiles p LEFT JOIN public.gunny_arena_profiles a ON a.user_id=p.id WHERE p.id<>p_user AND NOT coalesce(p.test_cheats,false) ORDER BY abs(coalesce(a.points,0)-own.points),p.id LIMIT 4 OFFSET page_no*4) t;
+ RETURN jsonb_build_object('points',own.points,'remaining',5-own.used,'rank',rank_no,'pages',pages,'page',page_no,'top',top_row,'cards',cards);
+END $$;
+REVOKE ALL ON FUNCTION public.gunny_arena(uuid,text,jsonb) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.gunny_arena(uuid,text,jsonb) TO service_role;
 
 -- Revalidate the current bodies only after all additive schema changes exist.
 -- Any syntax/schema error aborts this whole transaction, including earlier changes.

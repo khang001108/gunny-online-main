@@ -39,5 +39,25 @@ int main(){
     check(!printable(0xf845));check(!printable(0xd800));check(!printable(0x7f));check(!printable(0x80));check(printable(0x1ebf));
     check(fallback(0x79,ShiftMask)=='<');check(fallback(0x7e,ShiftMask)=='"');check(fallback(0x82,ShiftMask)=='_');check(fallback(0x83,ShiftMask)=='+');
     for(unsigned s=0x89;s<=0x91;s++)check(physical(s)==int('1'+s-0x89));check(physical(0x92)=='0');
+    const char* numericLayer="123*456#7890";
+    const char* letters="rtyufghjvbn ";
+    for(int i=0;numericLayer[i];i++){
+        check(handsetGameplay(numericLayer[i],numericLayer[i])==letters[i]);
+        check(handsetEditor(numericLayer[i],numericLayer[i],0)==letters[i]);
+        check(numericEditor(numericLayer[i],numericLayer[i])==numericLayer[i]);
+    }
+    check(handsetGameplay(0x85,'*')=='u');
+    check(handsetGameplay(0x7f,'#')=='j');
+    check(handsetGameplay(0x89,'1')=='r');
+    check(handsetGameplay(0x92,'0')==' ');
+    check(handsetGameplay(5,'0')==' ');
+    check(handsetGameplay(0,'0')==' ');
+    check(handsetEditor('R','1',FnMask)=='1');
+    check(numericEditor('R','r')=='1');
+    RawKeyBridge handset;Sink input;
+    check(handset.event(0,0x92,handsetPhysical(0x92),0,0,false,0,input));
+    check(handset.event(2,0x92,handsetPhysical(0x92),handsetGameplay(0x92,'0'),0,false,0,input));
+    check(handset.event(1,0x92,handsetPhysical(0x92),0,0,false,0,input));
+    check(input.e.size()==2&&input.e[0]==std::make_pair(0,32)&&input.e[1]==std::make_pair(1,32));
     printf("PASS NativeKeyboardCheck: %d assertions\n",checks);
 }

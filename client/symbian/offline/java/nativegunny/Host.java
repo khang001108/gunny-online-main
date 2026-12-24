@@ -13,7 +13,7 @@ public final class Host {
         void drawing(){if(drawStream==null){drawStream=new int[16384];lastState=new int[8];keep=new Object[2048];}}
     }
     private static final ThreadLocal contexts=new ThreadLocal(){protected Object initialValue(){return new Context();}};
-    public static void keep(Object image){if(image==null)return;Context c=(Context)contexts.get();c.drawing();if(c.kept==c.keep.length)flush();c.keep[c.kept++]=image;}
+    public static void keep(Object image){if(image==null)return;Context c=(Context)contexts.get();c.drawing();if(c.kept>0&&c.keep[c.kept-1]==image)return;if(c.kept==c.keep.length)flush();c.keep[c.kept++]=image;}
     public static void flush(){
         Context c=(Context)contexts.get();
         if(c.drawUsed>1){c.drawStream[0]=c.drawUsed;invoke(34,c.drawStream,null,null,null);c.drawUsed=1;c.stateKnown=false;}

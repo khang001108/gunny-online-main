@@ -96,6 +96,8 @@ def main():
     for f in catalog['families']:
         for i,p in enumerate(f['forms']):
             sizes[p['GameAssetUrl']] = max(sizes.get(p['GameAssetUrl'],0),26+6*i)
+    for movie in ("pet028","pet029","pet030","pet062","pet065"):
+        sizes[movie] = max(sizes[movie], 52)
     durations, samples, actions = [], [], []
     for i, info in enumerate(infos):
         movie = info['movie']
@@ -107,7 +109,7 @@ def main():
     lines=['/** Lazy source animation lookup; no eager decoding of all pets. */','final class PetFullMovieData {',
            ' static final int[][] DURATION='+ar(durations)+';',
            ' static final String[][] ACTIONS='+json.dumps(actions).replace('[','{').replace(']','}')+';',
-           ' static int[][] frames(int movie,int action){switch(movie){']
+           ' static int[][] frames(int movie,int action){int[][] packed=PetPackedData.frames(movie,action);if(packed!=null)return packed;switch(movie){']
     for i in range(len(infos)):
         lines.append(' case '+str(i)+':return PetMovie'+str(i)+'.FRAMES[action];')
     lines+=[' default:return null;}}','}']

@@ -1,0 +1,48 @@
+{
+  "audio_source": "D:\\gunny\\gunny-main\\Source Flash\\FlashSV1\\audio.swf",
+  "audio_sha256": "2d03a52789d09e201992be8843aec00f42d2046e681955c9d01f6ad0b0196d8f",
+  "sounds": [
+    {
+      "symbol": "Sound003",
+      "character": 84,
+      "source_bytes": 9351,
+      "sha256": "3acfcb0cce94af968502a067dc0565abca723d24180f61c350461e99f0cd772d"
+    },
+    {
+      "symbol": "Sound014",
+      "character": 32,
+      "source_bytes": 1415,
+      "sha256": "ad3386028133f8611db21975403693e220771067a8f73312e10980af227bc7fc"
+    },
+    {
+      "symbol": "Sound047",
+      "character": 12,
+      "source_bytes": 9159,
+      "sha256": "0214a7f6dc50096541b588e9feec458e155e6ed3b24c691c55e4ac97e5a9e202"
+    },
+    {
+      "symbol": "Sound043",
+      "retained_flv_sha256": "0973e846de5e67e47e39bc5b5b787e60c13b6b077e29aa50931b81138b64ae52"
+    }
+  ],
+  "burn": "GameCharacter.as drawBlack: preserve alpha, set RGB to zero; rendered from each equipped avatar during loading.",
+  "burn_eyes": {
+    "source": "D:\\gunny\\gunny-main\\Source Flash\\FlashSV1\\ui\\vietnam\\swf\\core.swf",
+    "symbol": "asset.game.bombedAsset1",
+    "sprite": 239,
+    "source_frames": 30,
+    "retained_frames": [
+      1,
+      4,
+      7,
+      10,
+      13,
+      16,
+      19,
+      22,
+      25,
+      28
+    ],
+    "sha256": "d6bac35d3e9eecec4a463af2ee0ca5f84aa2fb0a23ce17b089d2224ceb3338ee"
+  }
+}

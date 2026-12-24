@@ -3,13 +3,25 @@ import re
 import struct
 
 
-def check_fp2(import_dump, elf):
+def check_fp2_imports(import_dump, required=True):
     block = re.search(r'\d+ imports from drtaeabi[^\n]*\n(.*?)(?=\n\s*\d+ imports from|\Z)', import_dump, re.S | re.I)
     if not block:
-        raise ValueError('Missing ARM runtime import table')
+        if required:raise ValueError('Missing ARM runtime import table')
+        return
     ordinals = {int(n) for n in re.findall(r'^\s+(\d+)(?:\s|$)', block[1], re.M)}
     if ordinals & {222, 223}:
         raise ValueError('S60 FP2 cannot import divide ordinals 222/223; use the divmod adapter')
+
+
+def check_fp2_stack(import_dump):
+    stack=re.search(r'^Stack Size:\s*([0-9a-fA-F]+)',import_dump,re.M)
+    if not stack or not 0<int(stack[1],16)<=0x14000:
+        raise ValueError('S60 FP2 process stack exceeds 80 KiB (loader KErrTooBig/-40)')
+
+
+def check_fp2(import_dump, elf):
+    check_fp2_stack(import_dump)
+    check_fp2_imports(import_dump)
     if elf[:7] != b'\x7fELF\x01\x01\x01':
         raise ValueError('Expected little-endian ELF32 symbols for ARM validation')
     if struct.unpack_from('<H', elf, 18)[0] != 40:

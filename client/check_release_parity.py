@@ -79,6 +79,14 @@ def main():
             with zipfile.ZipFile(releases/bundle) as z:
                 if hashlib.sha256(z.read(sis)).hexdigest()!=m['sisx_sha256']:
                     raise ValueError(device+' native ZIP contains a different SISX')
+                if not m.get('pak_embedded',True):
+                    pak_path=m['pak_archive_path']
+                    with z.open(pak_path) as f:
+                        pak_hash=hashlib.sha256()
+                        for block in iter(lambda:f.read(1048576),b''):pak_hash.update(block)
+                    if pak_hash.hexdigest()!=m['pak']['sha256']:
+                        raise ValueError(device+' native ZIP contains a different PAK')
+
             result[device+'-sisx']={'sources_match':True,'collected_match':True}
             print('PASS '+device+' SISX: current Java/native sources, matching installer and ZIP')
     (releases/'release-parity.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')

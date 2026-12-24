@@ -41,7 +41,7 @@ final class GiftBag {
   if(c.onlineAccount()&&c.net.giftBoxesCap){openBoxOnline(type,1);return;}if(!c.onlineAccount()&&type==0){try{GiftBoxLocal.open(this,0,1);}catch(Exception e){c.popup.notice("Chưa mở được quà",e.getMessage());}return;}
   if(c.onlineAccount()){if(!c.net.giftCap||!c.net.giftExpCap){c.message("Cập nhật máy chủ HF14 để mở quà EXP VIP");return;}if(c.net.busy||c.net.pending.length()>0)return;if(requestKey.length()==0||requestType!=type||requestQuantity!=1){requestType=type;requestQuantity=1;requestKey=c.nextEconomyKey();}c.net.request("giftopenexp");return;}
   load();if(pendingStone>=0||aegisBefore>=0){c.popup.notice("Đang lưu quà","Hãy thử lại trước khi mở quà tiếp.");return;}if(type!=0||level>70)return;
-  int lv=level++,stone=Math.min(50+c.game.rand(51),999999-c.economy.offlineStones),coin=Math.min(100*lv,999999-c.coins);c.economy.offlineStones+=stone;c.coins+=coin;
+  int lv=level++,stone=Math.min(5+c.game.rand(6),999999-c.economy.offlineStones),coin=Math.min(100*lv,999999-c.coins);c.economy.offlineStones+=stone;c.coins+=coin;
   int[] next=new int[6];int n=0;if(lv<70){next[n++]=0;next[n++]=level;}if(coin>0){next[n++]=1;next[n++]=coin;}if(stone>0){next[n++]=2;next[n++]=stone;}rewards=new int[n];System.arraycopy(next,0,rewards,0,n);c.economy.save();c.saveSettings();save();c.bag.list();show(type);
  }
  void openOffline(int type,int quantity)throws Exception{load();if(!DungeonGiftRules.bag(type)||quantity<1||quantity>DungeonGiftRules.BATCH||value(type)<quantity)throw new IllegalArgumentException("Sai số lượng túi quà");if(pendingStone>=0||aegisBefore>=0||c.quests.local.book.payoutId!=0)throw new IllegalArgumentException("Chưa lưu xong quà trước. Thử lại.");

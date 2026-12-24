@@ -37,7 +37,7 @@ final class PetAnimation {
         page(c,pet,0,PetAnimationData.FRAMES[pet][0][0][0]);
     }
     int preload(PhoneCanvas c,int pet,int budget){
-        if(extended(pet))return full.preload(c,movie(pet),budget);
+        if(extended(pet))return full.preload(c,movie(pet),budget,7|(1<<PetFullTimings.attackAction(movie(pet))));
         prepare(c,pet);if(warm!=null)return 0;
         Image[][] loaded=new Image[3][];int used=0;
         try{for(int a=0;a<3;a++){
@@ -47,7 +47,7 @@ final class PetAnimation {
         warm=loaded;return used;
     }
     boolean draw(PhoneCanvas c,int pet,int action,long age,boolean loop,int x,int y,boolean mirror){
-        if(extended(pet))return full.draw(c,movie(pet),action,age,loop,x,y,mirror);
+        if(extended(pet))return full.draw(c,movie(pet),action==2?PetFullTimings.attackAction(movie(pet)):action,age,loop,x,y,mirror);
         int f=PetAnimationData.frame(pet,action,age,loop);if(f<0)return false;
         int[] r=PetAnimationData.FRAMES[pet][action][f];
         Image im=page(c,pet,action,r[0]);if(im==null)return false;

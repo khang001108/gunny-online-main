@@ -14,7 +14,7 @@ final class StoneShop {
  static final int[] SHOP_ORDER=new int[SHOP_NAMES.length];
  static final int[][] GROUPS={{7,8,9,10,11,12,13,14},{0,1,2,3,4,16,5,6,15,17},new int[PetItems.COUNT]};
  static {System.arraycopy(NAMES,0,SHOP_NAMES,0,PET_BASE);System.arraycopy(PetItems.NAMES,0,SHOP_NAMES,PET_BASE,PetItems.COUNT);int n=0;for(int i=0;i<PetItems.COUNT;i++)GROUPS[2][i]=PET_BASE+i;for(int g=0;g<GROUPS.length;g++)for(int i=0;i<GROUPS[g].length;i++)SHOP_ORDER[n++]=GROUPS[g][i];}
- static final String[] GROUP_NAMES={"Đạo cụ","Nguyên liệu","Pet"};
+ static final String[] GROUP_NAMES={"Đạo cụ","N.liệu","Pet"};
  int group;
  int count(){return GROUPS[group].length;}
  int selectedType(){if(count()==0)return -1;focus=Battle.clamp(focus,0,count()-1);return GROUPS[group][focus];}
@@ -77,7 +77,7 @@ final class StoneShop {
   confirmCartPurchase(type,1);
  }
  void confirmCartPurchase(int type,int count){
-  if(type<0||type>=SHOP_NAMES.length||c.mode!=6||c.shop.tab!=3||c.net.roomId>0||c.net.pending.length()>0)return;
+  if(type<0||type>=SHOP_NAMES.length||c.mode!=6||c.shop.tab!=3&&!c.shop.batchBuying||c.net.roomId>0||c.net.pending.length()>0)return;
   if(count<1||count>1000)return;
   if(type>=PET_BASE){c.pets.submit("buy",0,type-PET_BASE,count);return;}
   if(type>=15){confirmedType=type;confirmedQuantity=count;confirmPurchase();return;}
@@ -85,7 +85,7 @@ final class StoneShop {
   confirmedType=type;confirmedQuantity=count;confirmPurchase();
  }
  void confirmPurchase(){
-  if(c.mode!=6||c.shop.tab!=3||c.net.roomId>0||c.net.pending.length()>0)return;
+  if(c.mode!=6||c.shop.tab!=3&&!c.shop.batchBuying||c.net.roomId>0||c.net.pending.length()>0)return;
   if(confirmedType>=15){
    if(c.onlineAccount()){
     if(c.net.forgeExchangeVersion<3||!c.economy.supplies.loaded){c.popup.notice("Nguyên liệu rèn","Cần cập nhật máy chủ và tải giá Tiệm Rèn.");return;}

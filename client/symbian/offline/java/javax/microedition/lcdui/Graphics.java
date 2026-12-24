@@ -36,7 +36,9 @@ public final class Graphics {
     public void drawRegion(Image image,int sx,int sy,int w,int h,int tr,int x,int y,int anchor){
         if(image==null)throw new NullPointerException();if(sx<0||sy<0||w<0||h<0||sx>image.getWidth()-w||sy>image.getHeight()-h)throw new IllegalArgumentException();
         int dw=tr>=4?h:w,dh=tr>=4?w:h;
-        state();drawArgs[0]=id;drawArgs[1]=image.handle;drawArgs[2]=sx;drawArgs[3]=sy;drawArgs[4]=w;drawArgs[5]=h;drawArgs[6]=tr;drawArgs[7]=ax(x,dw,anchor);drawArgs[8]=ay(y,dh,anchor);
+        int dx=ax(x,dw,anchor),dy=ay(y,dh,anchor);
+        if(dw==0||dh==0||cw==0||ch==0||dx>=cx+cw||dy>=cy+ch||dx+dw<=cx||dy+dh<=cy)return;
+        state();drawArgs[0]=id;drawArgs[1]=image.handle;drawArgs[2]=sx;drawArgs[3]=sy;drawArgs[4]=w;drawArgs[5]=h;drawArgs[6]=tr;drawArgs[7]=dx;drawArgs[8]=dy;
         Host.call(29,drawArgs,null,null,null);
         Host.keep(image);Host.keep(target);
     }

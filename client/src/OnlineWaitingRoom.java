@@ -208,6 +208,7 @@ final class OnlineWaitingRoom {
         boolean dungeonSearch=c.offlineDungeon.searching&&c.mode==19&&!c.onlineAccount();
         boolean localSearch=dungeonSearch||c.offlineLobby.searching&&c.offlineLobby.available();
         int seconds=Battle.clamp(localSearch?(int)Math.max(0,((dungeonSearch?c.offlineDungeon.searchUntil:c.offlineLobby.searchUntil)-System.currentTimeMillis()+999)/1000):net.queueSeconds(),0,60);
+        c.presentation.ui.countdown(0,seconds);
         c.part(c.versusDigits,seconds/10*17,0,17,21,143,wide?67:120,false);
         c.part(c.versusDigits,seconds%10*17,0,17,21,160,wide?67:120,false);
         int actor=self();

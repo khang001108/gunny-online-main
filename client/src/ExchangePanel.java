@@ -154,9 +154,7 @@ final class ExchangePanel {
             c.net.request("exchange");
 
         } else if (c.inventory.exchange(value)) {
-            c.popup.notice(
-                    "Đổi thành công",
-                    "Đã nhận " + value + " tiền mua sắm");
+            c.message("Đã nhận " + value + " tiền mua sắm");
         }
     }
 

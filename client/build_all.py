@@ -96,6 +96,18 @@ def collect(args, devices):
                 raise ValueError('Release copy changed during collection: ' + str(source))
             temporary.replace(target)
         hashes[target.name] = source_hash
+        # Both N8 output locations must contain the same freshly built release.
+        if args.target != 'sisx' and source.name in ('640x360.zip', PROFILES['640x360']+'.jar', PROFILES['640x360']+'.jad'):
+            mirror = CLIENT/'build/releases' if args.device=='640x360' else CLIENT/'build/releases/640x360'
+            mirror.mkdir(parents=True,exist_ok=True)
+            other=mirror/source.name
+            if not other.is_file() or digest(other)!=source_hash:
+                temporary=other.with_suffix(other.suffix+'.tmp')
+                shutil.copyfile(source,temporary)
+                if digest(temporary)!=source_hash: raise ValueError('N8 mirror checksum mismatch')
+                temporary.replace(other)
+            (mirror/'release-parity.json').unlink(missing_ok=True)
+            (mirror/'SHA256SUMS.txt').unlink(missing_ok=True)
     # Include previous outputs when building one target separately.
     for target in destination.iterdir():
         if args.device == '640x360':

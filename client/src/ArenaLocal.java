@@ -1,0 +1,11 @@
+import java.io.*;import javax.microedition.rms.RecordStore;
+/** Offline arena ledger; synthetic bot movement is deliberately slow and separate from real ranking stats. */
+final class ArenaLocal {
+ int day=-1,used,pending=-1;final int[] points=new int[BotRoster.COUNT+1];final long[] next=new long[BotRoster.COUNT];
+ ArenaLocal(){try{RecordStore r=RecordStore.openRecordStore("gunny-arena-v1",true);try{if(r.getNumRecords()>0){DataInputStream in=new DataInputStream(new ByteArrayInputStream(r.getRecord(1)));if(in.readInt()!=1)return;day=in.readInt();used=in.readInt();pending=in.readInt();for(int i=0;i<points.length;i++)points[i]=in.readInt();for(int i=0;i<next.length;i++)next[i]=in.readLong();}}finally{r.closeRecordStore();}}catch(Exception ignored){}}
+ void today(long now){int current=(int)((now+25200000L)/86400000L);if(day!=current){day=current;used=0;}}
+ boolean save(){try{ByteArrayOutputStream b=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(b);out.writeInt(1);out.writeInt(day);out.writeInt(used);out.writeInt(pending);for(int i=0;i<points.length;i++)out.writeInt(points[i]);for(int i=0;i<next.length;i++)out.writeLong(next[i]);RecordStore r=RecordStore.openRecordStore("gunny-arena-v1",true);try{byte[] data=b.toByteArray();if(r.getNumRecords()==0)r.addRecord(data,0,data.length);else r.setRecord(1,data,0,data.length);}finally{r.closeRecordStore();}return true;}catch(Exception e){return false;}}
+ boolean start(int bot,long now){today(now);if(bot<0||bot>=BotRoster.COUNT||used>=5)return false;if(pending>=0)finish(false,now);used++;pending=bot;if(save())return true;used--;pending=-1;return false;}
+ void finish(boolean win,long now){if(pending<0)return;int bot=pending;points[0]=Math.max(0,Math.min(1000000,points[0]+(win?20:-10)));points[bot+1]=Math.max(0,Math.min(1000000,points[bot+1]+(win?-10:20)));if(next[bot]==0)next[bot]=now+300000+(bot*37439)%300001;pending=-1;save();}
+ void drift(long now){today(now);boolean changed=false;for(int i=0;i<next.length;i++)if(points[i+1]>0&&now>=next[i]){int delta=((int)(now/60000+i)%3-1)*5;points[i+1]=Math.max(0,Math.min(1000000,points[i+1]+delta));next[i]=now+300000+(int)((now/1000+i*37439)%300001);changed=true;}if(changed)save();}
+}

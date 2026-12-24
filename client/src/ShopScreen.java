@@ -1,7 +1,7 @@
 import javax.microedition.lcdui.*;
 
 final class ShopScreen {
-    void releaseArt(){closeCart();frame=card=cartArt=buyArt=buyArtWide=previous=next=money=coin=close=curtain=subTab=activeSubTab=narrowSubTab=narrowActiveSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
+    void releaseArt(){closeCart();frame=card=cartArt=buyArt=buyArtWide=previous=next=money=coin=close=shopTitle=subTab=activeSubTab=narrowSubTab=narrowActiveSubTab=null;for(int i=0;i<mainTabs.length;i++)for(int j=0;j<2;j++)mainTabs[i][j]=null;}
 
     final PhoneCanvas c;
     int tab, kind, page, selected, focus, trialMask, trialSkin, trialWeapon;
@@ -10,16 +10,18 @@ final class ShopScreen {
     int extraCloth=-1,sentCloth=-1,extraHat=-1,sentHat=-1,extraGlass=-1,sentGlass=-1,extraHair=-1,sentHair=-1,extraEyes=-1,sentEyes=-1,extraFace=-1,sentFace=-1,extraSuit=-1,sentSuit=-1;
     final int[] cart = new int[7], sentCart = new int[7], trialLook = new int[6];
     Image frame, card, cartArt, buyArt,buyArtWide, previous, next, money, coin, close;
-    Image curtain, subTab, activeSubTab, narrowSubTab,narrowActiveSubTab,goldBuy;
+    Image shopTitle, subTab, activeSubTab, narrowSubTab,narrowActiveSubTab,goldBuy;
     // Confirmation is local. No ownership or currency changes until Buy.
-    boolean cartOpen, cartOnline;
+    boolean cartOpen, cartOnline;String cartToken="",batchToken="";int batchSex;
     int cartMode, cartSex, cartCount, cartCursor, cartPage, checkedMask, cartQuantity=1;
     final int[] cartKinds=new int[StoneShop.SHOP_NAMES.length], cartItems=new int[StoneShop.SHOP_NAMES.length], cartPrices=new int[StoneShop.SHOP_NAMES.length], cartQty=new int[StoneShop.SHOP_NAMES.length];
-    final int[] pickedWear=new int[8], pickedProps=new int[StoneShop.SHOP_NAMES.length], batchQty=new int[StoneShop.SHOP_NAMES.length], batchPrice=new int[StoneShop.SHOP_NAMES.length];
+    static final int PROP_ROW=-1,WING_ROW=-2,JEWEL_ROW=9,CART_LIMIT=31;
+    final int[] pickedWear=new int[8], pickedProps=new int[StoneShop.SHOP_NAMES.length], pickedJewels=new int[JewelryCatalog.COUNT];
+    final int[] batchKinds=new int[CART_LIMIT],batchItems=new int[CART_LIMIT],batchQty=new int[CART_LIMIT],batchPrice=new int[CART_LIMIT];
     boolean batchBuying,batchWaiting,batchOnline;
-    int batchType=-1,batchBefore,batchCount;
+    int batchIndex,batchSize,batchBefore,batchCount;
     long batchDeadline;
-    Image confirmFrame, confirmButton, confirmCard;
+    Image confirmFrame, confirmButton, confirmCard, confirmClose;
     static final int CART_ROWS=4, CART_TOP=44, CART_ROW=30;
 
     final Image[][] mainTabs = new Image[4][2];
@@ -36,10 +38,11 @@ final class ShopScreen {
 
     void open() {
         if(c.onlineAccount())c.economy.supplies.loaded=false;
-        closeCart();
+        closeCart();batchBuying=batchWaiting=false;
         tab = kind = page = selected = focus = 0;c.vip.trialWing=-2;
         for(int i=0;i<pickedWear.length;i++)pickedWear[i]=-1;
         for(int i=0;i<pickedProps.length;i++)pickedProps[i]=0;
+        for(int i=0;i<pickedJewels.length;i++)pickedJewels[i]=0;
         pickedWing=-1;resetTrial();
         if (c.onlineAccount() && c.net.shopCap && !c.net.busy && c.net.pending.length() == 0) {
             c.inventory.onlineLoaded = false;
@@ -75,10 +78,11 @@ final class ShopScreen {
 
 
     int count() {
-        return jewelryCategory()?JewelryCatalog.COUNT:wingCategory() ? 5 : kind == 0 ? WeaponCatalog.SHOP.length : kind==7?GarmentCatalog.count(c.gender,7)-1:GarmentCatalog.count(c.gender,kind);
+        return jewelryCategory()?JewelryShop.count():wingCategory() ? 5 : kind == 0 ? WeaponCatalog.SHOP.length : kind==7?GarmentCatalog.count(c.gender,7)-1:GarmentCatalog.count(c.gender,kind);
     }
 
     int item(int index) {
+        if(jewelryCategory())return JewelryShop.item(index);
         return kind==7?index+1:kind == 0 ? WeaponCatalog.SHOP[index] : index;
     }
 
@@ -95,7 +99,7 @@ final class ShopScreen {
         money = c.combatRoomArt("wallet-money");
         coin = c.combatRoomArt("wallet-coin");
         close = c.combatRoomArt("bag715-close");
-        curtain = c.combatRoomArt("shop-curtain");
+        shopTitle = c.combatRoomArt("shop-pc-title");
         subTab = c.combatRoomArt("shop-sub-normal");
         activeSubTab = c.combatRoomArt("shop-sub-active");
         narrowSubTab=NativeUi.fit(subTab,32*c.s,20*c.s,3*c.s);narrowActiveSubTab=NativeUi.fit(activeSubTab,32*c.s,20*c.s,3*c.s);
@@ -153,12 +157,14 @@ final class ShopScreen {
         if(tab>=2||selected<0||selected>=count())return;
         if(!previewArmed){previewSelected();previewArmed=true;return;}
         if(wingCategory()){
-            if((c.vip.wingOwned()&(1<<selected))==0) pickedWing=pickedWing==selected?-1:selected;
+            if((c.vip.wingOwned()&(1<<selected))==0&&(pickedWing>=0||roomInCart())) pickedWing=pickedWing==selected?-1:selected;
         }else chooseWear();
+
     }
     void chooseWear(){
         if(tab>=2||wingCategory()||selected<0||selected>=count())return;
         int i=item(selected);if(c.inventory.owns(kind,i))return;
+        if(pickedWear[kind]<0&&!roomInCart())return;
         pickedWear[kind]=pickedWear[kind]==i?-1:i;rebuildCart();
     }
     int propCount(){int n=0;for(int i=0;i<pickedProps.length;i++)if(pickedProps[i]>0)n++;return n;}
@@ -174,15 +180,21 @@ final class ShopScreen {
                 try{
                     int n=Integer.parseInt(value);
                     if(n<1||n>1000)throw new NumberFormatException();
+                    if(pickedProps[type]==0&&!roomInCart())return;
                     if(price!=c.stoneShop.price(type)){c.message("Giá đã thay đổi. Hãy chọn lại.");return;}
                     if((long)price*n>c.shoppingMoney){c.message("Chưa đủ tiền mua sắm");return;}
                     if(c.stoneShop.stock(type)>999999-n){c.message("Túi đầy");return;}
-                    c.stoneShop.confirmCartPurchase(type,n);
+                    pickedProps[type]=n;
                 }catch(NumberFormatException e){c.popup.notice("Số lượng","Nhập từ 1 đến 1000.");}
             }
         });
     }
-    int buyCount(){return tab==3?propCount():wingCategory()?(pickedWing>=0&&(c.vip.wingOwned()&(1<<pickedWing))==0?1:0):tab<2?amount():0;}
+    int jewelCount(){int n=0;for(int i=0;i<pickedJewels.length;i++)if(pickedJewels[i]>0)n++;return n;}
+    int buyCount(){return amount()+propCount()+jewelCount()+(pickedWing>=0&&(c.vip.wingOwned()&(1<<pickedWing))==0?1:0);}
+    boolean roomInCart(){if(buyCount()<CART_LIMIT)return true;c.message("Giỏ đồ đầy. Thanh toán trước.");return false;}
+    int jewelQuantityExcept(int item){int n=0;for(int i=0;i<pickedJewels.length;i++)if(i!=item)n+=pickedJewels[i];return n;}
+    void queueJewelry(int item,int quantity){if(pickedJewels[item]!=0||roomInCart())pickedJewels[item]=quantity;}
+    void queueProp(int item,int quantity){if(pickedProps[item]!=0||roomInCart())pickedProps[item]=quantity;}
     void trial(int index) {
         if(jewelryCategory()){c.jewels.info(item(index));return;}
         selected = index;
@@ -226,10 +238,12 @@ final class ShopScreen {
         if(c.wideLayout!=null)c.wideLayout.shopMain=true;
         c.drawMenuBackground();
         c.img(frame, 3, 8);
-        c.img(curtain, 6, 9);
+        if(c.wideLayout!=null)c.wideLayout.direct=true;
+        if(shopTitle!=null)c.img(shopTitle,(320-shopTitle.getWidth()/c.s)/2,c.wideLayout!=null?4:11);
+        if(c.wideLayout!=null)c.wideLayout.direct=false;
         if(c.wideLayout!=null){
             c.wideLayout.direct=true;
-            c.img(close,289,7);c.pcCenter("Phòng thử",77,32);
+            c.img(close,289,5);c.pcCenter("Phòng thử",77,32);
             c.wideLayout.direct=false;
         }else{c.img(close,289,12);c.pcCenter("Phòng thử",77,46);}
         c.bag.characterFor(trialMask, trialCustom, trialSkin, trialLook, trialWeapon);
@@ -278,6 +292,7 @@ final class ShopScreen {
                     c.army.draw(c.pcShort(name(kind,i),43),x+29,y+4,ArmyFont.SMALL,c.army.image(ArmyFont.SMALL,ArmyFont.GREEN));
                 else c.pcText(c.pcShort(name(kind, i), 43), x + 29, y + 4);
                 if(kind<8&&pickedWear[kind]==i)c.pcText("(1)",x+3,y+26);
+                else if(kind==9&&pickedJewels[i]>0)c.pcText("("+pickedJewels[i]+")",x+3,y+26);
                 if (c.wideLayout == null && c.inventory.owns(kind, i))
                     c.pcText("Đã có", x + 29, y + 15);
                 c.img(money, x + 29, y + 27);
@@ -341,7 +356,7 @@ final class ShopScreen {
         if(c.wideLayout==null)return old;
         if(id==WING_FOCUS)return new int[]{43,120,25,27};
         if(id==14)return new int[]{83,149,58,20};
-        if(id==15)return new int[]{289,7,21,19};
+        if(id==15)return new int[]{289,5,21,19};
         if(id>=20&&id<=26||id==29)return new int[]{old[0],old[1]-17,old[2],old[3]};
         int h=id<6?28:headerFocusId(id)?18:category(id)?17:old[3];
         return new int[]{old[0],Native360Layout.shopY(old[0],old[1]),old[2],h};
@@ -528,56 +543,41 @@ final class ShopScreen {
 
     void closeCart(){
         cartOpen=false; cartCount=checkedMask=cartCursor=cartPage=0;
-        confirmFrame=confirmButton=confirmCard=null;
+        confirmFrame=confirmButton=confirmCard=confirmClose=null;
     }
 
     void addCart(int kind,int item,int price){
         cartKinds[cartCount]=kind;cartItems[cartCount]=item;cartPrices[cartCount]=price;cartQty[cartCount]=1;cartCount++;
     }
     void beginCart(int mode){
-        closeCart();cartMode=mode;cartSex=c.gender;cartOnline=c.onlineAccount();cartQuantity=1;
+        closeCart();cartMode=mode;cartSex=c.gender;cartOnline=c.onlineAccount();cartToken=c.net.token;cartQuantity=1;
         c.bag.info=false;c.vip.info=false;c.stoneShop.infoType=-1;
     }
     void showCart(){
         checkedMask=(1<<cartCount)-1;cartCursor=cartPage=0;cartOpen=true;c.held=0;
     }
-    void openStoneCart(int item){
-        openStoneCart(item,1);
-    }
-    void openStoneCart(int item,int quantity){
-        beginCart(2);cartQuantity=quantity;addCart(-1,item,c.stoneShop.price(item)*quantity);cartQty[0]=quantity;showCart();
-    }
-    void openPropCart(){
-        chooseProp(c.stoneShop.selectedType());
-    }
-    void checkout() {
-        if(jewelryCategory()){c.jewels.buy(item(selected));return;}
-        if(tab==2)return;
-        if(tab==3){openPropCart();return;}
-        if(c.net.busy||c.net.pending.length()>0)return;
-        if(wingCategory()){
-            int w=pickedWing;
-            if(w<0||w>=VipRules.WING_PRICE.length){c.message("OK hai lần: chọn cánh cần mua");return;}
-            if((c.vip.wingOwned()&(1<<w))!=0){pickedWing=-1;c.message("Đã sở hữu cánh");return;}
-            if(c.onlineAccount()&&(!c.net.vipCap||!c.vip.loaded)){c.message("Chờ tải dữ liệu VIP");return;}
-            beginCart(1);addCart(-1,w,VipRules.WING_PRICE[w]);showCart();return;
-        }
-        if(!ready()){c.message("Chờ tải shop hoặc cập nhật server 7.1.8");return;}
+    void openJewelryCart(int item,int quantity){queueJewelry(item,quantity);}
+    void openStoneCart(int item){queueProp(item,1);}
+    void openStoneCart(int item,int quantity){queueProp(item,quantity);}
+    void openPropCart(){checkout();}
+    void checkout(){
+        if(tab==2||batchBuying||c.net.busy||c.net.pending.length()>0)return;
         if(c.onlineAccount()&&c.net.roomId>0){c.message("Mua đồ ở sảnh trước");return;}
         rebuildCart();
-        if(amount()==0){c.message("OK hai lần: chọn trang bị hoặc thời trang cần mua");return;}
+        if(buyCount()==0){c.message("Chọn vật phẩm thêm vào giỏ trước");return;}
         beginCart(0);
-        for(int k=0;k<8;k++){
-            int item=pickedWear[k];
-            boolean included=k==7?extraFace>=0:cart[k]!=0||
-                (k==1&&extraSuit>=0)||(k==2&&extraCloth>=0)||(k==3&&extraHat>=0)||
-                (k==4&&extraHair>=0)||(k==5&&extraEyes>=0)||(k==6&&extraGlass>=0);
-            if(included)addCart(k,item,ShopCatalog.price(c.gender,k,item));
-        }
-        showCart();
+        for(int k=0;k<8;k++)if(pickedWear[k]>=0)addCart(k,pickedWear[k],ShopCatalog.price(c.gender,k,pickedWear[k]));
+        if(pickedWing>=0&&(c.vip.wingOwned()&(1<<pickedWing))==0)addCart(WING_ROW,pickedWing,VipRules.WING_PRICE[pickedWing]);
+        for(int i=0;i<pickedJewels.length;i++)if(pickedJewels[i]>0){addCart(JEWEL_ROW,i,JewelryCatalog.PRICE[i]*pickedJewels[i]);cartQty[cartCount-1]=pickedJewels[i];}
+        for(int i=0;i<pickedProps.length;i++)if(pickedProps[i]>0){addCart(PROP_ROW,i,c.stoneShop.price(i)*pickedProps[i]);cartQty[cartCount-1]=pickedProps[i];}
+        int group=rowGroup(cartKinds[0]);cartMode=group;
+        for(int i=1;i<cartCount;i++)if(rowGroup(cartKinds[i])!=group){cartMode=4;break;}
+        if(cartCount==1)cartQuantity=cartQty[0];showCart();
     }
+    int rowGroup(int kind){return kind==WING_ROW?1:kind==PROP_ROW?2:kind==JEWEL_ROW?3:0;}
+    int cartGroup(int i){return cartMode==4?rowGroup(cartKinds[i]):cartMode;}
     long checkedTotal(){long n=0;for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0)n+=cartPrices[i];return n;}
-    String cartLabel(int i){String suffix=cartMode==2?" x"+cartQty[i]:"";return c.pcShort(cartName(i),Math.max(1,91-c.pcWidth(suffix)))+suffix;}
+    String cartLabel(int i){String suffix=cartGroup(i)>=2?" x"+cartQty[i]:"";return c.pcShort(cartName(i),Math.max(1,91-c.pcWidth(suffix)))+suffix;}
     void drawCartRow(int i,int y){
         c.img(confirmCard,48,y);
         c.ui.checkbox((checkedMask&(1<<i))!=0,55,y+8,12);
@@ -590,17 +590,18 @@ final class ShopScreen {
         c.pcText(c.pcShort(price,52),218,y+9);
         if(cartCursor==i)c.drawSelectionGlowPhase(48,y,224,29,0);
     }
-    String cartName(int i){return cartMode==1?c.vip.wingName(cartItems[i]):cartMode==2?StoneShop.SHOP_NAMES[cartItems[i]]:name(cartKinds[i],cartItems[i]);}
-    Image cartIcon(int i){return cartMode==1?c.vip.wingIcon(cartItems[i]):cartMode==2?c.stoneShop.icon(cartItems[i]):icon(cartKinds[i],cartItems[i]);}
+    String cartName(int i){int group=cartGroup(i);return group==1?c.vip.wingName(cartItems[i]):group==2?StoneShop.SHOP_NAMES[cartItems[i]]:group==3?JewelryCatalog.NAMES[cartItems[i]]:name(cartKinds[i],cartItems[i]);}
+    Image cartIcon(int i){int group=cartGroup(i);return group==1?c.vip.wingIcon(cartItems[i]):group==2?c.stoneShop.icon(cartItems[i]):group==3?c.jewels.icon(cartItems[i],0):icon(cartKinds[i],cartItems[i]);}
     int cartPages(){return Math.max(1,(cartCount+CART_ROWS-1)/CART_ROWS);}
     void drawCart(){
         if(confirmFrame==null){
             confirmFrame=NativeUi.popupFrame(c.combatRoomArt("settings743-popup"),254,216,c.s);
             confirmButton=NativeUi.fit(c.combatRoomArt("popup751-button"),70*c.s,22*c.s,5*c.s);
             confirmCard=NativeUi.fit(card,224*c.s,29*c.s,5*c.s);
+            confirmClose=NativeUi.fit(close,16*c.s,16*c.s,2*c.s);
         }
         if(c.wideLayout!=null){c.wideLayout.cart();return;}
-        c.all();c.img(confirmFrame,33,12);c.pcCenter("Xác nhận mua",160,21);c.img(close,262,17);
+        c.all();c.img(confirmFrame,33,12);c.pcCenter("Xác nhận mua",160,21);c.img(confirmClose,265,18);
         for(int row=0;row<CART_ROWS;row++){
             int i=cartPage*CART_ROWS+row,y=CART_TOP+row*CART_ROW;
             if(i>=cartCount)break;
@@ -637,7 +638,7 @@ final class ShopScreen {
     }
     boolean within(int x,int y,int bx,int by,int w,int h){return x>=bx&&x<bx+w&&y>=by&&y<by+h;}
     void cartPointer(int x,int y){
-        if(within(x,y,262,17,21,19)||within(x,y,185,201,70,22)){closeCart();return;}
+        if(within(x,y,265,18,16,16)||within(x,y,185,201,70,22)){closeCart();return;}
         if(within(x,y,65,201,70,22)){cartCursor=cartCount;confirmCart();return;}
         if(within(x,y,48,166,24,17)){cartMovePage(-1);return;}
         if(within(x,y,248,166,24,17)){cartMovePage(1);return;}
@@ -650,10 +651,9 @@ final class ShopScreen {
     void confirmCart(){
         if(checkedMask==0){c.message("Hãy chọn vật phẩm cần mua");return;}
         if(c.net.busy||c.net.pending.length()>0)return;
-        if(cartSex!=c.gender||cartOnline!=c.onlineAccount()||!ready()&&cartMode==0){closeCart();c.message("Giỏ hàng đã thay đổi. Hãy chọn lại.");return;}
+        if(cartSex!=c.gender||cartOnline!=c.onlineAccount()||cartOnline&&!cartToken.equals(c.net.token)||!ready()&&cartMode==0){closeCart();c.message("Giỏ hàng đã thay đổi. Hãy chọn lại.");return;}
         if(checkedTotal()>c.shoppingMoney){c.message("Chưa đủ tiền mua sắm");return;}
-        if(cartMode==1){int w=cartItems[0];closeCart();c.vip.shopFocus=w;c.vip.buy();return;}
-        if(cartMode==2){startPropBatch();return;}
+        if(cartMode!=0){startBatch();return;}
         if(c.onlineAccount()&&c.net.roomId>0){c.message("Mua đồ ở sảnh trước");return;}
         int[] purchase=new int[7];int cloth=-1,hat=-1,glass=-1,hair=-1,eyes=-1,face=-1,suit=-1;
         for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0){
@@ -678,39 +678,69 @@ final class ShopScreen {
         }else if(c.inventory.buy(purchase,cloth,hat,glass,hair,eyes,face,suit)){closeCart();bought();}
     }
 
-    void startPropBatch(){
-        boolean changed=false;
-        for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0){
-            int type=cartItems[i],price=c.stoneShop.price(type)*cartQty[i];
-            if(price!=cartPrices[i]){cartPrices[i]=price;changed=true;}
-            if(c.stoneShop.stock(type)>999999-cartQty[i]){c.message("Túi đầy: "+StoneShop.SHOP_NAMES[type]);return;}
-        }
-        if(changed){c.message("Giá đã thay đổi. Kiểm tra lại.");return;}
-        if(checkedTotal()>c.shoppingMoney){c.message("Chưa đủ tiền mua sắm");return;}
-        for(int i=0;i<batchQty.length;i++)batchQty[i]=0;
-        for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0){batchQty[cartItems[i]]=cartQty[i];batchPrice[cartItems[i]]=cartPrices[i];}
-        batchBuying=true;batchOnline=c.onlineAccount();batchWaiting=false;batchType=-1;batchCount=0;
-        closeCart();
+    int purchasePrice(int kind,int item,int qty){return (kind==PROP_ROW?c.stoneShop.price(item):kind==WING_ROW?VipRules.WING_PRICE[item]:kind==JEWEL_ROW?JewelryCatalog.PRICE[item]:ShopCatalog.price(c.gender,kind,item))*qty;}
+    int jewelFree(){int n=0;JewelryState state=c.jewels.state();for(int i=0;i<JewelryState.CAPACITY;i++)if(state.ids[i]==0)n++;return n;}
+    int stockFor(int kind,int item){
+        if(kind==PROP_ROW)return c.stoneShop.stock(item);
+        if(kind==WING_ROW)return (c.vip.wingOwned()&(1<<item))!=0?1:0;
+        if(kind==JEWEL_ROW){int n=0;JewelryState state=c.jewels.state();for(int i=0;i<JewelryState.CAPACITY;i++)if(state.catalog(i)==item)n++;return n;}
+        return c.inventory.owns(kind,item)?1:0;
     }
-    void stopPropBatch(String message){batchBuying=batchWaiting=false;batchType=-1;c.message(message);}
+    boolean canPurchase(int kind,int item,int qty){
+        if(kind==PROP_ROW)return qty>0&&qty<=1000&&stockFor(kind,item)<=999999-qty;
+        if(kind==JEWEL_ROW)return qty>0&&qty<=jewelFree()&&c.jewels.ready();
+        if(kind==WING_ROW)return stockFor(kind,item)==0&&VipRules.level(c.vip.exp())>=VipRules.WING_VIP[item]&&(!c.onlineAccount()||c.net.vipCap&&c.vip.loaded);
+        return ready()&&stockFor(kind,item)==0;
+    }
+    void startBatch(){
+        int jewels=0;batchSize=0;
+        for(int i=0;i<cartCount;i++)if((checkedMask&(1<<i))!=0){
+            int kind=cartKinds[i],item=cartItems[i],qty=cartQty[i];
+            if(purchasePrice(kind,item,qty)!=cartPrices[i]){c.message("Giá đã thay đổi. Mở lại giỏ hàng.");return;}
+            if(!canPurchase(kind,item,qty)){c.message("Không thể mua "+cartName(i));return;}
+            if(kind==JEWEL_ROW)jewels+=qty;
+            batchKinds[batchSize]=kind;batchItems[batchSize]=item;batchQty[batchSize]=qty;batchPrice[batchSize++]=cartPrices[i];
+        }
+        if(jewels>0&&jewels>jewelFree()){c.message("Túi trang sức không đủ ô trống");return;}
+        batchBuying=true;batchOnline=c.onlineAccount();batchToken=c.net.token;batchSex=c.gender;batchWaiting=false;batchIndex=batchCount=0;
+        closeCart();tickPurchases();if(!batchOnline)tickPurchases();
+    }
+    void stopBatch(String message){batchBuying=batchWaiting=false;c.message(message);}
+    boolean purchaseCleared(int kind,int item){
+        if(kind==JEWEL_ROW)return c.jewels.key.length()==0;
+        if(kind==PROP_ROW)return item>=StoneShop.PET_BASE?c.pets.key.length()==0:item>=7&&item<15?c.angels.key.length()==0:c.stoneShop.requestKey.length()==0;
+        return true;
+    }
+    void removePurchased(int kind,int item){
+        if(kind==PROP_ROW)pickedProps[item]=0;
+        else if(kind==JEWEL_ROW)pickedJewels[item]=0;
+        else if(kind==WING_ROW)pickedWing=-1;
+        else{pickedWear[kind]=-1;rebuildCart();}
+    }
+    void submitBatchWear(int kind,int item){
+        int[] purchase=new int[7];int cloth=-1,hat=-1,glass=-1,hair=-1,eyes=-1,face=-1,suit=-1;
+        if(kind==7)face=item;else if(kind==1&&item>=10)suit=item;else if(kind==2&&item>=10)cloth=item;else if(kind==3&&item>=10)hat=item;else if(kind==4&&item>=10)hair=item;else if(kind==5&&item>=10)eyes=item;else if(kind==6&&item>=10)glass=item;else purchase[kind]=1<<item;
+        if(c.onlineAccount()){System.arraycopy(purchase,0,sentCart,0,7);sentCloth=cloth;sentHat=hat;sentGlass=glass;sentHair=hair;sentEyes=eyes;sentFace=face;sentSuit=suit;c.net.request("checkout");}
+        else c.inventory.buy(purchase,cloth,hat,glass,hair,eyes,face,suit);
+    }
     void tickPurchases(){
         if(!batchBuying)return;
-        if(c.mode!=6||tab!=3||batchOnline!=c.onlineAccount()||c.net.roomId>0){stopPropBatch("Đã dừng giỏ hàng");return;}
+        if(c.mode!=6||batchOnline!=c.onlineAccount()||batchOnline&&!batchToken.equals(c.net.token)||batchSex!=c.gender||c.net.roomId>0){stopBatch("Đã dừng giỏ hàng");return;}
         if(batchWaiting){
-            if(c.net.busy||c.net.pending.length()>0){if(System.currentTimeMillis()>batchDeadline)stopPropBatch("Chưa xác nhận xong. Kiểm tra túi trước khi mua tiếp.");return;}
-            int n=batchQty[batchType];
-            boolean cleared=batchType>=StoneShop.PET_BASE?c.pets.key.length()==0:batchType>=7&&batchType<15?c.angels.key.length()==0:c.stoneShop.requestKey.length()==0;
-            if(cleared&&c.stoneShop.stock(batchType)>=batchBefore+n){pickedProps[batchType]=0;batchQty[batchType]=0;batchCount++;batchWaiting=false;}
-            else{stopPropBatch("Dừng mua: "+StoneShop.SHOP_NAMES[batchType]+" chưa được xác nhận");return;}
+            if(c.net.busy||c.net.pending.length()>0){if(System.currentTimeMillis()>batchDeadline)stopBatch("Chưa xác nhận xong. Kiểm tra túi trước khi mua tiếp.");return;}
+            int kind=batchKinds[batchIndex],item=batchItems[batchIndex],qty=batchQty[batchIndex];
+            if(!purchaseCleared(kind,item)||stockFor(kind,item)<batchBefore+qty){stopBatch("Dừng mua: giao dịch chưa được xác nhận");return;}
+            removePurchased(kind,item);batchIndex++;batchCount++;batchWaiting=false;
         }
         if(c.net.busy||c.net.pending.length()>0)return;
-        int type=-1;for(int i=0;i<StoneShop.SHOP_ORDER.length;i++)if(batchQty[StoneShop.SHOP_ORDER[i]]>0){type=StoneShop.SHOP_ORDER[i];break;}
-        if(type<0){stopPropBatch("Đã mua "+batchCount+" loại vật phẩm");return;}
-        int q=batchQty[type],price=c.stoneShop.price(type);
-        if((long)price*q!=batchPrice[type]){stopPropBatch("Giá đã thay đổi. Mở lại giỏ hàng.");return;}
-        if(q<1||q>1000||(long)price*q>c.shoppingMoney||c.stoneShop.stock(type)>999999-q){stopPropBatch("Dừng mua: thiếu tiền hoặc đầy túi");return;}
-        batchType=type;batchBefore=c.stoneShop.stock(type);batchWaiting=true;batchDeadline=System.currentTimeMillis()+60000;
-        c.stoneShop.confirmCartPurchase(type,q);
+        if(batchIndex>=batchSize){stopBatch("Đã mua "+batchCount+" loại vật phẩm");return;}
+        int kind=batchKinds[batchIndex],item=batchItems[batchIndex],qty=batchQty[batchIndex],price=purchasePrice(kind,item,qty);
+        if(price!=batchPrice[batchIndex]||price>c.shoppingMoney||!canPurchase(kind,item,qty)){stopBatch("Dừng mua: giá, số dư hoặc túi đã thay đổi");return;}
+        batchBefore=stockFor(kind,item);batchWaiting=true;batchDeadline=System.currentTimeMillis()+60000;
+        if(kind==PROP_ROW)c.stoneShop.confirmCartPurchase(item,qty);
+        else if(kind==JEWEL_ROW)c.jewels.submit("buy",item,qty,-1);
+        else if(kind==WING_ROW){c.vip.shopFocus=item;c.vip.buy();}
+        else submitBatchWear(kind,item);
     }
     void bought() {
         rebuildCart();

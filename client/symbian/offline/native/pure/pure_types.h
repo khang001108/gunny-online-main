@@ -45,6 +45,7 @@ public:
     Bitmap copy(int x,int y,int w,int h,int transform=0)const;
 };
 uint32_t premultiply(uint32_t p);uint32_t unpremultiply(uint32_t p);uint32_t sourceOver(uint32_t src,uint32_t dst);
+void blitRegion(Bitmap& dst,const Bitmap& src,const Rect& source,const Rect& clip,int x,int y,bool opaqueDestination=false);
 void blit(Bitmap& dst,const Bitmap& src,const Rect& clip,int x,int y,bool opaqueDestination=false);
 void fillRect(Bitmap& dst,Rect area,const Rect& clip,uint32_t color);
 void line(Bitmap& dst,int x0,int y0,int x1,int y1,const Rect& clip,uint32_t color,bool dotted=false);

@@ -77,7 +77,7 @@ final class BattleAchievements {
     void chrome360(String title){
         c.bag.load();ensureArt();WideModalArt a=art360();
         if(wideFrame==null)wideFrame=NativeUi.popupFrame(c.combatRoomArt("friend763-frame"),220,174,c.s);
-        c.img(wideFrame,50,3);c.pcText(title,61,11);a.img(c.bag.close,246,6,19,19);
+        c.img(wideFrame,50,3);if(title.equals("Thành tích"))HeaderArt.panel(c,HeaderArt.PANEL_ACHIEVEMENTS,61,14);else c.pcText(title,61,11);a.img(c.bag.close,246,6,19,19);
         a.blank();a.map(246,6,19,19,CLOSE_X,12,22,21);
     }
     void chrome(String title) {
@@ -93,7 +93,7 @@ final class BattleAchievements {
         }
 
         c.img(frame, LEFT, 8);
-        c.pcText(title, LEFT + 11, 17);
+        if(title.equals("Thành tích"))HeaderArt.panel(c,HeaderArt.PANEL_ACHIEVEMENTS,LEFT+11,21);else c.pcText(title,LEFT+11,17);
         c.img(c.bag.close, CLOSE_X, 12);
     }
 

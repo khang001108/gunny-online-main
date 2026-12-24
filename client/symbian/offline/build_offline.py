@@ -40,16 +40,21 @@ def stage(work,device='e6'):
             # Native Image objects are handles; prepared pixels live on disk.
             # Leave the ordinary Java JAR's smaller RAM preload budget intact.
             text=text.replace('int budget=c.s==1?1600000:6400000;',
-                              'int budget=c.s==1?16*1024*1024:48*1024*1024;')
+                              'int budget=c.s==1?4*1024*1024:12*1024*1024;')
         if path.name=='PetFullAnimation.java':
             text=text.replace('loaded[a][p]=page(c,value,a,p);',
                               'loaded[a][p]=page(c,value,a,p);NativeBattleAssets.petPage(loaded[a][p],frames,p,c.s);')
+            text=text.replace('loaded[id]=page(c,value,a,id);',
+                              'loaded[id]=page(c,value,a,id);NativeBattleAssets.petPage(loaded[id],PetPackedData.pageFrames(value,id),id,c.s);')
         if path.name=='PetFullFx.java':
             text=text.replace('Image image=c.combatRoomArt(key);',
                               'Image image=c.combatRoomArt(key);NativeBattleAssets.grid(image,64,64,c.s);')
         if path.name=='PetFullProjectileArt.java':
             text=text.replace('Image im=c.combatRoomArt(key);',
                               'Image im=c.combatRoomArt(key);NativeBattleAssets.grid(im,impact?64:24,impact?64:24,c.s);')
+        if path.name=='SettingsPanel.java':
+            text=replace_body(text,'boolean supportsDataLocation()', 'return nativegunny.Host.command(100,0,0,0,0,0,0,0,0,null)==1;')
+            text=replace_body(text,'void selectDataLocation()', 'nativegunny.Host.command(100,1,0,0,0,0,0,0,0,null);')
         if path.name=='PhoneCanvas.java':
             text=replace_body(text,'synchronized void start()', '\n        running = true;\n')
             # Native image handles are lazy; complete all action stages while Loading.
@@ -94,6 +99,11 @@ def stage(work,device='e6'):
 '''+body+'''        return tickPeriod;
     }
 '''+text[end:]
+        if path.name=='GamePresentation.java':
+            # Reduce decorative particle density only when the native renderer
+            # cannot keep up. Preserve configured quality and actual attacks.
+            text=text.replace('boolean trailVisible(int index){return effects&&',
+                'boolean trailVisible(int index){return effects&&index%NativeGame.trailStride==0&&')
         if path.name=='KeyBindings.java':
             # Native-only diagnostic, no changes to Java ME source or bindings.
             text=text.replace('void open(){opened=true;', 'void open(){NativeGame.keyboardTest=false;opened=true;')
@@ -128,6 +138,7 @@ def stage(work,device='e6'):
             text=re.sub(r'int cost = Math.abs\(b\[1\] \* 2 \+ b\[3\] - (anchor|a)\[1\] \* 2 - \1\[3\]\) \* ([47])\s*\+ Math.abs\(b\[0\] - \1\[0\]\);',
                 lambda m:'int dy=b[1]*2;dy+=b[3];dy-='+m[1]+'[1]*2;dy-='+m[1]+'[3];int dx=b[0]-'+m[1]+'[0];int cost=Math.abs(dy)*'+m[2]+';cost+=Math.abs(dx);',text)
         if path.name=='BagScreen.java':
+            text=text.replace('if(key==32){if(tabFocused()){switchTab(', 'if(key==32){if(tabFocused()||lastPage()==0){switchTab(',1)
             text=text.replace('return best >= 0 ? best\n                : Battle.clamp((anchor[1] + anchor[3] / 2 - 64) / 26, 0, 4) * 5 + (anchor[0] < 154 ? 0 : 4);',
                 'if(best>=0)return best;int row=anchor[3]/2;row+=anchor[1];row-=64;row/=26;row=Battle.clamp(row,0,4)*5;return row+(anchor[0]<154?0:4);')
         expected.add(path.name);write_text(out/path.name,text)
@@ -339,6 +350,9 @@ win32 {
             # usrt2_2 calls absolute constructor pointers. The newer SBS
             # default --target1-rel produces invalid PC values on S60 FP2.
             project+='symbian:MMP_RULES += "LINKEROPTION GCCE --target1-abs"\n'
+            if a.symbian:
+                project=project.replace('TARGET.EPOCSTACKSIZE = 0x80000','TARGET.EPOCSTACKSIZE = 0x14000').replace('THREADSTACKSZ=262144','THREADSTACKSZ=65536')
+                project+='DEFINES += GUNNY_E72_WORKER_STACK=65536\n'
         version=re.search(r'VERSION\s*=\s*"([\d.]+)"',(CLIENT/'src/GameRelease.java').read_text(encoding='utf-8-sig'))[1]
         project=project.replace('VERSION = 7.9.23','VERSION = '+version)
         project+='INCLUDEPATH += '+q(generated)+' '+q(a.jcgo/'include')+' '+q(a.jcgo/'native')+' '+q(a.tinygc)+'\n'

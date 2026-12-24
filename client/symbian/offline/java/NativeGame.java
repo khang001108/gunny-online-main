@@ -10,6 +10,7 @@ public final class NativeGame {
         if(app.game!=null)app.destroyApp(true);
     }
     static boolean keyboardTest;
+    static int trailStride=1;
     private static int lastScan,lastCode,lastMapped;
     static String keyboardStatus(){return keyboardTest?"Scan:"+Integer.toHexString(lastScan)+" Code:"+Integer.toHexString(lastCode)+" MIDP:"+lastMapped:"K: Kiem tra phim / cham";}
     static void toggleKeyboardTest(){keyboardTest=!keyboardTest;lastScan=lastCode=lastMapped=0;}
@@ -19,6 +20,7 @@ public final class NativeGame {
     }
     private static int dispatchImpl(int kind,int a,int b,int c){
         if(kind==14){nativegunny.NativeMemory.check();return 0;}
+        if(kind==15){trailStride=a;return 0;}
         if(kind==9){main(null);return 0;}
         if(kind==8&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0){NativeAdaptersCheck.paintCheck(screen);return 0;}
         if((kind==10||kind==11)&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0){
@@ -31,7 +33,7 @@ public final class NativeGame {
             return 0;
         }
         if(kind==6&&Host.command(98,0,0,0,0,0,0,0,0,null)!=0)return smoke(a,b);
-        if(kind==7&&app.game!=null){PhoneCanvas p=app.game;return a==10?(p.typing.active()?1:0):a==0?p.mode:a==1?p.presentation.boot:a==2?p.game.ballCount:a==3?p.game.units[p.game.active].hp:a==4?p.game.active:a==5?p.game.unitCount:a==7?(int)Runtime.getRuntime().totalMemory():a==8?(int)Runtime.getRuntime().freeMemory():a==9?MapCatalog.PVP_COUNT:p.game.over?1:0;}
+        if(kind==7&&app.game!=null){PhoneCanvas p=app.game;return a==11?(p.typing.numericInput()?1:0):a==10?(p.typing.active()?1:0):a==0?p.mode:a==1?p.presentation.boot:a==2?p.game.ballCount:a==3?p.game.units[p.game.active].hp:a==4?p.game.active:a==5?p.game.unitCount:a==7?(int)Runtime.getRuntime().totalMemory():a==8?(int)Runtime.getRuntime().freeMemory():a==9?MapCatalog.PVP_COUNT:p.game.over?1:0;}
         if(kind==13&&app.game!=null){if(keyboardTest&&app.game.keyBindings.opened){lastScan=a;lastCode=b;lastMapped=c;}return 0;}
         if(kind==12&&app.game!=null){
             PhoneCanvas p=app.game;

@@ -35,7 +35,7 @@ final class PracticeLab {
   c.pcText("OK/F: Đổi VK bên "+(roomSide+1),9,174);c.pcText("H: Đổi bên trong trận",9,186);
   l.drawPracticeRoom(this);
  }
- void start(){releaseRoomArt();c.loadout.resetFocus();active=true;itemsOpen=swapPending=false;int selected=map<0?MapCatalog.pvpId(c.game.rand(MapCatalog.PVP_COUNT)):map;c.quests.practice.start(false,false,weapons[0],selected);if(!c.quests.practice.active){active=false;c.game.laboratory=false;c.game.deferNext=false;}}
+ void start(){releaseRoomArt();c.loadout.resetFocus();active=true;itemsOpen=swapPending=false;int selected=map<0?c.randomPvpMap():map;c.quests.practice.start(false,false,weapons[0],selected);if(!c.quests.practice.active){active=false;c.game.laboratory=false;c.game.deferNext=false;}}
  void prepare()throws IOException{
   reviveTarget=-1;
   Battle b=c.game;b.laboratory=true;b.lessonRules=false;b.dungeonStage=0;b.unitCount=2;b.teams=b.hotseat=b.explicitHumans=b.deferNext=true;b.combatObserver=null;b.angelSpending=null;
@@ -45,17 +45,18 @@ final class PracticeLab {
    u.heals=999;u.itemUsed=u.invisible=u.freezeTurns=u.frozen=u.flyCooldown=0;u.maxEnergy=u.energy=Math.max(1000,u.maxEnergy);for(int k=0;k<3;k++)u.kit[k]=kit[k];for(int k=0;k<AngelRules.COUNT;k++)u.angelCounts[k]=999999;
   }
   c.actorSex[1]=1;c.actorSkin[1]=0;c.localBotIds[1]=-1;c.actors[1]=c.load("look1_0_0");c.actorStand[1]=c.load("stand1_0_0");b.units[0].face=1;b.units[1].face=-1;b.beginTurn(0);b.turnLimit=b.countdown=seconds*30;c.freeCamera=false;c.held=c.fireKey=0;
+  if(!c.onlineAccount()&&c.bag.pet.local.load())PetCombat.bind(b,0,c.bag.pet.local);
   c.combatWeapons.prepare((1<<weapons[0])|(1<<weapons[1]));refill();
  }
  void refill(){Battle b=c.game;for(int i=0;i<2;i++){Battle.Unit u=b.units[i];u.energy=u.maxEnergy;u.rage=100;u.heals=999;u.flyCooldown=0;u.itemUsed=0;for(int k=0;k<AngelRules.COUNT;k++)u.angelCounts[k]=999999;}b.countdown=b.turnLimit;}
  void revive(int actor){Battle b=c.game;Battle.Unit u=b.units[actor];int y=b.ground.surface(u.x,Math.max(0,u.y-18));if(MapSpawns.safe(b.ground,u.x,y)){u.y=y;}else b.spawn(actor,actor,2);u.vy=0;u.dead=false;u.hp=u.maxHp;u.invisible=u.freezeTurns=u.frozen=u.angelShield=u.angelHoly=u.angelSlay=u.armorBuff=u.armorTurns=u.aegisHits=u.guardTicks=0;u.angelSlayActive=false;b.refreshAim(u);}
- void tick(){if(!active||c.mode!=1)return;Battle b=c.game;for(int i=0;i<2;i++)if((b.units[i].hp<=0||b.units[i].dead)&&!(i==reviveTarget&&b.angelShot==AngelRules.REVIVE))revive(i);refill();if(!b.busy()&&!b.charging&&!c.powShotPending&&c.powCutinTicks==0&&(b.pendingNext||swapPending))cycle(swapPending?1-b.active:b.active);}
+ void tick(){if(!active||c.mode!=1)return;Battle b=c.game;for(int i=0;i<2;i++)if((b.units[i].hp<=0||b.units[i].dead)&&!(i==reviveTarget&&b.angelShot==AngelRules.REVIVE))revive(i);refill();if(!b.busy()&&!b.charging&&!PetCombat.waiting(b)&&!c.powShotPending&&c.powCutinTicks==0&&(b.pendingNext||swapPending))cycle(swapPending?1-b.active:b.active);}
  void cycle(int actor){Battle b=c.game;if(reviveTarget>=0){if(b.units[reviveTarget].hp<=0)revive(reviveTarget);reviveTarget=-1;}b.units[0].team=0;b.units[1].team=1;Battle.Unit old=b.units[b.active];if(old.invisible>0)old.invisible--;old.freezeTurns=old.frozen=0;
   // H only changes the controlled side in free practice. An unused Slay
   // buff must wait for that side's next real turn instead of being consumed.
   if(swapPending&&!b.pendingNext&&old.pendingPower<0)old.angelSlayActive=false;
   b.finishPower();b.pendingNext=false;b.beginTurn(actor);b.units[actor].frozen=b.units[actor].freezeTurns=0;swapPending=false;refill();c.held=c.fireKey=0;c.freeCamera=false;c.cameraActor=actor;c.cameraOnPlayer=true;c.followCamera();}
- void swap(){swapPending=true;itemsOpen=false;c.held=c.fireKey=0;if(c.game.charging){c.game.charging=false;}tick();c.message(swapPending?"Đổi bên khi đạn hiện tại kết thúc.":"Bên "+(c.game.active+1)+" bắn • bên "+(2-c.game.active)+" phòng thủ.");}
+ void swap(){swapPending=true;itemsOpen=false;c.held=c.fireKey=0;if(c.game.charging){c.game.charging=false;}tick();c.message(swapPending?"Đổi bên khi đạn và pet đánh xong.":"Bên "+(c.game.active+1)+" bắn • bên "+(2-c.game.active)+" phòng thủ.");}
  boolean key(int key,int dir,boolean ok){if(c.mode==17&&c.maps.practicePicker){c.maps.key(key,dir,ok);return true;}if(!active||c.mode!=1)return false;if(itemsOpen){if(key=='0'||key==-7||key=='d'||key=='D'){itemsOpen=false;return true;}if(dir!=0)itemFocus=Battle.clamp(itemFocus+(dir==1?-1:dir==2?1:dir==4?-5:5),0,BattleProps.availableCount()-1);else if(ok||key==-6)selectItem();return true;}if(key=='h'||key=='H'){swap();return true;}if(key=='d'||key=='D'){if(!c.game.input()){c.message("Chờ đạn kết thúc để chọn đạo cụ.");return true;}itemsOpen=true;c.toastTicks=0;c.held=c.fireKey=0;return true;}if(key=='f'||key=='F'){if(BattleProps.exclusiveUsed(c.game)){c.message(BattleProps.ANGEL_ONLY);return true;}if(c.game.input()){int w=c.game.units[c.game.active].weapon;do{w=(w+1)%WeaponCatalog.COUNT;}while(!WeaponCatalog.valid(w));try{c.combatWeapons.prepare(1<<w);}catch(IOException failure){c.message("Không tải được vũ khí.");return true;}c.game.changeWeapon(w);c.message(PhoneCanvas.WEAPON_NAMES[w]);}return true;}if(key=='0'||key==-7){leave();return true;}return false;}
  void beforeItem(int id){Battle.Unit user=c.game.units[c.game.active];if(id==5)user.rage=0;if(id==2)user.hp=Math.max(1,Math.min(user.hp,user.maxHp/2));if(id==AngelRules.REVIVE&&c.game.input()&&!c.game.charging){Battle b=c.game;reviveTarget=1-b.active;Battle.Unit target=b.units[reviveTarget];target.team=b.units[b.active].team;target.deathX=target.x;target.deathY=target.y;target.hp=0;target.dead=true;}}
  void selectItem(){int id=BattleProps.availableId(itemFocus);Battle.Unit u=c.game.units[c.game.active];u.kit[0]=id;u.itemUsed&=~1;itemsOpen=false;c.loadout.use(0);}

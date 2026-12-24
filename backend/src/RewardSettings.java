@@ -20,7 +20,7 @@ final class RewardSettings {
  /** Freeze one configuration per result, including settlement retries and all card picks. */
  static Map<String,Object> forRoom(GunnyServer.Room r){synchronized(r){if(r.rewardConfig==null||!r.match.equals(r.rewardConfigMatch)){r.rewardConfig=Map.copyOf(row(TribalDungeon.is(r),r.difficulty));r.rewardConfigMatch=r.match;}return r.rewardConfig;}}
  static Map<String,Object> gift(){return Json.obj(active.get("gift"));}
- static int roll(Map<String,Object> r,String key,Random random){int lo=n(r,key+"Min"),hi=n(r,key+"Max");return lo+random.nextInt(hi-lo+1);}
+ static int roll(Map<String,Object> r,String key,Random random){int lo=n(r,key+"Min"),hi=n(r,key+"Max");if(key.startsWith("stone")){int cap=key.equals("stone1")?5:key.equals("stone2")?3:key.equals("stone5")?1:2;lo=Math.min(lo,cap);hi=Math.min(hi,cap);}return lo+random.nextInt(hi-lo+1);}
  static int chance(Map<String,Object> r,String key,Random random){return random.nextInt(100)<n(r,key+"Chance")?1:0;}
  static int grade(Map<String,Object> r,int roll){int sum=0;for(int i=1;i<=5;i++){sum+=n(r,"grade"+i);if(roll<sum)return i;}throw new IllegalArgumentException("Invalid stone roll");}
 }

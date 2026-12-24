@@ -148,7 +148,7 @@ final class ItemTooltip {
         c.line(x,y+29,b[0]+width-8,y+29,0x777777);
         for(int i=0;i<count;i++){
             if(i==count-1&&rows.length>count){c.pcText(c.pcShort(rows[i]+"...",width-16),x,y+36+i*12);}
-            else drawRow(rows[i],rowColors[i],x,y+36+i*12);
+            else if(rows[i].equals("Chủ động")||rows[i].equals("Bị động"))colored(rows[i],x,y+36+i*12,c.army.image(ArmyFont.SMALL,rows[i].equals("Chủ động")?ArmyFont.ORANGE:ArmyFont.GREEN));else drawRow(rows[i],rowColors[i],x,y+36+i*12);
         }
     }
     void draw(int kind,int item,int[] anchor){draw(kind,item,anchor,c.inventory.owns(kind,item)?"Đã sở hữu":"Chưa sở hữu");}

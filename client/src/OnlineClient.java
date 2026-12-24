@@ -16,7 +16,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
     boolean questsCap;
     boolean sulan7912Cap;
     boolean tribal797Cap;
-    boolean clock793,visibilityCap,petsCap,petFxCap,petFullCap;
+    boolean clock793,visibilityCap,petsCap,petFxCap,petFullCap,petInventoryCap,arenaCap;
     final int[] actorPet={-1,-1,-1,-1,-1,-1};
     int sentLoading = -1;
     long rewardDeadline, loadPercentPoll;
@@ -1059,6 +1059,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         } else if (op.equals("roomsettings")) {
             out.writeByte(mapDraft);
             out.writeByte(timeDraft);
+        } else if(op.equals("arenaboard")||op.equals("arenastart")){
+            c.arena.write(op,out);
         } else if (op.equals("jewelstock") || op.equals("jeweldo")) {
             c.jewels.write(op,out);
         } else if (op.equals("petstock") || op.equals("petdo")) {
@@ -1375,7 +1377,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         tcp.ensure(endpoint);
         connection = tcp.connection;
         networkStage = "Gửi yêu cầu TCP";
-        byte[] reply = tcp.request(endpoint, petFullCap?5:petFxCap?4:petsCap?3:1, tcpFlags(), logged ? token : "", kit, request);
+        byte[] reply = tcp.request(endpoint, petInventoryCap?6:petFullCap?5:petFxCap?4:petsCap?3:1, tcpFlags(), logged ? token : "", kit, request);
         networkStage = "Nhận phản hồi TCP";
         return decodeReply(reply, generation);
     }
@@ -1430,7 +1432,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         tribal797Cap = content.indexOf("\"tribal797\":1") >= 0;
         clock793 = content.indexOf("\"clock793\":1") >= 0;
         c.jewels.cap=content.indexOf("\"jewelry\":1")>=0;
-        petsCap=content.indexOf("\"pets\":1")>=0;petFxCap=content.indexOf("\"petFx\":1")>=0;petFullCap=content.indexOf("\"petFull\":1")>=0;
+        arenaCap=content.indexOf("\"arena\":1")>=0;petInventoryCap=content.indexOf("\"petInventory\":1")>=0;petsCap=content.indexOf("\"pets\":1")>=0;petFxCap=content.indexOf("\"petFx\":1")>=0;petFullCap=content.indexOf("\"petFull\":1")>=0;
         visibilityCap=content.indexOf("\"appearanceVisibility\":1")>=0;
         vipCap = content.indexOf("\"vip\":1") >= 0;
         deckCap = content.indexOf("\"deck\":1") >= 0;
@@ -2293,7 +2295,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
         }
         c.combatTitles.read(in);
         BattleProps.read(in, b);
-        if(petsCap)PetWire.read(in,b,petFxCap,petFullCap);
+        if(petsCap)PetWire.read(in,b,petFxCap,petFullCap);if(petInventoryCap)AuxiliaryWire.read(in,b);
         c.angels.snapshot();
         if (b.dungeonStage > 0) {
             for (int i = 0; i < b.unitCount; i++) {
@@ -2850,7 +2852,8 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                         in.close();
                         continue;
                     }
-                    if (op.equals("jewelstock") || op.equals("jeweldo")) {
+                    if(op.equals("arenaboard")){c.arena.read(in);
+                    } else if (op.equals("jewelstock") || op.equals("jeweldo")) {
                         c.jewels.read(op,in);
                     } else if (op.equals("petstock") || op.equals("petdo")) {
                         c.pets.read(op,in);
@@ -3132,7 +3135,7 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     } else if (op.equals("exchange")) {
                         readProfile(in);
                         c.inventory.read(in);
-                        c.popup.notice("Đổi thành công", "Đã nhận " + exchangeAmount + " tiền mua sắm");
+                        c.message("Đã nhận " + exchangeAmount + " tiền mua sắm");
                         status = "Đã đổi xu";
                     } else if (op.equals("checkout")) {
                         readProfile(in);
@@ -3225,11 +3228,12 @@ final class OnlineClient implements Runnable, CommandListener, ItemCommandListen
                     } else if (op.equals("tribalcreate") || op.equals("dungeoncreate") || op.equals("dungeonquick")
                             || op.equals("dungeonteam") || op.equals("dungeonsettings") || op.equals("create")
                             || op.equals("create2") || op.equals("create3") || op.equals("createteam")
-                            || op.equals("botvote") || op.equals("quick") || op.equals("join") || op.equals("start")
+                            || op.equals("arenastart") || op.equals("botvote") || op.equals("quick") || op.equals("join") || op.equals("start")
                             || op.equals("loadout") || op.equals("roomsettings") || op.equals("ready")
                             || op.equals("switchteam") || op.equals("departure") || op.equals("allyai")
                             || op.equals("slot") || op.equals("emote") || op.equals("cardsready")) {
                         readLobby(in);
+                        if(op.equals("arenastart")){c.arena.startedOnline();}
                         roomEnteredAt = System.currentTimeMillis();
                         rooms.releaseArt();
                         if (roomKind == 3 && (op.equals("dungeoncreate") || op.equals("dungeonquick")

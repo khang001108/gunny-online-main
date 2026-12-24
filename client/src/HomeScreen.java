@@ -35,10 +35,10 @@ final class HomeScreen {
     Home360Art wideArt;
     final StudioLobbyArt studioArt;
     Image background, online, forge, dungeon, onlineGlow, forgeGlow, onlineZoom, forgeZoom, modeSwitch, offlineChatIcon;
-    static final int FRIENDS = 8, QUEST = 9, ACHIEVEMENT = 10, SERVER = 11, PET=12;
+    static final int FRIENDS = 8, QUEST = 9, ACHIEVEMENT = 10, SERVER = 11, PET=12,ARENA=13;
     final Image[] labels = new Image[10], friends = new Image[2];
-    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108, 60, 65, 257 },
-            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217, 25, 43, 217 };
+    static final int[] X = { 64, 22, 163, 151, 300, 236, 94, 83, 151, 108, 60, 65, 257,68 },
+            Y = { 217, 217, 92, 217, 217, 162, 143, 79, 217, 217, 25, 43, 217,110 };
 
     HomeScreen(PhoneCanvas canvas) {
         c = canvas;
@@ -152,7 +152,7 @@ final class HomeScreen {
         int height=c.wideLayout==null?32:27, top=c.wideLayout==null?30:25;
         if(compactDock==null||compactDockWidth!=width){Image source=c.combatRoomArt("room-toolbar");if(source!=null){compactDock=NativeUi.fit(source,width*c.s,height*c.s,5*c.s);compactDockWidth=width;}}
         boolean old=c.wideLayout!=null&&c.wideLayout.direct;if(c.wideLayout!=null)c.wideLayout.direct=true;
-        try{c.img(compactDock,left,bottom-top);int[] ids=dockIds();for(int i=0;i<ids.length;i++){int id=ids[i],state=id==c.lobbySelection?1:0;Image icon;if(id==PET){icon=petIcon(state,false);}else if(id==FRIENDS){if(friends[state]==null)friends[state]=c.combatRoomArt("room-tool2-"+state);icon=friends[state];}else icon=c.lobbyMenu[id*2+state];if(id!=PET)icon=compactDockIcon(icon,id,state);if(icon!=null)c.img(icon,dockCenter(id)-icon.getWidth()/c.s/2,bottom-icon.getHeight()/c.s-(id==PET&&state==1?2:0));}}
+        try{c.img(compactDock,left,bottom-top);int[] ids=dockIds();for(int i=0;i<ids.length;i++){int id=ids[i],state=id==c.lobbySelection?1:0;Image icon;if(id==PET){icon=petIcon(state,false);}else if(id==FRIENDS){if(friends[state]==null)friends[state]=c.combatRoomArt("room-tool2-"+state);icon=friends[state];}else icon=c.lobbyMenu[id*2+state];icon=compactDockIcon(icon,id,state);if(icon!=null)c.img(icon,dockCenter(id)-icon.getWidth()/c.s/2,bottom-icon.getHeight()/c.s);}}
         finally{if(c.wideLayout!=null)c.wideLayout.direct=old;}
     }
 
@@ -160,7 +160,7 @@ final class HomeScreen {
     Image petIcon(int state,boolean room){
         int k=(room?2:0)+state;
         if(petIcons[k]!=null)return petIcons[k];
-        return petIcons[k]=c.combatRoomArt("pet-toolbar"+(room?"-room":"")+"-"+state);
+        Image raw=c.combatRoomArt("pet-toolbar"+(room?"-room":"")+"-"+state);if(raw==null)return null;Image reference=c.lobbyMenu[0];int base=reference!=null?reference.getHeight():38*c.s;int height=room?(state==1?31:28)*c.s:base*(state==1?115:100)/100;return petIcons[k]=NativeUi.fit(raw,Math.max(1,raw.getWidth()*height/raw.getHeight()),height,0);
     }
     private void drawLegacyPet(){Image im=petIcon(c.lobbySelection==PET?1:0,false);if(im==null)return;if(c.wideLayout!=null)wideArt.tool(im,x(PET));else c.img(im,x(PET)-im.getWidth()/c.s/2,237-im.getHeight()/c.s);}
     private void islandImage(Image image, int x, int y) {
@@ -419,6 +419,7 @@ final class HomeScreen {
                 label = "Thoát (N)";
                 break;
             case PET: label="Thú cưng";break;
+            case ARENA: label="Lôi đài (U)";break;
             case QUEST:
                 if(studioArt.active())return;
                 label = "Nhiệm vụ (C)";
@@ -563,6 +564,7 @@ final class HomeScreen {
     void activate() {
         int choice = c.lobbySelection;
         // PhoneCanvas already plays Sound008 for the confirming key/touch.
+        if(choice==ARENA){c.arena.open();return;}
         if(choice==PET){PetToolbar.open(c);return;}
         if(choice==0){c.openBag();c.bag.switchTab(0);return;}
         if (choice == ACHIEVEMENT) {

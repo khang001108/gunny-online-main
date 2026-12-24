@@ -123,7 +123,7 @@ final class QuestScreen {
  }
  void drawTool(int center,int bottom,boolean focus){if(dockSkin==null)dockSkin=c.combatRoomArt("quest-ui-dock-sharp");int y=bottom-30-(focus?3:0),x=center-15;int phase=focus?Math.min(3,glowFrame(System.currentTimeMillis())+1):0;c.part(dockSkin,phase*30,0,30,30,x,y,false);int color=hasCompleted()?0x36d34a:(c.onlineAccount()?onlineUnread:offlineUnread)?0xf23e35:0;if(color!=0){c.g.setColor(0x432719);c.g.fillArc(c.ox+(x+23)*c.s,c.oy+y*c.s,7*c.s,7*c.s,0,360);c.g.setColor(color);c.g.fillArc(c.ox+(x+24)*c.s,c.oy+(y+1)*c.s,5*c.s,5*c.s,0,360);}}
 
- void draw(){if(view==3){lab.drawRoom();return;}if(view==1){if(!c.lite)preload();prepareBoard();}else preload();if(view==1&&c.wideLayout!=null){drawBoard360();return;}c.all();c.img(view==1?boardSkin:frame,0,0);if(view==1)avatar(relatedNpc(),22,8,1);if(view==1)HeaderArt.title(c,"Nhiệm vụ (C)",37,15);else c.pcText("HÀNH TRÌNH CHIẾN BINH",10,10);if(view==1)c.img(closeSkin,293,3);else c.pcText("X",300,10);
+ void draw(){if(view==3){lab.drawRoom();return;}if(view==1){if(!c.lite)preload();prepareBoard();}else preload();if(view==1&&c.wideLayout!=null){drawBoard360();return;}c.all();c.img(view==1?boardSkin:frame,0,0);if(view==1)avatar(relatedNpc(),22,8,1);if(view==1)HeaderArt.panel(c,HeaderArt.PANEL_QUEST,37,15);else c.pcText("HÀNH TRÌNH CHIẾN BINH",10,10);if(view==1)c.img(closeSkin,293,3);else c.pcText("X",300,10);
   if(view==1){drawBoard();return;}
   for(int i=0;i<3;i++){int x=8+i*103;c.img(c.ui.button(100,38),x,29);if(npc==i)c.drawSelectionGlowPhase(x,29,100,38,0);menuIcon(i,x+3,33);c.pcCenter(c.pcShort(GuideData.MENUS[i],62),x+65,47);mark(i,x+92,31);}Image face=portraits[npc];c.img(face,9+(89-face.getWidth()/c.s)/2,99+(86-face.getHeight()/c.s));c.pcText(c.pcShort(GuideData.ROLES[npc],89),9,185);
   if(view==2){int start=replayFirst();c.pcCenter("Đọc lại hướng dẫn",205,69);for(int i=0;i<6&&start+i<storyCount();i++)c.ui.button(FeatureGuide.REPLAY_NAMES[start+i],104,82+i*19,202,18,start+i==action);c.ui.button("< Trước",104,199,72,18,false);c.ui.button("Sau >",234,199,72,18,false);c.pcCenter((action+1)+"/"+storyCount(),205,202);}
@@ -217,7 +217,7 @@ final class QuestScreen {
   boolean old=c.wideLayout.direct;c.wideLayout.direct=true;
   try{
    if(wideBoard==null){wideBoard=qFit(boardSkin,320,180);prepareTree();wideClaim=qFit(claimSkin,120,18);}
-   c.all();c.img(wideBoard,0,0);avatar(relatedNpc(),22,8,1);HeaderArt.title(c,"Nhiệm vụ (C)",37,9);c.img(closeSkin,293,2);c.img(npcButton,248,2);c.pcCenter(c.shortcutLabel("NPC (M)"),269,5);
+   c.all();c.img(wideBoard,0,0);avatar(relatedNpc(),22,8,1);HeaderArt.panel(c,HeaderArt.PANEL_QUEST,37,11);c.img(closeSkin,293,2);c.img(npcButton,248,2);c.pcCenter(c.shortcutLabel("NPC (M)"),269,5);
    c.clip(9,22,20,15);c.img(modeSkin,9,22);c.all();c.pcText(scope==1?"Online":"Offline",31,24);c.pcCenter("Nhiệm vụ theo chế độ chơi",215,23);
    drawTree();
    // The right panel retains the E6 hierarchy, but uses fixed native coordinates.

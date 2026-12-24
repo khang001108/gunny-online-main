@@ -2,7 +2,7 @@ import javax.microedition.lcdui.Image;import javax.microedition.rms.RecordStore;
 /** Shared settings, startup reveal, soundtrack and queue presentation. */
 final class GamePresentation {
  final PhoneCanvas c;boolean music=true,effects=true,showFps,settings,vibration=true,sfx=true,explosionEffects=true,masterAudio=true,showKeyHints=true;int option;int boot=2;long intro,offlineSearch;Image settingsPanel,settingsClose;Image soloFrame,soloText,soloDigits;Image searchDigits,searchFrame,searchText;Image logo,gear,cancel;final MapSound sound=new MapSound();String playing="";
- final SettingsPanel controls;int musicVolume=100,sfxVolume=65,effectsLevel=100,vibrationLevel=100,masterVolume=100;
+ final UiSound ui;final SettingsPanel controls;int musicVolume=100,sfxVolume=65,effectsLevel=100,vibrationLevel=100,masterVolume=100;
  void setEffectsLevel(int value){effectsLevel=Battle.clamp(value,0,100);effects=effectsLevel>0;}
  boolean explosionVisible(){return explosionEffects;}
  boolean trailVisible(int index){return effects&&(effectsLevel>=75||index%(effectsLevel>=40?2:4)==0);}
@@ -15,7 +15,7 @@ final class GamePresentation {
  // A fresh launch asks once; resume keeps the existing canvas and selection.
  void askSound(boolean lite){boot=0;if(lite)masterAudio=false;if(lite){effects=effectsLevel>0;showFps=true;}}
  void confirmSound(){applyLevels();save();intro=System.currentTimeMillis();boot=1;}
- GamePresentation(PhoneCanvas canvas){c=canvas;controls=new SettingsPanel(canvas,this);try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);if(r.getNumRecords()>0){byte[] b=r.getRecord(1);music=b[0]!=0;effects=b[1]!=0;skipSoloDungeonHint=b.length>2&&b[2]!=0;showFps=b.length>3&&b[3]!=0;vibration=b.length<5||b[4]!=0;sfx=b.length>5&&b[5]!=0;musicVolume=b.length>6?Battle.clamp(b[6]&255,0,100):100;sfxVolume=b.length>7?Battle.clamp(b[7]&255,0,100):65;setEffectsLevel(b.length>8?(b[8]&255):(effects?100:0));explosionEffects=b.length>9?b[9]!=0:effects;vibrationLevel=b.length>10?Battle.clamp(b[10]&255,0,100):100;masterAudio=b.length<12||b[11]!=0;masterVolume=b.length>12?Battle.clamp(b[12]&255,0,100):100;showKeyHints=b.length<14||b[13]!=0;}r.closeRecordStore();}catch(Exception ignored){}applyLevels();}
+ GamePresentation(PhoneCanvas canvas){c=canvas;ui=new UiSound(canvas);controls=new SettingsPanel(canvas,this);try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);if(r.getNumRecords()>0){byte[] b=r.getRecord(1);music=b[0]!=0;effects=b[1]!=0;skipSoloDungeonHint=b.length>2&&b[2]!=0;showFps=b.length>3&&b[3]!=0;vibration=b.length<5||b[4]!=0;sfx=b.length>5&&b[5]!=0;musicVolume=b.length>6?Battle.clamp(b[6]&255,0,100):100;sfxVolume=b.length>7?Battle.clamp(b[7]&255,0,100):65;setEffectsLevel(b.length>8?(b[8]&255):(effects?100:0));explosionEffects=b.length>9?b[9]!=0:effects;vibrationLevel=b.length>10?Battle.clamp(b[10]&255,0,100):100;masterAudio=b.length<12||b[11]!=0;masterVolume=b.length>12?Battle.clamp(b[12]&255,0,100):100;showKeyHints=b.length<14||b[13]!=0;}r.closeRecordStore();}catch(Exception ignored){}applyLevels();}
  int gearX(){return c.mode==10||c.mode==16&&c.net.roomId>0&&c.net.roomKind!=1?147:253;}
  void save(){try{RecordStore r=RecordStore.openRecordStore("gunny-options",true);byte[] b={(byte)(music?1:0),(byte)(effects?1:0),(byte)(skipSoloDungeonHint?1:0),(byte)(showFps?1:0),(byte)(vibration?1:0),(byte)(sfx?1:0),(byte)musicVolume,(byte)sfxVolume,(byte)effectsLevel,(byte)(explosionEffects?1:0),(byte)vibrationLevel,(byte)(masterAudio?1:0),(byte)masterVolume,(byte)(showKeyHints?1:0)};if(r.getNumRecords()==0)r.addRecord(b,0,b.length);else r.setRecord(1,b,0,b.length);r.closeRecordStore();}catch(Exception ignored){}}
  void stopMusic(){if(playing.length()!=0){sound.request("");playing="";}}
@@ -42,9 +42,11 @@ final class GamePresentation {
   if(c.mode==6&&roomMusic(c.shopReturnMode)||c.mode==8&&roomMusic(c.bagReturnMode))return MapAudio.HALL065;
   return MapAudio.MENU;
  }
- int sfxMode=-1;long resultIntroUntil;boolean resultCueDone;
- boolean resultPrelude(){return c.mode==5&&sound.originalEffects()&&effectiveSfx()>0&&(sfxMode!=5||System.currentTimeMillis()<resultIntroUntil); }
- void tick(){syncAudioScene();if(c.mode!=sfxMode){int prev=sfxMode;sfxMode=c.mode;if(prev==1)sound.endCharge();if(c.mode==5){resultCueDone=false;resultIntroUntil=System.currentTimeMillis()+(sound.originalEffects()&&effectiveSfx()>0?2500:0);cue(40);}}if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(resultPrelude())return;if(effectiveMusic()==0||boot==0){stopMusic();if(c.mode==5&&!resultCueDone){resultCueDone=true;cue(c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?63:64);}return;}if(c.mode==5)resultCueDone=true;play(musicTrack());}
+ int sfxMode=-1;long resultIntroUntil,resultBadgeUntil;boolean resultCueDone;
+ boolean resultPrelude(){return c.mode==5&&(sfxMode!=5||System.currentTimeMillis()<resultBadgeUntil); }
+ boolean resultBadge(){long now=System.currentTimeMillis();return c.mode==5&&sfxMode==5&&now>=resultIntroUntil&&now<resultBadgeUntil;}
+ void drawBattleResult(){if(!resultBadge()||c.quests.practice.active)return;int winner=c.game.winner;if(c.onlineBattle()&&winner<2)winner=winner==c.net.myActor%2?0:1;Image badge=winner==0?c.hudResultWin:winner==1?c.hudResultLose:c.hudResultTie;if(badge==null)return;boolean wide=c.wideLayout!=null,old=wide&&c.wideLayout.direct;if(wide)c.wideLayout.direct=true;try{c.all();int width=badge.getWidth()/c.s,height=badge.getHeight()/c.s;c.img(badge,(320-width)/2,((wide?180:240)-height)/2);}finally{if(wide)c.wideLayout.direct=old;}}
+ void tick(){sound.compactProfile(c.s==1);syncAudioScene();ui.tick();if(c.mode!=sfxMode){int prev=sfxMode;sfxMode=c.mode;if(prev==1)sound.endCharge();if(c.mode==5){resultCueDone=false;resultIntroUntil=System.currentTimeMillis()+(sound.originalEffects()&&effectiveSfx()>0?2500:0);resultBadgeUntil=resultIntroUntil+2400;cue(40);}}if(boot==2&&!c.net.startupTried)c.net.startupLogin();if(offlineSearch>0&&System.currentTimeMillis()-offlineSearch>1800){bot();}if(c.mode==5&&System.currentTimeMillis()<resultIntroUntil)return;if(effectiveMusic()==0||boot==0){stopMusic();if(c.mode==5&&!resultCueDone){resultCueDone=true;cue(c.game.winner==(c.onlineBattle()?c.net.myActor%2:0)?63:64);}return;}if(c.mode==5)resultCueDone=true;play(musicTrack());}
  boolean searching(){return c.onlineAccount()?c.net.roomId>0&&c.net.phase==0&&(c.net.matchQueued||c.net.roomKind==1&&c.net.waitingSeconds>0):offlineSearch>0;}
  void toggleSearch(){if(!searching()&&c.requireWeapon())return;if(c.onlineAccount()){if(c.net.roomKind==1){c.net.request("leave");return;}if(c.net.host)c.net.request("start");return;}if(offlineSearch>0)offlineSearch=0;else offlineSearch=System.currentTimeMillis();}
  void bot(){if(c.onlineAccount()){if(c.net.roomKind==0&&!c.net.host){c.message("Chờ chủ phòng chọn đấu bot");return;}if(c.net.queueSeconds()>0)c.net.request("botvote");}else{offlineSearch=0;c.chosenAllyBot=c.game.rand(BotRoster.COUNT);c.training=false;c.loadingRequested=true;c.resetPending=true;}}
@@ -57,7 +59,7 @@ final class GamePresentation {
   if(!c.onlineAccount()&&elapsed>=60){offlineSearch=0;c.message("Hết 60 giây tìm trận");return;}
   boolean solo=c.onlineAccount()&&c.net.roomKind==1;
   int sec=c.onlineAccount()?c.net.queueSeconds():Math.max(0,60-elapsed);
-  sec=Battle.clamp(sec,0,99);
+  sec=Battle.clamp(sec,0,99);ui.countdown(0,sec);
   if(solo){
    if(soloText==null)soloText=c.combatRoomArt("match744-solo-text");
    if(soloDigits==null)soloDigits=c.combatRoomArt("match744-solo-digits");

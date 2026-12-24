@@ -1,6 +1,6 @@
 # Build JAR và SISX E6/E72
 
-Nguồn để sửa game nằm trong repo. `src/` chứa gameplay và UI dùng chung; `symbian/offline/java/` là lớp nền tảng native; `symbian/offline/native/` chứa renderer C++, mạng, lưu dữ liệu, âm thanh và cache. Build native biên dịch nguồn dùng chung sang C, rồi build ARM bằng SBS/MMP trực tiếp và ký SISX không Qt có Indexed PAK tích hợp. E6 giữ tài nguyên 640×480 và GLES2; E72 giữ tài nguyên 320×240 và renderer CPU.
+Nguồn để sửa game nằm trong repo. `src/` chứa gameplay và UI dùng chung; `symbian/offline/java/` là lớp nền tảng native; `symbian/offline/native/` chứa renderer C++, mạng, lưu dữ liệu, âm thanh và cache. Build native biên dịch nguồn dùng chung sang C, rồi build ARM bằng SBS/MMP trực tiếp và ký SISX không Qt, xuất Indexed PAK riêng trong ZIP của từng máy. E6 giữ tài nguyên 640×480 và GLES2; E72 giữ tài nguyên 320×240 và renderer CPU.
 
 ## Một lệnh build
 
@@ -33,7 +33,7 @@ Tất cả bộ cài vừa build được gom vào **`client/build/releases/`**,
 | Symbian E6 | `GunnyE6Offline.sisx`, `e6-native-offline.zip` |
 | Symbian E72 | `GunnyE72.sisx`, `e72-native.zip` |
 
-Tên E6 còn chữ Offline để giữ tương thích bộ cài/UID cũ; cả hai SISX có Online và Offline. SISX mặc định không cần Qt Framework. ZIP E72 kèm các runtime Open C/PIPS/C++ gốc, hướng dẫn và giấy phép. Cài đè cùng ổ giữ save; không đổi UID hoặc đưa save vào bộ cài.
+Tên E6 còn chữ Offline để giữ tương thích bộ cài/UID cũ; cả hai SISX có Online và Offline. SISX mặc định không cần Qt Framework. ZIP E72 kèm PIPS và Standard C++ gốc dưới dạng bộ cài riêng tùy chọn, giúp giảm số hộp thoại khi cài SISX. Launcher hiện mã lỗi khi EXE không nạp được; xem launcher.log ở thư mục dữ liệu. Cài đè cùng ổ giữ save; không đổi UID hoặc đưa save vào bộ cài. Giải nén ZIP native đúng máy, cài SISX, sau đó chép thư mục data từ ZIP vào gốc ổ E: (hoặc ổ cài ứng dụng). Mở game lần đầu và chọn file game.pak. Có thể đổi đường dẫn bất kỳ lúc nào tại Thiết lập > Tính năng > Đường dẫn dữ liệu; mở lại game để áp dụng.
 
 Java vẫn ghi đè ba ZIP chuẩn và SHA trong `public/downloads/` theo quy định repo. Bản native gốc còn ở `<native-workspace>/output/`. `client/build/`, SDK, PAK sinh ra, khóa ký và file cài rời không đưa vào Git. Không tự đăng bộ cài lên web, commit hoặc push.
 

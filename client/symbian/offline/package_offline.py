@@ -1,4 +1,4 @@
-"""Build/sign SISX with the Indexed PAK inside the installer (not a sidecar)."""
+"""Build/sign SISX and package the handset Indexed PAK alongside it."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,7 @@ import zipfile
 import shutil
 import struct
 from indexed_pak import ensure as build_pak, verify as verify_pak
-from arm_compat import check_fp2
+from arm_compat import check_fp2, check_fp2_imports, check_fp2_stack
 from build_cache import outputs_match, output_hashes, write_json
 
 HERE=Path(__file__).resolve().parent
@@ -84,6 +84,11 @@ def main():
     if pure:
         metadata.update(runtime='Pure Symbian C/C++ Window Server, RFbs/CPU' if e72 else 'Pure Symbian C/C++ Window Server, EGL/OpenGL ES 2.0',
             renderer_revision='pure-cpu-1' if e72 else 'pure-gles2-1',qt_remaining=[],native_modules=['RWsSession/RWindow','scan codes/QWERTY/Fn/Shift','RTimer/HAL','RFs/Indexed PAK','PNG RGBA decoder','bounded sprite/texture cache','MMF music/tone','RSocket TCP','native GC gate'])
+    pak_archive_path=f'data/{folder}/game.pak'
+    metadata.update(pak_embedded=not pure)
+    if pure:
+        metadata['pak_archive_path']=pak_archive_path
+        metadata['install_pak']='E:/'+pak_archive_path+' (or application drive)'
     metadata['native_sources']={x.relative_to(HERE).as_posix():digest(x) for x in sorted(HERE.rglob('*')) if x.is_file() and x.suffix in ('.cpp','.c','.h','.java','.py','.ps1','.json') and '__pycache__' not in x.parts}
     signed=output/('GunnyE72.sisx' if e72 else 'GunnyE6Offline.sisx')
     # E6 keeps its existing UID/name/file/save path so installing over the
@@ -92,6 +97,7 @@ def main():
     if not pure and not runtime.is_file():raise ValueError('Missing original compatible Qt installer')
     eka_runtime=None
     embedded_runtime=[]
+    optional_runtime=[]
     if e72 and not pure:
         from eka_runtime import build as build_eka_runtime
         eka_runtime=build_eka_runtime(workspace)
@@ -99,7 +105,21 @@ def main():
         embedded_runtime=prepare_phone_runtime(workspace)
     if e72 and pure:
         from phone_runtime import prepare as prepare_phone_runtime
-        embedded_runtime=[item for item in prepare_phone_runtime(workspace) if item['name']!='qt']
+        optional_runtime=prepare_phone_runtime(workspace,{'pips','stdcpp'})
+        launcher=sdk/'epoc32/release/armv5/urel/GunnyE72Start.exe'
+        if not launcher.is_file():raise ValueError('E72 startup launcher was not built')
+        launcher_header=subprocess.check_output([str(tools/'elf2e32.exe'),'--e32input='+str(launcher),'--dump=hi'],text=True)
+        check_fp2_stack(launcher_header)
+        check_fp2_imports(launcher_header,required=False)
+        imports=re.findall(r'imports from ([^\{\s]+)',launcher_header,re.I)
+        if not imports or any(name.lower().startswith(('libc','libm','libpthread','libstdcpp','libssl','libz','qt','phonon')) for name in imports):
+            raise ValueError('E72 launcher must load without Open C or Qt')
+        if not re.search(r'Secure ID:\s*e1247925\b',launcher_header,re.I):
+            raise ValueError('Wrong E72 launcher secure ID')
+        if not re.search(r'Secure ID:\s*e1247926\b',header,re.I):
+            raise ValueError('Wrong E72 engine secure ID')
+        metadata['launcher']={'file':launcher.name,'sha256':digest(launcher)}
+        metadata['optional_runtime']=[{k:v for k,v in item.items() if k!='path'} for item in optional_runtime]
     shutil.copyfile(HERE/'Install-EKA2L1.ps1',output/'Install-EKA2L1.ps1')
     instructions=f"""GUNNY {device} NATIVE - ONLINE + OFFLINE, SISX + INDEXED PAK
 
@@ -152,19 +172,31 @@ Sources/build scripts: client/symbian/offline in the repository.
     if pure:
         instructions=f"""GUNNY {device} - PURE SYMBIAN C/C++, ONLINE + OFFLINE
 
-Install {signed.name} on the same drive as the previous game to keep saves.
-The SISX contains all {info['entries']} original {metadata['width']}x{metadata['height']} assets in Indexed PAK.
-No Qt Framework, JAR/JVM, manual PAK copy or automatic download is required.
+1. Extract this ZIP on a PC. Install {signed.name} on the same drive as
+   the previous game to keep saves. The SISX contains the runtime and launcher.
+2. After installing, copy the extracted data folder to the root of E: (or
+   the application drive). The resulting path must be E:/{pak_archive_path}.
+   Replace game.pak with this release's file. Keep the existing profile folder.
+3. Open Gunny from Applications. On the first launch, select game.pak
+   using the data location picker. You can also browse another drive or
+   folder. Change the saved path in Settings > Features > Data location;
+   close and reopen the game to use the newly chosen PAK.
+   No Qt Framework, JAR/JVM or download required.
+The separate PAK contains all {info['entries']} original {metadata['width']}x{metadata['height']} assets.
 E6: Symbian Anna/Belle, direct EGL/OpenGL ES 2.0.
 E72/E5: S60 3rd Edition FP2, native CPU drawing. E71/E63 are not hardware verified.
-E72 installer includes original signed Open C/PIPS/C++ runtime packages only.
-If an original Nokia runtime certificate is expired, install the runtime/ SIS
-packages separately using the certificate date, then restore the current date.
+The E72 SISX contains the game and a small Symbian-only startup launcher.
+Open C/PIPS and Standard C++ remain genuine engine dependencies. The original
+signed runtime/pips.sis and runtime/stdcpp.sis are optional separate installers.
+Install a runtime only if the launcher reports it missing, then reopen Gunny.
+Open C SSL/libz and Qt are not used by the pure game.
 The E6 platform already supplies Open C/C++ and GLES2 services.
 
-PAK: <install-drive>:/data/{folder}/game.pak
+Suggested PAK: E:/{pak_archive_path}
+Data location: <install-drive>:/data/{folder}/data-location.txt
 Save: <install-drive>:/data/{folder}/profile
 Installer never owns or resets profiles. Install on the previous drive.
+If upgrading from an older all-in-one SISX, copy the PAK after installation.
 Press O in the hall for Online. Existing account/server/protocol are unchanged.
 Offline is available without a server. Gameplay is the original Java compiled AOT.
 Images/DAT/MP3 are unchanged; no stretching, recoloring or quality reduction.
@@ -176,7 +208,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Install-EKA2L1.ps1 -Emulator
 Use -Device e6 or e72 for one game. The pure build never installs Qt.
 Runtime tests use RM-609 (E6) and RM-632 (E5 for E72); PC/emulator FPS does
 not predict physical phone FPS. Real phone performance remains to be measured.
-Performance/startup log: <install-drive>:/data/{folder}/profile/native.log
+Startup log: <install-drive>:/data/{folder}/startup.log
+E72 loader log: <install-drive>:/data/{folder}/launcher.log
+Performance log: <install-drive>:/data/{folder}/profile/native.log
 This is a locally test-signed installer.
 Sources and full build: client/symbian/offline in the repository.
 """
@@ -193,19 +227,28 @@ Sources and full build: client/symbian/offline in the repository.
     if '$(' in base or '('+uid+')' not in base:raise ValueError('Unexpected package template')
     # PNG/WAV/MP3 payload is already compressed. Avoid another huge temporary
     # compressed/uncompressed copy in the legacy 32-bit SIS tool.
-    if pak.stat().st_size>64*1024*1024:
+    if not pure and pak.stat().st_size>64*1024*1024:
         base=re.sub(r'(?m)^(#\{[^\n]+)$',r'\1,NOCOMPRESS',base)
         metadata['sis_no_recompression']=True
     if ('\\resource\\apps\\'+target+'.mif').lower() not in base.lower():raise ValueError('Installer omits launcher icon')
+    if pure and e72 and '\\sys\\bin\\GunnyE72Start.exe'.lower() not in base.lower():raise ValueError('Installer omits E72 startup launcher')
     # Old Qt qmake writes drive-relative SDK paths; make the source files exact.
     if e72:base=re.sub(r'"(/[^"\n]+)"',lambda m:'"'+sdk.drive+m[1]+'"',base)
     if e72:
         from phone_runtime import pkg_lines
-        base+='\n'+pkg_lines(embedded_runtime)
+        if embedded_runtime:base+='\n'+pkg_lines(embedded_runtime)
         metadata['embedded_runtime']=[{k:v for k,v in entry.items()if k!='path'}for entry in embedded_runtime]
         installed.write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
-    payload=base+'\n; Indexed PAK follows the application drive.\n'
-    for source,dest in [(pak,install+'game.pak'),(readme,install+'READ-ME.txt'),(installed,install+'installed-build.json')]+[(path,install+'licenses\\'+name) for name,path in licenses.items()]:
+    payload=base+'\n; Application files.\n'
+    assets_in_sis=[(pak,install+'game.pak')] if not pure else []
+    if pure:
+        # The initial file picker runs before the main PAK is selected. Ship
+        # only its original UI sprites as tiny installer-owned resources.
+        for name in ('settings743-popup.png','popup751-button.png','settingspc-section.png','auth714-input.png','bag715-close.png','invite-up.png','invite-down.png','hud-select-glow.png','army-small-white.png','army-font.dat'):
+            source=assets/name
+            if not source.is_file():raise ValueError('Missing original picker UI: '+name)
+            assets_in_sis.append((source,install+'picker-ui\\'+name))
+    for source,dest in assets_in_sis+[(readme,install+'READ-ME.txt'),(installed,install+'installed-build.json')]+[(path,install+'licenses\\'+name) for name,path in licenses.items()]:
         payload+='"'+pkg_path(source)+'" - "'+dest+'"\n'
     if '\\profile\\' in payload.lower():raise ValueError('Installer must never own saves')
     pkg=work/(target+'-indexed.pkg');pkg.write_text(payload,encoding='ascii')
@@ -230,21 +273,25 @@ Sources and full build: client/symbian/offline in the repository.
     meta=output/('manifest-native-e72.json' if e72 else 'manifest-native.json');meta.write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
     archive=output/('e72-native.zip' if e72 else 'e6-native-offline.zip')
     entries=[(x,x.name) for x in (signed,readme,meta)]+[(HERE/'Install-EKA2L1.ps1','Install-EKA2L1.ps1')]
-    if pure:entries.extend((item['path'],'runtime/'+item['name']+'.sis') for item in embedded_runtime)
+    if pure:
+        entries.append((pak,pak_archive_path))
+        entries.extend((item['path'],'runtime/'+item['name']+'.sis') for item in embedded_runtime+optional_runtime)
     else:entries.append((runtime,'runtime/'+runtime.name))
     if e72 and not pure:entries.append((HERE/'QT-E72.md','QT-E72.md'))
     if eka_runtime:entries.append((eka_runtime,'runtime/'+eka_runtime.name))
     entries.extend((path,'licenses/'+name) for name,path in licenses.items())
-    zip_inputs={'compression':'deflate-6','entries':{name:digest(path) for path,name in entries}}
+    zip_inputs={'compression':'deflate-6; stored external PAK','entries':{name:digest(path) for path,name in entries}}
     zip_stamp=work/'native-zip-cache.json'
     if not a.no_cache and outputs_match(zip_stamp,zip_inputs,[archive]):print('[CACHE] Verified native ZIP unchanged')
     else:
         zip_stamp.unlink(missing_ok=True)
         with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-            for path,name in entries:z.write(path,name)
+            for path,name in entries:z.write(path,name,compress_type=zipfile.ZIP_STORED if pure and name==pak_archive_path else zipfile.ZIP_DEFLATED)
         with zipfile.ZipFile(archive) as z:
             if z.testzip():raise ValueError('ZIP CRC failed')
-            if any('/profile/' in n or n.endswith(('.key','.pak','.jar','.jad','.class')) for n in z.namelist()):raise ValueError('Private/loose payload in ZIP')
+            if any('/profile/' in n or n.endswith(('.key','.jar','.jad','.class')) for n in z.namelist()):raise ValueError('Private payload in ZIP')
+            if [n for n in z.namelist() if n.endswith('.pak')]!=([pak_archive_path] if pure else []):
+                raise ValueError('Incorrect external Indexed PAK payload')
         write_json(zip_stamp,{'inputs':zip_inputs,'outputs':output_hashes([archive])})
     output.joinpath(a.device+'-native'+('' if e72 else '-offline')+'.sha256').write_text(digest(archive)+'  '+archive.name+'\n'+digest(signed)+'  '+signed.name+'\n',encoding='ascii')
     print('Native Online + Offline:',signed,signed.stat().st_size,'bytes;',info['entries'],'assets')

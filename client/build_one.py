@@ -9,12 +9,15 @@ from package_downloads import PROFILES
 import shutil
 profile=sys.argv[1]
 source=CLIENT/'build'/(profile+'-java')
-destination=CLIENT/'build/releases'/('640x360' if profile=='640x360' else '')
-destination.mkdir(parents=True,exist_ok=True)
-for name in (PROFILES[profile]+'.jar',PROFILES[profile]+'.jad',profile+'.zip'):
-    temporary=destination/(name+'.tmp')
-    shutil.copyfile(source/name,temporary)
-    temporary.replace(destination/name)
-(destination/'release-parity.json').unlink(missing_ok=True)
-(destination/'SHA256SUMS.txt').unlink(missing_ok=True)
-print('Updated:',destination)
+destinations=[CLIENT/'build/releases']
+if profile=='640x360':
+    destinations.append(CLIENT/'build/releases/640x360')
+for destination in destinations:
+    destination.mkdir(parents=True,exist_ok=True)
+    for name in (PROFILES[profile]+'.jar',PROFILES[profile]+'.jad',profile+'.zip'):
+        temporary=destination/(name+'.tmp')
+        shutil.copyfile(source/name,temporary)
+        temporary.replace(destination/name)
+    (destination/'release-parity.json').unlink(missing_ok=True)
+    (destination/'SHA256SUMS.txt').unlink(missing_ok=True)
+    print('Updated:',destination/ (PROFILES[profile]+'.jar'))

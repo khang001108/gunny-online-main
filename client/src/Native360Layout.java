@@ -261,6 +261,7 @@ final class Native360Layout {
             c.pcCenter(c.pcShort(title,p.width-62),160,p.top+9);
             if(p.opened&&p.action!=4)c.img(p.close,p.left+p.width-25,p.top+5);
             int y=p.top+31;
+            if(p.itemPortrait!=null)c.img(p.itemPortrait,p.left+5,y);
             if(p.playerPortrait!=null){
                 c.img(p.playerPortrait,p.left+18,y);
                 c.pcText(c.pcShort(p.playerName,p.width-100),p.left+80,y+10);
@@ -312,15 +313,15 @@ final class Native360Layout {
         try{
             box(s.confirmFrame,33,2,254,176);
             c.pcCenter("Xác nhận mua",160,10);
-            c.img(s.close,262,7);control(262,17,21,19,262,7,21,19);
+            c.img(s.confirmClose,265,7);control(265,18,16,16,265,7,16,16);
             if(s.cartPages()>1){
                 c.img(s.previous,49,8);c.img(s.next,228,8);
                 control(48,166,24,17,49,8,24,17);control(248,166,24,17,228,8,24,17);
             }
-            c.pcCenter((s.cartPage+1)+"/"+s.cartPages(),89,11);
-            c.pcText("Tổng",70,25);c.img(s.money,117,24);c.pcText(""+s.checkedTotal(),132,25);
+            c.pcCenter((s.cartPage+1)+"/"+s.cartPages(),230,146);
+            c.pcText("Tổng",70,146);c.img(s.money,117,145);c.pcText(""+s.checkedTotal(),132,146);
             for(int row=0;row<ShopScreen.CART_ROWS;row++){
-                int i=s.cartPage*ShopScreen.CART_ROWS+row,y=38+row*29;
+                int i=s.cartPage*ShopScreen.CART_ROWS+row,y=28+row*29;
                 if(i>=s.cartCount)break;
                 s.drawCartRow(i,y);
                 control(48,ShopScreen.CART_TOP+row*ShopScreen.CART_ROW,224,ShopScreen.CART_ROW,48,y,224,29);
@@ -338,14 +339,6 @@ final class Native360Layout {
         int w = image.getWidth() / c.s, h = image.getHeight() / c.s;
         int top = y(x, y), targetH = h;
         if(c.mode==8&&image==c.bag.statsPanel){box(image,x,top,67,h);return true;}
-        if (c.mode == 6 && image == c.shop.curtain) {
-            // Restore the original E6 curtain, including the full repeating drapes.
-            // Crop only the middle if the original would touch the close button.
-            int width=Math.min(w,282-x),cap=Math.min(10,width);
-            c.g.drawRegion(image,0,0,(width-cap)*c.s,h*c.s,0,c.ox+x*c.s,c.oy+6*c.s,20);
-            c.g.drawRegion(image,(w-cap)*c.s,0,cap*c.s,h*c.s,0,c.ox+(x+width-cap)*c.s,c.oy+6*c.s,20);
-            return true;
-        }
         if (panel(image) && groupOffset == 10000 && h >= 24) {
             targetH = height(y, h);
             if (shopMain && image == c.shop.card) targetH = 28;

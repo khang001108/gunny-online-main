@@ -16,7 +16,7 @@ def main():
   text=(ROOT/f'src/{catalog}.java').read_text(encoding='utf-8');pics=re.search(r'PICS=\{([^}]+)\}',text)[1];pics=re.findall(r'"([^"]+)"',pics);trim=[]
   for pic in pics:
    matches=[e for e in tree.iter() if e.get('CategoryID')=='1' and e.get('Pic')==pic and e.get('NeedSex')==str(sex+1)]
-   types={e.get('Property1') for e in matches};assert len(types)<=1,(sex,pic,types);trim.append(not types or next(iter(types))!='1')
+   types={e.get('Property1') for e in matches};assert len(types)<=1,(sex,pic,types);trim.append((not types or next(iter(types))!='1') and not (sex==1 and pic=='head167'))
   hats.append(trim)
   for row in rows:
    entry=dict(sex=sex,**row,variants={})
@@ -35,7 +35,7 @@ def main():
      strip.save(ROOT/profile/f'look{sex}_3_{row["id"]}{suffix}.png',optimize=True)
      for prefix,w,h in [('stand',40,50),('cutin',80,100)]:show.resize((w*scale,h*scale),Image.Resampling.LANCZOS).save(ROOT/profile/f'{prefix}{sex}_3_{row["id"]}{suffix}.png',optimize=True)
    report.append(entry)
- java='''/** Native head Property1 chooses full B hair (1) or hat A hair (otherwise). */
+ java='''/** Native head Property1 chooses full B or hat A hair; the uncovered red headband preserves full hair. */
 final class HairArt {
  static final boolean[][] TRIM={%s};
  static boolean trimmed(int sex,int mask,int hat){return (mask&8)!=0&&sex>=0&&sex<2&&hat>=0&&hat<TRIM[sex].length&&TRIM[sex][hat];}
